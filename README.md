@@ -26,7 +26,7 @@
 - [第二次作业：系统设计](Assignment-2/README.md)
 - [第三次作业：设计优化与实现](Assignment-3/README.md)
 - [创意提交提纲](Assignment-1/Ideate/README.md)
-- [教师反馈与调整](Assignment-1/Feedback.md)
+- [反馈与调整](Assignment-1/Feedback.md)
 - [AI 使用记录](Assignment-1/AI-Usage.md)
 - [AI 协作规则](AGENTS.md)
 

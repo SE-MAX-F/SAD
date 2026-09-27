@@ -15,7 +15,7 @@
 - [SRS](SRS/README.md)：收到反馈后完善的正式需求文档。
 - [Models](Models/README.md)：可编辑模型与必要导出。
 - [Prototypes](Prototypes/README.md)：界面原型。
-- [Feedback.md](Feedback.md)：教师反馈与改进记录。
+- [Feedback.md](Feedback.md)：教师与同学反馈、课堂启示及改进记录。
 - [AI-Usage.md](AI-Usage.md)：工具使用、成本、人工验证与修正。
 - [Submission](Submission/README.md)：确认用于提交的最终文件。
 
