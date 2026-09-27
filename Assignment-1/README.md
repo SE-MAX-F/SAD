@@ -11,12 +11,12 @@
 
 ## 目录
 
-- [ideate](ideate/README.md)：当前优先完成的创意材料。
-- [srs](srs/README.md)：收到反馈后完善的正式需求文档。
-- [models](models/README.md)：可编辑模型与必要导出。
-- [prototypes](prototypes/README.md)：界面原型。
-- [feedback.md](feedback.md)：教师反馈与改进记录。
-- [ai-usage.md](ai-usage.md)：工具使用、成本、人工验证与修正。
-- [submission](submission/README.md)：确认用于提交的最终文件。
+- [Ideate](Ideate/README.md)：当前优先完成的创意材料。
+- [SRS](SRS/README.md)：收到反馈后完善的正式需求文档。
+- [Models](Models/README.md)：可编辑模型与必要导出。
+- [Prototypes](Prototypes/README.md)：界面原型。
+- [Feedback.md](Feedback.md)：教师反馈与改进记录。
+- [AI-Usage.md](AI-Usage.md)：工具使用、成本、人工验证与修正。
+- [Submission](Submission/README.md)：确认用于提交的最终文件。
 
 课程要求来源为教师发布的《System Analysis & Design Assignment_1.pdf》，由成员在本地保留。老师后续更新优先于本导航摘要。完整 SRS 要求在进入该阶段时重新核对原文。

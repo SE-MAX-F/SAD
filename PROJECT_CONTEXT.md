@@ -14,12 +14,16 @@
 
 ## 当前阶段
 
-Assignment 1 创意提交准备。已创建 GitHub 私有仓库并建立初始文档结构；本仓库不包含已完成的创意方案、正式 SRS 或可运行软件。首批初始化提交与推送结果以 Git 历史及远程状态为准。
+Assignment 1 创意提交准备。已创建 GitHub 私有仓库并建立初始文档结构；本仓库不包含已完成的创意方案、正式 SRS 或可运行软件。首次初始化已推送至私有仓库 SE-MAX-F/SAD，后续版本以 Git 历史及远程状态为准。
 
 - 创意提交：2026-10-12 13:30，所有小组提交 Canvas，课堂展示自愿。
 - SRS：2026-10-23 19:00，根据教师反馈与团队反思完善，并提交建模文件。
 - 学期项目包括需求分析、系统设计、设计优化与实现，最终包含实现演示。
 - 当前仅取得第一阶段的详细作业要求；第二、第三阶段验收细节仍待发布。
+
+## 目录组织决定
+
+2026-09-27：团队采用按 Assignment 组织的目录结构。第一次作业材料位于 Assignment-1；第二、第三阶段分别位于 Assignment-2 与 Assignment-3。PROJECT_CONTEXT.md 放在根目录，软件实现只维护在 Assignment-3/Implementation。后续需求与设计发生变化时更新对应源文档并记录依据，已提交版本保留在各阶段 Submission 目录。
 
 ## 文件位置
 
@@ -48,7 +52,7 @@ Assignment 1 创意提交准备。已创建 GitHub 私有仓库并建立初始�
 
 ## 关键入口
 
-- [第一次作业](assignment-1/README.md)
-- [创意提交提纲](assignment-1/ideate/README.md)
-- [教师反馈](assignment-1/feedback.md)
-- [AI 使用记录](assignment-1/ai-usage.md)
+- [第一次作业](Assignment-1/README.md)
+- [创意提交提纲](Assignment-1/Ideate/README.md)
+- [教师反馈](Assignment-1/Feedback.md)
+- [AI 使用记录](Assignment-1/AI-Usage.md)

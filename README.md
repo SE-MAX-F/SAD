@@ -21,14 +21,16 @@
 
 ## 目录导航
 
-- [项目当前状态与决定](docs/PROJECT_CONTEXT.md)
-- [第一次作业导航](docs/assignment-1/README.md)
-- [创意提交提纲](docs/assignment-1/ideate/README.md)
-- [教师反馈与调整](docs/assignment-1/feedback.md)
-- [AI 使用记录](docs/assignment-1/ai-usage.md)
+- [项目当前状态与决定](PROJECT_CONTEXT.md)
+- [第一次作业：创意构思与需求分析](Assignment-1/README.md)
+- [第二次作业：系统设计](Assignment-2/README.md)
+- [第三次作业：设计优化与实现](Assignment-3/README.md)
+- [创意提交提纲](Assignment-1/Ideate/README.md)
+- [教师反馈与调整](Assignment-1/Feedback.md)
+- [AI 使用记录](Assignment-1/AI-Usage.md)
 - [AI 协作规则](AGENTS.md)
 
-后续按需要新增代码、测试以及第二、第三阶段文档目录。
+仓库按 Assignment 组织。PROJECT_CONTEXT.md 位于根目录，记录跨阶段的项目状态。软件实现统一维护在 Assignment-3/Implementation；即使提前开发，也不在不同作业目录重复复制代码。第二、第三阶段已预留说明入口，详细内容待老师发布要求后补充。
 
 ## 本地资料与个人说明
 
@@ -45,8 +47,8 @@ Copy-Item -LiteralPath 本地说明.example.md -Destination 本地说明.md
 
 - 公共 `.gitignore`：团队共用的临时文件和本地环境配置规则。
 - 本地 `.git/info/exclude`：个人课程资料目录与本地说明。
-- `docs/`：团队共同维护的正式项目内容。
+- `Assignment-1/`、`Assignment-2/`、`Assignment-3/`：各阶段项目成果。
 - `tmp/`：预览、渲染及其他中间文件。
-- `docs/assignment-1/submission/`：确认提交的最终文件，不存每一次临时导出。
+- `Assignment-1/Submission/`：确认提交的最终文件，不存每一次临时导出。
 
 提交前检查暂存文件，确保个人资料没有被纳入。忽略规则不会自动移除已经跟踪的文件。
