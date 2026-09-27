@@ -1,0 +1,13 @@
+# Shared temporary outputs
+/tmp/
+.DS_Store
+Thumbs.db
+~$*
+
+# Local environment values; share examples only
+.env
+.env.*
+!.env.example
+
+# Add dependency and build-output rules after selecting the technology stack.
+# Personal folder names belong in .git/info/exclude.
