@@ -32,23 +32,16 @@
 
 仓库按 Assignment 组织。PROJECT_CONTEXT.md 位于根目录，记录跨阶段的项目状态。软件实现统一维护在 Assignment-3/Implementation；即使提前开发，也不在不同作业目录重复复制代码。第二、第三阶段已预留说明入口，详细内容待老师发布要求后补充。
 
-## 本地资料与个人说明
+## 本地资料管理
 
-课程资料副本可保存在仓库根目录的 `ClassDocument/`。每个人的资料目录可以不同，使用自己的 `.git/info/exclude` 忽略，不将个人目录名加入团队公共忽略规则。
+团队统一仓库内的 Assignment 目录结构；各成员自行决定仓库存放位置和课程资料管理方式，可以使用同一个文件夹，也可以分开放置，无需创建固定名称的个人资料目录。
 
-克隆后，在仓库根目录的 PowerShell 中执行：
-
-```powershell
-Add-Content -LiteralPath .git/info/exclude -Value @('/ClassDocument/', '/本地说明.md')
-Copy-Item -LiteralPath 本地说明.example.md -Destination 本地说明.md
-```
-
-填写本地说明中的实际路径，并根据个人目录名调整忽略规则。文件已存在时，直接编辑，避免重复复制覆盖。个人忽略规则不会随克隆同步，成员需要各自配置。
+“本地说明.md”是可选的个人文件。仅在需要记录本机路径或跨文件夹安排时自行创建，并通过个人 .git/info/exclude 排除；没有该文件也可以正常协作。
 
 - 公共 `.gitignore`：团队共用的临时文件和本地环境配置规则。
-- 本地 `.git/info/exclude`：个人课程资料目录与本地说明。
+- 本地 `.git/info/exclude`：按个人需要填写实际目录或文件名，不随仓库同步。
 - `Assignment-1/`、`Assignment-2/`、`Assignment-3/`：各阶段项目成果。
 - `tmp/`：预览、渲染及其他中间文件。
-- `Assignment-1/Submission/`：确认提交的最终文件，不存每一次临时导出。
+- 各 Assignment 的 `Submission/`：确认提交的最终文件，不存每一次临时导出。
 
-提交前检查暂存文件，确保个人资料没有被纳入。忽略规则不会自动移除已经跟踪的文件。
+提交前检查暂存文件，确保仅纳入团队需要共享的内容。忽略规则不会自动移除已经跟踪的文件。
