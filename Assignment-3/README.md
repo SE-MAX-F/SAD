@@ -1,13 +1,17 @@
 # Assignment 3 — 设计优化与实现
 
-状态：预留阶段入口，详细作业要求尚未发布到当前项目资料。
+## 结论
 
-课程导论明确包含软件实现和所有小组参加的最终实现演示。具体实现范围、验收标准和交付清单以后续正式作业要求为准。
+本目录统一管理设计优化、软件实现和演示成果。
+
+## 做法与步骤
+
+在 Implementation 开发和测试，在 Reports 记录设计与结果，复核后将正式成果归入 Submission。
 
 ## 目录
 
-- [Implementation](Implementation/README.md)：唯一的软件实现目录，按最终技术栈组织代码、测试和运行配置。
-- [Reports](Reports/README.md)：设计优化、验证、测试或演示说明等文档，按正式要求完善。
-- [Submission](Submission/README.md)：确认用于提交的最终成果与交付清单。
+- [Implementation](Implementation/README.md)：应用代码、测试、依赖和运行配置。
+- [Reports](Reports/README.md)：设计优化、测试与演示报告。
+- [Submission](Submission/README.md)：正式成果与交付清单。
 
-即使在前期开始实现，也使用本目录中的 Implementation，保持代码只有一份。日期、技术选型和功能范围尚未全部确定，不将预留目录视为已经完成的交付内容。
+前期实现也在 Implementation 维护。收到本阶段课程材料后，登记交付清单与截止时间。
