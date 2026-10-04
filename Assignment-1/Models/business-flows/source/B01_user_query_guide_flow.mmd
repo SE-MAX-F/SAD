@@ -1,0 +1,102 @@
+%%{init: {"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"16px","primaryColor":"#f8fafc","primaryBorderColor":"#64748b","primaryTextColor":"#111827","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"nodeSpacing":22,"rankSpacing":28,"padding":12,"curve":"linear","wrappingWidth":280,"useMaxWidth":false},"themeCSS":".node *, .cluster rect { filter: none !important; }"}}%%
+flowchart LR
+    %% B01 用户查询与攻略主流程：转换自第二阶段流程 1、2、3、4。
+    %% 依据：Ideate/创意说明_讨论稿.md 第 3、4 节；任务认领与验收.md 的 B/C 验收。
+    %% 时间语义、必填项、资格表达、硬条件与偏好仍待决定；不静默放宽条件。
+    %% Data Uncertain 是独立资料状态；虚线表示并列提示或职责交接，不代表自动发布或暂停。
+    %% 来源、核验时间、有效期展示待 O；不添加登录、认证、购票或预约交易。
+    %% AI 解释失败时保留业务结果，不以解释失败代替 Query Failed。
+    %% 比较字段缺失不能记为零；预计耗时不是实时到达保证；预约说明不是完成预约。
+    %% 表达压缩：共同查询与 Query Running 合为一节点；发现问题与 B03 入口合为一节点。
+    %% 按阶段分区，节点前缀保留原参与者职责；虚线为条件性回路、辅助说明或职责交接。
+
+    subgraph INPUT["1 条件输入与确认"]
+        direction TD
+        START(["用户｜开始查询"])
+        INPUT_MODE{"用户｜选择输入方式？"}
+        FORM_INPUT["用户｜输入普通查询条件"]
+        CHECK_CONDITIONS["小程序｜检查缺失或歧义"]
+        CONDITIONS_OK{"小程序｜条件明确可查询？"}
+        NATURAL_INPUT["用户｜输入自然语言需求"]
+        AI_OVERVIEW["AI｜AI 解析与补问<br/>详见子流程 B02"]
+        CONFIRM_AI["用户｜检查并确认 AI 条件"]
+        QUERY_READY["小程序｜结构化查询条件<br/>Query Ready"]
+    end
+
+    subgraph QUERY["2 共同查询与结果判断"]
+        direction TD
+        SCHEME_DATA["Travel Scheme Data<br/>已收录方案与规则"]
+        COMMON_QUERY["查询服务｜共同查询与筛选<br/>Query Running"]
+        QUERY_EXEC_OK{"查询服务｜查询正常完成？"}
+        QUERY_FAILED["小程序｜Query Failed<br/>查询未正常完成"]
+        HAS_SCHEME{"查询服务｜有可确认适用方案？"}
+        NO_SCHEME_CERTAIN{"查询服务｜能可靠判断为无方案？"}
+        NO_SCHEME["小程序｜No Applicable Scheme<br/>收录范围内无适用方案"]
+        COMPARE_RULES["查询服务｜比较与排序<br/>规则及缺失处理【待 O】"]
+    end
+
+    subgraph GUIDE_STAGE["3 方案比较与攻略"]
+        direction TD
+        COMPARE["小程序｜展示方案比较<br/>耗时／费用／步行／换乘"]
+        AI_EXPLAIN["AI｜仅解释已返回方案"]
+        CHOOSE_SCHEME["用户｜比较并选择方案"]
+        GUIDE["小程序｜展示攻略<br/>乘车／换乘／预约／行李"]
+        GUIDE_ACTION{"用户｜攻略后续操作？"}
+        FEEDBACK_LINK["用户发现信息问题<br/>小程序进入反馈 B03"]
+    end
+
+    subgraph MAP_STAGE["4 外部地图交接"]
+        direction TD
+        MAP_TARGET_OK{"小程序｜地图目标明确？"}
+        MAP_HANDOFF["小程序｜尝试外部地图交接<br/>【待 C 验证能力】"]
+        MAP_RESULT{"小程序｜外部交接结果？<br/>【待 C 验证识别】"}
+        EXTERNAL_MAP["外部地图｜进入外部地图／导航"]
+        KEEP_GUIDE["小程序｜保留攻略与文字<br/>可按可用能力重试"]
+    end
+
+    subgraph REVIEW_STAGE["资料不确定与复核"]
+        direction TD
+        DATA_UNCERTAIN["小程序｜Data Uncertain<br/>显示数据不确定说明"]
+        DATA_POLICY["小程序｜展示与暂停政策<br/>【待 O/C】"]
+        REVIEW_LINK["维护者｜进入复核职责 B04"]
+    end
+
+    START --> INPUT_MODE
+    INPUT_MODE -- 普通表单 --> FORM_INPUT
+    INPUT_MODE -- AI 辅助 --> NATURAL_INPUT
+    FORM_INPUT --> CHECK_CONDITIONS --> CONDITIONS_OK
+    CONDITIONS_OK -- 否：补充或修正 --> FORM_INPUT
+    CONDITIONS_OK -- 是 --> QUERY_READY
+    NATURAL_INPUT --> AI_OVERVIEW --> CONFIRM_AI --> QUERY_READY
+    AI_OVERVIEW -. 转表单详见 B02 .-> FORM_INPUT
+    QUERY_READY --> COMMON_QUERY
+    SCHEME_DATA -. 查询数据依据 .-> COMMON_QUERY
+    COMMON_QUERY --> QUERY_EXEC_OK
+    QUERY_EXEC_OK -- 否 --> QUERY_FAILED
+    QUERY_EXEC_OK -- 是 --> HAS_SCHEME
+    QUERY_FAILED -. 服务恢复后重试 .-> COMMON_QUERY
+    HAS_SCHEME -- 是 --> COMPARE_RULES --> COMPARE --> CHOOSE_SCHEME --> GUIDE
+    COMPARE -. 用户需要解释时 .-> AI_EXPLAIN
+    AI_EXPLAIN -. 辅助用户理解后选择 .-> CHOOSE_SCHEME
+    HAS_SCHEME -- 否 --> NO_SCHEME_CERTAIN
+    NO_SCHEME_CERTAIN -- 是 --> NO_SCHEME
+    NO_SCHEME_CERTAIN -- 否：资料不足 --> DATA_UNCERTAIN
+    HAS_SCHEME -. 存在不确定候选时并列提示 .-> DATA_UNCERTAIN
+    DATA_UNCERTAIN -. 待定展示政策 .-> DATA_POLICY
+    DATA_UNCERTAIN -. 需核实资料交接 .-> REVIEW_LINK
+    NO_SCHEME -. 用户自行调整条件 .-> INPUT_MODE
+    COMPARE -. 用户修改查询条件 .-> INPUT_MODE
+    GUIDE --> GUIDE_ACTION
+    GUIDE_ACTION -- 地图／导航 --> MAP_TARGET_OK
+    MAP_TARGET_OK -- 是 --> MAP_HANDOFF --> MAP_RESULT
+    MAP_TARGET_OK -- 否 --> KEEP_GUIDE
+    MAP_RESULT -- 成功 --> EXTERNAL_MAP
+    MAP_RESULT -- 失败或无法确认 --> KEEP_GUIDE
+    KEEP_GUIDE -. 重试交接 .-> MAP_TARGET_OK
+    KEEP_GUIDE -. 继续查看 .-> GUIDE
+    GUIDE_ACTION -- 问题反馈 --> FEEDBACK_LINK
+
+    classDef risk fill:#fff1f0,stroke:#b45353,color:#222;
+    classDef pending fill:#fff8df,stroke:#9c7a24,color:#222;
+    class QUERY_FAILED,NO_SCHEME,DATA_UNCERTAIN risk;
+    class DATA_POLICY,COMPARE_RULES,MAP_HANDOFF,MAP_RESULT pending;

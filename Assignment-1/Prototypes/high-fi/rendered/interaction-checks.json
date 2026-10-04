@@ -1,0 +1,99 @@
+{
+  "browser": "Chrome/154.0.8037.93",
+  "scope": "Local static prototype only; no AI, transport, feedback, map or publish APIs.",
+  "checks": [
+    {
+      "name": "起终点交换保持两端一致",
+      "pass": true
+    },
+    {
+      "name": "普通查询进入共同结果入口",
+      "pass": true
+    },
+    {
+      "name": "AI 查询提供主动确认步骤",
+      "pass": true
+    },
+    {
+      "name": "未确认时不执行查询",
+      "pass": true
+    },
+    {
+      "name": "AI 确认后进入同一结果入口",
+      "pass": true
+    },
+    {
+      "name": "AI 故障可转普通入口并携带原始表达",
+      "pass": true,
+      "detail": "未确认解析不会冒充已确认条件；真实保留能力仍待 C。"
+    },
+    {
+      "name": "无适用方案与查询未完成有不同提示",
+      "pass": true
+    },
+    {
+      "name": "数据核实提示不冒充无方案",
+      "pass": true
+    },
+    {
+      "name": "核实提示候选布局保留比较卡片",
+      "pass": true,
+      "detail": "候选展示政策，未替 O 定案。"
+    },
+    {
+      "name": "地图操作保留攻略与已有文字",
+      "pass": true
+    },
+    {
+      "name": "攻略向反馈传递方案上下文",
+      "pass": true
+    },
+    {
+      "name": "反馈提交只显示交维护者核实",
+      "pass": true
+    },
+    {
+      "name": "提交结果不明确的首要操作是核查",
+      "pass": true
+    },
+    {
+      "name": "核查后仍未知时不开放重新提交",
+      "pass": true
+    },
+    {
+      "name": "明确提交失败才可返回修改重试",
+      "pass": true
+    },
+    {
+      "name": "维护发布前必须人工核实并检查",
+      "pass": true
+    },
+    {
+      "name": "维护操作不虚称正式发布成功",
+      "pass": true
+    },
+    {
+      "name": "编辑资料后重新要求人工检查",
+      "pass": true
+    },
+    {
+      "name": "维护触发汇合：new",
+      "pass": true
+    },
+    {
+      "name": "维护触发汇合：changed",
+      "pass": true
+    },
+    {
+      "name": "维护触发汇合：feedback",
+      "pass": true
+    },
+    {
+      "name": "七页主界面不含禁止的开发审核词",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

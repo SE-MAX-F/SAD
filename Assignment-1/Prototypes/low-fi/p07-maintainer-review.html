@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>P07 资料核实与编辑 · JiGo Wireframe</title><link rel="stylesheet" href="assets/wireframe.css"><script defer src="assets/wireframe.js"></script></head>
+<body data-page="p07">
+<aside class="review-tools admin"><a href="index.html">返回草图总览</a><details><summary>Wireframe State Demo（仅审核）</summary><p>State selector is for wireframe review only. 不实际保存或发布。</p><label>审核状态<select id="demo-state"><option value="new">New Material</option><option value="editing">Editing Existing</option><option value="review">Needs Review</option><option value="check-failed">Check Failed</option><option value="waiting">Waiting For Evidence</option><option value="publish-checking">Publish Checking</option><option value="publish-success">Publish Success</option><option value="publish-unknown">Publish Result Unknown</option><option value="publish-failed">Publish Failed（恢复策略 TBD）</option></select></label><div data-states="publish-checking" hidden><label>模拟核查结果<select id="publish-check-result"><option value="publish-unknown">仍无法确认</option><option value="publish-success">可靠确认成功</option><option value="publish-failed">确认未发布</option></select></label><button type="button" data-action="finish-publish-check">显示核查结果（仅审核）</button></div><output id="review-status"></output></details></aside>
+<main class="frame admin">
+  <header class="page-header"><h1>JiGo Maintainer</h1><p>P07 Maintainer Review / Edit Detail · 资料核实与编辑</p><p class="meta">Low-Fidelity Wireframe · Not Final UI · Mock interaction only</p></header>
+  <div class="content">
+    <div class="notice"><p>Maintainer wireframe uses a desktop layout only for clearer demonstration; final maintenance terminal is TBD.</p><p><strong>AI 不补未知交通事实；用户反馈不是事实。</strong>Maintainer 核实后编排资料，后续共同查询服务才使用可靠发布的数据。</p></div>
+    <section class="section"><h2>A. 当前事项</h2><p data-task-context>新资料【占位】</p><p>关联对象：[资料／方案／反馈上下文占位]</p><p>如由反馈触发：先判断有证据支持、无证据支持或无法确认。无证据支持时不改正式资料；无法确认时继续核实。</p></section>
+    <div class="notice" data-states="new"><strong>New Material</strong><p>先收集资料并人工核实，再录入；不默认已有确定事实。</p></div>
+    <div class="notice" data-states="editing" hidden><strong>Editing Existing</strong><p>现有资料与编辑内容均为占位；需对照依据检查。</p></div>
+    <div class="notice" data-states="review" hidden><strong>Needs Review【设计建议】</strong><p>资料不能确认。待核实原因：[完整性／过期／冲突／关键条件占位]。涉及已发布资料的暂停或保留政策待 O/C。</p></div>
+    <div class="notice" data-states="check-failed" hidden><strong>Check Failed</strong><p>请返回编辑或重新核实，不发布未知事实。</p></div>
+    <div class="notice" data-states="waiting" hidden><strong>Waiting For Evidence</strong><p>继续寻找依据。去程与返程分别核实，不能假定规则相同。</p></div>
+    <div class="notice" data-states="publish-checking" hidden><strong>Publish Checking</strong><p>核查保存／发布结果【模拟；真实能力待 C】。审核区可选择模拟核查结果。</p></div>
+    <div class="notice" data-states="publish-success" hidden><strong>Publish Success【模拟】</strong><p>Published【候选状态】：可靠确认成功后，资料才供后续查询。此草图没有修改交通数据。</p></div>
+    <div class="notice" data-states="publish-unknown publish-failed" hidden><strong>发布结果／恢复策略 TBD</strong><p data-states="publish-unknown" hidden>发布结果未确认；不能显示成功，也不能自动再次发布。</p><p data-states="publish-failed" hidden>确认未发布【模拟】；明确失败后的恢复／重试策略尚未完全闭合。</p><div class="actions"><button type="button" data-action="check-publish">核查当前状态</button><button type="button" data-action="return-edit">返回编辑</button></div><p class="annotation">返回编辑仅切换演示视图，不代表允许再次发布。恢复／重试策略待 B/C 提建议、O 审定。</p></div>
+    <form id="maintenance-form">
+      <div class="admin-grid">
+        <section class="section"><h2>B. 原始资料／来源依据</h2><label>资料内容／来源材料<textarea placeholder="[原始资料和来源材料占位；核实职责已确认，记录机制待评审]"></textarea></label><label>核实判断／反馈复核说明<textarea placeholder="[核实依据和判断占位；字段要求待 O]"></textarea></label><p class="annotation">来源、核验日期、有效期、版本追溯机制【待评审】，不默认上传附件或自动采集。</p></section>
+        <section class="section"><h2>C. 人工核实</h2><p class="annotation">以下控件仅演示人工核实步骤；正式发布标准与字段规则待 O。</p><label>信息完整性<select data-verification><option value="unknown">[待核实]</option><option value="confirmed">[人工核实通过：示意]</option></select></label><label>有效性／是否过期<select data-verification><option value="unknown">[待核实]</option><option value="confirmed">[人工核实通过：示意]</option></select></label><label>来源冲突是否已解决<select data-verification><option value="unknown">[待核实]</option><option value="confirmed">[人工核实通过：示意]</option></select></label><label>关键字段是否明确<select data-verification><option value="unknown">[待核实]</option><option value="confirmed">[人工核实通过：示意]</option></select></label><p>去程、返程分别核实；未知交通事实不交给 AI 补全。</p></section>
+        <section class="section wide"><h2>D. 结构化资料【抽象字段】</h2><p class="annotation">字段必填与精度待 O；交通事实待 A 核实。以下不构成已定数据库模型。</p><div class="field-grid">
+          <label>起点<input placeholder="[已核实起点]"></label><label>终点<input placeholder="[已核实终点]"></label>
+          <label>方向<input placeholder="[独立核实的方向]"></label><label>分段／乘车点<input placeholder="[已核实分段及乘车点]"></label>
+          <label>日期规则／例外<input placeholder="[运行日期和例外]"></label><label>班次／适用时段<input placeholder="[已收录班次数据]"></label>
+          <label>资格<input placeholder="[资格规则]"></label><label>预约<input placeholder="[已核实预约要求]"></label>
+          <label>行李<input placeholder="[行李说明]"></label><label>预计耗时<input placeholder="[估算口径待评审]"></label>
+          <label>费用<input placeholder="[已收录费用；未知不按 0]"></label><label>步行<input placeholder="[步行资料；未知不按 0]"></label>
+          <label>换乘<input placeholder="[换乘信息]"></label><label>核验信息【待评审】<input placeholder="[核验日期／有效期／版本候选]"></label>
+        </div></section>
+      </div>
+    </form>
+    <section class="section"><h2>E. 当前维护状态</h2><p data-states="new editing check-failed">[核实／编辑中：演示视图，不是正式状态枚举]</p><p data-states="review waiting" hidden>Needs Review【设计建议】／等待依据。是否影响已发布展示待 O/C。</p><p data-states="publish-checking publish-unknown publish-failed" hidden>保存／发布结果待核查；恢复策略 TBD。</p><p data-states="publish-success" hidden>Published【候选状态；模拟结果】。</p><p>Suspended【候选，待 O/C】；本草图不默认暂停、恢复、自动到期或保留展示。</p><p id="edit-note" role="status">尚未实际保存。请核实资料并检查。</p></section>
+    <section class="section" data-states="new editing review check-failed waiting"><h2>F. 操作</h2><div class="actions"><button type="button" data-action="continue-review">继续核实</button><button type="button" data-action="save-edit">保存修改</button><button type="button" data-action="needs-review">记录 Needs Review</button><button type="button" data-action="check-edit">检查</button><button type="button" data-action="publish" data-states="new editing check-failed">发布／更新</button></div><p class="annotation">所有操作均为 Mock interaction only；发布前的人工核实和检查仅作路径演示，不构成正式权限或审批规则。</p></section>
+    <section class="notice"><h2>暂停／恢复【候选维护操作，待 O/C】</h2><button type="button" data-action="candidate-maintenance">查看候选操作说明</button><p id="candidate-note" hidden>政策未定，未执行暂停或恢复。候选恢复须先重新核实和检查；正式条件、权限与展示政策待 O/C。</p></section>
+    <div class="actions"><a class="button" href="p06-maintainer-dashboard.html" data-nav>返回维护事项入口</a></div>
+  </div><footer class="page-footer">B04 · 无多级审批、自动事实补全或正式发布后端。</footer>
+</main></body></html>

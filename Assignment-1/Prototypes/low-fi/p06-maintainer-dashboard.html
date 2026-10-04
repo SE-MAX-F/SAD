@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>P06 Maintainer Dashboard · JiGo Wireframe</title><link rel="stylesheet" href="assets/wireframe.css"><script defer src="assets/wireframe.js"></script></head>
+<body data-page="p06">
+<aside class="review-tools admin"><a href="index.html">返回草图总览</a><details><summary>Wireframe State Demo（仅审核）</summary><p>State selector is for wireframe review only.</p><label>审核状态<select id="demo-state"><option value="normal">Normal</option><option value="empty">No Pending Items</option><option value="loading">Loading</option><option value="failed">Load Failed</option></select></label><output id="review-status"></output></details></aside>
+<main class="frame admin">
+  <header class="page-header"><h1>JiGo Maintainer</h1><p>P06 Maintainer Dashboard · 维护事项入口</p><p class="meta">Low-Fidelity Wireframe · Not Final UI · Mock / placeholder data only</p></header>
+  <div class="content">
+    <div class="notice"><p>Maintainer wireframe uses a desktop layout only for clearer demonstration; final maintenance terminal is TBD.</p><p>维护者访问权限待 O/C。本草图不新增登录或管理员角色体系。</p></div>
+    <div class="actions"><a class="button" href="p07-maintainer-review.html" data-nav data-mode="new" data-target-state="new">新资料</a></div>
+    <div class="notice" data-states="empty" hidden><strong>No Pending Items</strong><p>当前无待处理事项【模拟】，不表示系统无交通数据。</p></div>
+    <div class="notice" data-states="loading" hidden><strong>Loading</strong><p>维护事项取得中【模拟】。</p></div>
+    <div class="notice" data-states="failed" hidden><strong>Load Failed</strong><p>维护事项未能取得【模拟】；不是 Traveller 查询的无适用方案。</p></div>
+    <div class="admin-grid">
+      <section class="section" data-states="normal"><h2>待核实资料</h2><div class="item"><strong>[待核实事项 A]</strong> <span class="tag">Needs Review【设计建议】</span><p>原因：[来源冲突／关键条件缺失占位]</p><a class="button" href="p07-maintainer-review.html" data-nav data-mode="review" data-target-state="review">查看待核实</a></div></section>
+      <section class="section" data-states="normal"><h2>用户反馈</h2><div class="item"><strong>[反馈事项 B]</strong> <span class="tag">Pending Review</span><p>[用户问题摘要占位]；用户反馈不是交通事实。</p><a class="button" href="p07-maintainer-review.html" data-nav data-mode="feedback" data-target-state="editing">处理反馈</a></div></section>
+      <section class="section" data-states="normal empty"><h2>已有方案</h2><div class="item"><strong>[已有方案 C]</strong> <span class="tag">Published【候选状态】</span><p>[方案摘要占位]；发布状态模型待评审。</p><a class="button" href="p07-maintainer-review.html" data-nav data-mode="existing" data-target-state="editing">查看／更新方案</a></div></section>
+      <section class="section" data-states="normal"><h2>变化／到期资料</h2><div class="item"><strong>[变化／到期事项 D]</strong><p>[复核线索占位]；取得方式待 A/C，不承诺自动检测或自动暂停。</p><a class="button" href="p07-maintainer-review.html" data-nav data-mode="changed" data-target-state="waiting">查看变化／到期资料</a></div></section>
+    </div>
+  </div><footer class="page-footer">B03 Pending Review → B04 · 发布和暂停状态为候选机制，不是已定数据库枚举。</footer>
+</main></body></html>

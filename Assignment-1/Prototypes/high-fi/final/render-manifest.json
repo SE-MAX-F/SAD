@@ -1,0 +1,314 @@
+{
+  "browser": "Chrome/154.0.8037.93",
+  "baseURL": "http://127.0.0.1:5173",
+  "round": "1",
+  "stage": "Step 7 final acceptance",
+  "images": [
+    {
+      "file": "mobile/P01_query_home.png",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "查询方案",
+            "bottom": 558
+          }
+        ]
+      }
+    },
+    {
+      "file": "mobile/P02_ai_confirm.png",
+      "state": "clarify",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "补充条件",
+            "bottom": 571
+          },
+          {
+            "label": "修改条件",
+            "bottom": 648
+          },
+          {
+            "label": "确认并查询",
+            "bottom": 648
+          },
+          {
+            "label": "改用普通查询",
+            "bottom": 685
+          }
+        ]
+      }
+    },
+    {
+      "file": "mobile/P03_scheme_comparison.png",
+      "state": "results",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "查看攻略",
+            "bottom": 460
+          },
+          {
+            "label": "查看攻略",
+            "bottom": 711
+          }
+        ]
+      }
+    },
+    {
+      "file": "mobile/P04_travel_guide.png",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 989,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "打开地图",
+            "bottom": 810
+          },
+          {
+            "label": "报告信息问题",
+            "bottom": 810
+          }
+        ]
+      }
+    },
+    {
+      "file": "mobile/P04_travel_guide_full.png",
+      "state": "full",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2892
+    },
+    {
+      "file": "mobile/P05_feedback.png",
+      "state": "normal",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "提交反馈",
+            "bottom": 687
+          }
+        ]
+      }
+    },
+    {
+      "file": "mobile/P03_data_uncertain.png",
+      "state": "mixed",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "查看攻略",
+            "bottom": 499
+          },
+          {
+            "label": "查看攻略",
+            "bottom": 724
+          }
+        ]
+      }
+    },
+    {
+      "file": "mobile/P05_feedback_submitted.png",
+      "state": "submitted",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "返回攻略",
+            "bottom": 605
+          },
+          {
+            "label": "返回首页",
+            "bottom": 642
+          }
+        ]
+      }
+    },
+    {
+      "file": "mobile/P05_feedback_unknown.png",
+      "state": "unknown",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 3
+      },
+      "width": 1170,
+      "height": 2532,
+      "inspection": {
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "核查状态",
+            "bottom": 642
+          },
+          {
+            "label": "返回攻略",
+            "bottom": 679
+          }
+        ]
+      }
+    },
+    {
+      "file": "admin/P06_maintainer_dashboard.png",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 2
+      },
+      "width": 2880,
+      "height": 1800,
+      "inspection": {
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "viewportWidth": 1440,
+        "viewportHeight": 900,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "新资料录入",
+            "bottom": 178
+          }
+        ]
+      }
+    },
+    {
+      "file": "admin/P07_maintainer_review.png",
+      "state": "normal",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 2
+      },
+      "width": 2880,
+      "height": 1800,
+      "inspection": {
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "viewportWidth": 1440,
+        "viewportHeight": 900,
+        "forbidden": false,
+        "cta": [
+          {
+            "label": "记录复核判断",
+            "bottom": 778
+          },
+          {
+            "label": "继续核实",
+            "bottom": 521
+          },
+          {
+            "label": "记录待核实",
+            "bottom": 574
+          },
+          {
+            "label": "检查资料",
+            "bottom": 627
+          },
+          {
+            "label": "发布／更新",
+            "bottom": 684
+          }
+        ]
+      }
+    },
+    {
+      "file": "showcase/traveller_showcase.png",
+      "state": "composition",
+      "width": 3600,
+      "height": 2100
+    }
+  ],
+  "errors": []
+}

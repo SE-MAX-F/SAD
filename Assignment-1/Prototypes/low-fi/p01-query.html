@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>P01 查询首页 · JiGo Wireframe</title><link rel="stylesheet" href="assets/wireframe.css"><script defer src="assets/wireframe.js"></script></head>
+<body data-page="p01">
+<aside class="review-tools"><a href="index.html">返回草图总览</a><details><summary>Wireframe State Demo（仅审核）</summary><p>State selector is for wireframe review only. Mock interaction only.</p><label>审核状态<select id="demo-state"><option value="normal">Normal</option><option value="missing">Missing / Ambiguous Condition</option><option value="scope">Out of Scope</option><option value="fallback">AI Fallback Data Returned</option></select></label><output id="review-status"></output></details></aside>
+<main class="frame">
+  <header class="page-header"><h1>济时出发 JiGo</h1><p>P01 查询首页 · Traveller</p><p class="meta">Low-Fidelity Wireframe · Not Final UI · 占位数据</p></header>
+  <div class="content">
+    <div class="notice"><strong>当前覆盖范围</strong><p>首版覆盖嘉定校区与四平路校区、嘉定校区与虹桥枢纽之间的往返场景。具体站点与乘车点待核实。</p></div>
+    <div class="notice" data-states="missing" hidden><strong>条件缺失或有歧义【示意】</strong><p>请补充或澄清相关条件。必填、时间语义和正式提交校验规则待 O；本草图不实现业务校验。</p></div>
+    <div class="notice" data-states="scope" hidden><strong>Out of Scope【示意】</strong><p>当前覆盖有限，输入地点可能超出首版范围。具体拦截规则待 O/C；不能据此判断现实中没有出行方式。</p></div>
+    <section class="notice" data-states="fallback" hidden><h2>AI 返回普通表单</h2><p>仅演示原始输入和可保留信息；正式能力待 C。未确认的 AI 候选不会自动填成已确认条件。</p><p data-raw-returned></p><p>转表单不能解决共同查询服务故障。</p></section>
+    <form id="query-form">
+      <h2>普通条件查询</h2>
+      <p class="annotation">以下为抽象字段。必填规则待 O；控件仅用于演示，不代表最终设计。</p>
+      <label>起点<input name="origin" data-condition="origin" placeholder="[起点条件]"></label>
+      <label>终点<input name="destination" data-condition="destination" placeholder="[终点条件]"></label>
+      <label>日期<input name="date" data-condition="date" placeholder="[日期条件；不预设真实日期]"></label>
+      <label>时间条件【TBD】<input name="time" data-condition="time" placeholder="[时间条件]"><small>出发／最晚到达／双模式待 O；A 提供依据。</small></label>
+      <label>资格信息【TBD】<input name="qualification" data-condition="qualification" placeholder="[资格相关条件]"><small>声明还是验证待 O/C，不默认学校认证。</small></label>
+      <label>行李条件【TBD】<input name="luggage" data-condition="luggage" placeholder="[行李条件；分类待 A/O]"></label>
+      <label>步行／其他偏好【TBD】<input name="walking" data-condition="walking" placeholder="[步行需求／其他偏好]"><small>表达方式及硬条件／偏好划分待 A/O/C。</small></label>
+      <div class="actions stack"><button type="submit">查询方案</button><a class="button" href="p02-ai-confirm.html" data-nav>用自然语言描述需求</a></div>
+    </form>
+    <p class="annotation">查询按钮仅跳转模拟结果。普通表单与 AI 确认条件进入同一个 Business Query Service；没有实际 API 调用。</p>
+  </div>
+  <footer class="page-footer">B01 普通输入／B02 降级 · 所有字段的适用规则仍待团队确认。</footer>
+</main></body></html>

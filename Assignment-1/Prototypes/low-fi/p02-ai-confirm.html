@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>P02 AI 条件解析与确认 · JiGo Wireframe</title><link rel="stylesheet" href="assets/wireframe.css"><script defer src="assets/wireframe.js"></script></head>
+<body data-page="p02">
+<aside class="review-tools"><a href="index.html">返回草图总览</a><details><summary>Wireframe State Demo（仅审核）</summary><p>State selector is for wireframe review only. 不调用真实 AI。</p><label>审核状态<select id="demo-state"><option value="ready">Parsed Conditions Ready</option><option value="parsing">AI Parsing</option><option value="clarify">Need Clarification</option><option value="parse-failed">AI Parse Failed</option><option value="unavailable">AI Service Unavailable</option></select></label><button type="button" data-action="finish-parse" data-states="parsing" hidden>完成模拟解析（仅审核）</button><output id="review-status"></output></details></aside>
+<main class="frame">
+  <header class="page-header"><h1>济时出发 JiGo</h1><p>P02 AI 条件解析与确认 · Traveller</p><p class="meta">Low-Fidelity Wireframe · Not Final UI · Mock interaction only</p></header>
+  <div class="content">
+    <div class="notice">AI 仅帮助整理查询条件，不生成交通事实。确认后进入与普通表单相同的查询服务。</div>
+    <section class="section"><h2>自然语言需求</h2><label>原始输入<textarea id="raw-input" placeholder="例如：我想从嘉定去虹桥，带行李，希望少走路">我想从嘉定校区前往虹桥枢纽，带行李，希望减少步行。</textarea></label><p class="annotation">上述为交互示例，不包含真实交通数据；模拟候选不会根据文本自动推断事实。</p><div class="actions"><button type="button" data-action="parse">解析／重试解析</button><button type="button" data-action="fallback">转普通表单</button></div></section>
+    <div class="notice" data-states="parsing" hidden><strong>AI Parsing</strong><p>正在整理条件【模拟】。可转普通表单；演示继续操作在审核区。</p></div>
+    <div class="notice" data-states="parse-failed" hidden><strong>AI Parse Failed</strong><p>无法形成可用解析【模拟】。请重述，或转普通表单继续。</p></div>
+    <div class="notice" data-states="unavailable" hidden><strong>AI Service Unavailable</strong><p>AI 不可用或超时【模拟；不设定阈值】。普通表单仍可使用，共同查询服务故障则需另行处理。</p></div>
+    <section class="notice" data-states="clarify" hidden><h2>Need Clarification</h2><p>交互示例：还需要确认 [时间条件：待确定语义]。这不是已确定的真实问题集合。</p><label>补问回答<input id="clarification-answer" placeholder="[用户回答占位]"></label><button type="button" data-action="answer">回答补问</button></section>
+    <form id="ai-form" data-states="ready clarify">
+      <h2>候选结构化条件</h2><p class="annotation">已识别 ≠ 已确认；Parsed Conditions Ready 仅表示可以检查。各字段的必填及共同校验规则待 O。</p>
+      <label>起点 · 已识别／未确认<input data-condition="origin" value="嘉定校区【用户表达示例】" readonly></label>
+      <label>终点 · 已识别／有歧义<input data-condition="destination" value="虹桥枢纽【具体目的地待确认】" readonly></label>
+      <label>日期 · 缺失<input data-condition="date" placeholder="[日期条件待补充]" readonly></label>
+      <label>时间条件 · 缺失【TBD】<input data-condition="time" placeholder="[语义待 O；A 提供依据]" readonly></label>
+      <label>资格信息 · 未确认【TBD】<input data-condition="qualification" placeholder="[资格条件待 O/C]" readonly></label>
+      <label>行李条件 · 已识别／未确认【TBD】<input data-condition="luggage" value="携带行李【用户表达示例】" readonly></label>
+      <label>步行偏好 · 已识别／未确认【TBD】<input data-condition="walking" value="希望减少步行【用户表达示例】" readonly></label>
+      <div class="actions"><button type="button" data-action="edit-conditions">修改条件</button><button type="button" data-action="clarify">查看补问示意</button></div>
+      <label class="confirmation" data-states="ready"><input type="checkbox" id="confirm-conditions">我已检查并确认当前演示条件<small>正式查询还须共同业务校验；草图不判断占位条件是否满足真实规则。</small></label>
+      <div class="actions" data-states="ready"><button type="submit" id="ai-query" disabled>确认并查询</button></div>
+    </form>
+  </div><footer class="page-footer">B02 · 修改候选后需要重新确认；不创建 AI 路线或聊天历史。</footer>
+</main></body></html>
