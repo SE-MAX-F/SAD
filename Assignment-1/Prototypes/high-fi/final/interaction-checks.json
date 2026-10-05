@@ -1,0 +1,181 @@
+{
+  "browser": "Chrome/154.0.8037.93",
+  "scope": "Local static prototype only; no AI, transport, feedback, map or publish APIs.",
+  "checks": [
+    {
+      "name": "起终点交换保持两端一致",
+      "pass": true
+    },
+    {
+      "name": "普通查询进入共同结果入口",
+      "pass": true
+    },
+    {
+      "name": "待补问时确认查询禁用",
+      "pass": true
+    },
+    {
+      "name": "补充条件成为当前主动作",
+      "pass": true
+    },
+    {
+      "name": "补充当前示例后可检查并确认",
+      "pass": true
+    },
+    {
+      "name": "AI 查询提供主动确认步骤",
+      "pass": true
+    },
+    {
+      "name": "未确认时不执行查询",
+      "pass": true
+    },
+    {
+      "name": "AI 确认后进入同一结果入口",
+      "pass": true
+    },
+    {
+      "name": "AI 故障可转普通入口并携带原始表达",
+      "pass": true,
+      "detail": "未确认解析不会冒充已确认条件；真实保留能力仍待 C。"
+    },
+    {
+      "name": "无适用方案与查询未完成有不同提示",
+      "pass": true
+    },
+    {
+      "name": "数据核实提示不冒充无方案",
+      "pass": true
+    },
+    {
+      "name": "核实提示候选布局保留比较卡片",
+      "pass": true,
+      "detail": "候选展示政策，未替 O 定案。"
+    },
+    {
+      "name": "地图操作保留攻略与已有文字",
+      "pass": true
+    },
+    {
+      "name": "攻略向反馈传递方案上下文",
+      "pass": true
+    },
+    {
+      "name": "反馈提交只显示交维护者核实",
+      "pass": true
+    },
+    {
+      "name": "提交结果不明确的首要操作是核查",
+      "pass": true
+    },
+    {
+      "name": "核查后仍未知时不开放重新提交",
+      "pass": true
+    },
+    {
+      "name": "明确提交失败才可返回修改重试",
+      "pass": true
+    },
+    {
+      "name": "维护发布前必须人工核实并检查",
+      "pass": true
+    },
+    {
+      "name": "维护操作不虚称正式发布成功",
+      "pass": true
+    },
+    {
+      "name": "编辑资料后重新要求人工检查",
+      "pass": true
+    },
+    {
+      "name": "维护触发汇合：new",
+      "pass": true
+    },
+    {
+      "name": "维护触发汇合：changed",
+      "pass": true
+    },
+    {
+      "name": "维护触发汇合：feedback",
+      "pass": true
+    },
+    {
+      "name": "候选就绪不等于已经提交查询",
+      "pass": true
+    },
+    {
+      "name": "修改清空当前示例条件后重新补问",
+      "pass": true
+    },
+    {
+      "name": "AI 状态承载：parsing",
+      "pass": true
+    },
+    {
+      "name": "AI 状态承载：parse-failed",
+      "pass": true
+    },
+    {
+      "name": "AI 状态承载：timeout",
+      "pass": true
+    },
+    {
+      "name": "AI 状态承载：unavailable",
+      "pass": true
+    },
+    {
+      "name": "需求修改后摘要不保留旧行李标签",
+      "pass": true
+    },
+    {
+      "name": "AI 解释不可用仍保留方案",
+      "pass": true
+    },
+    {
+      "name": "不确定候选不开放攻略入口",
+      "pass": true
+    },
+    {
+      "name": "提交中不显示成功或重试操作",
+      "pass": true
+    },
+    {
+      "name": "核查中仍等待结果",
+      "pass": true
+    },
+    {
+      "name": "反馈未知核查分支：saved",
+      "pass": true,
+      "detail": "返回由 URL 显式指定的合成结果，真实可靠确认待 C。"
+    },
+    {
+      "name": "反馈未知核查分支：missing",
+      "pass": true,
+      "detail": "返回由 URL 显式指定的合成结果，真实可靠确认待 C。"
+    },
+    {
+      "name": "发布未知先核查且禁用重复发布",
+      "pass": true
+    },
+    {
+      "name": "发布失败恢复策略没有擅自定案",
+      "pass": true
+    },
+    {
+      "name": "无支持证据时仍可记录复核判断",
+      "pass": true
+    },
+    {
+      "name": "已有方案 B 的维护上下文与指标一致",
+      "pass": true
+    },
+    {
+      "name": "七页主界面不含禁止的开发审核词",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>P05 问题反馈 · JiGo Wireframe</title><link rel="stylesheet" href="assets/wireframe.css"><script defer src="assets/wireframe.js"></script></head>
+<body data-page="p05">
+<aside class="review-tools"><a href="index.html">返回草图总览</a><details><summary>Wireframe State Demo（仅审核）</summary><p>State selector is for wireframe review only. 不实际保存反馈。</p><label>审核状态<select id="demo-state"><option value="normal">Normal</option><option value="submitting">Submitting</option><option value="submitted">Submitted</option><option value="failed">Submission Failed</option><option value="unknown">Submission Unknown</option><option value="checking">Checking Status</option><option value="still-unknown">Still Unknown</option></select></label><div data-states="checking" hidden><label>模拟核查结果<select id="feedback-check-result"><option value="still-unknown">仍未知</option><option value="submitted">确认已保存</option><option value="failed">确认未保存</option></select></label><button type="button" data-action="finish-feedback-check">显示核查结果（仅审核）</button></div><output id="review-status"></output></details></aside>
+<main class="frame">
+  <header class="page-header"><h1>济时出发 JiGo</h1><p>P05 问题反馈 · Traveller</p><p class="meta">Low-Fidelity Wireframe · Not Final UI · Mock interaction only</p></header>
+  <div class="content">
+    <section class="section"><h2>反馈上下文</h2><p>当前方案：<span data-scheme-name>方案 A【占位】</span></p><p>当前攻略：[已选攻略占位]</p><p class="annotation">上下文绑定与保留能力待 C；反馈不是已核实交通事实。</p></section>
+    <div class="notice" data-states="submitting" hidden><strong>Submitting</strong><p>提交中【模拟】。系统需要防重复能力，待 C 验证；本页没有反馈服务。</p></div>
+    <div class="notice" data-states="submitted" hidden><strong>Submitted</strong><p>反馈已保存，将进入维护者复核【模拟】。</p><p>Pending Review：不代表交通信息已修改；用户查看处理进度和结果回告待 O/C。</p></div>
+    <div class="notice" data-states="failed" hidden><strong>Submission Failed</strong><p>可靠确认未保存【模拟】。可修改或重试；实际输入保留及去重能力待 C。</p></div>
+    <div class="notice" data-states="unknown still-unknown" hidden><strong>Submission Unknown</strong><p>当前无法确认反馈是否已经保存。</p><p data-states="still-unknown" hidden>核查后仍未知：继续保持未知状态，不自动重新提交。</p><button type="button" data-action="check-feedback">核查提交状态</button></div>
+    <div class="notice" data-states="checking" hidden><strong>Checking Status</strong><p>正在核查当前提交【模拟】。核查能力待 C；请用审核区选择模拟核查结果。</p></div>
+    <form id="feedback-form">
+      <label>问题类型【可选；分类待 B/O】<select name="issue-type"><option value="">[未选择]</option><option value="placeholder">[问题类型占位]</option></select></label>
+      <label>问题描述<textarea name="description" placeholder="[描述发现的信息问题；提交校验规则待 O]"></textarea></label>
+      <div class="actions" data-states="normal failed"><button type="submit">提交反馈／重试</button></div>
+    </form>
+    <div class="actions"><a class="button" href="p04-guide.html" data-nav>返回攻略</a></div>
+    <p class="annotation">当前只模拟提交状态，不登录、不收集手机号或联系方式。Unknown 状态必须先核查；确认未保存后才允许重试。</p>
+  </div><footer class="page-footer">B03 → Maintainer 为反馈数据交接，Traveller 不跳转维护后台。</footer>
+</main></body></html>

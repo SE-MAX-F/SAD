@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>P03 方案比较 · JiGo Wireframe</title><link rel="stylesheet" href="assets/wireframe.css"><script defer src="assets/wireframe.js"></script></head>
+<body data-page="p03">
+<aside class="review-tools"><a href="index.html">返回草图总览</a><details><summary>Wireframe State Demo（仅审核）</summary><p>State selector is for wireframe review only.</p><label>审核状态<select id="demo-state"><option value="results">Results Available</option><option value="running">Query Running</option><option value="none">No Applicable Scheme</option><option value="failed">Query Failed</option><option value="uncertain">Data Uncertain</option><option value="mixed">Results + Data Uncertain</option></select></label><button type="button" data-action="show-results" data-states="running" hidden>展示模拟返回结果（仅审核）</button><output id="review-status"></output></details></aside>
+<main class="frame">
+  <header class="page-header"><h1>济时出发 JiGo</h1><p>P03 方案比较 · Traveller</p><p class="meta">Low-Fidelity Wireframe · Not Final UI · 占位数据</p></header>
+  <div class="content">
+    <section class="section"><h2>本次查询条件</h2><dl><div><dt>起点</dt><dd data-summary="origin"></dd></div><div><dt>终点</dt><dd data-summary="destination"></dd></div><div><dt>日期</dt><dd data-summary="date"></dd></div><div><dt>时间条件</dt><dd data-summary="time"></dd></div><div><dt>资格信息</dt><dd data-summary="qualification"></dd></div><div><dt>行李条件</dt><dd data-summary="luggage"></dd></div><div><dt>步行／偏好</dt><dd data-summary="walking"></dd></div></dl><p class="annotation">共同 Business Query Service【调用示意】。时间、资格、必填、硬条件与偏好均待定；此处不实现服务。</p></section>
+    <div class="notice" data-states="running" hidden><strong>Query Running</strong><p>共同查询与筛选中【模拟】。尚不能判断是否有适用方案。</p></div>
+    <div class="notice" data-states="none" hidden><strong>No Applicable Scheme</strong><p>已收录数据中没有符合当前条件的适用方案。</p><p>这是可靠无适用结果的状态示意，不代表现实中没有路线。可自行修改条件。</p></div>
+    <div class="notice" data-states="failed" hidden><strong>Query Failed</strong><p>查询未正常完成【模拟】。这不是“无适用方案”；转普通表单不能修复共同服务故障。</p><button type="button" data-action="retry-query">重试</button></div>
+    <section class="notice" data-states="uncertain mixed" hidden><h2>Data Uncertain</h2><p>部分资料无法可靠判断／部分相关资料仍待核实。</p><p>【展示政策待 O/C】是否展示具体候选、参与比较或进入攻略，均未确认。</p><p>[不确定资料候选区域：仅预留位置，不提供攻略链接]</p><p class="annotation">交 Maintainer 核实属于职责交接，不是 Traveller 跳转后台。</p></section>
+    <section data-states="results mixed">
+      <h2>已返回方案【占位】</h2><p class="annotation">仅示意系统返回顺序；排序规则待 O。预计耗时不是实时到达保证。</p>
+      <article class="scheme"><h3>方案 A【占位】</h3><dl><div><dt>预计耗时</dt><dd>[示例值]</dd></div><div><dt>费用</dt><dd>[示例值]</dd></div><div><dt>步行距离</dt><dd>[示例值]</dd></div><div><dt>换乘次数</dt><dd>[示例值]</dd></div></dl><div class="actions"><a class="button" href="p04-guide.html" data-nav data-scheme="A">查看方案 A 攻略</a></div></article>
+      <article class="scheme"><h3>方案 B【占位】</h3><dl><div><dt>预计耗时</dt><dd>[示例值]</dd></div><div><dt>费用</dt><dd>[缺失值示意：未知，不按 0 处理]</dd></div><div><dt>步行距离</dt><dd>[示例值]</dd></div><div><dt>换乘次数</dt><dd>[示例值]</dd></div></dl><div class="actions"><a class="button" href="p04-guide.html" data-nav data-scheme="B">查看方案 B 攻略</a></div></article>
+      <button type="button" data-action="explain">AI 解释差异</button>
+      <div id="explanation" class="notice" hidden><strong>解释当前已返回方案【模拟】</strong><p>这里只展示四维差异解释的位置；没有真实数值，不能判断哪个更快或更便宜。缺失值不能按 0；AI 不添加方案、班次、票价或资格。</p></div>
+    </section>
+    <div class="actions"><a class="button" href="p01-query.html" data-nav>修改条件</a></div>
+  </div><footer class="page-footer">B01 · Mock interaction only；未确定综合评分或最佳方案。</footer>
+</main></body></html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>P04 攻略详情 · JiGo Wireframe</title><link rel="stylesheet" href="assets/wireframe.css"><script defer src="assets/wireframe.js"></script></head>
+<body data-page="p04">
+<aside class="review-tools"><a href="index.html">返回草图总览</a><details><summary>Wireframe State Demo（仅审核）</summary><p>State selector is for wireframe review only. 地图交接与结果识别能力待 C。</p><label>审核状态<select id="demo-state"><option value="normal">Normal</option><option value="handoff">Map Handoff In Progress</option><option value="target-unclear">Map Target Unclear</option><option value="map-failed">Map Handoff Failed</option><option value="map-unknown">Map Result Unknown</option></select></label><output id="review-status"></output></details></aside>
+<main class="frame">
+  <header class="page-header"><h1>济时出发 JiGo</h1><p>P04 攻略详情 · Traveller</p><p class="meta">Low-Fidelity Wireframe · Not Final UI · 占位数据</p></header>
+  <div class="content">
+    <div class="notice" data-states="handoff" hidden><strong>Map Handoff In Progress【模拟】</strong><p>External map handoff placeholder</p><p>仅展示 External Map / Navigation 外部能力占位，没有打开真实地图或网站。</p><button type="button" data-action="end-map">结束外部能力示意</button></div>
+    <div class="notice" data-states="target-unclear" hidden><strong>Map Target Unclear</strong><p>地图目标尚不明确，不能补造站点或坐标。请继续查看下方已有攻略文字。</p></div>
+    <div class="notice" data-states="map-failed" hidden><strong>Map Handoff Failed</strong><p>地图交接失败【状态示意】。攻略及乘车点文字仍保留；重试能力待 C。</p></div>
+    <div class="notice" data-states="map-unknown" hidden><strong>Map Result Unknown</strong><p>当前无法确认地图交接结果。可靠检测能力待 C，不能断言成功或失败。攻略继续保留。</p></div>
+    <div id="guide-content">
+      <section class="section"><h2 data-scheme-name>方案 A【占位】</h2><p>方案摘要：[已收录方案摘要占位]</p><p>预计耗时：[示例值]；不构成实时到达保证。</p></section>
+      <section class="section"><h2>乘车点</h2><p>[已收录乘车点占位；待 A 核实]</p></section>
+      <section class="section"><h2>乘车／换乘步骤</h2><ol><li>[乘车步骤占位]</li><li>[换乘步骤占位]</li><li>[后续步骤占位]</li></ol></section>
+      <section class="section"><h2>预约要求</h2><p>[已收录预约信息占位；待 A 核实]</p><p class="annotation">展示预约要求不等于在小程序内完成预约。</p></section>
+      <section class="section"><h2>行李注意事项</h2><p>[已收录行李说明占位；待 A 核实]</p></section>
+      <section class="notice"><h2>来源／核验信息</h2><p><strong>【候选展示，待 O 确认】</strong></p><p>来源：[待核实]；核验时间：[待评审]；有效期：[待评审]。</p></section>
+    </div>
+    <div class="actions stack"><button type="button" data-action="map">打开地图／导航</button><a class="button" href="p05-feedback.html" data-nav>报告信息问题</a><a class="button" href="p03-comparison.html" data-nav data-target-state="results">返回方案比较</a></div>
+    <p class="annotation">地图按钮仅模拟外部交接。平台、目标表达、失败检测和重试能力待 C；不依赖地图网站。</p>
+  </div><footer class="page-footer">B01 · 地图状态变化不会清空攻略。</footer>
+</main></body></html>

@@ -1,0 +1,101 @@
+%%{init: {"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"16px","primaryColor":"#f8fafc","primaryBorderColor":"#64748b","primaryTextColor":"#111827","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"nodeSpacing":22,"rankSpacing":28,"padding":12,"curve":"linear","wrappingWidth":280,"useMaxWidth":false},"themeCSS":".node *, .cluster rect { filter: none !important; }"}}%%
+flowchart LR
+    %% B04 Maintainer 核实与资料处理：转换自第二阶段流程 6。
+    %% Needs Review、Published、Suspended 均为设计建议的候选状态，不是数据库枚举承诺。
+    %% 原始来源核实为职责；来源字段、核验日期、有效期与版本追溯机制仍待评审。
+    %% 暂停、恢复、保留既有展示以及发布权限均待 O/C；不引入多级审批或自动到期暂停。
+    %% 图中三种暂停政策分支为待决条件的表达，不替 O 选择；恢复须先重新核实并检查。
+    %% 按阶段分区，节点前缀保留原参与者职责；虚线为条件性回路、辅助说明或职责交接。
+
+    subgraph VERIFY_STAGE["1 人工核实资料"]
+        direction TD
+        NEW_MATERIAL["维护者｜新资料录入"]
+        CHANGED_MATERIAL["维护者｜已有资料变化或到期"]
+        USER_FEEDBACK["维护者｜用户反馈触发复核<br/>来自 B03"]
+        CONTEXT["维护者｜建立核实上下文"]
+        COLLECT["维护者｜收集或定位原始资料"]
+        IDENTIFY_SOURCE["维护者｜识别资料来源"]
+        VERIFY["维护者｜核实适用条件<br/>去返程分别核实"]
+        MATERIAL_OK{"维护者｜资料可确认？<br/>完整／有效／无冲突／关键条件"}
+        AI_BOUNDARY["AI 不补全未知交通事实"]
+    end
+
+    subgraph EDIT_STAGE["2 证据判断与录入检查"]
+        direction TD
+        FROM_FEEDBACK{"维护者｜本次由反馈触发？"}
+        FEEDBACK_EVIDENCE{"维护者｜反馈有证据支持？"}
+        NO_CHANGE["维护者｜不修改正式资料<br/>记录复核判断"]
+        EXISTING_SCHEME{"维护后台｜是已有方案？"}
+        CREATE_SCHEME["维护后台｜录入结构化方案"]
+        UPDATE_SCHEME["维护后台｜更新结构化方案"]
+        CHECK_EDIT["维护者｜检查录入内容与依据"]
+        EDIT_OK{"维护者｜检查通过？"}
+        REWORK["维护者｜返回编辑或重新核实"]
+    end
+
+    subgraph PUBLISH_STAGE["3 发布与后续查询"]
+        direction TD
+        WAS_SUSPENDED{"维护后台｜原方案已暂停？<br/>候选机制【待 O/C】"}
+        PUBLISH["维护后台｜发布或更新资料<br/>权限【待 O/C】"]
+        RESTORE["维护后台｜核实后按规则恢复<br/>【待 O/C】"]
+        OPERATION_RESULT{"维护后台｜保存与发布结果？<br/>【待 C 验证】"}
+        VERIFY_OPERATION["维护后台｜等待核查操作结果<br/>【待 C】"]
+        PUBLISHED["维护后台｜Published<br/>【设计建议】"]
+        SCHEME_DATA["Travel Scheme Data<br/>已核实并发布的方案"]
+        QUERY_LINK["方案数据｜供后续共同查询使用<br/>接 B01"]
+    end
+
+    subgraph REVIEW_STAGE["待核实与暂停候选机制"]
+        direction TD
+        NEEDS_REVIEW["维护后台｜Needs Review<br/>【设计建议】"]
+        AFFECTS_PUBLISHED{"维护后台｜涉及已发布资料？"}
+        SUSPEND_RULE{"维护后台｜是否按规则暂停？<br/>【待 O】"}
+        SUSPENDED["维护后台｜Suspended<br/>【设计建议·待 O/C】"]
+        KEEP_PUBLISHED["维护后台｜保留展示并标识<br/>候选处理【待 O/C】"]
+        POLICY_PENDING["维护后台｜展示政策仍待决定<br/>【待 O/C】"]
+        WAIT_EVIDENCE["维护者｜继续寻找依据或等待复核"]
+    end
+
+    NEW_MATERIAL --> CONTEXT
+    CHANGED_MATERIAL --> CONTEXT
+    USER_FEEDBACK --> CONTEXT
+    CONTEXT --> COLLECT --> IDENTIFY_SOURCE --> VERIFY --> MATERIAL_OK
+    VERIFY -. 核实职责边界 .-> AI_BOUNDARY
+    MATERIAL_OK -- 否 --> NEEDS_REVIEW
+    MATERIAL_OK -- 是 --> FROM_FEEDBACK
+    FROM_FEEDBACK -- 否 --> EXISTING_SCHEME
+    FROM_FEEDBACK -- 是 --> FEEDBACK_EVIDENCE
+    FEEDBACK_EVIDENCE -- 有证据支持 --> EXISTING_SCHEME
+    FEEDBACK_EVIDENCE -- 无证据支持 --> NO_CHANGE
+    FEEDBACK_EVIDENCE -- 无法确认 --> NEEDS_REVIEW
+    EXISTING_SCHEME -- 否：新方案 --> CREATE_SCHEME
+    EXISTING_SCHEME -- 是 --> UPDATE_SCHEME
+    CREATE_SCHEME --> CHECK_EDIT
+    UPDATE_SCHEME --> CHECK_EDIT
+    CHECK_EDIT --> EDIT_OK
+    EDIT_OK -- 否 --> REWORK
+    REWORK -- 编辑 --> EXISTING_SCHEME
+    REWORK -- 重新核实 --> COLLECT
+    EDIT_OK -- 是 --> WAS_SUSPENDED
+    WAS_SUSPENDED -- 否 --> PUBLISH
+    WAS_SUSPENDED -- 是：按审定规则 --> RESTORE
+    PUBLISH --> OPERATION_RESULT
+    RESTORE --> OPERATION_RESULT
+    OPERATION_RESULT -- 可靠确认成功 --> PUBLISHED --> SCHEME_DATA --> QUERY_LINK
+    OPERATION_RESULT -- 失败或结果不明 --> VERIFY_OPERATION
+    VERIFY_OPERATION -. 取得可靠结果后 .-> OPERATION_RESULT
+    NEEDS_REVIEW --> AFFECTS_PUBLISHED
+    AFFECTS_PUBLISHED -- 否 --> WAIT_EVIDENCE
+    AFFECTS_PUBLISHED -- 是 --> SUSPEND_RULE
+    SUSPEND_RULE -- 审定规则要求暂停 --> SUSPENDED
+    SUSPEND_RULE -- 审定规则允许保留 --> KEEP_PUBLISHED
+    SUSPEND_RULE -- 规则仍未决定 --> POLICY_PENDING
+    SUSPENDED --> WAIT_EVIDENCE
+    KEEP_PUBLISHED --> WAIT_EVIDENCE
+    POLICY_PENDING --> WAIT_EVIDENCE
+    WAIT_EVIDENCE -. 取得新依据后 .-> COLLECT
+
+    classDef risk fill:#fff1f0,stroke:#b45353,color:#222;
+    classDef pending fill:#fff8df,stroke:#9c7a24,color:#222;
+    class NEEDS_REVIEW,VERIFY_OPERATION risk;
+    class SUSPEND_RULE,SUSPENDED,KEEP_PUBLISHED,POLICY_PENDING,WAS_SUSPENDED,RESTORE,PUBLISH pending;

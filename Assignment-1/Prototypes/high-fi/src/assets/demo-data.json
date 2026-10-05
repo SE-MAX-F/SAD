@@ -1,0 +1,8 @@
+{
+  "notice": "Synthetic Demo Data only. No verified transport facts.",
+  "schemes": {
+    "A": {"minutes": 68, "cost": 12, "walking": 0.8, "transfers": 1, "modes": ["校园交通", "轨道交通"], "tag": "步行较少"},
+    "B": {"minutes": 82, "cost": 8, "walking": 1.4, "transfers": 2, "modes": ["公共交通", "轨道交通"], "tag": "费用较低"}
+  },
+  "maintainerCounts": {"review": 6, "feedback": 3, "schemes": 12}
+}

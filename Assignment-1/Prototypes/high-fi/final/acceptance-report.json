@@ -1,0 +1,215 @@
+{
+  "stage": "Step 7",
+  "teamReviewStatus": "待检查；未取得 C 或 O 审核结论",
+  "browser": "Chrome/154.0.8037.93",
+  "images": [
+    {
+      "file": "mobile/P01_query_home.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "mobile/P02_ai_confirm.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "mobile/P03_scheme_comparison.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "mobile/P04_travel_guide.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "mobile/P04_travel_guide_full.png",
+      "width": 1170,
+      "height": 2892
+    },
+    {
+      "file": "mobile/P05_feedback.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "mobile/P03_data_uncertain.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "mobile/P05_feedback_submitted.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "mobile/P05_feedback_unknown.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "file": "admin/P06_maintainer_dashboard.png",
+      "width": 2880,
+      "height": 1800
+    },
+    {
+      "file": "admin/P07_maintainer_review.png",
+      "width": 2880,
+      "height": 1800
+    },
+    {
+      "file": "showcase/traveller_showcase.png",
+      "width": 3600,
+      "height": 2100
+    }
+  ],
+  "pngVisualReview": {
+    "reviewer": "Codex",
+    "openedAllFinalPNGs": true,
+    "count": 12,
+    "unexpectedClipping": false,
+    "horizontalOverflow": false,
+    "note": "P04 保留首屏与完整长图，长图承载滚动内容。"
+  },
+  "browserWalkthrough": {
+    "checks": 42,
+    "passed": true,
+    "errors": []
+  },
+  "document": {
+    "chapters": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "relativeLinks": 36,
+    "missingLinks": []
+  },
+  "models": [
+    {
+      "file": "Models/business-flows/source/B01_user_query_guide_flow.mmd",
+      "editableMermaid": true
+    },
+    {
+      "file": "Models/business-flows/source/B02_ai_query_fallback_flow.mmd",
+      "editableMermaid": true
+    },
+    {
+      "file": "Models/business-flows/source/B03_feedback_submission_flow.mmd",
+      "editableMermaid": true
+    },
+    {
+      "file": "Models/business-flows/source/B04_maintainer_data_flow.mmd",
+      "editableMermaid": true
+    }
+  ],
+  "remaining": {
+    "business": "时间语义、资格机制、筛选与排序、数据不确定展示政策、来源与核验信息仍待团队决策。",
+    "technology": "C 尚未完成真实技术能力核对。",
+    "visual": "未发现阻碍当前展示的视觉问题。",
+    "flow": "B04 明确发布失败后的恢复与重试规则未定，需 B/C 提出方案并由 O 确认。"
+  },
+  "scopeAudit": {
+    "protectedFiles": 42,
+    "unauthorizedChanges": []
+  },
+  "finalSelfCheck": [
+    {
+      "item": "四组既有流程源文件存在",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "Mermaid 保留可编辑源文件",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "五张 Traveller 主页面 PNG 已导出",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "P03 数据不确定状态已导出",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "P05 反馈成功状态已导出",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "P05 提交结果不明确状态已导出",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "Traveller 展示组合图已导出",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "未增加业务范围",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "AI 不生成交通事实",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "Data Uncertain 与无适用方案分开",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "Submission Unknown 与提交失败分开",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "反馈不直接修改交通事实",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "Maintainer 核实步骤有页面承载",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "演示数据已明确标识",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "正式说明文档已整理",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    },
+    {
+      "item": "待 C 核对的问题已分阶段整理",
+      "passed": true,
+      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+    }
+  ],
+  "passed": true,
+  "decision": "A：当前设计与展示材料齐备，可交负责人待检查；不代表正式团队验收已通过。"
+}

@@ -1,0 +1,79 @@
+%%{init: {"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"16px","primaryColor":"#f8fafc","primaryBorderColor":"#64748b","primaryTextColor":"#111827","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"nodeSpacing":22,"rankSpacing":28,"padding":12,"curve":"linear","wrappingWidth":280,"useMaxWidth":false},"themeCSS":".node *, .cluster rect { filter: none !important; }"}}%%
+flowchart LR
+    %% B02 AI 解析、补问与降级：转换自第二阶段流程 2。
+    %% AI 不生成交通事实；确认后的条件与普通表单进入同一查询服务。
+    %% Parsed Conditions Ready 表示可供检查的候选；用户确认仍是 Query Ready 的必要门槛。
+    %% 时间、必填、资格及硬条件规则未定；未确认候选不能作为已确认值自动带入表单。
+    %% AI 成本、阈值、服务商及保存能力均未确认；不指定技术实现。
+    %% 补问路径保留转表单出口，不规定次数或自动放宽条件；结果解释在文字流程 3 中说明。
+    %% 表达压缩：候选条件与 Parsed Conditions Ready 合并；用户确认后才可 Query Ready。
+    %% 按阶段分区，节点前缀保留原参与者职责；虚线为条件性回路、辅助说明或职责交接。
+
+    subgraph PARSE_STAGE["1 AI 解析与澄清"]
+        direction TD
+        NATURAL_INPUT["用户｜输入自然语言需求"]
+        AI_PARSING["AI｜AI Parsing"]
+        PARSE_OK{"AI｜成功形成候选条件？"}
+        PARSED_READY["小程序｜Parsed Conditions Ready<br/>AI 候选条件可供检查"]
+        DISPLAY_PARSE["小程序｜展示解析结果"]
+        NEED_CLARIFY{"AI｜存在缺失或歧义？"}
+        CLARIFICATION["AI｜Need Clarification<br/>补问关键条件"]
+        CLARIFY_ANSWER["用户｜回答补问条件"]
+        UPDATE_CANDIDATE["AI｜根据回答更新候选"]
+    end
+
+    subgraph CONFIRM_STAGE["2 用户检查与确认"]
+        direction TD
+        CHECK_PARSE["用户｜检查候选解析条件"]
+        PARSE_CORRECT{"用户｜解析条件是否正确？"}
+        EDIT_CONDITIONS["用户｜修改错误解析条件"]
+        USER_CONFIRM["用户｜用户确认查询条件"]
+        SHARED_CONDITIONS_OK{"小程序｜满足共同查询规则？"}
+    end
+
+    subgraph FALLBACK_STAGE["AI 故障与普通表单降级"]
+        direction TD
+        FAILURE_TYPE{"AI｜AI 失败类型？"}
+        AI_PARSE_FAILED["小程序｜AI Parse Failed<br/>无法形成可用解析"]
+        AI_UNAVAILABLE["小程序｜AI Service Unavailable<br/>不可用或超时"]
+        RECOVERY_CHOICE{"用户｜选择恢复方式？"}
+        PRESERVE_INPUT["小程序｜保留可保留信息<br/>原始输入与确认值【待 C】"]
+        FALLBACK["小程序｜切换普通条件表单"]
+        FORM_INPUT["用户｜普通表单输入与检查"]
+        FORM_OK{"小程序｜表单条件明确可查询？"}
+        QUERY_FAULT_NOTE["转表单不能解决<br/>共同查询服务故障"]
+    end
+
+    subgraph QUERY_STAGE["3 共同查询入口"]
+        direction TD
+        QUERY_READY["小程序｜Query Ready<br/>用户确认的结构化条件"]
+        COMMON_QUERY["查询服务｜共同业务查询服务<br/>接 B01 后续查询"]
+    end
+
+    NATURAL_INPUT --> AI_PARSING --> PARSE_OK
+    PARSE_OK -- 是 --> PARSED_READY --> DISPLAY_PARSE --> NEED_CLARIFY
+    PARSE_OK -- 否 --> FAILURE_TYPE
+    FAILURE_TYPE -- 理解／解析失败 --> AI_PARSE_FAILED
+    FAILURE_TYPE -- 服务不可用／超时 --> AI_UNAVAILABLE
+    AI_PARSE_FAILED --> RECOVERY_CHOICE
+    AI_UNAVAILABLE --> RECOVERY_CHOICE
+    RECOVERY_CHOICE -- 重述或重试 --> NATURAL_INPUT
+    RECOVERY_CHOICE -- 转表单 --> PRESERVE_INPUT
+    NEED_CLARIFY -- 是 --> CLARIFICATION --> CLARIFY_ANSWER --> UPDATE_CANDIDATE --> PARSE_OK
+    NEED_CLARIFY -- 否 --> CHECK_PARSE --> PARSE_CORRECT
+    CLARIFICATION -. 用户退出补问并转表单 .-> PRESERVE_INPUT
+    PARSE_CORRECT -- 否 --> EDIT_CONDITIONS --> DISPLAY_PARSE
+    EDIT_CONDITIONS -. 用户选择转表单 .-> PRESERVE_INPUT
+    PARSE_CORRECT -- 是 --> USER_CONFIRM --> SHARED_CONDITIONS_OK
+    SHARED_CONDITIONS_OK -- 是 --> QUERY_READY
+    SHARED_CONDITIONS_OK -- 否：补充或修正 --> DISPLAY_PARSE
+    PRESERVE_INPUT --> FALLBACK --> FORM_INPUT --> FORM_OK
+    FORM_OK -- 否：补充或修正 --> FORM_INPUT
+    FORM_OK -- 是：用户确认 --> QUERY_READY
+    QUERY_READY --> COMMON_QUERY
+    FALLBACK -. 故障边界说明 .-> QUERY_FAULT_NOTE
+
+    classDef risk fill:#fff1f0,stroke:#b45353,color:#222;
+    classDef pending fill:#fff8df,stroke:#9c7a24,color:#222;
+    class AI_PARSE_FAILED,AI_UNAVAILABLE risk;
+    class PRESERVE_INPUT,QUERY_FAULT_NOTE pending;
