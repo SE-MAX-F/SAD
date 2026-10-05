@@ -24,4 +24,8 @@
 - [AI-Usage.md](AI-Usage.md)：AI 工具使用与人工复核记录。
 - [Submission](Submission/README.md)：正式提交版本。
 
-课程依据为《System Analysis & Design Assignment_1.pdf》，原文由成员在本地保留。
+课程依据为
+
+- [System Analysis & Design Assignment_1.pdf](docs/System%20Analysis%20&%20Design%20Assignment_1.pdf)
+- [System Analysis & Design Assignment_1_翻译版.pdf](docs/System%20Analysis%20&%20Design%20Assignment_1_翻译版.pdf)
+
