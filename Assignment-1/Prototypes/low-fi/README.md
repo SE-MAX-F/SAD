@@ -1,12 +1,14 @@
 # JiGo Low-Fidelity Wireframes
 
+阶段说明（2026-10-20）：本文件记录创意展示阶段原型及当时检查结果，P02 的固定确认操作不适用于当前 V1.5。当前规则见[负责人决定](../../SRS/设计取舍记录.md#1-ai-是否减少查询负担)；ChengxianWu 按[SRS 交互分稿](../../SRS/用例流程与界面.md)同步模型、页面源文件和预览，历史通过记录不计为本轮验收。
+
 这是 Assignment 1 任务 B 的低保真 HTML 草图，用于 Idea Submission 的流程与页面审核。不是最终 UI，不是微信小程序正式实现，不是后端或真实业务服务。
 
 所有交通信息均使用 mock / placeholder data，页面操作均为 **Mock interaction only**。没有调用 AI、查询、反馈、发布或地图 API，没有真实交通数据、真实预约或认证能力。用户在演示输入框填写的内容只用于本地页面间演示，不作为核实后的交通事实。
 
 ## 依据与范围
 
-- [创意说明讨论稿](../../Ideate/创意说明_讨论稿.md)第 3、4、6 节。
+- [创意说明讨论稿](../../Ideate/创意说明_讨论稿.md)中的项目范围、核心功能及实现方向。
 - [任务认领与验收](../../Ideate/任务认领与验收.md)的 B/C 验收。
 - 最终流程：[B01](../../Models/business-flows/source/B01_user_query_guide_flow.mmd)、[B02](../../Models/business-flows/source/B02_ai_query_fallback_flow.mmd)、[B03](../../Models/business-flows/source/B03_feedback_submission_flow.mmd)、[B04](../../Models/business-flows/source/B04_maintainer_data_flow.mmd)。
 - 当前 Codex 对话《任务 B 第四阶段：页面信息架构设计》。

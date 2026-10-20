@@ -4,7 +4,7 @@
 
 这里保存任务 B 页面信息架构的落地成果：**Low-Fidelity Wireframe** 与 **High-Fidelity UI Mockup**。HTML/CSS/JS/SVG 为可编辑源，PNG 为展示图片；它们是静态原型，不是已部署微信小程序。
 
-**当前状态：任务 B 的流程和页面设计已完成当前 Idea Submission 阶段基线，现进入 B ↔ C 技术可行性交叉核对。** 当前为待 C 确认、待 O 审核；后续可能根据明确限制定向修订，不能称任务 B 全部完成。
+**当前状态：现有源文件和图片属于创意展示阶段静态原型。** V1.5 的 AI 交互文字已确定，P02/P03 源文件及导出图由 ChengxianWu 按[SRS 交互分稿](../SRS/用例流程与界面.md)同步。下方页面集合描述已有文件，旧确认流程和历史测试不代表 V1.5 已实现。
 
 ```text
 Prototypes/
@@ -59,7 +59,7 @@ Low-Fi 与 High-Fi 是不同阶段产物，不是应删除的重复文件。Step
 | P06 | Maintainer Dashboard | Maintainer | 定位新资料、变化/到期及反馈事项 |
 | P07 | Maintainer Review / Edit | Maintainer | 原始依据、人工核实、资料编辑、检查与发布示意 |
 
-Maintainer 的桌面布局只是展示选择，不代表技术终端已确定。详细页面/流程映射见 [流程与页面说明](../Ideate/流程与页面说明.md)。
+维护端已确定为网页后台；桌面布局属于原型展示选择。详细页面/流程映射见 [流程与页面说明](../Ideate/流程与页面说明.md)。
 
 ## 4. Traveller 主展示页面
 

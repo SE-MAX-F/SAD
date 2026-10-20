@@ -4,7 +4,7 @@
 
 这里保存任务 B 的业务流程模型、Editable Source 与 Rendered Preview。当前采用 **Mermaid Flowchart**：用文本代码表达流程，服务于 Idea / Requirements 阶段的业务理解和沟通。这四张图不是已完成的 UML 或 BPMN 模型。
 
-**当前状态：任务 B 的流程和页面设计已完成当前 Idea Submission 阶段基线，现进入 B ↔ C 技术可行性交叉核对。** 当前设计交负责人待检查；尚未取得 C 技术结论或 O 最终审核，不代表任务 B 全部完成。
+**当前状态：四套源图与预览为创意展示阶段材料。** 当前需求按 V1.5 执行；B02 仍含旧的固定确认步骤，ChengxianWu 按[SRS 交互分稿](../SRS/用例流程与界面.md)同步源图及预览。下表和 Step 记录只说明前期产出，不代表 V1.5 模型或真实服务验收完成。
 
 建议先看 [B01 SVG](business-flows/rendered/B01_user_query_guide_flow.svg)，完整业务与页面矩阵见 [流程与页面说明](../Ideate/流程与页面说明.md)。需回复的问题见 [B ↔ C 技术核对文档](../Ideate/B_C技术可行性交叉核对.md)。
 
@@ -37,7 +37,7 @@ Models/
 | ID | 可编辑文件 | 流程 | 主要解决的问题 | 当前状态 |
 |---|---|---|---|---|
 | B01 | [B01_user_query_guide_flow.mmd](business-flows/source/B01_user_query_guide_flow.mmd) | 用户查询与攻略主流程 | 两种输入汇合到共同查询；区分结果状态，比较方案，查看攻略及地图降级 | 当前阶段基线已完成；规则/能力待 A、C、O |
-| B02 | [B02_ai_query_fallback_flow.mmd](business-flows/source/B02_ai_query_fallback_flow.mmd) | AI 解析、补问与降级 | 候选条件经过用户修改和确认；AI 失败可转普通表单 | 当前阶段基线已完成；真实解析、保留与降级待 C |
+| B02 | [B02_ai_query_fallback_flow.mmd](business-flows/source/B02_ai_query_fallback_flow.mmd) | AI 解析、补问与降级 | 旧图包含候选条件修改与固定确认；AI 失败转表单 | 须改为必要补问、校验后直接查询及结果修改重查；源图与预览尚未同步 |
 | B03 | [B03_feedback_submission_flow.mmd](business-flows/source/B03_feedback_submission_flow.mmd) | 反馈提交与状态核查 | 成功、明确失败与结果未知分开；未知先核查，成功交维护者 | 当前阶段基线已完成；状态核查/去重待 C |
 | B04 | [B04_maintainer_data_flow.mmd](business-flows/source/B04_maintainer_data_flow.mmd) | Maintainer 数据核实与资料处理 | 新资料、变化/到期和反馈汇合到人工核实、编辑、检查与发布 | 当前阶段基线已完成；明确发布失败后的恢复/重试仍待 B/C 提建议、O 审定 |
 
@@ -75,10 +75,10 @@ Models/
 - Submission Unknown 必须先核查，不能立即当成明确失败重提。
 - 用户反馈只是复核线索，不能直接修改交通数据；Maintainer 承担核实责任。
 - 预计耗时不是实时到达保证；预约说明不是小程序内完成预约。
-- 时间、资格、排序、来源展示、暂停/恢复等未决事项继续交 A 提供依据、C 核对技术、O 决策。
+- 时间、资格、来源展示与暂停推荐执行需求基线；地图组合等未选方案继续由作者提出、SE-MAX-F 汇总决定。
 
 ## 7. 后续正式模型
 
 正式 SRS 阶段可按课程要求和分析需要补充 UML Use Case Diagram、UML Activity Diagram、BPMN 或其他适合的模型；当前 Mermaid 流程保留为前期业务基线。不要求全部转换，也未创建这些模型的空目录。
 
-收到 C 反馈后，按 [B ↔ C 文档的变更规则](../Ideate/B_C技术可行性交叉核对.md#13-b-后续变更规则)进行定向修订，先确认限制及影响，不直接大面积重画。
+收到 C 反馈后，按 [B ↔ C 文档的变更规则](../Ideate/B_C技术可行性交叉核对.md#13-变更处理)进行定向修订，先确认限制及影响，不直接大面积重画。
