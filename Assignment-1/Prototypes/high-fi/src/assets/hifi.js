@@ -1,144 +1,270 @@
-/* Step 7 static prototype. Every service result below is a synthetic demonstration. */
+/* SRS Step 10: local Prototype State Simulation. No external services or traffic facts are fetched. */
 (() => {
  'use strict';
- const page=document.body.dataset.page, params=new URLSearchParams(location.search);
- const $=id=>document.getElementById(id);
- const demo=JSON.parse($('demo-data').textContent);
- const keys=['origin','destination','date','time','qualification','luggage','walking'];
- const defaults={origin:'嘉定校区',destination:'虹桥枢纽',date:'',time:'',qualification:'',luggage:'携带行李',walking:'少步行'};
- const conditions=Object.fromEntries(keys.map(k=>[k,params.has(k)?params.get(k):defaults[k]]));
- const labels={origin:'起点',destination:'目的地',date:'日期',time:'时间条件',qualification:'资格信息',luggage:'行李条件',walking:'步行需求／偏好',raw:'出行需求'};
- const scheme=params.get('scheme')==='B'?'B':'A';
- let raw=params.get('raw')||'我想从嘉定去虹桥，带行李，希望少走路。';
- let aiState=params.get('state')||'clarify', confirmed=false, editorKeys=[],confirmationMode=false;
- let feedbackState=params.get('state')||'normal',maintenanceState=params.get('state')||'editing';
- let homeState=params.get('state')||'normal',checked=false,publishLocked=false,toastTimer;
- const linkTargets=Array.from(document.querySelectorAll('a[href$=".html"],a[href*=".html?"]')).map(a=>({a,target:new URL(a.getAttribute('href'),location.href)}));
- if(page==='ai'&&aiState==='ready'){
-  // Only this explicit ready-state demo supplies synthetic input, never real dates or rules.
-  for(const [k,v] of Object.entries({date:'示例日期',time:'示例时间条件',qualification:'示例资格条件'}))if(!params.has(k))conditions[k]=v;
- }
- function demoNeedsClarification(){return !conditions.date.trim()||!conditions.time.trim();}
- function url(file,extra={}){const u=new URL(file,location.href);Object.entries({...conditions,raw,scheme,...extra}).forEach(([k,v])=>u.searchParams.set(k,v));return u.href;}
- function syncLinks(){for(const {a,target}of linkTargets){a.href=url(target.pathname.split('/').pop(),Object.fromEntries(target.searchParams));if(target.hash)a.hash=target.hash;}}
- function sync(){
-  document.querySelectorAll('[data-value]').forEach(n=>{
-   const k=n.dataset.value;
-   n.textContent=conditions[k]||({origin:'填写起点',destination:'填写目的地',date:page==='home'?'选择日期':'待补充',time:page==='home'?'填写时间条件':'待确认',qualification:'待补充'}[k]||'补充条件');
-   if(page==='ai'&&['date','time','qualification'].includes(k))n.classList.toggle('empty-chip',!conditions[k]);
-  });
-  document.querySelectorAll('[data-raw]').forEach(n=>n.textContent=raw);
-  document.querySelectorAll('[data-scheme]').forEach(n=>n.textContent='方案 '+scheme);
-  document.querySelectorAll('[data-summary-chip]').forEach(n=>{
-   const k=n.dataset.summaryChip;n.hidden=['luggage','walking'].includes(k)&&!conditions[k];
-   n.querySelector('span').textContent=conditions[k]||(k==='date'?'演示日期':k==='time'?'时间条件':labels[k]);
-  });
-  document.querySelectorAll('[data-action="luggage"],[data-action="walking"]').forEach(n=>n.classList.toggle('selected',Boolean(conditions[n.dataset.action])));
-  const d=demo.schemes[scheme];
-  document.querySelectorAll('[data-metric]').forEach(n=>n.textContent=d[n.dataset.metric]);
-  document.querySelectorAll('[data-demo-field]').forEach(n=>{const k=n.dataset.demoField;if(k)n.value=k==='minutes'?d.minutes+' min · Demo':k==='cost'?'¥'+d.cost+' · Demo':k==='walking'?d.walking.toFixed(1)+' km · Demo':d.transfers+' 次 · Demo';});
-  if(page==='ai'){
-   const regular=!['unavailable','timeout','parse-failed','parsing'].includes(aiState),ready=regular&&!demoNeedsClarification();
-   $('ai-regular').hidden=!regular;$('ai-error').hidden=regular;
-   document.querySelectorAll('[data-action="fallback"]').forEach(n=>n.hidden=Boolean(n.closest('#ai-error'))?regular:!regular);
-   $('clarification-card').hidden=!regular||ready;
-   const button=document.querySelector('[data-action="confirm-ai"]');button.disabled=!ready;button.classList.toggle('outline',!ready);button.setAttribute('aria-disabled',String(!ready));
-   if(regular)aiState=ready?'ready':'clarify';
+ const page=document.body.dataset.page,params=new URLSearchParams(location.search);
+ const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+ const demo=JSON.parse($('demo-data').textContent),keys=['origin','destination','date','time','qualification','luggage','preference'];
+ const defaults={origin:'嘉定校区 · 示例地点 A',destination:'虹桥火车站',date:'2026-10-23',time:'16:00',qualification:'学生',luggage:'携带行李',preference:'少走路'};
+ const c=Object.fromEntries(keys.map(k=>[k,params.has(k)?params.get(k):defaults[k]]));
+ const labels={origin:'具体起点',destination:'具体目的地',date:'出行日期',time:'指定时间',qualification:'身份条件',luggage:'行李',preference:'本次主要软偏好',};
+ const options={origin:['嘉定校区 · 示例地点 A','四平路校区 · 示例地点 B','虹桥火车站','虹桥机场 T1','虹桥机场 T2'],destination:['虹桥火车站','虹桥机场 T1','虹桥机场 T2','四平路校区 · 示例地点 B','嘉定校区 · 示例地点 A'],qualification:['学生','教职工'],luggage:['携带行李','不携带行李'],preference:['少走路','少换乘','少花钱','更早到达']};
+ const safe=new Set((params.get('safe')||'').split(',').filter(k=>keys.includes(k)));
+ let cv=Number(params.get('cv'))||1,qv=Number(params.get('qv'))||1,dv=params.get('dv')||'3';
+ if(page==='home'&&params.get('empty')==='1')for(const k of keys)c[k]='';
+ if(page==='home')keys.filter(k=>c[k]).forEach(k=>safe.add(k));
+ const programContext={currentDateTime:params.get('contextNow')||'2026-10-20T12:00:00+08:00',timeZone:'Asia/Shanghai',source:'程序提供的固定演示时钟，非真实服务调用'};
+ let scheme=params.get('scheme')==='B'?'B':'A',raw=params.get('raw')||'周五去虹桥，带箱子，想少走路。';
+ let state=params.get('state')||(page==='ai'?'clarify':page==='review'?'draft':'normal');
+ let queryFault=params.get('queryFault')==='1'||(page==='comparison'&&state==='failed'),stale=params.get('stale')==='1'||state==='updated';
+ let editorFields=[],editorKind='',checked=false,maintenanceState=state,feedbackState=state,toastTimer,manualRevision=0,locationPending=0;
+ const originalLinks=all('a[href*=".html"]').map(a=>({a,target:new URL(a.getAttribute('href'),location.href)}));
+ if(page==='ai'&&keys.some(k=>params.has(k)))for(const k of keys)if(!params.has(k))c[k]='';
+ if(page==='ai'&&!keys.some(k=>params.has(k))){
+  for(const k of keys)c[k]='';
+  if(!['timeout','unavailable','parse-failed','parsing'].includes(state)){
+   Object.assign(c,{origin:defaults.origin,date:'2026-10-23',qualification:'学生',luggage:'携带行李',preference:'少走路'});
+   Object.keys(c).filter(k=>c[k]).forEach(k=>safe.add(k));
   }
+ }
+ if(page==='ai'&&state==='correction'&&!params.has('destination'))Object.assign(c,defaults,{destination:''});
+ const versions=()=>'示例 v'+dv;
+ const icon=n=>'<svg class="ico" aria-hidden="true"><use href="assets/icons.svg#'+n+'"></use></svg>';
+ function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4500);}
+ function url(file,extra={}){
+  const u=new URL(file,location.href),base={...c,raw,scheme,cv,qv,dv,safe:[...safe].join(','),queryFault:queryFault?'1':'0',stale:stale?'1':'0',role:params.get('role')||'',feeUnknown:params.get('feeUnknown')||'',contextNow:programContext.currentDateTime};
+  for(const[k,v]of Object.entries({...base,...extra}))u.searchParams.set(k,v==null?'':String(v));
+  return u.href;
+ }
+ function syncLinks(){for(const {a,target}of originalLinks){a.href=url(target.pathname.split('/').pop(),Object.fromEntries(target.searchParams));if(target.hash)a.hash=target.hash;}}
+ function missing(){return ['origin','destination','date','time','qualification'].filter(k=>!c[k]||(['origin','destination'].includes(k)&&['嘉定','虹桥','嘉定校区','虹桥枢纽'].includes(c[k])));}
+ function conditionProblem(){
+  if(missing().length)return '请补充或明确：'+missing().map(k=>labels[k]).join('、')+'。';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(c.date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time)||Number.isNaN(Date.parse(c.date+'T00:00:00Z'))||new Date(c.date+'T00:00:00Z').toISOString().slice(0,10)!==c.date)return '请填写明确且有效的日期和时间。';
+  if(c.origin===c.destination)return '起点与终点不能相同，请修改具体地点。';
+  return '';
+ }
+ function invalidate(){cv++;checked=false;}
+ function accept(values){let changed=false;for(const[k,v]of Object.entries(values)){if(c[k]!==v)changed=true;c[k]=v;safe.add(k);if(k==='origin')manualRevision++;}if(changed)invalidate();return changed;}
+ function fillFields(host,fields){
+  host.replaceChildren();
+  for(const k of fields){
+   const label=document.createElement('label');label.textContent=labels[k];
+   let input;
+   if(options[k]){input=document.createElement('select');input.append(new Option(k==='preference'?'无额外偏好':'请选择', ''));const pairs=options[k].map(v=>Array.isArray(v)?v:[v,v]);if(c[k]&&!pairs.some(v=>v[0]===c[k]))pairs.unshift([c[k],c[k]]);for(const[v,t]of pairs)input.append(new Option(t,v));}
+   else {input=document.createElement('input');input.type=k==='date'?'date':k==='time'?'time':'text';}
+   input.name=k;input.value=c[k]||'';input.required=['origin','destination','date','time','qualification'].includes(k);label.append(input);host.append(label);
+  }
+ }
+ function readFields(host,fields){return Object.fromEntries(fields.map(k=>[k,host.querySelector('[name="'+k+'"]').value.trim()]));}
+ function openEditor(fields,kind='conditions'){
+  editorFields=fields;editorKind=kind;$('dialog-title').textContent=kind==='ai'?'用自然语言表达需求':'修改出行条件';
+  $('dialog-copy').textContent=kind==='ai'?'复用当前页面已有条件，只需表达补充或修改内容。本页演示不调用真实 AI。':'保留其他正确条件。影响查询或排序的修改使旧结果失效，重新查询后查看。';
+  if(kind==='location'){
+   $('dialog-title').textContent='使用一次当前位置';$('dialog-copy').textContent='由小程序请求定位授权；拒绝后可手动选择地点。';$('editor-fields').innerHTML='<p>仅将本次查询需要且获准使用的起点条件交给助手。</p>';$('editor-submit').textContent='同意并获取一次位置 · 演示';
+  } else if(kind==='ai'){
+   $('editor-fields').innerHTML='<label>出行需求<textarea name="raw" class="raw-input"></textarea></label><div class="demo-scenarios"><button type="button" data-action="complete-example">填入完整示例</button><button type="button" data-action="ambiguous-example">填入含糊示例</button><button type="button" data-action="ai-failure-example">演示 AI 故障</button></div>';
+   $('editor-fields').querySelector('textarea').value=raw;$('editor-submit').textContent='发送需求 · 演示';
+  } else {fillFields($('editor-fields'),fields);$('editor-submit').textContent=params.get('edit')==='1'||page==='comparison'?'保存并重新查询':'保存条件';}
+  $('dialog-backdrop').hidden=false;
+ }
+ function closeEditor(){$('dialog-backdrop').hidden=true;}
+ function commonQuery(source,extra={}){
+  const problem=conditionProblem();if(problem){if(page==='home'){$('home-status').textContent=problem;$('home-status').hidden=false;}else toast(problem);if(missing().length&&page==='home')openEditor(missing());return;}
+  keys.forEach(k=>safe.add(k));qv++;
+  // Only selects synthetic fixtures, not a backend implementation.
+  let result=extra.state||params.get('demo-query-result')||'results';if(queryFault)result='failed';
+  location.href=url('p03-comparison.html',{source,state:result,role:'',stale:'0',...extra});
+ }
+ function sync(){
+  all('[data-value]').forEach(n=>{const k=n.dataset.value;n.textContent=c[k]||({origin:'请选择具体起点',destination:'请选择具体节点',date:'请补充日期',time:'请填写时间',qualification:'选择身份'}[k]||'未设置');});
+  all('[data-raw]').forEach(n=>n.textContent=raw);
+  all('[data-scheme]').forEach(n=>n.textContent='方案 '+scheme);
+  all('[data-version]').forEach(n=>n.textContent=versions());
+  all('[data-condition-version]').forEach(n=>n.textContent='条件版本 '+cv+' · 演示');
+  all('[data-result-version]').forEach(n=>n.textContent='结果 '+(qv||'待重新查询')+' · 演示');
+  all('[data-preference]').forEach(n=>n.classList.toggle('selected',c.preference===n.dataset.preference));
+  all('[data-action="luggage"]').forEach(n=>n.classList.toggle('selected',c.luggage==='携带行李'));
+  const selected=demo.schemes[scheme];
+  all('[data-metric]').forEach(n=>n.textContent=selected[n.dataset.metric]);
+  const feeUnknown=params.get('feeUnknown')==='1'||state==='fee-unknown';
+  all('[data-selected-cost]').forEach(n=>n.textContent=feeUnknown&&scheme==='A'?'暂无完整信息':'¥'+selected.cost);
+  all('[data-role-selected]').forEach(n=>n.textContent=params.get('role')||'系统方案');
+  all('[data-selected-times]').forEach(n=>n.textContent=times(scheme));
   syncLinks();
  }
- function toast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;$('toast').style.pointerEvents='none';toastTimer=setTimeout(()=>$('toast').hidden=true,4000);}
- function commonQuery(source){if(source==='ai'&&(!confirmed||demoNeedsClarification()))return;location.href=url('p03-comparison.html',{source,state:'results'});}
- function closeEditor(){$('dialog-backdrop').hidden=true;}
- function openEditor(fields,confirm=false){
-  editorKeys=fields;confirmationMode=confirm;
-  $('dialog-title').textContent=confirm?'确认出行条件':fields.length===1?'补充'+labels[fields[0]]:'修改出行条件';
-  $('dialog-copy').textContent=confirm?'请检查当前条件，确认后再查询已收录方案。':'请填写本次出行需求，再检查当前条件。';
-  $('editor-fields').replaceChildren();
-  for(const k of fields){const label=document.createElement('label');label.textContent=labels[k];const input=document.createElement('input');input.name=k;input.value=k==='raw'?raw:conditions[k];input.placeholder=k==='date'?'填写日期条件':k==='time'?'填写时间条件':'补充'+labels[k];label.append(input);$('editor-fields').append(label);}
-  $('confirmation-control').hidden=!confirm;$('confirmation-check').checked=false;$('editor-submit').textContent=confirm?'确认并查询':'保存条件';$('dialog-backdrop').hidden=false;$('editor-fields').querySelector('input')?.focus();
- }
- $('editor-form').addEventListener('submit',event=>{
-  event.preventDefault();if(confirmationMode&&!$('confirmation-check').checked){toast('请先检查并确认当前条件。');return;}
-  for(const k of editorKeys){const value=$('editor-fields').querySelector(`[name="${k}"]`).value;if(k==='raw'){raw=value;aiState='clarify';conditions.date='';conditions.time='';}else conditions[k]=value;}
-  confirmed=false;sync();
-  if(confirmationMode&&demoNeedsClarification()){closeEditor();toast('当前示例仍有待补充条件，请先完成补问。');return;}
-  if(page==='home'){$('home-status').hidden=true;homeState='normal';}
-  closeEditor();if(confirmationMode){confirmed=true;commonQuery('ai');}
- });
+ function times(id){const t={A:['16:00','17:08'],B:['16:00','17:22']};return '示例从起点出发 '+t[id][0]+' · 预计到达 '+t[id][1];}
  function initAI(){
-  const errors={unavailable:['AI 助手暂时不可用','你仍可以手动填写出行条件。'],timeout:['整理条件暂时没有完成','你可以重新表达，或改用普通查询。'], 'parse-failed':['暂时未能理解你的需求','试着重新表达，或改用普通查询。'],parsing:['正在整理你的出行条件','解析完成后，请检查并确认条件。']};
-  if(errors[aiState]){$('ai-regular').hidden=true;$('ai-error').hidden=false;$('ai-error-title').textContent=errors[aiState][0];$('ai-error-copy').textContent=errors[aiState][1];document.querySelector('#ai-error [data-action="retry-ai"]').hidden=aiState==='parsing';}
+  const errors={timeout:['整理条件超时','保留原文和安全用户值，可改用普通查询。'],unavailable:['AI 助手暂时不可用','你仍可以手动填写条件；普通查询入口保留。'],'parse-failed':['暂时未能形成有效条件','无效结构不进入查询，可重新表达或转普通表单。'],parsing:['正在整理出行条件','此处只演示等待状态，未调用真实 AI。']};
+  if(errors[state]){$('ai-regular').hidden=true;$('ai-error').hidden=false;$('ai-error-title').textContent=errors[state][0];$('ai-error-copy').textContent=errors[state][1];return;}
+  if(state==='ready'&&!conditionProblem()){commonQuery('ai');return;}
+  const fields=state==='correction'?['destination']:missing();
+  const known=$('ai-known-conditions');for(const k of ['origin','destination','time','qualification'].filter(k=>c[k]&&!fields.includes(k))){const row=document.createElement('div');row.className='condition-row';const a=document.createElement('span'),b=document.createElement('strong');a.className='name';a.textContent=labels[k];b.textContent=c[k];row.append(a,b);known.append(row);}
+  if(!fields.length&&!conditionProblem()){commonQuery('ai');return;}
+  $('ai-retained').textContent=[c.luggage,c.preference].filter(Boolean).join(' · ')||'已有明确条件保留';
+  $('relative-date').hidden=!/今天|明天|周五|星期五|现在/.test(raw)||!c.date;
+  $('relative-date').textContent='相对日期 → '+(c.date||'请补充具体日期')+' · 上海时区，参照 '+programContext.currentDateTime.slice(0,10)+'（演示）';
+  $('clarification-title').textContent=state==='correction'?'请修正本项条件':'请补充本轮 '+fields.length+' 项必要信息';
+  fillFields($('clarify-fields'),fields.length?fields:keys);
+  $('clarify-form').addEventListener('submit',e=>{e.preventDefault();accept(readFields($('clarify-fields'),fields.length?fields:keys));const problem=conditionProblem();if(problem){toast(problem);return;}commonQuery('ai');});
  }
- function initQuery(){
-  const state=params.get('state')||'results';
-  if(state==='mixed'||state==='uncertain'){$('uncertain-card').hidden=false;document.querySelector('.page').classList.add('compact');}
-  if(state==='uncertain'){$('scheme-list').hidden=true;document.querySelector('.heading-row h1').textContent='部分资料正在核实';document.querySelector('.explain-link').hidden=true;}
-  if(['none','failed','running'].includes(state)){
-   $('result-area').hidden=true;$('query-state').hidden=false;
-   const messages={failed:['暂时无法完成查询','当前查询未正常完成。切换输入方式后，仍需等待查询恢复。'],none:['当前条件下暂无适用方案','已收录数据中没有符合当前条件的适用方案。你可以自行调整条件。'],running:['正在查询已收录方案','请等待本次查询结果。']};
-   $('query-state-title').textContent=messages[state][0];$('query-state-copy').textContent=messages[state][1];
-   const b=document.querySelector('#query-state [data-action="retry-query"]');b.textContent=state==='none'?'调整查询条件':state==='running'?'正在查询…':'重试查询';b.disabled=state==='running';
+ function fixtureIds(){const min=Number(c.time.slice(0,2))*60+Number(c.time.slice(3));return ['A','B'].filter(id=>({A:970,B:965})[id]>=min);}
+ function initComparison(){
+  const normal=['normal','results','single','fee-unknown','mixed'].includes(state);
+  if(normal&&(c.date!==defaults.date||c.origin!==defaults.origin||c.destination!==defaults.destination||c.time!==defaults.time))state='uncertain';
+  else if(normal&&!fixtureIds().length)state='none';
+  document.body.dataset.state=state;$('actual-conditions').replaceChildren();
+  const rows=[['出发日期',c.date],['出发时间',c.time],['身份 / 行李',c.qualification+' · '+(c.luggage||'未提供')],['偏好',c.preference||'无额外偏好']];
+  for(const[label,value]of rows){const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('strong');a.textContent=label;b.textContent=value;r.append(a,b);$('actual-conditions').append(r);}
+  const messages={none:['当前条件下无适用方案','查询已完成，资料足够；收录方案没有满足当前条件的结果。不自动放宽条件或改查次日。'],failed:['暂时无法完成查询','共同查询未正常完成；保留条件重试，切换表单不会修复服务故障。'],running:['正在查询 · 状态演示','等待本轮结果，旧结果不作为当前条件结果。'],invalidated:['条件已修改，需要重新查询','保留有效条件，旧结果已失效。']};
+  if(messages[state]){$('result-area').hidden=true;$('query-state').hidden=false;$('query-state-title').textContent=messages[state][0];$('query-state-copy').textContent=messages[state][1];document.querySelector('[data-action="retry-query"]').disabled=state==='running';}
+  let ids=(c.preference==='少花钱'?['B','A']:['A','B']).filter(id=>fixtureIds().includes(id));
+  if(state==='single')ids=ids.slice(0,1);
+  if(state==='mixed')ids=ids.filter(id=>id==='A');
+  if(state==='uncertain'){ids=[];$('uncertain-card').hidden=false;$('comparison-title').textContent='完整方案暂无法确认';$('uncertain-copy').textContent='关键资料不足，当前没有可确认的完整结果；本地样例仅覆盖示例日期与地点。';}
+  if(state==='mixed'){$('uncertain-card').hidden=false;$('uncertain-copy').textContent='方案 B 的关键资料正在核实，不提供攻略；方案 A 仍可比较。';}
+  all('[data-scheme-card]').forEach(card=>card.hidden=!ids.includes(card.dataset.schemeCard));
+  ids.forEach(id=>$('scheme-list').append(document.querySelector('[data-scheme-card="'+id+'"]')));
+  for(const id of ids){document.querySelector('[data-role="'+id+'"]').textContent='系统方案';document.querySelector('[data-times="'+id+'"]').textContent=times(id)+' · Demo';
+   document.querySelector('[data-reason="'+id+'"]').textContent=c.preference==='少走路'?'系统排序依据：比较本轮已知步行指标。':c.preference==='少花钱'?'系统排序依据：比较已知费用；未知费用不按零参与。':'系统按既定规则返回顺序；指标为本页合成数据。';
+   const a=document.querySelector('[data-guide="'+id+'"]');a.href=url('p04-guide.html',{scheme:id,role:'系统方案',state:'normal'});
+   if(stale){a.setAttribute('aria-disabled','true');a.tabIndex=-1;a.addEventListener('click',e=>e.preventDefault());}
   }
+  if(state==='fee-unknown'||params.get('feeUnknown')==='1'){document.querySelector('[data-cost="A"]').textContent='暂无完整信息';document.querySelector('[data-cost="A"]').classList.add('unknown');}
+  $('no-alternative').hidden=ids.length!==1;
+  if(state==='uncertain'||!ids.length)document.querySelector('[data-action="explain"]').hidden=true;
+  if(params.get('source')==='ai'&&ids.length&&!messages[state]){$('explanation-status').hidden=false;$('explanation-status').textContent=params.get('explain')==='unavailable'?'解释暂不可用；系统原始方案与攻略仍可查看。':'助手依据本次系统返回呈现：'+ids.map(id=>'方案 '+id+'，预计 '+demo.schemes[id].minutes+' 分钟，步行 '+demo.schemes[id].walking+' km').join('；')+'。查看攻略可获得乘车步骤。';}
+  if(stale){$('result-version-banner').hidden=false;$('comparison-title').textContent='旧结果 · 仅供识别';}
  }
- function feedbackResult(state){
-  feedbackState=state;document.body.dataset.state=state;
-  $('feedback-normal').hidden=state!=='normal';$('feedback-result').hidden=state==='normal';if(state==='normal')return;
-  const unknown=['unknown','still-unknown'].includes(state),failed=state==='failed',waiting=['submitting','checking'].includes(state);
-  $('result-orbit').classList.toggle('warning',unknown||failed);
-  $('result-orbit').querySelector('use').setAttribute('href','assets/icons.svg#'+(unknown||failed?'warning':waiting?'clock':'check'));
-  $('feedback-success-actions').hidden=state!=='submitted';$('feedback-unknown-actions').hidden=!unknown;$('feedback-failed-actions').hidden=!failed;$('feedback-wait-actions').hidden=!waiting;
-  const messages={submitted:['已收到反馈','我们会交由维护者核实。\n感谢你帮助完善出行资料。'],unknown:['暂时无法确认\n是否提交成功','可能已经保存，请先核查状态，\n避免重复提交。'],checking:['正在核查提交状态','请等待核查结果，\n不要重复提交。'],'still-unknown':['提交状态仍未确认','请稍后继续核查，\n当前不需要再次提交。'],failed:['反馈未能保存','已确认未保存，你可以修改内容后重试。'],submitting:['正在提交反馈','请等待当前提交结果，\n避免重复操作。']};
-  const m=messages[state]||messages.unknown;$('feedback-result-title').textContent=m[0];$('feedback-result-title').style.whiteSpace='pre-line';$('feedback-result-copy').textContent=m[1];$('feedback-result-copy').style.whiteSpace='pre-line';
+ function initGuide(){
+  const totals=scheme==='A'?[6,5,18,8,24,0,7]:[8,7,15,8,14,8,12,0,10];
+  const steps=scheme==='A'?[['起点步行','从具体起点前往示例乘车点 A；示例入口旁（课程构造）'],['候车','在示例乘车点 A 等候'],['乘车','示例校园交通段'],['换乘','示例换乘点 B；包含换乘步行与候车'],['乘车','示例轨道交通段'],['下车','在示例终到位置下车'],['末段步行','从示例下车点前往具体终点']]:[['起点步行','前往示例公共交通乘车点'],['候车','核对示例乘车点说明'],['乘车','示例公共交通段'],['第一次换乘','示例换乘位置 B'],['乘车','示例轨道交通段一'],['第二次换乘','示例换乘位置 C'],['乘车','示例轨道交通段二'],['下车','在示例终到位置下车'],['末段步行','前往具体终点']];
+  const start=960;let offset=0;
+  for(let i=0;i<steps.length;i++){const m=start+offset,clock=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');offset+=totals[i];const row=document.createElement('div');row.className='journey-step';const dot=document.createElement('span');dot.className='journey-dot';const body=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=clock+' · '+steps[i][0];p.textContent=steps[i][1]+' · Demo';const detail=document.createElement('div');detail.className='step-detail';detail.textContent=totals[i]?'示例 '+totals[i]+' 分钟 · 依据为本页合成行程':'下车动作 · 不重复计入耗时';body.append(h,p,detail);row.append(dot,body);$('journey-steps').append(row);}
+  if(stale){$('guide-version-banner').hidden=false;document.querySelector('[data-action="map"]').disabled=true;}
  }
- // The delay and explicit URL result are local demonstration controls, not measured service latency.
- $('feedback-form')?.addEventListener('submit',event=>{event.preventDefault();if(feedbackState!=='normal'&&feedbackState!=='failed')return;feedbackResult('submitting');setTimeout(()=>feedbackResult(['unknown','failed'].includes(params.get('demo-result'))?params.get('demo-result'):'submitted'),180);});
- function maintenanceMessage(message){$('maintenance-message').textContent=message;}
- function setMaintenanceState(state){
-  maintenanceState=state;document.body.dataset.state=state;
-  const messages={editing:'AI 不补未知事实。资料经人工核实和检查后，才按审定规则发布。',review:'资料仍待核实，继续寻找原始依据。是否暂停已有展示需依据审定政策。',waiting:'等待进一步依据，当前不修改正式交通资料。','check-failed':'检查未通过，请返回编辑或重新核实。','no-change':'反馈缺少支持修改的证据时，记录复核判断，不修改正式资料。','publish-checking':'正在核查保存与发布结果，请勿重复发布。','publish-unknown':'暂时无法确认保存与发布结果，请先核查当前状态。','publish-failed':'已确认保存／发布未成功；恢复与重试方式需先确认。',published:'已确认发布结果 · 原型演示；正式方案数据仍未实际修改。'};
-  const lock=['publish-checking','publish-unknown','publish-failed','published'].includes(state);publishLocked=lock;
-  document.querySelector('[data-action="publish"]').disabled=lock;
-  document.querySelector('[data-action="check-publish"]').hidden=!['publish-checking','publish-unknown','publish-failed'].includes(state);
-  $('maintenance-badge').textContent=state==='published'?'已发布 · 演示':lock?'结果核查':state==='editing'?'核实／编辑中':'待核实';
-  maintenanceMessage(messages[state]||messages.editing);
+ function draftKey(){return JSON.stringify({scheme,cv,qv,dv,...c});}
+ function saveFeedback(){try{sessionStorage.setItem('jigo-current-feedback-draft',JSON.stringify({context:draftKey(),type:document.querySelector('[data-type].selected')?.dataset.type||'其他',description:document.querySelector('.feedback-box').value}));}catch{}}
+ function feedbackResult(next){
+  feedbackState=next;document.body.dataset.state=next;$('feedback-normal').hidden=next!=='normal';$('feedback-result').hidden=next==='normal';if(next==='normal')return;
+  const unknown=['unknown','still-unknown'].includes(next),failed=next==='failed',waiting=['submitting','checking'].includes(next);
+  $('result-orbit').classList.toggle('warning',unknown||failed);$('result-orbit').querySelector('use').setAttribute('href','assets/icons.svg#'+(unknown||failed?'warning':waiting?'clock':'check'));
+  $('feedback-success-actions').hidden=next!=='submitted';$('feedback-unknown-actions').hidden=!unknown;$('feedback-failed-actions').hidden=!failed;$('feedback-wait-actions').hidden=!waiting;
+  const messages={submitted:['已收到反馈','提交成功状态演示：本次反馈已保存，交由维护者核实。\n未连接真实反馈服务。'],unknown:['暂时无法确认\n是否提交成功','尚不能确定是否已保存。\n请先核查提交状态，避免重复提交。'],checking:['正在核查提交状态','等待本次核查结果，不重复提交。'],'still-unknown':['提交状态仍未确认','保留本次输入，可继续核查。\n尚不开放再次提交。'],failed:['反馈未能保存','明确未保存状态演示。\n已保留问题类型与描述，可修改后重试。'],submitting:['正在提交反馈','等待本次提交结果，避免重复操作。']};
+  const m=messages[next]||messages.unknown;$('feedback-result-title').textContent=m[0];$('feedback-result-copy').textContent=m[1];$('feedback-result-title').style.whiteSpace='pre-line';$('feedback-result-copy').style.whiteSpace='pre-line';
  }
- if(page==='review'){
-  const mode=params.get('mode')||'review';$('maintenance-context').textContent=({new:'新资料录入 · 演示',feedback:'用户反馈复核 · 演示',changed:'变化／到期线索 · 演示',existing:'方案 '+scheme+' · 已有资料更新 · 演示'})[mode]||'方案 '+scheme+' · 适用条件复核';
-  $('maintenance-form').addEventListener('input',()=>{checked=false;});document.querySelectorAll('[data-verification]').forEach(n=>n.addEventListener('change',()=>{checked=false;}));
-  setMaintenanceState(maintenanceState);
+ function initFeedback(){
+  try{const old=JSON.parse(sessionStorage.getItem('jigo-current-feedback-draft'));if(old?.context===draftKey()){document.querySelector('.feedback-box').value=old.description;all('[data-type]').forEach(n=>n.classList.toggle('selected',n.dataset.type===old.type));}}catch{}
+  document.querySelector('.feedback-box').addEventListener('input',saveFeedback);
+  $('feedback-form').addEventListener('submit',e=>{e.preventDefault();if(feedbackState!=='normal')return;saveFeedback();feedbackResult('submitting');setTimeout(()=>feedbackResult(['unknown','failed'].includes(params.get('demo-result'))?params.get('demo-result'):'submitted'),100);});
+  feedbackResult(state==='normal'?'normal':state);
  }
- if(page==='ai')initAI();if(page==='comparison')initQuery();if(page==='feedback')feedbackResult(feedbackState);
- if(page==='home'&&['missing','ambiguous','out-of-scope'].includes(homeState)){
-  $('home-status').hidden=false;$('home-status').textContent=({missing:'请检查并补充本次查询条件。',ambiguous:'日期或地点表达还需确认，请修改相关条件。','out-of-scope':'请核对查询地点与当前已收录场景。'})[homeState];
+ function setMaintenance(next){
+  maintenanceState=next;document.body.dataset.state=next;
+  const messages={draft:'草稿未公开。核实来源、有效期和关键事实后，检查并演示发布。','needs-review':'待核实：记录缺失或冲突，未核验草稿不公开；受影响失效资料不作当前可用。',waiting:'继续寻找原始依据；当前不修改正式交通资料。','check-failed':'检查未通过，请补齐关键事实或解决来源冲突。',checked:'人工检查通过 · 本地演示。编辑后检查失效，发布仍只演示状态。',published:'已发布状态演示：示例 v4 成为新的当前版本；记录版本与变更。未连接真实发布服务。','publish-failed':params.get('previous')==='invalid'?'发布失败演示：新草稿未成为正式版本；上一版已失效，不继续推荐。':'发布失败演示：新草稿未成为正式版本；只保护仍有效的上一版。后续按维护恢复规则处理。','publish-checking':'正在演示核查发布结果；不得重复发布。','publish-unknown':'操作结果仍未确认，不虚报发布成功。保留草稿与操作上下文。',withdrawn:'撤下状态演示：记录状态与版本，不再供新查询作为当前可用内容。','no-change':'记录复核结论与依据；无须修订时不修改正式交通资料。','access-denied':'无维护权限，服务端必须拒绝操作；此处只演示拒绝状态。'};
+  const badge={draft:'草稿 · 未公开','needs-review':'待核实 · 未公开',checked:'检查通过 · 演示',published:'已发布 · 示例 v4','publish-failed':'发布失败 · 演示','publish-unknown':'操作结果未确认',withdrawn:'已撤下 · 演示','access-denied':'无权限 · 演示'};
+  $('maintenance-badge').textContent=badge[next]||'核实处理中';$('maintenance-message').textContent=messages[next]||messages.draft;
+  $('access-denied').hidden=next!=='access-denied';$('review-workspace').hidden=next==='access-denied';
+  const locked=['published','publish-failed','publish-unknown','publish-checking','withdrawn','access-denied'].includes(next);
+  document.querySelector('[data-action="publish"]').disabled=locked;
+  document.querySelector('[data-action="check-publish"]').hidden=!['publish-checking','publish-unknown'].includes(next);
+  document.querySelector('[data-action="republish"]').disabled=next!=='withdrawn';
+  document.querySelector('[data-action="withdraw"]').disabled=['withdrawn','publish-checking','publish-unknown','access-denied'].includes(next);
+  $('current-data-version').value=next==='published'?'示例 v4':'示例 v'+dv;
  }
- sync();
- document.addEventListener('click',event=>{
-  const edit=event.target.closest('[data-edit]');if(edit){confirmed=false;openEditor([edit.dataset.edit]);return;}
-  const type=event.target.closest('[data-type]');if(type){document.querySelectorAll('[data-type]').forEach(n=>n.classList.toggle('selected',n===type));return;}
-  const action=event.target.closest('[data-action]')?.dataset.action;if(!action)return;
+ function initMaintenance(){
+  $('maintainer-cost').value='¥'+demo.schemes[scheme].cost+' · Demo';
+  $('maintenance-context').textContent='方案 '+scheme+' · '+(({new:'新资料录入',feedback:'用户反馈复核',changed:'变化 / 到期资料复核',existing:'已有资料修订'})[params.get('mode')]||'资料核实与编辑');
+  $('maintenance-form').addEventListener('input',()=>{checked=false;setMaintenance('draft');});
+  all('[data-verification]').forEach(n=>n.addEventListener('change',()=>{checked=false;}));
+  setMaintenance(({normal:'draft',editing:'draft',review:'needs-review'})[state]||state);
+ }
+ $('editor-form')?.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(editorKind==='location'){closeEditor();completeLocation();return;}
+  if(editorKind==='ai'){
+   raw=$('editor-fields').querySelector('[name="raw"]').value.trim();if(!raw){toast('请先输入需求。');return;}
+   closeEditor();applyNaturalInput(raw);return;
+  }
+  const changed=accept(readFields($('editor-fields'),editorFields));sync();closeEditor();
+  if(changed&&(params.get('edit')==='1'||page==='comparison')){if(page==='home'){$('home-status').hidden=false;$('home-status').textContent='旧结果已失效，正在按新条件演示重新查询。';}commonQuery('form');}
+ });
+ function applyNaturalInput(text){
+  // Deterministic, documented prototype cases; no external model or new route generation.
+  const patch={};
+  if(/嘉定校区(?: · )?示例地点 A/.test(text))patch.origin=defaults.origin;
+  if(/四平路校区(?: · )?示例地点 B/.test(text))patch.origin='四平路校区 · 示例地点 B';
+  if(/虹桥火车站/.test(text))patch.destination='虹桥火车站';
+  else if(/虹桥机场\s*T[12]/i.test(text))patch.destination=text.match(/虹桥机场\s*T[12]/i)[0].replace(/\s*T/i,' T');
+  else if(/去虹桥/.test(text))patch.destination='';
+  const explicit=text.match(/20\d{2}-\d{2}-\d{2}/);
+  const anchor=new Date(programContext.currentDateTime);
+  const shanghai=new Date(anchor.getTime()+8*60*60*1000);
+  const dateAt=days=>new Date(Date.UTC(shanghai.getUTCFullYear(),shanghai.getUTCMonth(),shanghai.getUTCDate()+days)).toISOString().slice(0,10);
+  if(explicit)patch.date=explicit[0];
+  else if(/明天/.test(text))patch.date=dateAt(1);
+  else if(/今天|现在/.test(text))patch.date=dateAt(0);
+  else if(/周五|星期五/.test(text))patch.date=dateAt((5-shanghai.getUTCDay()+7)%7);
+  if(/周末/.test(text))patch.date='';
+  const hm=text.match(/(\d{1,2}):(\d{2})/);
+  if(hm)patch.time=hm[1].padStart(2,'0')+':'+hm[2];
+  else if(/下午四点/.test(text))patch.time='16:00';
+  else if(/现在/.test(text))patch.time=String(shanghai.getUTCHours()).padStart(2,'0')+':'+String(shanghai.getUTCMinutes()).padStart(2,'0');
+  if(/我是学生/.test(text))patch.qualification='学生';
+  if(/我是教职工/.test(text))patch.qualification='教职工';
+  if(/不带行李/.test(text))patch.luggage='不携带行李';
+  else if(/箱子|带行李/.test(text))patch.luggage='携带行李';
+  for(const p of options.preference)if(text.includes(p))patch.preference=p;
+  accept(patch);
+  if(!conditionProblem())commonQuery('ai');
+  else location.href=url('p02-ai-confirm.html',{state:'clarify'});
+ }
+ function completeLocation(){
+  const stamp=manualRevision,request=++locationPending,result=params.get('location-result')||'success';$('location-label').textContent='已授权，获取一次位置 · 演示';
+  setTimeout(()=>{if(request!==locationPending)return;if(result==='denied'||result==='failed'){$('location-label').textContent=result==='denied'?'定位已拒绝，手动可改':'定位未完成，手动可改';toast('可继续手动选择起点。');return;}if(stamp!==manualRevision){toast('已保留手动起点，旧定位结果不覆盖。');return;}c.origin=defaults.origin;safe.add('origin');invalidate();sync();$('location-label').textContent='一次定位 · 示例';},100);
+ }
+ const ambiguousExample='明天下午从嘉定去虹桥，带行李，希望少走路。';
+ const completeExample='我是学生，2026-10-23 从嘉定校区示例地点 A 去虹桥火车站，16:00 出发，带行李，希望少走路。';
+ document.addEventListener('click',e=>{
+  const editable=e.target.closest('[data-edit]');if(editable){openEditor([editable.dataset.edit]);return;}
+  const preference=e.target.closest('[data-preference]');if(preference){accept({preference:c.preference===preference.dataset.preference?'':preference.dataset.preference});sync();return;}
+  const type=e.target.closest('[data-type]');if(type){all('[data-type]').forEach(n=>n.classList.toggle('selected',n===type));saveFeedback();return;}
+  const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;
   switch(action){
-   case 'close-dialog':closeEditor();break;
-   case 'swap':[conditions.origin,conditions.destination]=[conditions.destination,conditions.origin];confirmed=false;sync();break;
-   case 'luggage':case 'walking':conditions[action]=conditions[action]?'':action==='luggage'?'携带行李':'少步行';confirmed=false;sync();break;
-   case 'query':if(['missing','ambiguous','out-of-scope'].includes(homeState))openEditor(keys);else commonQuery('form');break;
-   case 'answer':confirmed=false;openEditor(['date','time']);break;
-   case 'edit-ai':confirmed=false;openEditor(keys);break;
-   case 'confirm-ai':if(aiState==='ready'&&!demoNeedsClarification())openEditor(keys,true);break;
-   case 'fallback':location.href=url('p01-query.html',{...confirmed?conditions:Object.fromEntries(keys.map(k=>[k,''])),raw,state:'fallback'});break;
-   case 'retry-ai':openEditor(['raw']);break;
-   case 'retry-query':if(params.get('state')==='none')location.href=url('p01-query.html');else location.href=url('p03-comparison.html',{state:'running'});break;
-   case 'explain':toast(params.get('explain')==='unavailable'?'暂时无法解释方案差异，已查询方案仍可查看。':'方案 A 的演示步行量较少；方案 B 的演示费用较低。仅解释已展示数据。');break;
-   case 'map':toast(({ 'target-unclear':'地图目标尚不明确，请查看已有乘车点说明。攻略仍保留。','map-failed':'暂时未能打开地图。攻略仍保留，可稍后重试。','map-unknown':'暂时无法确认地图交接结果。攻略仍保留。',handoff:'正在尝试地图交接。攻略与已有文字仍保留。'})[params.get('state')]||'地图交接演示。攻略仍保留，未打开真实地图。');break;
-   case 'check-feedback':if(['unknown','still-unknown'].includes(feedbackState)){feedbackResult('checking');setTimeout(()=>feedbackResult(({saved:'submitted',missing:'failed'})[params.get('check-result')]||'still-unknown'),180);}break;
+   case 'close-dialog':if(editorKind==='location'){$('location-label').textContent='定位已拒绝，手动可改';toast('未授权定位，请手动选择起点。');}closeEditor();break;
+   case 'swap':accept({origin:c.destination,destination:c.origin});sync();break;
+   case 'luggage':accept({luggage:c.luggage==='携带行李'?'不携带行李':'携带行李'});sync();break;
+   case 'locate':openEditor([],'location');break;
+   case 'query':commonQuery('form');break;
+   case 'ai-entry':case 'retry-ai':openEditor([],'ai');break;
+   case 'complete-example':$('editor-fields').querySelector('textarea').value=completeExample;break;
+   case 'ambiguous-example':$('editor-fields').querySelector('textarea').value='明天下午从嘉定去虹桥，带行李，希望少走路。';break;
+   case 'ai-failure-example':raw=$('editor-fields').querySelector('textarea').value;location.href=url('p02-ai-confirm.html',{state:'timeout',safe:[...safe].join(',')});break;
+   case 'fallback':{const retained=Object.fromEntries(keys.map(k=>[k,safe.has(k)?c[k]:'']));location.href=url('p01-query.html',{...retained,state:'fallback'});break;}
+   case 'retry-query':commonQuery(params.get('source')||'form');break;
+   case 'refresh':dv='4';qv++;stale=false;location.href=url('p03-comparison.html',{state:queryFault?'failed':'results',scheme:'A',role:'',stale:'0'});break;
+   case 'explain':$('explanation-status').hidden=false;$('explanation-status').textContent=params.get('explain')==='unavailable'?'解释暂不可用；原条件、排序、方案和攻略保持可用。':'仅解释这组演示数据：A 步行较少，B 费用较低；不改变当前排序。';break;
+   case 'map':toast(({'map-failed':'地图入口未能启动；保留攻略、已有地址与文字，可重试。','map-unknown':'无法确认地图交接结果；攻略与文字仍保留。','target-unclear':'导航目标元信息不足；已有攻略保留。关键位置不足影响路线时须重新查询核实。'})[state]||'地图入口状态演示；未连接外部地图，攻略仍保留。');break;
+   case 'check-feedback':if(['unknown','still-unknown'].includes(feedbackState)){feedbackResult('checking');setTimeout(()=>feedbackResult(({saved:'submitted',missing:'failed'})[params.get('check-result')]||'still-unknown'),100);}break;
    case 'retry-feedback':if(feedbackState==='failed')feedbackResult('normal');break;
-   case 'continue-review':setMaintenanceState('waiting');break;
-   case 'needs-review':setMaintenanceState('review');break;
-   case 'record-review':maintenanceMessage($('review-judgment').value.trim()?'当前页面已保留复核判断示意，未修改正式交通资料。':'请记录核实依据与判断；当前未修改正式资料。');break;
-   case 'check-edit':if(publishLocked){maintenanceMessage('请先核查当前操作结果；恢复与重试方式需先确认。');break;}checked=Array.from(document.querySelectorAll('[data-verification]')).every(n=>n.checked);setMaintenanceState(checked?'editing':'check-failed');if(checked)maintenanceMessage('人工检查通过 · 原型演示；正式发布标准仍须审定。');break;
-   case 'publish':if(!publishLocked){if(checked)setMaintenanceState('publish-checking');else maintenanceMessage('请先完成人工核实并检查资料。');}break;
-   case 'check-publish':setMaintenanceState(({success:'published',failed:'publish-failed'})[params.get('operation-result')]||'publish-unknown');break;
+   case 'continue-review':checked=false;setMaintenance('waiting');break;
+   case 'needs-review':checked=false;setMaintenance('needs-review');break;
+   case 'record-review':$('maintenance-message').textContent=$('review-judgment').value.trim()?'本地已记录复核判断示意；未修改正式资料。':'请填写核验依据与结论。';break;
+   case 'check-edit':checked=all('[data-verification]').every(n=>n.checked);setMaintenance(checked?'checked':'check-failed');break;
+   case 'publish':if(!checked){$('maintenance-message').textContent='请先完成人工核实并检查资料。';break;}setMaintenance('publish-checking');break;
+   case 'check-publish':if(['publish-checking','publish-unknown'].includes(maintenanceState))setMaintenance(({success:'published',failed:'publish-failed'})[params.get('operation-result')]||'publish-unknown');break;
+   case 'withdraw':checked=false;setMaintenance('withdrawn');break;
+   case 'republish':checked=false;all('[data-verification]').forEach(n=>n.checked=false);setMaintenance('needs-review');$('maintenance-message').textContent='重新核验来源、有效期与当前规则后，再检查和发布；不是一键恢复旧版。';break;
   }
  });
- if(page==='home'&&homeState==='fallback')toast('已转为普通查询。请检查并补充可保留的条件。');
+ sync();
+ if(page==='ai')initAI();
+ if(page==='comparison')initComparison();
+ if(page==='guide')initGuide();
+ if(page==='feedback')initFeedback();
+ if(page==='review')initMaintenance();
+ if(page==='home'){
+  if(state==='fallback'){$('home-status').hidden=false;$('home-status').textContent='已转为普通查询：原文供参照，安全用户值已保留，其余请补齐。';}
+  if(params.get('edit')==='1'){$('home-status').hidden=false;$('home-status').textContent='修改后旧结果失效，按新条件重新查询；其他正确字段保留。';}
+  if(['missing','ambiguous','out-of-scope'].includes(state)){$('home-status').hidden=false;$('home-status').textContent=state==='out-of-scope'?'当前地点不在演示服务范围内，请更换地点；这不是无适用方案。':'请集中补充或修正必要条件后查询。';}
+ }
 })();

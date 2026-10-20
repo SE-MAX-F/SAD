@@ -1,181 +1,413 @@
 {
-  "browser": "Chrome/154.0.8037.93",
-  "scope": "Local static prototype only; no AI, transport, feedback, map or publish APIs.",
+  "schemaVersion": 2,
+  "runTimestamp": "2026-10-20T15:50:11.076Z",
+  "stage": "Step 12 latest main delta reconciliation",
+  "baseline": "044a0407ec292b08c5ee84f590ef0005b1faf4da",
+  "scope": "Local synthetic prototype state simulation only; no real AI, query, location, transport, storage, permission, publish or WeChat validation.",
+  "browser": "Chrome/155.0.8059.82",
+  "sourceHashes": {
+    "p01-query.html": "cdc31400799f0e71c18e1b70d6564542b634f5edbf877dd96ef39d147cec007d",
+    "p02-ai-confirm.html": "8d7f47644e823c29081d62b3d80e6aed3f5caf547267334dfbfffa71561661a0",
+    "p03-comparison.html": "a9ff09485d20108ff6a36a419e09aacb1d2a96c83b474a6fbf2f51a0c3d4e046",
+    "p04-guide.html": "c1b2685d5fcb7c8b1dbd25c448eb5d148423813d2b45e28732f15cdb19bd6ebe",
+    "p05-feedback.html": "00c4fda97598a608ae091d482dbdd36c3388cf4e2ba37bb39bca9acb7b08fb2a",
+    "p06-maintainer-dashboard.html": "3d57cfd183cf09db6e5c3dc9647e815125d555f2242d52f4731770dc5275fc8d",
+    "p07-maintainer-review.html": "66d150b1723b3b412145c18ce00bbe37b381168cd40d88ad7ff0776cf55946d9",
+    "assets/hifi.css": "66a6f2d7ffb8f0f2196d5349da4cb27f747cc3fa5ea6bd462770560f6b8caf4e",
+    "assets/hifi.js": "0ef121fd0d09270e52f6904dcc3652b90b372335fbf3f9ad81bd8171a457f80e",
+    "assets/icons.svg": "a396ca6e4d13bb1c7a08dfcd9fb5088cbcce2f71f77f36661f11b425b57bb130",
+    "assets/demo-data.json": "24e4fc48b094ce1f71402264960d4a17070cc96d8b45c3ab9145803875dd9c42"
+  },
   "checks": [
     {
-      "name": "起终点交换保持两端一致",
+      "name": "普通表单独立进入共同结果入口",
       "pass": true
     },
     {
-      "name": "普通查询进入共同结果入口",
+      "name": "P03 实际条件保留 origin",
       "pass": true
     },
     {
-      "name": "待补问时确认查询禁用",
+      "name": "P03 实际条件保留 destination",
       "pass": true
     },
     {
-      "name": "补充条件成为当前主动作",
+      "name": "P03 实际条件保留 date",
       "pass": true
     },
     {
-      "name": "补充当前示例后可检查并确认",
+      "name": "P03 实际条件保留 time",
       "pass": true
     },
     {
-      "name": "AI 查询提供主动确认步骤",
+      "name": "P03 实际条件保留 qualification",
       "pass": true
     },
     {
-      "name": "未确认时不执行查询",
+      "name": "P03 实际条件保留 luggage",
       "pass": true
     },
     {
-      "name": "AI 确认后进入同一结果入口",
+      "name": "P03 实际条件保留 preference",
       "pass": true
     },
     {
-      "name": "AI 故障可转普通入口并携带原始表达",
+      "name": "完整页面上下文复用后直查，不进入 P02",
+      "pass": true
+    },
+    {
+      "name": "复用页面起终点、日期时间和身份",
+      "pass": true
+    },
+    {
+      "name": "AI 入口直接呈现系统返回方案及攻略",
+      "pass": true
+    },
+    {
+      "name": "从空页面完整原句直查",
+      "pass": true
+    },
+    {
+      "name": "仅已有三项时不重复询问，时间与必要身份补问",
+      "pass": true
+    },
+    {
+      "name": "已有三项及行李偏好保留",
+      "pass": true
+    },
+    {
+      "name": "集中补齐后直接共同查询",
+      "pass": true
+    },
+    {
+      "name": "无日期时间时补问，不默认今天现在",
+      "pass": true
+    },
+    {
+      "name": "空页面不推断学生或当前位置",
+      "pass": true
+    },
+    {
+      "name": "周五基于程序上海时钟转换具体日期",
+      "pass": true
+    },
+    {
+      "name": "虹桥未被自动当作火车站",
+      "pass": true
+    },
+    {
+      "name": "日期已知不重复补问",
+      "pass": true
+    },
+    {
+      "name": "行李偏好不重复补问",
+      "pass": true
+    },
+    {
+      "name": "明天使用程序参照日期",
+      "pass": true
+    },
+    {
+      "name": "UTC 跨日按上海日期解析",
+      "pass": true
+    },
+    {
+      "name": "用户明确说现在才使用参照时刻",
+      "pass": true
+    },
+    {
+      "name": "新表达存在节点歧义仅补相关字段",
+      "pass": true
+    },
+    {
+      "name": "必要纠错仅展示错误字段",
+      "pass": true
+    },
+    {
+      "name": "AI Failure 可转普通表单 timeout",
+      "pass": true
+    },
+    {
+      "name": "AI Failure 不携带无依据默认字段 timeout",
+      "pass": true
+    },
+    {
+      "name": "AI Failure 可转普通表单 unavailable",
+      "pass": true
+    },
+    {
+      "name": "AI Failure 不携带无依据默认字段 unavailable",
+      "pass": true
+    },
+    {
+      "name": "AI Failure 可转普通表单 parse-failed",
+      "pass": true
+    },
+    {
+      "name": "AI Failure 不携带无依据默认字段 parse-failed",
+      "pass": true
+    },
+    {
+      "name": "AI 失败保留原文和可信页面条件",
+      "pass": true
+    },
+    {
+      "name": "定位先由程序展示授权选择",
+      "pass": true
+    },
+    {
+      "name": "拒绝授权后保留手动选点",
+      "pass": true
+    },
+    {
+      "name": "授权后定位失败转手动选择",
+      "pass": true
+    },
+    {
+      "name": "授权后一次位置可用",
+      "pass": true
+    },
+    {
+      "name": "对话修改直接重查并保留其他条件",
+      "pass": true
+    },
+    {
+      "name": "时间变更产生新条件及结果上下文",
+      "pass": true
+    },
+    {
+      "name": "重查资料不足时旧卡不冒充新结果",
+      "pass": true
+    },
+    {
+      "name": "结构化修改保留其他字段并重查",
+      "pass": true
+    },
+    {
+      "name": "非样例地点不套用旧路线",
+      "pass": true
+    },
+    {
+      "name": "No Applicable Scheme 正常完成无适用",
+      "pass": true
+    },
+    {
+      "name": "Query Failure 独立于无适用",
+      "pass": true
+    },
+    {
+      "name": "切换表单不能修复共同查询故障",
+      "pass": true
+    },
+    {
+      "name": "Explanation Failure 原始结果攻略可用",
+      "pass": true
+    },
+    {
+      "name": "解释失败不阻断攻略",
+      "pass": true
+    },
+    {
+      "name": "关键不确定只隔离受影响候选",
+      "pass": true
+    },
+    {
+      "name": "未知费用不计零",
+      "pass": true
+    },
+    {
+      "name": "选择方案保持条件查询及资料版本",
+      "pass": true
+    },
+    {
+      "name": "攻略字段实际存在",
+      "pass": true
+    },
+    {
+      "name": "反馈关联用户查看时上下文",
+      "pass": true
+    },
+    {
+      "name": "旧版可识别且停止地图入口",
+      "pass": true
+    },
+    {
+      "name": "资料刷新保留条件版本更新结果资料版",
+      "pass": true
+    },
+    {
+      "name": "导航交接失败保留文字攻略 map-failed",
+      "pass": true
+    },
+    {
+      "name": "导航交接失败保留文字攻略 map-unknown",
+      "pass": true
+    },
+    {
+      "name": "明确未保存后重试保留类型描述",
+      "pass": true
+    },
+    {
+      "name": "Unknown 先核查不直接重提 ",
+      "pass": true
+    },
+    {
+      "name": "Unknown 核查结果 still-unknown",
+      "pass": true
+    },
+    {
+      "name": "Unknown 先核查不直接重提 saved",
+      "pass": true
+    },
+    {
+      "name": "Unknown 核查结果 submitted",
+      "pass": true
+    },
+    {
+      "name": "Unknown 先核查不直接重提 missing",
+      "pass": true
+    },
+    {
+      "name": "Unknown 核查结果 failed",
+      "pass": true
+    },
+    {
+      "name": "后台实际事项字段齐全",
+      "pass": true
+    },
+    {
+      "name": "发布前必须核验及检查",
+      "pass": true
+    },
+    {
+      "name": "修改草稿使检查失效",
+      "pass": true
+    },
+    {
+      "name": "发布失败保护上一版有效性 valid",
+      "pass": true
+    },
+    {
+      "name": "发布失败保护上一版有效性 invalid",
+      "pass": true
+    },
+    {
+      "name": "发布结果不明先核查且禁止重复发布 ",
+      "pass": true
+    },
+    {
+      "name": "发布核查结果 publish-unknown",
+      "pass": true
+    },
+    {
+      "name": "发布结果不明先核查且禁止重复发布 success",
+      "pass": true
+    },
+    {
+      "name": "发布核查结果 published",
+      "pass": true
+    },
+    {
+      "name": "已成功发布不再执行同次发布",
+      "pass": true
+    },
+    {
+      "name": "发布结果不明先核查且禁止重复发布 failed",
+      "pass": true
+    },
+    {
+      "name": "发布核查结果 publish-failed",
+      "pass": true
+    },
+    {
+      "name": "无权限状态隐藏维护操作",
+      "pass": true
+    },
+    {
+      "name": "反馈记录失败不重复发布的提示存在",
+      "pass": true
+    },
+    {
+      "name": "历史内容重发需重新核验",
+      "pass": true
+    },
+    {
+      "name": "p01-query 无横向溢出/按钮重叠且演示标识保留",
       "pass": true,
-      "detail": "未确认解析不会冒充已确认条件；真实保留能力仍待 C。"
+      "detail": {
+        "width": 390,
+        "viewport": 390,
+        "overlaps": [],
+        "demo": true
+      }
     },
     {
-      "name": "无适用方案与查询未完成有不同提示",
-      "pass": true
-    },
-    {
-      "name": "数据核实提示不冒充无方案",
-      "pass": true
-    },
-    {
-      "name": "核实提示候选布局保留比较卡片",
+      "name": "p02-ai-confirm 无横向溢出/按钮重叠且演示标识保留",
       "pass": true,
-      "detail": "候选展示政策，未替 O 定案。"
+      "detail": {
+        "width": 390,
+        "viewport": 390,
+        "overlaps": [],
+        "demo": true
+      }
     },
     {
-      "name": "地图操作保留攻略与已有文字",
-      "pass": true
-    },
-    {
-      "name": "攻略向反馈传递方案上下文",
-      "pass": true
-    },
-    {
-      "name": "反馈提交只显示交维护者核实",
-      "pass": true
-    },
-    {
-      "name": "提交结果不明确的首要操作是核查",
-      "pass": true
-    },
-    {
-      "name": "核查后仍未知时不开放重新提交",
-      "pass": true
-    },
-    {
-      "name": "明确提交失败才可返回修改重试",
-      "pass": true
-    },
-    {
-      "name": "维护发布前必须人工核实并检查",
-      "pass": true
-    },
-    {
-      "name": "维护操作不虚称正式发布成功",
-      "pass": true
-    },
-    {
-      "name": "编辑资料后重新要求人工检查",
-      "pass": true
-    },
-    {
-      "name": "维护触发汇合：new",
-      "pass": true
-    },
-    {
-      "name": "维护触发汇合：changed",
-      "pass": true
-    },
-    {
-      "name": "维护触发汇合：feedback",
-      "pass": true
-    },
-    {
-      "name": "候选就绪不等于已经提交查询",
-      "pass": true
-    },
-    {
-      "name": "修改清空当前示例条件后重新补问",
-      "pass": true
-    },
-    {
-      "name": "AI 状态承载：parsing",
-      "pass": true
-    },
-    {
-      "name": "AI 状态承载：parse-failed",
-      "pass": true
-    },
-    {
-      "name": "AI 状态承载：timeout",
-      "pass": true
-    },
-    {
-      "name": "AI 状态承载：unavailable",
-      "pass": true
-    },
-    {
-      "name": "需求修改后摘要不保留旧行李标签",
-      "pass": true
-    },
-    {
-      "name": "AI 解释不可用仍保留方案",
-      "pass": true
-    },
-    {
-      "name": "不确定候选不开放攻略入口",
-      "pass": true
-    },
-    {
-      "name": "提交中不显示成功或重试操作",
-      "pass": true
-    },
-    {
-      "name": "核查中仍等待结果",
-      "pass": true
-    },
-    {
-      "name": "反馈未知核查分支：saved",
+      "name": "p03-comparison 无横向溢出/按钮重叠且演示标识保留",
       "pass": true,
-      "detail": "返回由 URL 显式指定的合成结果，真实可靠确认待 C。"
+      "detail": {
+        "width": 390,
+        "viewport": 390,
+        "overlaps": [],
+        "demo": true
+      }
     },
     {
-      "name": "反馈未知核查分支：missing",
+      "name": "p04-guide 无横向溢出/按钮重叠且演示标识保留",
       "pass": true,
-      "detail": "返回由 URL 显式指定的合成结果，真实可靠确认待 C。"
+      "detail": {
+        "width": 390,
+        "viewport": 390,
+        "overlaps": [],
+        "demo": true
+      }
     },
     {
-      "name": "发布未知先核查且禁用重复发布",
-      "pass": true
-    },
-    {
-      "name": "发布失败恢复策略没有擅自定案",
-      "pass": true
-    },
-    {
-      "name": "无支持证据时仍可记录复核判断",
-      "pass": true
-    },
-    {
-      "name": "已有方案 B 的维护上下文与指标一致",
-      "pass": true
-    },
-    {
-      "name": "七页主界面不含禁止的开发审核词",
+      "name": "p05-feedback 无横向溢出/按钮重叠且演示标识保留",
       "pass": true,
-      "detail": []
+      "detail": {
+        "width": 390,
+        "viewport": 390,
+        "overlaps": [],
+        "demo": true
+      }
+    },
+    {
+      "name": "p06-maintainer-dashboard 无横向溢出/按钮重叠且演示标识保留",
+      "pass": true,
+      "detail": {
+        "width": 1440,
+        "viewport": 1440,
+        "overlaps": [],
+        "demo": true
+      }
+    },
+    {
+      "name": "p07-maintainer-review 无横向溢出/按钮重叠且演示标识保留",
+      "pass": true,
+      "detail": {
+        "width": 1440,
+        "viewport": 1440,
+        "overlaps": [],
+        "demo": true
+      }
     }
   ],
   "errors": [],
-  "passed": true
+  "remoteRequests": [],
+  "sourceHashNormalization": "UTF-8 text with CRLF normalized to LF in memory only; files unchanged.",
+  "completedAt": "2026-10-20T15:51:27.424Z",
+  "checksTotal": 85,
+  "passed": 85,
+  "failed": 0,
+  "allPassed": true
 }

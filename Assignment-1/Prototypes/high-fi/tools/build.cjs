@@ -1,4 +1,5 @@
 'use strict';
+if(!process.argv.includes('--historical')){console.error('Historical Idea tool. Current commands: verify-srs.cjs / render-srs.cjs.');process.exit(1);}
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),src=path.join(root,'src');
 const data=require('../src/assets/demo-data.json');

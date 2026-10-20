@@ -1,102 +1,84 @@
-%%{init: {"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"16px","primaryColor":"#f8fafc","primaryBorderColor":"#64748b","primaryTextColor":"#111827","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"nodeSpacing":22,"rankSpacing":28,"padding":12,"curve":"linear","wrappingWidth":280,"useMaxWidth":false},"themeCSS":".node *, .cluster rect { filter: none !important; }"}}%%
-flowchart LR
-    %% B01 用户查询与攻略主流程：转换自第二阶段流程 1、2、3、4。
-    %% 依据：Ideate/创意说明_讨论稿.md 第 3、4 节；任务认领与验收.md 的 B/C 验收。
-    %% 时间语义、必填项、资格表达、硬条件与偏好仍待决定；不静默放宽条件。
-    %% Data Uncertain 是独立资料状态；虚线表示并列提示或职责交接，不代表自动发布或暂停。
-    %% 来源、核验时间、有效期展示待 O；不添加登录、认证、购票或预约交易。
-    %% AI 解释失败时保留业务结果，不以解释失败代替 Query Failed。
-    %% 比较字段缺失不能记为零；预计耗时不是实时到达保证；预约说明不是完成预约。
-    %% 表达压缩：共同查询与 Query Running 合为一节点；发现问题与 B03 入口合为一节点。
-    %% 按阶段分区，节点前缀保留原参与者职责；虚线为条件性回路、辅助说明或职责交接。
-
-    subgraph INPUT["1 条件输入与确认"]
-        direction TD
-        START(["用户｜开始查询"])
-        INPUT_MODE{"用户｜选择输入方式？"}
-        FORM_INPUT["用户｜输入普通查询条件"]
-        CHECK_CONDITIONS["小程序｜检查缺失或歧义"]
-        CONDITIONS_OK{"小程序｜条件明确可查询？"}
-        NATURAL_INPUT["用户｜输入自然语言需求"]
-        AI_OVERVIEW["AI｜AI 解析与补问<br/>详见子流程 B02"]
-        CONFIRM_AI["用户｜检查并确认 AI 条件"]
-        QUERY_READY["小程序｜结构化查询条件<br/>Query Ready"]
+%%{init: {"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"17px","primaryColor":"#f4f7fd","primaryBorderColor":"#7182a0","lineColor":"#667085"},"flowchart":{"htmlLabels":false,"wrappingWidth":320,"nodeSpacing":35,"rankSpacing":30,"curve":"linear","useMaxWidth":false}}}%%
+flowchart TB
+    %% 正式依据：origin/main 044a040，最新 UC01、技术补充规格；本轮 UC02。
+    subgraph INPUT["1 普通与 AI 条件汇合"]
+        direction TB
+        A(["用户｜P01 普通查询"])
+        L{"程序｜需要当前位置起点？"}
+        AUTH["小程序｜请求用户定位授权"]
+        LOC{"授权及一次定位成功？"}
+        GOT["程序｜采用获授权的一次位置"]
+        MANUAL["用户｜手动选择具体起点"]
+        FORM["用户｜提供具体起终点、出发日期与时间<br/>资格判断所需身份、行李及偏好"]
+        AI(["B02｜完整明确的结构化条件"])
+        VALID{"服务端｜条件合法完整、范围支持？"}
+        FIX["程序｜列出必要缺项、冲突或范围提示<br/>保留其他有效条件；不调用查询"]
+        READY["程序｜绑定当前条件与查询上下文"]
     end
-
-    subgraph QUERY["2 共同查询与结果判断"]
-        direction TD
-        SCHEME_DATA["Travel Scheme Data<br/>已收录方案与规则"]
-        COMMON_QUERY["查询服务｜共同查询与筛选<br/>Query Running"]
-        QUERY_EXEC_OK{"查询服务｜查询正常完成？"}
-        QUERY_FAILED["小程序｜Query Failed<br/>查询未正常完成"]
-        HAS_SCHEME{"查询服务｜有可确认适用方案？"}
-        NO_SCHEME_CERTAIN{"查询服务｜能可靠判断为无方案？"}
-        NO_SCHEME["小程序｜No Applicable Scheme<br/>收录范围内无适用方案"]
-        COMPARE_RULES["查询服务｜比较与排序<br/>规则及缺失处理【待 O】"]
+    subgraph QUERY["2 服务端共同查询"]
+        direction TB
+        DATA["查询服务｜读取已核实收录且有效的方案与规则<br/>校园班车 + 已收录公共交通方案<br/>资格、运行日、预约、来源及版本"]
+        WALK["地图服务｜提供方案所需步行信息与地点支持<br/>不动态生成新的完整公共交通候选"]
+        RULES["查询服务｜运行日、资格、有效期及班次衔接检查<br/>跨午夜逐段检查服务日期；不改次日首段<br/>资格/关键预约前提缺失暂停候选<br/>计算耗时、费用、步行和换乘；未知不计零"]
+        PARTIAL["部分候选步行服务失败｜保留其余合格结果<br/>说明覆盖不完整，不用缺失时长补成完整方案"]
+        STATUS{"共同查询正常完成后的结果？"}
+        SORT["查询服务｜仅对合格方案按既定规则排序<br/>展示指标和排序依据，不新增权重或主备判据<br/>AI 不决定业务排序"]
+        CURRENT{"程序｜返回仍对应当前条件及查询？"}
+        IGNORE(["旧请求结束｜不覆盖当前结果"])
+        FAIL["Query Failure｜查询/地图步行/规则服务失败<br/>保留条件，允许重试；切换表单不修复服务"]
+        NONE["No Applicable Scheme｜查询完成、资料足够<br/>收录范围内无符合条件方案；不编造路线"]
+        UNCERTAIN["Data Uncertain｜关键资料缺失/冲突/过期<br/>不能判断适用性，不提供该候选完整攻略"]
     end
-
-    subgraph GUIDE_STAGE["3 方案比较与攻略"]
-        direction TD
-        COMPARE["小程序｜展示方案比较<br/>耗时／费用／步行／换乘"]
-        AI_EXPLAIN["AI｜仅解释已返回方案"]
-        CHOOSE_SCHEME["用户｜比较并选择方案"]
-        GUIDE["小程序｜展示攻略<br/>乘车／换乘／预约／行李"]
-        GUIDE_ACTION{"用户｜攻略后续操作？"}
-        FEEDBACK_LINK["用户发现信息问题<br/>小程序进入反馈 B03"]
+    subgraph RESULT["3 UC02｜P03 方案呈现与 P04 攻略"]
+        direction TB
+        SHOW["程序｜展示实际条件摘要、系统方案及四项指标<br/>来源、版本、排序理由；支持直接查看攻略"]
+        EXPLAIN["AI 助手｜基于真实返回呈现方案、理由和攻略<br/>解释失败/冲突则保留原始系统结果与攻略"]
+        ACTION{"用户｜查看或修改？"}
+        EDIT["用户｜对话修改或结构化修改条件<br/>程序保留其他有效值，旧结果失效并重查"]
+        GUIDE["P04｜所选方案、当前查询及查看时资料版本<br/>步行/候车/乘车/换乘/下车、资格/预约/行李<br/>跨午夜到达日期；未知行李便利性不作保证<br/>来源、有效期、最近核验及版本"]
+        VERSION{"程序｜资料仍为当前有效版？"}
+        STALE["提示版本已变化｜旧版仅供识别<br/>保留条件，按当前资料重新查询"]
+        POST{"用户｜攻略后续操作？"}
+        MAP["用户｜打开所选乘车点地图入口"]
+        MAPRESULT{"地图位置/导航交接结果？"}
+        MAPOK(["平台支持的地图位置/导航入口"])
+        KEEP["地图失败/无法确认｜保留文字攻略、地址和说明"]
+        FEEDBACK(["UC04/B03/P05｜反馈关联所选方案及查看时版本"])
+        END(["用户结束查看"])
     end
-
-    subgraph MAP_STAGE["4 外部地图交接"]
-        direction TD
-        MAP_TARGET_OK{"小程序｜地图目标明确？"}
-        MAP_HANDOFF["小程序｜尝试外部地图交接<br/>【待 C 验证能力】"]
-        MAP_RESULT{"小程序｜外部交接结果？<br/>【待 C 验证识别】"}
-        EXTERNAL_MAP["外部地图｜进入外部地图／导航"]
-        KEEP_GUIDE["小程序｜保留攻略与文字<br/>可按可用能力重试"]
-    end
-
-    subgraph REVIEW_STAGE["资料不确定与复核"]
-        direction TD
-        DATA_UNCERTAIN["小程序｜Data Uncertain<br/>显示数据不确定说明"]
-        DATA_POLICY["小程序｜展示与暂停政策<br/>【待 O/C】"]
-        REVIEW_LINK["维护者｜进入复核职责 B04"]
-    end
-
-    START --> INPUT_MODE
-    INPUT_MODE -- 普通表单 --> FORM_INPUT
-    INPUT_MODE -- AI 辅助 --> NATURAL_INPUT
-    FORM_INPUT --> CHECK_CONDITIONS --> CONDITIONS_OK
-    CONDITIONS_OK -- 否：补充或修正 --> FORM_INPUT
-    CONDITIONS_OK -- 是 --> QUERY_READY
-    NATURAL_INPUT --> AI_OVERVIEW --> CONFIRM_AI --> QUERY_READY
-    AI_OVERVIEW -. 转表单详见 B02 .-> FORM_INPUT
-    QUERY_READY --> COMMON_QUERY
-    SCHEME_DATA -. 查询数据依据 .-> COMMON_QUERY
-    COMMON_QUERY --> QUERY_EXEC_OK
-    QUERY_EXEC_OK -- 否 --> QUERY_FAILED
-    QUERY_EXEC_OK -- 是 --> HAS_SCHEME
-    QUERY_FAILED -. 服务恢复后重试 .-> COMMON_QUERY
-    HAS_SCHEME -- 是 --> COMPARE_RULES --> COMPARE --> CHOOSE_SCHEME --> GUIDE
-    COMPARE -. 用户需要解释时 .-> AI_EXPLAIN
-    AI_EXPLAIN -. 辅助用户理解后选择 .-> CHOOSE_SCHEME
-    HAS_SCHEME -- 否 --> NO_SCHEME_CERTAIN
-    NO_SCHEME_CERTAIN -- 是 --> NO_SCHEME
-    NO_SCHEME_CERTAIN -- 否：资料不足 --> DATA_UNCERTAIN
-    HAS_SCHEME -. 存在不确定候选时并列提示 .-> DATA_UNCERTAIN
-    DATA_UNCERTAIN -. 待定展示政策 .-> DATA_POLICY
-    DATA_UNCERTAIN -. 需核实资料交接 .-> REVIEW_LINK
-    NO_SCHEME -. 用户自行调整条件 .-> INPUT_MODE
-    COMPARE -. 用户修改查询条件 .-> INPUT_MODE
-    GUIDE --> GUIDE_ACTION
-    GUIDE_ACTION -- 地图／导航 --> MAP_TARGET_OK
-    MAP_TARGET_OK -- 是 --> MAP_HANDOFF --> MAP_RESULT
-    MAP_TARGET_OK -- 否 --> KEEP_GUIDE
-    MAP_RESULT -- 成功 --> EXTERNAL_MAP
-    MAP_RESULT -- 失败或无法确认 --> KEEP_GUIDE
-    KEEP_GUIDE -. 重试交接 .-> MAP_TARGET_OK
-    KEEP_GUIDE -. 继续查看 .-> GUIDE
-    GUIDE_ACTION -- 问题反馈 --> FEEDBACK_LINK
-
-    classDef risk fill:#fff1f0,stroke:#b45353,color:#222;
-    classDef pending fill:#fff8df,stroke:#9c7a24,color:#222;
-    class QUERY_FAILED,NO_SCHEME,DATA_UNCERTAIN risk;
-    class DATA_POLICY,COMPARE_RULES,MAP_HANDOFF,MAP_RESULT pending;
+    A --> L
+    L -- 是 --> AUTH --> LOC
+    LOC -- 是 --> GOT --> FORM
+    LOC -- 拒绝/失败 --> MANUAL --> FORM
+    L -- 否：已有明确起点 --> FORM
+    FORM --> VALID
+    AI --> VALID
+    VALID -- 否 --> FIX --> FORM
+    VALID -- 是 --> READY --> DATA --> WALK --> RULES --> STATUS
+    DATA -. 服务失败 .-> FAIL
+    WALK -. 服务失败 .-> FAIL
+    WALK -. 部分候选失败 .-> PARTIAL --> RULES
+    RULES -. 计算/规则失败 .-> FAIL
+    STATUS -- 有合格方案 --> SORT --> CURRENT
+    SORT -. 服务/规则失败 .-> FAIL
+    CURRENT -- 否 --> IGNORE
+    CURRENT -- 是 --> SHOW --> ACTION
+    STATUS -- 资料足够且均不符合 --> NONE
+    STATUS -- 无合格且关键资料不足 --> UNCERTAIN
+    SHOW -. 存在其他不确定候选时并列提示 .-> UNCERTAIN
+    SHOW -. AI 入口呈现或用户请求解释 .-> EXPLAIN
+    EXPLAIN --> ACTION
+    ACTION -- 修改 --> EDIT --> VALID
+    ACTION -- 选择方案 --> GUIDE --> VERSION
+    ACTION -- 结束 --> END
+    VERSION -- 否 --> STALE --> READY
+    VERSION -- 是 --> POST
+    POST -- 地图 --> MAP
+    POST -- 反馈 --> FEEDBACK
+    POST -- 结束 --> END
+    MAP --> MAPRESULT
+    MAPRESULT -- 平台明确成功 --> MAPOK
+    MAPRESULT -- 失败/无法确认 --> KEEP --> END
+    FAIL -. 用户原条件重试：重新校验 .-> VALID
+    NONE -. 用户主动修改 .-> EDIT
+    UNCERTAIN -. 用户主动修改 .-> EDIT

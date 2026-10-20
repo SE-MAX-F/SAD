@@ -1,75 +1,77 @@
-%%{init: {"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"16px","primaryColor":"#f8fafc","primaryBorderColor":"#64748b","primaryTextColor":"#111827","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"nodeSpacing":22,"rankSpacing":28,"padding":12,"curve":"linear","wrappingWidth":280,"useMaxWidth":false},"themeCSS":".node *, .cluster rect { filter: none !important; }"}}%%
-flowchart TD
-    %% B03 用户反馈提交与状态核查：转换自第二阶段流程 5。
-    %% 成功必须可靠确认已保存；网络超时不等于可靠确认未保存。
-    %% 字段、登录、联系方式及处理进度回告未定；不增加完整工单系统。
-    %% 核查、去重和输入保留仅表达能力需求，不指定技术算法。
-    %% Submitted 只进入复核，不连接正式交通数据修改；处理结果回告待 O/C，本图不承诺。
-    %% 表达压缩：发现问题与进入反馈为连续用户动作，合并显示。
-    %% 按阶段分区，节点前缀保留原参与者职责；虚线为条件性回路、辅助说明或职责交接。
+%%{init: {"layout":"elk","htmlLabels":false,"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"16px","primaryColor":"#f8fafc","primaryBorderColor":"#64748b","primaryTextColor":"#111827","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":24,"rankSpacing":36,"padding":14,"curve":"linear","wrappingWidth":270,"useMaxWidth":false},"themeCSS":".node *, .cluster rect { filter: none !important; }"}}%%
+flowchart TB
+    %% B03｜UC04 提交与处理反馈；总稿 UC04、UC02 A6/§3.6.3。
+    %% 用户端仅本次提交确认；无反馈历史、长期进度或消息中心。
+    %% 成功=可靠确认保存；超时/断线不等于明确未保存。
+    %% 依据：origin/main cd4330a 总稿 UC04；具体协议在系统设计阶段展开。
 
-    subgraph INPUT_STAGE["1 问题填写与确认"]
-        direction LR
-        PROBLEM["用户｜发现问题并进入反馈"]
-        FILL_FEEDBACK["用户｜填写或选择问题"]
-        CHECK_INPUT["小程序｜检查反馈信息"]
-        INPUT_OK{"小程序｜信息满足提交规则？"}
-        CONFIRM_SUBMIT["用户｜确认提交反馈"]
+    subgraph INPUT["1 P04 → P05｜反馈填写"]
+        direction TB
+        START(["用户｜P04 发现资料问题<br/>打开 UC04/P05"])
+        CONTEXT["系统｜关联所选方案逻辑引用<br/>用户查看时版本 + 定位问题的查询上下文<br/>不改绑到最新版本或另一轮结果"]
+        FILL["用户｜选择问题类型并填写描述"]
+        VALID{"系统｜内容和关联上下文可提交？"}
+        PROMPT["系统｜提示补充/修正<br/>保留已填内容与原查看上下文"]
+        SUBMIT["用户｜提交本次反馈"]
     end
 
-    subgraph SUBMIT_STAGE["2 反馈提交"]
-        direction LR
-        SUBMITTING["小程序｜Submitting"]
-        DEDUPLICATE["反馈服务｜防重复处理<br/>【待 C 验证】"]
-        SAVE_FEEDBACK["反馈服务｜接收并保存反馈"]
-        SUBMISSION_RESULT{"反馈服务｜提交结果？"}
+    subgraph SUBMISSION["2 提交与结果判断"]
+        direction TB
+        SUBMITTING["系统｜Submitting<br/>接收并尝试保存反馈及查看时上下文"]
+        RESULT{"系统｜能可靠确认的提交结果？"}
+        SUBMITTED["系统｜Submitted<br/>确认反馈已保存"]
+        FAILED["系统｜Submission Failed<br/>明确确认本次未保存"]
+        UNKNOWN["系统｜Submission Unknown<br/>无法确认服务端是否收到<br/>不立即重新提交"]
     end
 
-    subgraph RESULT_STAGE["3 提交结果与核查"]
-        direction LR
-        SUBMITTED["小程序｜Submitted<br/>可靠确认已保存"]
-        SUBMISSION_FAILED["小程序｜Submission Failed<br/>可靠确认未保存"]
-        SUBMISSION_UNKNOWN["小程序｜Submission Unknown<br/>无法确认是否保存"]
-        CHECK_STATUS["反馈服务｜先核查提交状态<br/>【待 C 验证】"]
-        STATUS_RESULT{"反馈服务｜核查结果？"}
-        KEEP_UNKNOWN["小程序｜保持 Submission Unknown<br/>等待进一步核查"]
-        KEEP_INPUT["小程序｜保留可保留填写内容<br/>【待 C】"]
-        RETRY_CHOICE{"用户｜修改或重试？"}
+    subgraph CHECK["3 Unknown 核查 / Failed 重试"]
+        direction TB
+        STATUS["用户/系统｜先核查提交状态<br/>保留输入；核查当前这次提交"]
+        CHECK_RESULT{"系统｜核查结果？"}
+        KEEP_UNKNOWN["系统｜仍为 Submission Unknown<br/>明确提示尚不能确认，保留输入<br/>不开放直接重提"]
+        NEXT_UNKNOWN{"用户｜继续核查还是结束？"}
+        KEEP_INPUT["系统｜保留输入和查看时上下文<br/>只对明确未保存提供重试"]
+        RETRY{"用户｜修改/重试还是结束？"}
+        DEPENDENCY["UC04｜同一次提交核查和去重<br/>已保存仅返回原结果；明确未保存才重试<br/>接口与持久化由技术规格展开"]
     end
 
-    subgraph HANDOFF_STAGE["4 交维护者复核"]
-        direction LR
-        PENDING_REVIEW["反馈服务｜Pending Review"]
-        MAINTAINER_LINK["维护者｜交 Maintainer 复核<br/>进入 B04"]
-        FACT_NOTE["小程序｜反馈不是已核实交通事实"]
+    subgraph HANDOFF["4 提交确认与后台受理"]
+        direction TB
+        ACK["系统｜显示本次已收到反馈<br/>交维护者核实，不表示资料已修改"]
+        QUEUE["系统｜Pending Review<br/>保存方案引用、查看时版本、问题与上下文"]
+        BACKEND(["B03 → B04｜授权维护者受理/复核<br/>只有核验成立且需修订时转 UC05"])
+        END(["用户｜结束本次反馈操作<br/>保留本次已知提交状态"])
+        FACTS["业务边界｜反馈不直接修改交通事实<br/>处理状态/核验结论仅后台追踪<br/>不新增用户历史、进度页或消息中心"]
     end
 
-    subgraph EXIT_STAGE["用户结束当前操作"]
-        direction LR
-        FINISH(["用户｜结束本次提交操作"])
-    end
+    START --> CONTEXT --> FILL --> VALID
+    VALID -- 否 --> PROMPT
+    PROMPT -- 补充/修正 --> FILL
+    PROMPT -- 取消 --> END
+    VALID -- 是 --> SUBMIT --> SUBMITTING --> RESULT
+    RESULT -- 确认已保存 --> SUBMITTED
+    RESULT -- 确认未保存 --> FAILED
+    RESULT -- 无法确认 --> UNKNOWN --> STATUS --> CHECK_RESULT
+    CHECK_RESULT -- 已保存 --> SUBMITTED
+    CHECK_RESULT -- 确认未提交 --> FAILED
+    CHECK_RESULT -- 仍无法确认 --> KEEP_UNKNOWN --> NEXT_UNKNOWN
+    NEXT_UNKNOWN -- 后续可核查 --> STATUS
+    NEXT_UNKNOWN -- 结束本次操作 --> END
+    FAILED --> KEEP_INPUT --> RETRY
+    RETRY -- 修改/重试 --> FILL
+    RETRY -- 结束 --> END
+    SUBMITTED --> ACK --> END
+    SUBMITTED --> QUEUE --> BACKEND
+    QUEUE -. 业务边界 .-> FACTS
+    STATUS -. 具体机制由原作者补充 .-> DEPENDENCY
+    KEEP_INPUT -. 具体重试/去重规则 .-> DEPENDENCY
 
-    PROBLEM --> FILL_FEEDBACK --> CHECK_INPUT --> INPUT_OK
-    INPUT_OK -- 否：补充信息 --> FILL_FEEDBACK
-    INPUT_OK -- 是 --> CONFIRM_SUBMIT --> SUBMITTING
-    SUBMITTING --> DEDUPLICATE --> SAVE_FEEDBACK --> SUBMISSION_RESULT
-    SUBMISSION_RESULT -- 已保存 --> SUBMITTED
-    SUBMISSION_RESULT -- 明确未保存 --> SUBMISSION_FAILED
-    SUBMISSION_RESULT -- 无法确认 --> SUBMISSION_UNKNOWN
-    SUBMITTED --> PENDING_REVIEW --> MAINTAINER_LINK
-    SUBMITTED -. 用户结束提交操作 .-> FINISH
-    PENDING_REVIEW -. 业务边界 .-> FACT_NOTE
-    SUBMISSION_FAILED --> KEEP_INPUT --> RETRY_CHOICE
-    RETRY_CHOICE -- 是 --> FILL_FEEDBACK
-    RETRY_CHOICE -- 否 --> FINISH
-    SUBMISSION_UNKNOWN --> CHECK_STATUS --> STATUS_RESULT
-    STATUS_RESULT -- 已提交 --> SUBMITTED
-    STATUS_RESULT -- 确认未提交 --> SUBMISSION_FAILED
-    STATUS_RESULT -- 仍未知 --> KEEP_UNKNOWN
-    KEEP_UNKNOWN -. 可继续核查时 .-> CHECK_STATUS
-    KEEP_UNKNOWN -. 用户结束当前操作 .-> FINISH
+    classDef success fill:#eaf6f0,stroke:#258363,color:#123b30;
+    classDef risk fill:#fff0ef,stroke:#b85b55,color:#512b29;
+    classDef note fill:#fff8e5,stroke:#b39a55,color:#51462c;
+    classDef handoff fill:#edf2ff,stroke:#5376bd,color:#233e70;
 
-    classDef risk fill:#fff1f0,stroke:#b45353,color:#222;
-    classDef pending fill:#fff8df,stroke:#9c7a24,color:#222;
-    class SUBMISSION_FAILED,SUBMISSION_UNKNOWN,KEEP_UNKNOWN risk;
-    class DEDUPLICATE,CHECK_STATUS,KEEP_INPUT pending;
+    class SUBMITTED,ACK success;
+    class FAILED,UNKNOWN,KEEP_UNKNOWN risk;
+    class DEPENDENCY,FACTS note;
+    class CONTEXT,BACKEND handoff;

@@ -1,4 +1,5 @@
 'use strict';
+if(!process.argv.includes('--historical')){console.error('Historical Idea tool. Current commands: verify-srs.cjs / render-srs.cjs.');process.exit(1);}
 // Browser walkthrough of the static prototype, not an external service test.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
