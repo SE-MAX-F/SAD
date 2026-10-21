@@ -1,215 +1,546 @@
 {
-  "stage": "Step 7",
-  "teamReviewStatus": "待检查；未取得 C 或 O 审核结论",
-  "browser": "Chrome/154.0.8037.93",
-  "images": [
+  "schemaVersion": 2,
+  "runTimestamp": "2026-10-20T15:51:55.558Z",
+  "baseline": "044a0407ec292b08c5ee84f590ef0005b1faf4da",
+  "scope": "Final static deliverable audit; no real service or user testing",
+  "documents": [
     {
-      "file": "mobile/P01_query_home.png",
-      "width": 1170,
-      "height": 2532
+      "file": "SRS/用例流程与界面.md",
+      "sha256": "cf929e500517606aafd1c07a430b890cbf120690eb7717982ca648b0e5ea01f4",
+      "utf8": "PASS",
+      "links": {
+        "valid": 45,
+        "broken": [],
+        "anchorChecks": 6
+      },
+      "tables": {
+        "count": 16,
+        "errors": []
+      }
     },
     {
-      "file": "mobile/P02_ai_confirm.png",
-      "width": 1170,
-      "height": 2532
+      "file": "Models/README.md",
+      "sha256": "4c1676ac05b45b9ab7ec20add91dfc9902ef956adc9d00b447ae2bfd3f50a0dc",
+      "utf8": "PASS",
+      "links": {
+        "valid": 24,
+        "broken": [],
+        "anchorChecks": 1
+      },
+      "tables": {
+        "count": 1,
+        "errors": []
+      }
     },
     {
-      "file": "mobile/P03_scheme_comparison.png",
-      "width": 1170,
-      "height": 2532
+      "file": "Prototypes/README.md",
+      "sha256": "d38d3b3ae4c11576b7e3be53145160049afdfb9540788d3699355448303044ee",
+      "utf8": "PASS",
+      "links": {
+        "valid": 10,
+        "broken": [],
+        "anchorChecks": 2
+      },
+      "tables": {
+        "count": 1,
+        "errors": []
+      }
     },
     {
-      "file": "mobile/P04_travel_guide.png",
-      "width": 1170,
-      "height": 2532
+      "file": "Prototypes/high-fi/README.md",
+      "sha256": "25d313c40710f734f018603af698a0cd96a734bea73425ce391de60d09e0bd91",
+      "utf8": "PASS",
+      "links": {
+        "valid": 21,
+        "broken": [],
+        "anchorChecks": 1
+      },
+      "tables": {
+        "count": 2,
+        "errors": []
+      }
     },
     {
-      "file": "mobile/P04_travel_guide_full.png",
-      "width": 1170,
-      "height": 2892
-    },
-    {
-      "file": "mobile/P05_feedback.png",
-      "width": 1170,
-      "height": 2532
-    },
-    {
-      "file": "mobile/P03_data_uncertain.png",
-      "width": 1170,
-      "height": 2532
-    },
-    {
-      "file": "mobile/P05_feedback_submitted.png",
-      "width": 1170,
-      "height": 2532
-    },
-    {
-      "file": "mobile/P05_feedback_unknown.png",
-      "width": 1170,
-      "height": 2532
-    },
-    {
-      "file": "admin/P06_maintainer_dashboard.png",
-      "width": 2880,
-      "height": 1800
-    },
-    {
-      "file": "admin/P07_maintainer_review.png",
-      "width": 2880,
-      "height": 1800
-    },
-    {
-      "file": "showcase/traveller_showcase.png",
-      "width": 3600,
-      "height": 2100
+      "file": "Prototypes/high-fi/design-notes.md",
+      "sha256": "00ed988777dd9f98642ac3fd1c37b8393598c2c9161d8f9be41b7a72b78085c4",
+      "utf8": "PASS",
+      "links": {
+        "valid": 6,
+        "broken": [],
+        "anchorChecks": 2
+      },
+      "tables": {
+        "count": 1,
+        "errors": []
+      }
     }
   ],
-  "pngVisualReview": {
-    "reviewer": "Codex",
-    "openedAllFinalPNGs": true,
-    "count": 12,
-    "unexpectedClipping": false,
-    "horizontalOverflow": false,
-    "note": "P04 保留首屏与完整长图，长图承载滚动内容。"
-  },
-  "browserWalkthrough": {
-    "checks": 42,
-    "passed": true,
-    "errors": []
-  },
-  "document": {
-    "chapters": [
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      8,
-      9,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      16,
-      17
-    ],
-    "relativeLinks": 36,
-    "missingLinks": []
-  },
-  "models": [
+  "prototypeSources": [
+    {
+      "file": "p01-query.html",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "p02-ai-confirm.html",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "p03-comparison.html",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "p04-guide.html",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "p05-feedback.html",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "p06-maintainer-dashboard.html",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "p07-maintainer-review.html",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "assets/hifi.css",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "assets/hifi.js",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "assets/icons.svg",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    },
+    {
+      "file": "assets/demo-data.json",
+      "matchesCheckedSource": true,
+      "matchesRenderedSource": true
+    }
+  ],
+  "inlineData": [
+    {
+      "file": "p01-query.html",
+      "matchesSharedFixture": true
+    },
+    {
+      "file": "p02-ai-confirm.html",
+      "matchesSharedFixture": true
+    },
+    {
+      "file": "p03-comparison.html",
+      "matchesSharedFixture": true
+    },
+    {
+      "file": "p04-guide.html",
+      "matchesSharedFixture": true
+    },
+    {
+      "file": "p05-feedback.html",
+      "matchesSharedFixture": true
+    },
+    {
+      "file": "p06-maintainer-dashboard.html",
+      "matchesSharedFixture": true
+    },
+    {
+      "file": "p07-maintainer-review.html",
+      "matchesSharedFixture": true
+    }
+  ],
+  "images": [
+    {
+      "file": "Prototypes/high-fi/final/mobile/P01_query_home.png",
+      "sha256": "4cadf03743387692ed9a81fb582bd522cf3bdae4ef2c921ef08584cf933f8839",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P02_ai_confirm.png",
+      "sha256": "67fd0bfee7d51a505d3828e21229ce0981eac26f0fae5221f4ac18ac616be1cc",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P03_scheme_comparison.png",
+      "sha256": "2775a4f6e4924b0a9f7e6a16cc0bf7f0d49684eb4189a307038d0d97aad73b81",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 3870,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P04_travel_guide.png",
+      "sha256": "cadb9bf066942565fe5db9674be9530a67bcb2b580c0ae4327f1b8fecf0c4f81",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P04_travel_guide_full.png",
+      "sha256": "003876bf3912b40dfa02bc2af2b5cda446644f4481a8ede471ea68938c759c03",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 4554,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P05_feedback.png",
+      "sha256": "70ce88131d9575f5779250a507567285b5e0eb12fe626fd48c88720eeee2d23d",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/admin/P06_maintainer_dashboard.png",
+      "sha256": "752abdc099deab3082fad3497864d89ed9d88f920ffc1636009b9e245ac41374",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 2880,
+      "height": 1800,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/admin/P07_maintainer_review.png",
+      "sha256": "754040144a69e5b9e37a51cf3ae5d75c78cfb401d1771f7344d2a1da1c532992",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 2880,
+      "height": 1800,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P03_data_uncertain.png",
+      "sha256": "5e443ca02aaa3d6406f886659cc88136d5cd63d54f95909d49e3e8e8cfe48c63",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 3075,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P05_feedback_submitted.png",
+      "sha256": "4bab1c9dfee86e639bcb4771025faf9aa9c50cc90c367243c8e3f1f6dda9d10c",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P05_feedback_unknown.png",
+      "sha256": "c6c0e3f9eb7f3ce2030196ed42927be070135b23f9be78fdf59c1610009e1c1d",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P02_ai_failure.png",
+      "sha256": "3ad3ab7ae6716b171d3781bbf193870434ab0e63f7adc554fa1f5aba6757fff1",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P03_no_applicable.png",
+      "sha256": "42c82bb7fe35fb42167a533d80a34d0c55f3accfad48ff93df54f4b25a63a1b0",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P03_query_failure.png",
+      "sha256": "14cefbbfc5b146bde6254bb0c624cf8500ec53459dcd076e67ed627aa795f756",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 2532,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/mobile/P03_explanation_failure.png",
+      "sha256": "8c99fac86fb12d0b5632a4e3592a544a3cd23fbdf432439cbfc08968479199a0",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 1170,
+      "height": 3819,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    },
+    {
+      "file": "Prototypes/high-fi/final/showcase/traveller_showcase.png",
+      "sha256": "6697c0c3fe39cee39bdb1b745512eb8bdbc29df239e1518a1dba8655fcd08193",
+      "matchesRender": true,
+      "pngSignature": true,
+      "width": 3600,
+      "height": 2100,
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG; inspected text, controls, state, cropping and demo markers"
+      }
+    }
+  ],
+  "modelFiles": [
     {
       "file": "Models/business-flows/source/B01_user_query_guide_flow.mmd",
-      "editableMermaid": true
+      "expected": "bc07ea43c0378d0c628b7acce23aefcbf92db3381cb0cb51ee2599ee6b5703c3",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B01_user_query_guide_flow.svg",
+      "expected": "96bb8f7a6e023450279166d5ed827fe5c74004c5349d37d588c6854d53e399d7",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B01_user_query_guide_flow.png",
+      "expected": "091b03fc2c362931a6fe2f7ff058b6b5d720caf8018efc208ec47e5bf05ced8b",
+      "matchesCurrent": true
     },
     {
       "file": "Models/business-flows/source/B02_ai_query_fallback_flow.mmd",
-      "editableMermaid": true
+      "expected": "43e8a7181417240f4dcc524f4026a44b6ed58c708d255815b162c7a5395c0f96",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B02_ai_query_fallback_flow.svg",
+      "expected": "ad74b0e82c1d0e7b84f1b444910cf9031411cdd81b1cb130d0ff217cedc038cc",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B02_ai_query_fallback_flow.png",
+      "expected": "9976e5c3eb62d7c4304effc4ad32821a147cfffbf6e57af329c2d39b2050f905",
+      "matchesCurrent": true
     },
     {
       "file": "Models/business-flows/source/B03_feedback_submission_flow.mmd",
-      "editableMermaid": true
+      "expected": "9c244dce0ea63388d987e10d62e3fabe5d471b96c8275e45b0b72b58a21addc5",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B03_feedback_submission_flow.svg",
+      "expected": "2c90e89f51ad6c6cb7e2f7f262966eebc9610278b755add4e1a602ffe830bf19",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B03_feedback_submission_flow.png",
+      "expected": "1524bb6ef96f4c806fa7f1e2fc7c29720336e44e692606c5c990f0ef2338f84b",
+      "matchesCurrent": true
     },
     {
       "file": "Models/business-flows/source/B04_maintainer_data_flow.mmd",
-      "editableMermaid": true
+      "expected": "216a8778b9de051732afd4406ce3be5f5b771f800ebc8feafc73ce6fd3cc2e15",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B04_maintainer_data_flow.svg",
+      "expected": "38ffd9fae7b4ae49e7c45dac4effcc4c3da714eb5cc92dcb299c3489a5ab1561",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/business-flows/rendered/B04_maintainer_data_flow.png",
+      "expected": "68941c3ad71fedf117550e33cc846a481b686e7df47fe2cf2c879bfdf23d3600",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/use-cases/source/U01_jigo_use_case_diagram.puml",
+      "expected": "59b2bc42235a8dc43c5855a5b5ccae61e782396f95efbbb5f83888036a27cc9d",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/use-cases/rendered/U01_jigo_use_case_diagram.svg",
+      "expected": "7e897034393ab7386f13dc3b8a10e3e4146a684807a2a4cbe9f902bdb76037fa",
+      "matchesCurrent": true
+    },
+    {
+      "file": "Models/use-cases/rendered/U01_jigo_use_case_diagram.png",
+      "expected": "99d02659c41b40d8c067d4b796888b6f8fcf9be3e2cf4ab98b34e42c97112df0",
+      "matchesCurrent": true
     }
   ],
-  "remaining": {
-    "business": "时间语义、资格机制、筛选与排序、数据不确定展示政策、来源与核验信息仍待团队决策。",
-    "technology": "C 尚未完成真实技术能力核对。",
-    "visual": "未发现阻碍当前展示的视觉问题。",
-    "flow": "B04 明确发布失败后的恢复与重试规则未定，需 B/C 提出方案并由 O 确认。"
-  },
-  "scopeAudit": {
-    "protectedFiles": 42,
-    "unauthorizedChanges": []
-  },
-  "finalSelfCheck": [
+  "protectedAudit": [
     {
-      "item": "四组既有流程源文件存在",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "SRS/README.md",
+      "unchangedFromMain": true,
+      "sha256": "1b82846862078167c45371bbbd1f46eeb509adde296a07bfdd516c99707885a6"
     },
     {
-      "item": "Mermaid 保留可编辑源文件",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "SRS/设计取舍记录.md",
+      "unchangedFromMain": true,
+      "sha256": "fe16c3d72f7a34800eface67617eea92958272bc459092a0bca7196672a5f4cf"
     },
     {
-      "item": "五张 Traveller 主页面 PNG 已导出",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "SRS/需求与战略分析.md",
+      "unchangedFromMain": true,
+      "sha256": "f5864b703c8cfa8f6c2284babe458ec133807e5a1710b539d9b274bce47aee3b"
     },
     {
-      "item": "P03 数据不确定状态已导出",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "SRS/技术边界与补充规格.md",
+      "unchangedFromMain": true,
+      "sha256": "c356a194131609e5b4e725bdd506a0063f7673d01e81f1c8ea3f3f1820c4cc7b"
     },
     {
-      "item": "P05 反馈成功状态已导出",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "SRS/济时出发_SRS.md",
+      "unchangedFromMain": true,
+      "sha256": "273466d50a3cd795feb7d139b8963a017ed71fddceb9d165b2bf93b41de24f6e"
     },
     {
-      "item": "P05 提交结果不明确状态已导出",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "SRS/任务分工与验收.md",
+      "unchangedFromMain": true,
+      "sha256": "6d9671be162aeec203a3fb199b2d7154b6cd4cd3b7752c007fcbe33b9e62ea30"
     },
     {
-      "item": "Traveller 展示组合图已导出",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "济时出发_需求与竞品分析.md",
+      "unchangedFromMain": true,
+      "sha256": "f4309d67c32365ef600659be5a1054bc97f162c5091d3133bfb9aac05ea6f09c"
     },
     {
-      "item": "未增加业务范围",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "AI-Usage.md",
+      "unchangedFromMain": true,
+      "sha256": "010a333b4a136ae40dcba4fcbcdb4a906cd51da8105ddfda2f2600051ecdabb2"
     },
     {
-      "item": "AI 不生成交通事实",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "Feedback.md",
+      "unchangedFromMain": true,
+      "sha256": "5187ab316644c7332cc6dc1e9121777391a5799a4233100809b62681a3e63ddf"
     },
     {
-      "item": "Data Uncertain 与无适用方案分开",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
-    },
-    {
-      "item": "Submission Unknown 与提交失败分开",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
-    },
-    {
-      "item": "反馈不直接修改交通事实",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
-    },
-    {
-      "item": "Maintainer 核实步骤有页面承载",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
-    },
-    {
-      "item": "演示数据已明确标识",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
-    },
-    {
-      "item": "正式说明文档已整理",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
-    },
-    {
-      "item": "待 C 核对的问题已分阶段整理",
-      "passed": true,
-      "evidence": "本轮源文档、流程和页面人工核对；交互证据见 interaction-checks.json。"
+      "file": "../PROJECT_CONTEXT.md",
+      "unchangedFromMain": true,
+      "sha256": "197b79c80825043d4d0419899a66b83a7f524f18b351cd8d9238e47e5c0f5be8"
     }
   ],
-  "passed": true,
-  "decision": "A：当前设计与展示材料齐备，可交负责人待检查；不代表正式团队验收已通过。"
+  "jsonFiles": [
+    "Prototypes/high-fi/rendered/srs-final-interaction-checks.json",
+    "Prototypes/high-fi/rendered/srs-final-render-manifest.json",
+    "Prototypes/high-fi/rendered/srs-model-render-checks.json",
+    "Models/use-cases/rendered/U01_render-checks.json",
+    "Prototypes/high-fi/src/assets/demo-data.json",
+    "Prototypes/high-fi/final/render-manifest.json",
+    "Prototypes/high-fi/final/interaction-checks.json"
+  ],
+  "ownPlaceholders": [],
+  "changedPathsWithinScope": true,
+  "summary": {
+    "validLinks": 106,
+    "brokenLinks": 0,
+    "anchorChecks": 12,
+    "tables": 21,
+    "tableErrors": 0,
+    "modelFiles": 15,
+    "finalPngCount": 16,
+    "staticChecks": 85,
+    "staticPassed": 85,
+    "staticFailed": 0,
+    "mermaidParses": 4,
+    "protectedFilesUnchanged": 10
+  },
+  "allPassed": true
 }

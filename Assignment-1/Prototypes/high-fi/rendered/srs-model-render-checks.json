@@ -1,0 +1,359 @@
+{
+  "runTimestamp": "2026-10-20T15:46:02.215Z",
+  "baseline": "044a0407ec292b08c5ee84f590ef0005b1faf4da",
+  "scope": "Model parser/render only; visual inspection recorded separately.",
+  "mermaid": [
+    {
+      "model": "B01_user_query_guide_flow",
+      "source": "Models/business-flows/source/B01_user_query_guide_flow.mmd",
+      "sourceSha256": "bc07ea43c0378d0c628b7acce23aefcbf92db3381cb0cb51ee2599ee6b5703c3",
+      "outputs": [
+        {
+          "file": "Models/business-flows/rendered/B01_user_query_guide_flow.svg",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B01_user_query_guide_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B01_user_query_guide_flow.svg",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "96bb8f7a6e023450279166d5ed827fe5c74004c5349d37d588c6854d53e399d7"
+        },
+        {
+          "file": "Models/business-flows/rendered/B01_user_query_guide_flow.png",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B01_user_query_guide_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B01_user_query_guide_flow.png",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "091b03fc2c362931a6fe2f7ff058b6b5d720caf8018efc208ec47e5bf05ced8b"
+        }
+      ],
+      "parse": {
+        "method": "Mermaid CLI parses the input before producing each SVG/PNG",
+        "exitCode": 0
+      },
+      "visual": {
+        "status": "PASS",
+        "checkedAt": "2026-10-20T15:50:06.718Z",
+        "inspected": [
+          "Models/business-flows/rendered/B01_user_query_guide_flow.svg",
+          "Models/business-flows/rendered/B01_user_query_guide_flow.png"
+        ],
+        "notes": "Opened full PNG and changed-node SVG browser close-ups; Chinese labels, boundaries, branches and clipping checked."
+      }
+    },
+    {
+      "model": "B02_ai_query_fallback_flow",
+      "source": "Models/business-flows/source/B02_ai_query_fallback_flow.mmd",
+      "sourceSha256": "43e8a7181417240f4dcc524f4026a44b6ed58c708d255815b162c7a5395c0f96",
+      "outputs": [
+        {
+          "file": "Models/business-flows/rendered/B02_ai_query_fallback_flow.svg",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B02_ai_query_fallback_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B02_ai_query_fallback_flow.svg",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "ad74b0e82c1d0e7b84f1b444910cf9031411cdd81b1cb130d0ff217cedc038cc"
+        },
+        {
+          "file": "Models/business-flows/rendered/B02_ai_query_fallback_flow.png",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B02_ai_query_fallback_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B02_ai_query_fallback_flow.png",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "9976e5c3eb62d7c4304effc4ad32821a147cfffbf6e57af329c2d39b2050f905"
+        }
+      ],
+      "parse": {
+        "method": "Mermaid CLI parses the input before producing each SVG/PNG",
+        "exitCode": 0
+      },
+      "structure": {
+        "model": "B02_ai_query_fallback_flow",
+        "width": 2043.578125,
+        "height": 4713.390625,
+        "parserErrors": 0,
+        "textCount": 20,
+        "textOutside": [],
+        "fontAvailable": true,
+        "clusters": [
+          {
+            "id": "my-svg-FAILURE",
+            "x": 1593.759521484375,
+            "y": 4390.3837890625,
+            "width": 441.818603515625,
+            "height": 314.9990234375
+          },
+          {
+            "id": "my-svg-RESULT",
+            "x": 7.999973297119141,
+            "y": 2979.388427734375,
+            "width": 1604.9703369140625,
+            "height": 1363.995361328125
+          },
+          {
+            "id": "my-svg-CHECK",
+            "x": 1068.22216796875,
+            "y": 1658.002197265625,
+            "width": 776.997314453125,
+            "height": 1264.386474609375
+          },
+          {
+            "id": "my-svg-CONTEXT",
+            "x": 713.2354736328125,
+            "y": 5.0077996253967285,
+            "width": 758.2391357421875,
+            "height": 1595.9947509765625
+          }
+        ]
+      },
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG and inspected SVG at natural scale in browser, including stage detail captures",
+        "checks": [
+          "中文可读",
+          "节点与连线可追踪",
+          "状态区分清楚",
+          "无文字超出画布"
+        ]
+      },
+      "reusedEvidence": {
+        "checkedAt": "2026-10-20T15:46:02.215Z",
+        "previousRunTimestamp": "2026-10-20T13:14:50.465Z",
+        "reason": "Source and SVG/PNG unchanged; hashes rechecked, no new render."
+      }
+    },
+    {
+      "model": "B03_feedback_submission_flow",
+      "source": "Models/business-flows/source/B03_feedback_submission_flow.mmd",
+      "sourceSha256": "9c244dce0ea63388d987e10d62e3fabe5d471b96c8275e45b0b72b58a21addc5",
+      "outputs": [
+        {
+          "file": "Models/business-flows/rendered/B03_feedback_submission_flow.svg",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B03_feedback_submission_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B03_feedback_submission_flow.svg",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "2c90e89f51ad6c6cb7e2f7f262966eebc9610278b755add4e1a602ffe830bf19"
+        },
+        {
+          "file": "Models/business-flows/rendered/B03_feedback_submission_flow.png",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B03_feedback_submission_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B03_feedback_submission_flow.png",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "1524bb6ef96f4c806fa7f1e2fc7c29720336e44e692606c5c990f0ef2338f84b"
+        }
+      ],
+      "parse": {
+        "method": "Mermaid CLI parses the input before producing each SVG/PNG",
+        "exitCode": 0
+      },
+      "structure": {
+        "model": "B03_feedback_submission_flow",
+        "width": 1554.453125,
+        "height": 3322.78125,
+        "parserErrors": 0,
+        "textCount": 44,
+        "textOutside": [],
+        "fontAvailable": true,
+        "clusters": [
+          {
+            "id": "my-svg-HANDOFF",
+            "x": 703.9600830078125,
+            "y": 2928.774169921875,
+            "width": 842.4931640625,
+            "height": 385.99658203125
+          },
+          {
+            "id": "my-svg-CHECK",
+            "x": 7.999927043914795,
+            "y": 1746.7945556640625,
+            "width": 1106.935302734375,
+            "height": 1021.9813232421875
+          },
+          {
+            "id": "my-svg-SUBMISSION",
+            "x": 532.5394287109375,
+            "y": 933.0018310546875,
+            "width": 736.5712890625,
+            "height": 613.794677734375
+          },
+          {
+            "id": "my-svg-INPUT",
+            "x": 756.087890625,
+            "y": 5.010277271270752,
+            "width": 513.9952392578125,
+            "height": 870.9922485351562
+          }
+        ]
+      },
+      "visual": {
+        "status": "PASS",
+        "inspector": "Codex",
+        "checkedAt": "2026-10-20T13:18:15.490Z",
+        "method": "Opened final PNG and inspected SVG at natural scale in browser, including stage detail captures",
+        "checks": [
+          "中文可读",
+          "节点与连线可追踪",
+          "状态区分清楚",
+          "无文字超出画布"
+        ]
+      },
+      "reusedEvidence": {
+        "checkedAt": "2026-10-20T15:46:02.215Z",
+        "previousRunTimestamp": "2026-10-20T13:14:50.465Z",
+        "reason": "Source and SVG/PNG unchanged; hashes rechecked, no new render."
+      }
+    },
+    {
+      "model": "B04_maintainer_data_flow",
+      "source": "Models/business-flows/source/B04_maintainer_data_flow.mmd",
+      "sourceSha256": "216a8778b9de051732afd4406ce3be5f5b771f800ebc8feafc73ce6fd3cc2e15",
+      "outputs": [
+        {
+          "file": "Models/business-flows/rendered/B04_maintainer_data_flow.svg",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B04_maintainer_data_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B04_maintainer_data_flow.svg",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "38ffd9fae7b4ae49e7c45dac4effcc4c3da714eb5cc92dcb299c3489a5ab1561"
+        },
+        {
+          "file": "Models/business-flows/rendered/B04_maintainer_data_flow.png",
+          "command": [
+            "C:/Program Files/nodejs/node.exe",
+            "<user-home>/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/@mermaid-js/mermaid-cli/src/cli.js",
+            "-i",
+            "Models/business-flows/source/B04_maintainer_data_flow.mmd",
+            "-o",
+            "Models/business-flows/rendered/B04_maintainer_data_flow.png",
+            "-p",
+            "<temp>/jigo-step10-puppeteer.json",
+            "-b",
+            "white",
+            "-s",
+            "1.5"
+          ],
+          "exitCode": 0,
+          "stdout": "Generating single mermaid chart",
+          "stderr": "",
+          "sha256": "68941c3ad71fedf117550e33cc846a481b686e7df47fe2cf2c879bfdf23d3600"
+        }
+      ],
+      "parse": {
+        "method": "Mermaid CLI parses the input before producing each SVG/PNG",
+        "exitCode": 0
+      },
+      "visual": {
+        "status": "PASS",
+        "checkedAt": "2026-10-20T15:50:06.718Z",
+        "inspected": [
+          "Models/business-flows/rendered/B04_maintainer_data_flow.svg",
+          "Models/business-flows/rendered/B04_maintainer_data_flow.png"
+        ],
+        "notes": "Opened full PNG and changed-node SVG browser close-ups; Chinese labels, boundaries, branches and clipping checked."
+      }
+    }
+  ],
+  "u01": {
+    "parserExitCode": 0,
+    "svg": 0,
+    "png": 0,
+    "reusedEvidence": {
+      "checkedAt": "2026-10-20T15:46:02.215Z",
+      "previousRunTimestamp": "2026-10-20T13:15:22.486Z",
+      "reason": "U01 source and previews unchanged; hashes rechecked."
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "runTimestamp": "2026-10-20T13:15:22.486Z",
+  "scope": "Step 10 U01 parser/render; no service validation",
+  "environment": {
+    "java": {
+      "command": [
+        "<user-home>/.jdks/openjdk-26.0.1/bin/java.exe",
+        "--version"
+      ],
+      "exitCode": 0,
+      "stdout": "openjdk 26.0.1 2026-04-21\r\nOpenJDK Runtime Environment (build 26.0.1+8-34)\r\nOpenJDK 64-Bit Server VM (build 26.0.1+8-34, mixed mode, sharing)",
+      "stderr": ""
+    },
+    "plantuml": {
+      "command": [
+        "<user-home>/.jdks/openjdk-26.0.1/bin/java.exe",
+        "-jar",
+        "<temp>/jigo-plantuml/plantuml.jar",
+        "-version"
+      ],
+      "exitCode": 0,
+      "stdout": "PlantUML version 1.2026.8 / 149874a [2026-09-05 15:59:17 UTC]\r\n(GPL source distribution)\r\n\r\nBuild Version: 1.2026.8\r\nGit Commit: 149874a\r\nCompile Time: 2026-09-05 15:59:17 UTC\r\n\r\nJava Runtime: OpenJDK Runtime Environment\r\nJVM: OpenJDK 64-Bit Server VM\r\nDefault Encoding: UTF-8\r\nLanguage: zh\r\nCountry: CN\r\n \r\nPLANTUML_LIMIT_SIZE: 4096\r\n\r\nGraphViz: dot - graphviz version 2.44.1 (20200629.0846)\r\nInstallation seems OK. File generation OK",
+      "stderr": ""
+    },
+    "jarLocation": "TEMP only; not delivered",
+    "jarSha256": "5e1ecfa8ecd32c90b03bbf3b1eb6f020943f98ab0fcf4032be31a0002ee2c462"
+  },
+  "parser": {
+    "command": [
+      "<user-home>/.jdks/openjdk-26.0.1/bin/java.exe",
+      "-Djava.awt.headless=true",
+      "-jar",
+      "<temp>/jigo-plantuml/plantuml.jar",
+      "--check-syntax",
+      "-charset",
+      "UTF-8",
+      "Models/use-cases/source/U01_jigo_use_case_diagram.puml"
+    ],
+    "exitCode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "render": {
+    "svg": {
+      "command": [
+        "<user-home>/.jdks/openjdk-26.0.1/bin/java.exe",
+        "-Djava.awt.headless=true",
+        "-jar",
+        "<temp>/jigo-plantuml/plantuml.jar",
+        "--format",
+        "svg",
+        "--output-dir",
+        "<assignment>/Models/use-cases/rendered",
+        "-charset",
+        "UTF-8",
+        "Models/use-cases/source/U01_jigo_use_case_diagram.puml"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "png": {
+      "command": [
+        "<user-home>/.jdks/openjdk-26.0.1/bin/java.exe",
+        "-Djava.awt.headless=true",
+        "-jar",
+        "<temp>/jigo-plantuml/plantuml.jar",
+        "--format",
+        "png",
+        "--output-dir",
+        "<assignment>/Models/use-cases/rendered",
+        "-charset",
+        "UTF-8",
+        "-Sdpi=192",
+        "Models/use-cases/source/U01_jigo_use_case_diagram.puml"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  },
+  "files": [
+    {
+      "file": "Models/use-cases/source/U01_jigo_use_case_diagram.puml",
+      "bytes": 2414,
+      "sha256": "59b2bc42235a8dc43c5855a5b5ccae61e782396f95efbbb5f83888036a27cc9d"
+    },
+    {
+      "file": "Models/use-cases/rendered/U01_jigo_use_case_diagram.svg",
+      "bytes": 15538,
+      "sha256": "7e897034393ab7386f13dc3b8a10e3e4146a684807a2a4cbe9f902bdb76037fa"
+    },
+    {
+      "file": "Models/use-cases/rendered/U01_jigo_use_case_diagram.png",
+      "bytes": 129940,
+      "sha256": "99d02659c41b40d8c067d4b796888b6f8fcf9be3e2cf4ab98b34e42c97112df0"
+    }
+  ],
+  "visual": {
+    "status": "PASS",
+    "inspector": "Codex",
+    "checkedAt": "2026-10-20T13:18:15.490Z",
+    "method": "Opened current PNG and browser-rendered SVG",
+    "checks": [
+      "四 Actor 与五 UC 可读",
+      "边界清楚",
+      "无新增内部 Actor",
+      "无裁切"
+    ]
+  },
+  "structure": {
+    "model": "U01_jigo_use_case_diagram",
+    "width": 757,
+    "height": 772,
+    "parserErrors": 0,
+    "textCount": 31,
+    "textOutside": [],
+    "fontAvailable": true,
+    "clusters": [
+      {
+        "id": "ent0003",
+        "x": 144,
+        "y": 130.97799682617188,
+        "width": 259,
+        "height": 544
+      }
+    ],
+    "actors": 4,
+    "useCases": 5,
+    "associations": 11,
+    "includeRelations": 0,
+    "extendRelations": 0
+  },
+  "pathPresentation": "Commands retain tool identity and arguments; user profile, assignment root and temporary directory use symbolic paths."
+}
