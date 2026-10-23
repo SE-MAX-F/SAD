@@ -1,0 +1,66 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"18px","primaryColor":"#f3f7fc","primaryBorderColor":"#5b789d","lineColor":"#698099"},"flowchart":{"htmlLabels":false,"nodeSpacing":32,"rankSpacing":45,"curve":"linear","useMaxWidth":false}}}%%
+flowchart TB
+    %% A01 需求级模块协作：箭头标明关键数据，不代替详细接口或数据库设计。
+    subgraph CLIENT["交互端"]
+        direction LR
+        USER["微信小程序用户端<br/>普通表单 / 自然语言 / 攻略 / 反馈<br/>Web 用于开发验证"]
+        ADMIN["网页维护后台<br/>来源核对 / 草稿编辑 / 反馈处理 / 发布"]
+    end
+
+    subgraph SERVER["Node.js + Express 服务端｜固定程序编排、权限与密钥"]
+        direction TB
+        subgraph READ["查询与助手｜只读交通资料"]
+            direction LR
+            AI["AI 适配<br/>整理上下文 / 条件解析 / 必要补问<br/>依据实际结果解释"]
+            QUERY["查询与校验<br/>表单和 AI 共用查询<br/>范围 / 日期 / 资格 / 版本"]
+            CALC["衔接、指标与排序<br/>最早可衔接班次组<br/>耗时 / 费用 / 步行 / 换乘"]
+            AI <-->|条件 / 实际结果| QUERY
+            QUERY <-->|合格候选 / 计算结果| CALC
+        end
+        subgraph MAINTAIN["资料维护｜授权后写入"]
+            direction LR
+            FEEDBACK["反馈处理<br/>关联查看时的方案与版本<br/>核验依据 / 处理状态与结论"]
+            PUBLISH["核验、发布与版本<br/>权限检查 / 资料完整性检查<br/>发布 / 撤下 / 历史追溯"]
+            FEEDBACK -->|需修订的核验事项| PUBLISH
+        end
+        subgraph DATA["服务端数据访问｜开发样例 JSON → 正式维护 SQLite"]
+            direction LR
+            LIB[("有限交通方案库<br/>班次 / 运行日 / 资格 / 预约<br/>地点 / 来源 / 有效版本")]
+            RECORD[("反馈与操作记录<br/>查看版本 / 核验结论<br/>发布与撤下记录")]
+        end
+        QUERY <-->|读取当前有效方案| LIB
+        PUBLISH -->|核实后发布新版本 / 撤下| LIB
+        FEEDBACK <-->|读取与保存处理记录| RECORD
+        PUBLISH -->|保存版本与操作依据| RECORD
+    end
+
+    subgraph EXTERNAL["外部服务｜仅由服务端适配调用"]
+        direction LR
+        MODEL["模型服务<br/>解析 / 补问 / 解释<br/>不筛选班次、不发布交通资料"]
+        MAP["地图服务<br/>必要地点与步行路段<br/>不生成公共交通候选库"]
+    end
+
+    USER <-->|查询条件 / 方案、攻略与状态| QUERY
+    USER <-->|自然语言 / 必要补问与结果说明| AI
+    USER -->|反馈类型、描述、方案与查看版本| FEEDBACK
+    ADMIN <-->|反馈核验与结论| FEEDBACK
+    ADMIN <-->|资料草稿、来源 / 发布状态| PUBLISH
+    AI <-->|必要上下文 / 结构化条件与解释| MODEL
+    CALC <-->|既定路段起终点 / 地点与步行信息| MAP
+
+    classDef client fill:#e8f1fb,stroke:#547da6,color:#163d60,stroke-width:1.5px;
+    classDef query fill:#f3f7fc,stroke:#6582a3,color:#213a54,stroke-width:1.4px;
+    classDef maintain fill:#edf5ef,stroke:#6d9278,color:#284a32,stroke-width:1.4px;
+    classDef data fill:#fff8e9,stroke:#ad915a,color:#5a4720,stroke-width:1.4px;
+    classDef external fill:#f1eef8,stroke:#8b79a6,color:#47375d,stroke-width:1.4px;
+    class USER,ADMIN client;
+    class AI,QUERY,CALC query;
+    class FEEDBACK,PUBLISH maintain;
+    class LIB,RECORD data;
+    class MODEL,MAP external;
+    style CLIENT fill:#ffffff,stroke:#b8c7d8,stroke-width:1px
+    style SERVER fill:#fafcfe,stroke:#7991ab,stroke-width:1.5px
+    style READ fill:#ffffff,stroke:#c8d6e5,stroke-width:1px
+    style MAINTAIN fill:#ffffff,stroke:#c6d8cb,stroke-width:1px
+    style DATA fill:#ffffff,stroke:#e0d5bb,stroke-width:1px
+    style EXTERNAL fill:#ffffff,stroke:#c8bfd5,stroke-width:1px

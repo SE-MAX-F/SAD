@@ -1,0 +1,25 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":22,"rankSpacing":36,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart LR
+  subgraph INPUT["1 输入与校验"]
+    direction TB
+    A(["普通表单 / AI 查询"])
+    B["填写具体起终点<br/>出发日期时间、必要身份"]
+    C["校验条件及覆盖范围<br/>定位须授权，或手动选点"]
+    A --> B --> C
+  end
+  subgraph QUERY["2 统一查询服务"]
+    direction TB
+    D["读取已核实方案库<br/>取得必要步行信息"]
+    E["检查运行日、资格与衔接<br/>取最早可衔接班次组"]
+    F["计算耗时、费用<br/>步行距离与换乘次数<br/>按偏好排序，展示依据"]
+    D --> E --> F
+  end
+  subgraph RESULT["3 比较与攻略"]
+    direction TB
+    G["P03 方案比较<br/>显示条件、方案和指标<br/>保留缺失项、来源与版本"]
+    H["P04 乘车攻略<br/>步骤、资格、预约和行李<br/>显示资料有效期"]
+    I(["打开地图、反馈或结束<br/>修改条件时重新查询<br/>版本变化时提示重查"])
+    G --> H --> I
+  end
+  INPUT -- 校验通过 --> QUERY
+  QUERY -- 有适用结果 --> RESULT

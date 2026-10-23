@@ -1,0 +1,14 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":26,"rankSpacing":32,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart TB
+  A{"提交结果？"}
+  B(["确认已保存：显示成功<br/>同次重复请求返回原结果"])
+  C["明确未保存：保留输入<br/>允许修改、重试或结束"]
+  D["结果不明：保留输入<br/>及本次提交上下文<br/>先核查，不直接重复提交"]
+  E{"核查结果？"}
+  F["仍不明：继续核查或结束<br/>不直接重复提交"]
+  A -- 已保存 --> B
+  A -- 明确未保存 --> C
+  A -- 无法确认 --> D --> E
+  E -- 已保存 --> B
+  E -- 明确未保存 --> C
+  E -- 仍不明 --> F

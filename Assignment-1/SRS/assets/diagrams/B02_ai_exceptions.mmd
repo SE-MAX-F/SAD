@@ -1,0 +1,19 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":22,"rankSpacing":34,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart TB
+  subgraph PARSE["输入与解析"]
+    direction TB
+    A["AI 解析失败、超时<br/>或输出结构不合规"] --> B["保留原文和有效条件<br/>转表单，补齐后仍可查询<br/>不合规条件不进入查询"]
+    C["用户纠正解析或修改需求"] --> D["更新对应项后重新查询<br/>旧请求不覆盖当前结果"]
+  end
+  subgraph QUERY["查询阶段"]
+    direction TB
+    E["查询完成，无适用方案"] --> F["显示收录范围内无结果<br/>不编造路线、不放宽条件"]
+    G["关键资料缺失或冲突"] --> H["标明资料问题<br/>不补造该候选的完整方案"]
+    I["查询或必要步行服务失败"] --> J["标明服务失败，保留条件<br/>切换表单不等于服务恢复"]
+  end
+  subgraph EXPLAIN["结果解释与权限"]
+    direction TB
+    K["AI 解释失败、超时<br/>或与查询事实冲突"] --> L["保留方案、指标和攻略<br/>不展示冲突解释<br/>用户仍可继续查看"]
+    M["请求改班次、发布<br/>预约或支付"] --> N["AI 无写入和发布权限<br/>不执行越权请求<br/>资料保持不变"]
+  end
+  PARSE ~~~ QUERY ~~~ EXPLAIN

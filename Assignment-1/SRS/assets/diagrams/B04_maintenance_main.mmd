@@ -1,0 +1,25 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":22,"rankSpacing":36,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart LR
+  subgraph VERIFY["1 受理与核验"]
+    direction TB
+    A(["新增、复核或受理反馈<br/>服务端检查维护权限"])
+    B["收集来源与核验依据<br/>关联反馈时：<br/>待处理 → 核验中<br/>保留方案及原查看版本"]
+    C["记录核验结论与依据<br/>关联反馈时：<br/>依据不足 → 待补充依据<br/>无须更新 → 已处理"]
+    A --> B --> C
+  end
+  subgraph PUBLISH["2 草稿与资料操作"]
+    direction TB
+    F["录入或修订草稿<br/>关联来源与变更依据<br/>关联反馈时：待资料更新"]
+    G["核验方向、班次与运行日<br/>资格、预约和有效期<br/>发布前检查权限<br/>及必要字段"]
+    H["整版发布或执行撤下<br/>记录操作人、时间和变更"]
+    F --> G --> H
+  end
+  subgraph TRACE["3 生效与追溯"]
+    direction TB
+    I["新查询读取当前有效版<br/>一次查询不混用新旧资料<br/>撤下内容不推荐<br/>旧详情提示变化"]
+    J["关联反馈时：<br/>记录实际新版本<br/>或原版本的撤下记录<br/>保存确认后记为已处理"]
+    K(["保留原查看版本和依据<br/>历史版本与操作记录"])
+    I --> J --> K
+  end
+  VERIFY -- 需更新资料 --> PUBLISH
+  PUBLISH -- 确认成功 --> TRACE

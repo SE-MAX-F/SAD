@@ -1,0 +1,25 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":22,"rankSpacing":36,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart LR
+  subgraph INPUT["1 填写反馈"]
+    direction TB
+    A(["从 P04 攻略<br/>打开 P05 反馈页"])
+    B["关联所选方案<br/>及用户查看时版本<br/>不因已有新版而更换关联"]
+    C["选择问题类型、填写描述<br/>主动提交"]
+    A --> B --> C
+  end
+  subgraph SAVE["2 校验与保存"]
+    direction TB
+    D["校验内容与方案版本关联<br/>提交中阻止重复点击"]
+    E["保存反馈、版本和时间<br/>同次重复请求返回原结果"]
+    F["确认保存后显示已收到<br/>用户返回攻略或结束"]
+    D --> E --> F
+  end
+  subgraph BACKEND["3 后台受理"]
+    direction TB
+    G["反馈进入后台待处理事项"]
+    H["授权维护者核对依据<br/>记录核验结论"]
+    I(["需更新资料时进入 UC05<br/>后续状态与结论<br/>仅在后台追踪"])
+    G --> H --> I
+  end
+  INPUT --> SAVE
+  SAVE -- 确认已保存 --> BACKEND

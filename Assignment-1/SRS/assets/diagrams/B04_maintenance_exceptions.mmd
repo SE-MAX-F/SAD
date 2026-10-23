@@ -1,0 +1,19 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":26,"rankSpacing":32,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart TB
+  A["检查权限、依据及有效性<br/>权限不足时拒绝操作<br/>关键缺项时阻止发布<br/>历史重新发布仍须核验"]
+  B{"操作结果？"}
+  C["明确失败：不显示完成<br/>不产生部分发布版本<br/>保护上一有效版<br/>失效内容仍不推荐"]
+  D["结果不明：保留<br/>本次操作上下文<br/>先核查，不直接重复执行"]
+  E{"核查结果？"}
+  F(["确认成功：返回实际版本<br/>或原版本的撤下记录<br/>进入反馈关联与追溯"])
+  G["明确未生效：保留草稿<br/>重新核验检查后才重试<br/>同次重试不重复产生版本"]
+  H["仍不明：保持未确认状态<br/>继续核查，不显示完成"]
+  I["资料操作成功<br/>反馈记录保存失败<br/>仅核查或重试反馈记录<br/>不再次发布或撤下"]
+  A --> B
+  B -- 明确失败 --> C --> G
+  B -- 无法确认 --> D --> E
+  B -- 确认成功 --> F
+  E -- 已成功 --> F
+  E -- 明确未生效 --> G
+  E -- 仍不明 --> H
+  F -. 反馈记录失败 .-> I

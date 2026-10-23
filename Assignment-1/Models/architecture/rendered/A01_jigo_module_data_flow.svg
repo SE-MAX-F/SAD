@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1140" viewBox="0 0 1800 1140">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#58718c"/></marker></defs>
+<rect width="1800" height="1140" fill="#fff"/>
+<style>text{font-family:'Microsoft YaHei','SimHei',sans-serif;fill:#213a54} .title{font-size:31px;font-weight:700}.sub{font-size:20px;fill:#64788e}.head{font-size:24px;font-weight:700}.body{font-size:21px}.edge{font-size:18px;fill:#48617a}.caption{font-size:18px;fill:#5b7084}</style>
+<text x="40" y="48" class="title" text-anchor="start">JiGo｜模块协作与关键数据流</text>
+<text x="40" y="82" class="sub" text-anchor="start">微信小程序用户端 · 网页维护后台 · Node.js + Express 服务端</text>
+<rect x="460" y="270" width="860" height="760" rx="18" fill="#fafcfe" stroke="#8da2b9" stroke-width="2"/>
+<text x="488" y="313" class="head" text-anchor="start">Express 服务端</text>
+<text x="790" y="313" class="sub" text-anchor="start">固定程序编排 · 校验 · 权限 · 密钥</text>
+<path d="M 670 350 L 670 215" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 670 350 L 670 215" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="685" y="247" class="edge" text-anchor="start">必要上下文 / 解析、补问与解释</text>
+<path d="M 1110 535 L 1110 215" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 1110 535 L 1110 215" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="1126" y="429" class="edge" text-anchor="start">路段起终点 / 地点与步行</text>
+<path d="M 205 450 L 205 405 L 500 405" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 205 450 L 205 405 L 500 405" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="330" y="391" class="edge" text-anchor="middle">一句话 / 必要补问</text>
+<path d="M 370 595 L 500 595" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 370 595 L 500 595" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="435" y="580" class="edge" text-anchor="middle">条件 / 结果</text>
+<path d="M 670 460 L 670 535" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 670 460 L 670 535" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="685" y="505" class="edge" text-anchor="start">条件 / 实际结果</text>
+<path d="M 840 595 L 940 595" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 840 595 L 940 595" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="890" y="579" class="edge" text-anchor="middle">条件 / 指标</text>
+<path d="M 1430 580 L 1375 580 L 1375 720 L 670 720 L 670 655" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 1430 580 L 1375 580 L 1375 720 L 670 720 L 670 655" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="1050" y="706" class="edge" text-anchor="middle">读取当前有效方案</text>
+<path d="M 205 640 L 205 758 L 478 758 L 478 870 L 500 870" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 205 640 L 205 758 L 478 758 L 478 870 L 500 870" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="325" y="744" class="edge" text-anchor="middle">反馈 + 查看版本</text>
+<path d="M 370 880 L 500 880" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 370 880 L 500 880" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="435" y="864" class="edge" text-anchor="middle">核验 / 结论</text>
+<path d="M 205 940 L 205 1000 L 1110 1000 L 1110 940" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 205 940 L 205 1000 L 1110 1000 L 1110 940" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="845" y="985" class="edge" text-anchor="middle">草稿、来源 / 发布状态</text>
+<path d="M 840 880 L 940 880" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 840 880 L 940 880" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="890" y="864" class="edge" text-anchor="middle">核验事项</text>
+<path d="M 1280 880 L 1355 880 L 1355 630 L 1430 630" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 1280 880 L 1355 880 L 1355 630 L 1430 630" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1338" y="793" class="edge" text-anchor="end">核实后发布</text>
+<text x="1338" y="819" class="edge" text-anchor="end">新版本 / 撤下</text>
+<path d="M 670 940 L 670 968 L 1595 968 L 1595 940" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 670 940 L 670 968 L 1595 968 L 1595 940" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="1280" y="956" class="edge" text-anchor="middle">反馈与版本关联、处理结论</text>
+<path d="M 1280 880 L 1430 880" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
+<path d="M 1280 880 L 1430 880" fill="none" stroke="#58718c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="1355" y="864" class="edge" text-anchor="middle">操作记录</text>
+<rect x="500" y="115" width="340" height="100" rx="14" fill="#f3eff9" stroke="#8b79a6" stroke-width="2"/>
+<text x="670.0" y="152" class="head" text-anchor="middle">外部模型服务</text>
+<text x="670.0" y="187" class="body" text-anchor="middle">解析 / 必要补问 / 解释</text>
+<rect x="940" y="115" width="340" height="100" rx="14" fill="#f3eff9" stroke="#8b79a6" stroke-width="2"/>
+<text x="1110.0" y="152" class="head" text-anchor="middle">外部地图服务</text>
+<text x="1110.0" y="187" class="body" text-anchor="middle">必要地点 / 既定步行路段</text>
+<rect x="40" y="450" width="330" height="190" rx="14" fill="#e8f1fb" stroke="#547da6" stroke-width="2"/>
+<text x="205.0" y="487" class="head" text-anchor="middle">微信小程序用户端</text>
+<text x="205.0" y="522" class="body" text-anchor="middle">普通表单 / 自然语言</text>
+<text x="205.0" y="551" class="body" text-anchor="middle">方案、攻略与反馈</text>
+<text x="205.0" y="580" class="body" text-anchor="middle">Web 用于开发验证</text>
+<rect x="40" y="820" width="330" height="120" rx="14" fill="#e8f1fb" stroke="#547da6" stroke-width="2"/>
+<text x="205.0" y="857" class="head" text-anchor="middle">网页维护后台</text>
+<text x="205.0" y="892" class="body" text-anchor="middle">资料编辑 / 核验 / 发布</text>
+<rect x="500" y="350" width="340" height="110" rx="14" fill="#f1f6fc" stroke="#6c89a9" stroke-width="2"/>
+<text x="670.0" y="387" class="head" text-anchor="middle">AI 适配</text>
+<text x="670.0" y="422" class="body" text-anchor="middle">上下文整理 / 解析 / 解释</text>
+<rect x="500" y="535" width="340" height="120" rx="14" fill="#f1f6fc" stroke="#6c89a9" stroke-width="2"/>
+<text x="670.0" y="572" class="head" text-anchor="middle">查询与校验</text>
+<text x="670.0" y="607" class="body" text-anchor="middle">共用查询 / 范围、日期、资格</text>
+<rect x="940" y="535" width="340" height="120" rx="14" fill="#f1f6fc" stroke="#6c89a9" stroke-width="2"/>
+<text x="1110.0" y="572" class="head" text-anchor="middle">衔接、指标与排序</text>
+<text x="1110.0" y="607" class="body" text-anchor="middle">最早可衔接班次 / 指标</text>
+<rect x="500" y="820" width="340" height="120" rx="14" fill="#edf5ef" stroke="#6d9278" stroke-width="2"/>
+<text x="670.0" y="857" class="head" text-anchor="middle">反馈处理</text>
+<text x="670.0" y="892" class="body" text-anchor="middle">查看版本 / 核验与处理状态</text>
+<rect x="940" y="820" width="340" height="120" rx="14" fill="#edf5ef" stroke="#6d9278" stroke-width="2"/>
+<text x="1110.0" y="857" class="head" text-anchor="middle">核验、发布与版本</text>
+<text x="1110.0" y="892" class="body" text-anchor="middle">权限 / 检查 / 发布与撤下</text>
+<rect x="1430" y="490" width="330" height="180" rx="14" fill="#fff8e9" stroke="#ad915a" stroke-width="2"/>
+<text x="1595.0" y="527" class="head" text-anchor="middle">有限交通方案库</text>
+<text x="1595.0" y="562" class="body" text-anchor="middle">班次 / 运行日 / 资格</text>
+<text x="1595.0" y="591" class="body" text-anchor="middle">预约 / 地点 / 来源</text>
+<text x="1595.0" y="620" class="body" text-anchor="middle">有效版本</text>
+<rect x="1430" y="820" width="330" height="120" rx="14" fill="#fff8e9" stroke="#ad915a" stroke-width="2"/>
+<text x="1595.0" y="857" class="head" text-anchor="middle">反馈与操作记录</text>
+<text x="1595.0" y="892" class="body" text-anchor="middle">版本关联 / 处理与变更依据</text>
+<text x="40" y="1060" class="caption" text-anchor="start">交通资料只读查询；AI 不筛选班次、不发布资料。发布或撤下后，后续查询读取当前有效版本。</text>
+<text x="40" y="1090" class="caption" text-anchor="start">数据路径：开发样例 JSON → 在线维护 SQLite。用户反馈关联查看版本，经人工核验后进入资料更新。</text>
+<text x="40" y="1120" class="caption" text-anchor="start">箭头表示关键数据流；交叉处无连接点。详细模块职责、失败处理与平台验证见 SRS 正文。</text>
+</svg>
