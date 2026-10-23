@@ -1,0 +1,20 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":22,"rankSpacing":34,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart TB
+  subgraph INPUT["条件与结果时效"]
+    direction TB
+    A["条件缺失、含糊或范围外"] --> B["说明缺项或覆盖边界<br/>保留条件，修改后重查"]
+    C["旧请求返回或资料变化"] --> D["旧响应不覆盖当前结果<br/>资料变化时按当前版重查"]
+  end
+  subgraph QUERY["查询结果分别处理"]
+    direction TB
+    E["查询完成且资料足够<br/>无适用收录方案"] --> F["显示收录范围内无结果<br/>不改查次日，不放宽条件"]
+    G["方案过期<br/>或关键资料缺失、冲突"] --> H["暂停受影响方案<br/>其他有效方案继续处理<br/>全部受影响时：<br/>显示资料状态<br/>不显示正常空结果"]
+    I["查询、必要步行<br/>或衔接服务失败"] --> J["标明失败环节，保留条件<br/>关键时长缺失的路线<br/>不生成完整结果"]
+  end
+  subgraph GUIDE["指标与地图入口"]
+    direction TB
+    K["费用、行李或预约有缺项"] --> L["显示已知内容及缺项<br/>未知不计零<br/>影响必要资格时暂停方案"]
+    M["地图入口失败或无法确认"] --> N["保留文字攻略<br/>乘车点地址及已有说明"]
+  end
+  INPUT ~~~ QUERY ~~~ GUIDE
+

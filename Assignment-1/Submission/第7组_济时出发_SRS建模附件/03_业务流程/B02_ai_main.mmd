@@ -1,0 +1,27 @@
+%%{init:{"layout":"elk","theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"20px","primaryColor":"#f4f7fd","primaryBorderColor":"#64748b","primaryTextColor":"#172033","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","edgeLabelBackground":"#ffffff"},"flowchart":{"htmlLabels":false,"nodeSpacing":22,"rankSpacing":36,"padding":12,"curve":"linear","wrappingWidth":220,"useMaxWidth":false}}}%%
+flowchart LR
+  subgraph CONTEXT["1 表达与上下文"]
+    direction TB
+    A(["用户用一句话<br/>提出或修改出行需求"])
+    B["复用页面已有条件<br/>提供上海日期时间参照<br/>定位授权或手动选点"]
+    C["AI 提取结构化条件<br/>按时间参照解释相对日期<br/>缺日期时间时不擅自补全"]
+    A --> B --> C
+  end
+  subgraph CHECK["2 必要补问与校验"]
+    direction TB
+    D{"服务端校验通过？"}
+    E["只补问必要缺项与歧义<br/>合并答案，保留其他条件"]
+    F["调用统一查询服务<br/>不重填表单，不额外确认"]
+    D -- 否 --> E --> D
+    D -- 是 --> F
+  end
+  subgraph RESULT["3 方案呈现与修改"]
+    direction TB
+    G["服务端筛选、计算与排序<br/>返回方案和查询状态"]
+    H["展示实际条件和方案<br/>AI 按真实结果解释差异"]
+    I(["比较方案、查看攻略<br/>修改条件后重新查询"])
+    G --> H --> I
+  end
+  CONTEXT --> CHECK
+  CHECK -- 通过 --> RESULT
+

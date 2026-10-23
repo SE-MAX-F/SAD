@@ -1,0 +1,92 @@
+@startuml U01_jigo_use_case_diagram
+' All visible edges are Actor--UseCase associations.
+' No include/extend or use-case-to-use-case sequence edges.
+left to right direction
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 18
+skinparam nodesep 30
+skinparam ranksep 45
+skinparam linetype polyline
+skinparam ArrowFontSize 14
+skinparam legendFontSize 13
+skinparam footerFontSize 10
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam ArrowColor #667085
+skinparam actor {
+  BorderColor #475467
+  FontColor #101828
+  BackgroundColor #FFFFFF
+}
+skinparam usecase {
+  BorderColor #7182A0
+  BackgroundColor #F4F7FD
+  FontColor #101828
+}
+skinparam rectangle {
+  BorderColor #3157D5
+  FontColor #101828
+  BackgroundColor #FFFFFF
+}
+skinparam note {
+  FontSize 13
+  BorderColor #D0D5DD
+  BackgroundColor #FAFBFD
+  FontColor #475467
+}
+
+title JiGo 主要用例图
+
+actor "出行用户" as Traveller
+actor "信息维护者" as Maintainer
+
+rectangle "JiGo / 济时出发" as JiGo {
+  usecase "UC01\n条件查询" as UC01
+  usecase "UC02\n比较方案与查看攻略" as UC02
+  usecase "UC03\n自然语言查询" as UC03
+  usecase "UC04\n提交与处理反馈" as UC04
+  usecase "UC05\n核验、发布与追溯" as UC05
+}
+
+actor "地图服务" as MapService <<外部服务>>
+actor "AI 服务" as AIService <<外部服务>>
+
+Traveller -- UC01
+Traveller -- UC02
+Traveller -- UC03
+Traveller -- UC04
+
+Maintainer -- UC04
+Maintainer -- UC05
+
+UC01 -- MapService
+UC02 -- MapService
+UC03 -- MapService
+
+UC03 -- AIService
+UC02 -- AIService : 按需解释
+
+note bottom of AIService
+  解析、必要补问及真实结果呈现/解释
+  不自行读取设备、日期或 GPS
+  不生成交通事实、不判资格
+  不定排序、不修改资料
+end note
+
+note bottom of JiGo
+  微信小程序用户端、网页维护后台
+  及服务端业务逻辑共同构成系统
+  内部查询与计算职责不作为 Actor
+end note
+
+legend left
+  实线表示参与关系，不表示执行顺序。
+  外部服务依具体分支参与，不代表每次均调用。
+endlegend
+
+note bottom of MapService
+  必要步行信息、地点及地图入口
+  不生成新的完整公共交通候选
+end note
+
+@enduml
