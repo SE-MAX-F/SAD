@@ -8,12 +8,14 @@
 
 主场景为学生跨校区上课、办事，验收要求以真实数据支撑现实任务。
 
+当前进入[作业 2 系统设计](Assignment-2/README.md)：从作业 1 SRS 和课堂反馈出发，细化三种架构视图、关键模型与设计决策；最终设计成果于 **2026-11-20 19:00** 前提交。
+
 ## 做法与步骤
 
-1. 按需求基线整理创意说明、业务流程、页面和技术方案。
-2. 负责人整合展示材料，全员复核后提交 Canvas。
-3. 根据课堂反馈完善 SRS、模型及原型。
-4. 开发和测试核心流程，整理演示与提交成果。
+1. 以既有 SRS、业务规则、模型和原型为依据，明确重要的设计问题。
+2. 展开逻辑、部署和技术架构，细化数据、职责、关键交互与接口，记录备选方案及选择理由。
+3. 第 9 或第 10 周进行 6 分钟课堂展示，全员到场，并在本组展示开始前上传 PPT。
+4. 吸收展示反馈，完善设计制品和变更记录，完成最终提交；实现及试验代码继续在既定目录维护。
 
 ## 方案与目录
 
@@ -21,6 +23,8 @@
 | --- | --- |
 | 创意材料：所有小组提交 | 2026-10-12 13:30 |
 | SRS 与建模文件 | 2026-10-23 19:00 |
+| 作业 2 课堂展示 PPT | 第 9 或第 10 周，本组展示开始前上传 |
+| 作业 2 最终设计制品 | **2026-11-20 19:00** |
 
 - [项目状态与决定](PROJECT_CONTEXT.md)
 - [需求与竞品分析](Assignment-1/济时出发_需求与竞品分析.md)
@@ -29,7 +33,7 @@
 - [Assignment 3：设计优化与实现](Assignment-3/README.md)
 - [任务分工与验收](Assignment-1/Ideate/任务认领与验收.md)
 - [反馈与调整](Assignment-1/Feedback.md)
-- [AI 使用记录](Assignment-1/AI-Usage.md)
+- [作业 2 AI 使用记录](Assignment-2/AI-Usage.md) · [作业 1 AI 使用记录](Assignment-1/AI-Usage.md)
 - [仓库写作规范](AGENTS.md)
 
 ### 产品规则
@@ -48,6 +52,6 @@
 
 ### 文件管理
 
-源文档放对应 Assignment 目录，应用代码统一放 [Assignment-3/Implementation](Assignment-3/Implementation/README.md)，正式导出放各阶段 Submission，临时预览与历史工作归档放 tmp。
+源文档放对应 Assignment 目录，应用代码统一放 [Assignment-3/Implementation](Assignment-3/Implementation/README.md)，正式导出放各阶段 Submission。临时预览放 tmp，长期资料与工具按用途分类保存。
 
 个人路径说明通过 .git/info/exclude 排除，公共 .gitignore 管理临时文件及环境配置。
