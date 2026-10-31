@@ -1,0 +1,94 @@
+{
+  "executed_at_utc": "2026-10-31T12:01:40.134011+00:00",
+  "scope": "12 组本地交换样例、3 组上下文关联和 5 组错配拒绝检查；未调用 HTTP 服务或操作页面",
+  "passed": 20,
+  "total": 20,
+  "checks": [
+    {
+      "name": "normal",
+      "passed": true
+    },
+    {
+      "name": "missing",
+      "passed": true
+    },
+    {
+      "name": "invalid",
+      "passed": true
+    },
+    {
+      "name": "ambiguous",
+      "passed": true
+    },
+    {
+      "name": "unsupported",
+      "passed": true
+    },
+    {
+      "name": "outside",
+      "passed": true
+    },
+    {
+      "name": "no_match",
+      "passed": true
+    },
+    {
+      "name": "data_insufficient",
+      "passed": true
+    },
+    {
+      "name": "data_service_failed",
+      "passed": true
+    },
+    {
+      "name": "partial_map_failed",
+      "passed": true
+    },
+    {
+      "name": "unknown_fare",
+      "passed": true
+    },
+    {
+      "name": "explanation_failed",
+      "passed": true
+    },
+    {
+      "name": "late_query_response",
+      "passed": true
+    },
+    {
+      "name": "late_explanation",
+      "passed": true
+    },
+    {
+      "name": "feedback_after_new_publish",
+      "passed": true
+    },
+    {
+      "name": "reject_wrong_version",
+      "passed": true
+    },
+    {
+      "name": "reject_unknown_as_zero",
+      "passed": true
+    },
+    {
+      "name": "reject_late_request",
+      "passed": true
+    },
+    {
+      "name": "reject_lost_ranking",
+      "passed": true
+    },
+    {
+      "name": "reject_failed_with_itinerary",
+      "passed": true
+    }
+  ],
+  "source_sha256": {
+    "Assignment-2/Interfaces/query-examples.json": "7df854ae51aca9904f4da13fca2d8cfdce27eb5e866d810140aaeefe717c6820",
+    "Assignment-3/Implementation/query-contract/build_examples.py": "68b438c95e6c47e75b88b4584fceed5c9c1c6e4dcf85cd9fbce082c804f3c33f",
+    "Assignment-3/Implementation/query-contract/check_contract.py": "08565eb618580f17845fce91cdbd35ee61297be0a539e0a678b722292400d2a4",
+    "Assignment-3/Implementation/query-design/results.json": "90783ba33d4af811c709bc832c737fcbaffe03166a83b04567c9017a1cc1b0a2"
+  }
+}

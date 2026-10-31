@@ -1,0 +1,21 @@
+flowchart TB
+  P["Plan 方案<br/>稳定标识、当前版本"] -->|1 对多| V["PlanVersion 内容版本<br/>方向、范围、有效期"]
+  V -->|快照内 1 对多| L["RouteLeg 有序路段<br/>端点、线路方向、时间依据"]
+  V -->|快照内 1 对多| N["PlaceSnapshot 地点<br/>地址、坐标系、出入口"]
+  L -->|引用起终点| N
+  L -->|乘车段 1 对多| T["TripSchedule 班次<br/>服务日内发车与到达偏移"]
+  T -->|多对 1| C["ServiceCalendar 运行日历<br/>有效期、星期规则"]
+  C -->|1 对多| X["CalendarException 日期例外<br/>运行或停运及依据"]
+  L -->|乘车段 1 对 1| R["LegPolicy 乘车规则<br/>资格、预约、行李与缺项"]
+  F["FareComponent 计费项<br/>覆盖路段、金额或未知"] -->|一个计费项覆盖一至多段| L
+  E["Evidence 来源快照<br/>发布主体、原文、适用期"] -->|1 对多| EL["EvidenceLink 依据关联<br/>目标类型、标识、字段组"]
+  EL -.->|关联版本内事实| L
+  EL -.-> N
+  EL -.-> T
+  EL -.-> C
+  EL -.-> X
+  EL -.-> R
+  EL -.-> F
+  V -->|1 对多| VR["VerificationRecord 核验<br/>目标、依据、结论、缺项"]
+  VR -.-> E
+  V -->|关联实际操作| OP["VersionOperation 发布或撤下<br/>操作键、前后版本、操作者"]

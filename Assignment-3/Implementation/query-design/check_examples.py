@@ -1,0 +1,123 @@
+"""执行合成算例，输出逐段结果和断言记录；不调用外部服务。"""
+import hashlib
+import json
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+
+from calculator import calculate, rank, summarize
+
+ROOT = Path(__file__).resolve().parent
+data = json.loads((ROOT / 'fixtures.json').read_text(encoding='utf-8'))
+checks = []
+
+
+def check(name, actual, expected):
+    passed = actual == expected
+    checks.append(dict(name=name, passed=passed, actual=actual, expected=expected))
+    if not passed:
+        raise AssertionError(f'{name}: {actual!r} != {expected!r}')
+
+
+def fresh():
+    return deepcopy(data['query']), deepcopy(data['plan'])
+
+
+query, plan = fresh()
+normal = calculate(query, plan)
+itinerary = normal['itinerary']
+check('正常行程选择', itinerary['selected_trips'], ['A1810', 'B1855'])
+check('正常行程指标', [itinerary[k] for k in ('duration_s', 'arrive_at', 'walk_distance_m', 'transfer_count', 'total_fare_fen')],
+      [5700, '2026-11-02T19:25:00+08:00', 1650, 1, 1000])
+check('逐段时间不重复', [step['duration_s'] for step in itinerary['steps']], [720, 480, 1800, 480, 420, 1500, 300])
+check('一般预约缺项仍适用', [normal['state'], itinerary['reservation_missing_fields']], ['applicable', ['reservation_channel']])
+
+q, p = fresh()
+q['departure_at'] = '2026-11-02T17:58:00+08:00'
+check('恰好到站可衔接', calculate(q, p)['itinerary']['selected_trips'][0], 'A1810')
+q['departure_at'] = '2026-11-02T17:58:01+08:00'
+check('晚一秒且当日无后续班次', calculate(q, p)['state'], 'ineligible')
+p['legs'][0]['trips'][1]['service_date'] = '2026-11-03'
+check('不自动改查次日首段', calculate(q, p)['state'], 'ineligible')
+
+q, p = fresh()
+p['legs'][0]['calendar']['exceptions']['2026-11-02'] = 'stop'
+check('停运覆盖星期规则', calculate(q, p)['state'], 'ineligible')
+p['legs'][0]['calendar']['weekdays'] = []
+p['legs'][0]['calendar']['exceptions']['2026-11-02'] = 'run'
+check('明确运行例外覆盖星期规则', calculate(q, p)['state'], 'applicable')
+p['legs'][0]['calendar']['valid_to'] = '2026-11-01'
+check('运行例外不绕过日历有效期', calculate(q, p)['state'], 'ineligible')
+
+q, p = fresh()
+q['identity_category'] = None
+check('身份缺失补填', calculate(q, p)['state'], 'needs_input')
+q['identity_category'] = 'visitor'
+check('身份不符排除', calculate(q, p)['state'], 'ineligible')
+p['eligibility_state'] = 'missing'
+check('资格依据缺失单列', calculate(q, p)['state'], 'data_insufficient')
+q, p = fresh()
+p['reservation_blocks_eligibility'] = True
+check('必要预约资格前提缺失', calculate(q, p)['state'], 'data_insufficient')
+
+q, p = fresh()
+p['fare_components'][1].update(state='unknown', amount_fen=None)
+unknown = calculate(q, p)['itinerary']
+check('未知费用不计零', [unknown['known_fare_subtotal_fen'], unknown['total_fare_fen'], unknown['fare_complete']], [600, None, False])
+p['fare_components'] = [dict(fare_id='FT', covered_leg_ids=['L1', 'L2'], state='known', amount_fen=800)]
+check('联程费用只计一次', calculate(q, p)['itinerary']['total_fare_fen'], 800)
+p['fare_components'].append(dict(fare_id='FD', covered_leg_ids=['L1'], state='known', amount_fen=600))
+check('拒绝重复收费覆盖', calculate(q, p)['state'], 'data_insufficient')
+
+q, p = fresh()
+p['walks'][0].update(state='failed', duration_s=None, distance_m=None)
+failed = calculate(q, p)
+check('关键步行失败无完整行程', [failed['state'], failed['itinerary']], ['service_failed', None])
+check('部分失败保留有效结果', summarize([normal, failed]), dict(overall_state='results', coverage_complete=False))
+check('全失败不记无结果', summarize([failed]), dict(overall_state='service_failed', coverage_complete=False))
+p['walks'][0]['state'] = 'no_route'
+insufficient = calculate(q, p)
+check('无可用步行数据不记接口故障', insufficient['state'], 'data_insufficient')
+check('资料不足不记正常空结果', summarize([insufficient]), dict(overall_state='data_insufficient', coverage_complete=False))
+
+q, p = fresh()
+q['departure_at'] = '2026-11-02T23:30:00+08:00'
+p['legs'][0]['trips'] = [dict(trip_id='N1', service_run_key='N1', service_date='2026-11-02', departure_offset_s=85800, arrival_offset_s=87600)]
+p['legs'][1]['trips'] = [dict(trip_id='N2', service_run_key='N2', service_date='2026-11-03', departure_offset_s=2100, arrival_offset_s=3600)]
+overnight = calculate(q, p)
+check('跨午夜实际到达', [overnight['itinerary']['duration_s'], overnight['itinerary']['arrive_at']], [5700, '2026-11-03T01:05:00+08:00'])
+check('跨午夜独立服务日期', [s['service_date'] for s in overnight['itinerary']['steps'] if s['type']=='ride'], ['2026-11-02', '2026-11-03'])
+p['legs'][1]['calendar']['exceptions']['2026-11-03'] = 'stop'
+check('接续按次日停运判断', calculate(q, p)['state'], 'ineligible')
+
+q, p = fresh()
+p['legs'][0]['trips'][1]['arrival_offset_s'] = 69300  # 18:10 发、19:15 到，接不上末班。
+p['legs'][0]['trips'].append(dict(trip_id='A1820', service_run_key='A1820', service_date='2026-11-02', departure_offset_s=66000, arrival_offset_s=67200))
+check('前班无法完成时回退到后班', calculate(q, p)['itinerary']['selected_trips'], ['A1820', 'B1855'])
+p['legs'][0]['trips'][1]['arrival_offset_s'] = 67200  # 早班恢复可接续。
+p['legs'][0]['trips'][2]['arrival_offset_s'] = 66900
+check('选择最早可衔接组而非最快到达组', calculate(q, p)['itinerary']['selected_trips'], ['A1810', 'B1855'])
+
+cheaper = deepcopy(itinerary)
+cheaper.update(plan_id='P-DEMO-B', total_fare_fen=800, duration_s=6120)
+unknown['plan_id'] = 'P-DEMO-C'
+ordered = rank([unknown, itinerary, cheaper], ['total_fare_fen'])
+check('费用排序及不可比较组', [[x['plan_id'] for x in ordered[k]] for k in ('ranked','unranked')], [['P-DEMO-B', 'P-DEMO-A'], ['P-DEMO-C']])
+check('无偏好按耗时排序', [x['plan_id'] for x in rank([cheaper, itinerary], [])['ranked']], ['P-DEMO-A', 'P-DEMO-B'])
+cheaper.update(duration_s=5700, walk_distance_m=1200)
+check('按明确优先级比较多个指标', [x['plan_id'] for x in rank([itinerary, cheaper], ['duration_s','walk_distance_m'])['ranked']], ['P-DEMO-B','P-DEMO-A'])
+try:
+    rank([itinerary], ['unsupported'])
+except ValueError:
+    check('不静默忽略不支持的偏好', True, True)
+else:
+    check('不静默忽略不支持的偏好', False, True)
+
+report = dict(
+    executed_at_utc=datetime.now(timezone.utc).isoformat(),
+    scope='离线合成算例；不含 API、持久存储、并发、微信或性能验收',
+    source_sha256={n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in ('fixtures.json','calculator.py','check_examples.py')},
+    passed=len(checks), total=len(checks), checks=checks,
+    examples=dict(normal=normal, overnight=overnight))
+(ROOT/'results.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+print(f'{len(checks)}/{len(checks)} checks passed; results.json written')

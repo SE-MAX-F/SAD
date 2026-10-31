@@ -1,0 +1,52 @@
+{
+  "notice": "合成测试数据，仅用于作业2计算设计核对；地点、班次、费用和地图时长均非真实运营资料。",
+  "query": {
+    "query_id": "Q-DEMO-01",
+    "request_revision": 1,
+    "origin": "测试起点O",
+    "destination": "测试终点D",
+    "departure_at": "2026-11-02T17:50:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "identity_category": "student",
+    "preferences": ["duration_s"]
+  },
+  "plan": {
+    "plan_id": "P-DEMO-A",
+    "version_id": "V-DEMO-A1",
+    "valid_from": "2026-11-01",
+    "valid_to": "2026-11-30",
+    "published": true,
+    "critical_issue": false,
+    "eligibility_state": "restricted",
+    "allowed_identity_categories": ["student", "staff"],
+    "reservation_missing_fields": ["reservation_channel"],
+    "reservation_blocks_eligibility": false,
+    "walks": [
+      {"state": "success", "duration_s": 720, "distance_m": 800},
+      {"state": "success", "duration_s": 480, "distance_m": 500},
+      {"state": "success", "duration_s": 300, "distance_m": 350}
+    ],
+    "legs": [
+      {
+        "leg_id": "L1",
+        "calendar": {"valid_from": "2026-11-01", "valid_to": "2026-11-30", "weekdays": [1,2,3,4,5,6,7], "exceptions": {}},
+        "trips": [
+          {"trip_id": "A1800", "service_run_key": "BUS-A1800", "service_date": "2026-11-02", "departure_offset_s": 64800, "arrival_offset_s": 66600},
+          {"trip_id": "A1810", "service_run_key": "BUS-A1810", "service_date": "2026-11-02", "departure_offset_s": 65400, "arrival_offset_s": 67200}
+        ]
+      },
+      {
+        "leg_id": "L2",
+        "calendar": {"valid_from": "2026-11-01", "valid_to": "2026-11-30", "weekdays": [1,2,3,4,5,6,7], "exceptions": {}},
+        "trips": [
+          {"trip_id": "B1845", "service_run_key": "RAIL-B1845", "service_date": "2026-11-02", "departure_offset_s": 67500, "arrival_offset_s": 69000},
+          {"trip_id": "B1855", "service_run_key": "RAIL-B1855", "service_date": "2026-11-02", "departure_offset_s": 68100, "arrival_offset_s": 69600}
+        ]
+      }
+    ],
+    "fare_components": [
+      {"fare_id": "F1", "covered_leg_ids": ["L1"], "state": "known", "amount_fen": 600},
+      {"fare_id": "F2", "covered_leg_ids": ["L2"], "state": "known", "amount_fen": 400}
+    ]
+  }
+}

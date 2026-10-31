@@ -1,0 +1,539 @@
+{
+  "executed_at_utc": "2026-10-31T11:20:52.862027+00:00",
+  "scope": "离线合成算例；不含 API、持久存储、并发、微信或性能验收",
+  "source_sha256": {
+    "fixtures.json": "7cd858cef93219a23133e8ee064de1c63caa5ef4413eca025b87de97a6d6ccc4",
+    "calculator.py": "22ba4f0e8b43cf3324af0d0ad1c87f5c9f898b3497de0766fbd20de0aa4cfbf1",
+    "check_examples.py": "19529afc081a9d65a1df5175c64d0afa827566febbb323c2a75f1d7bbfa32957"
+  },
+  "passed": 31,
+  "total": 31,
+  "checks": [
+    {
+      "name": "正常行程选择",
+      "passed": true,
+      "actual": [
+        "A1810",
+        "B1855"
+      ],
+      "expected": [
+        "A1810",
+        "B1855"
+      ]
+    },
+    {
+      "name": "正常行程指标",
+      "passed": true,
+      "actual": [
+        5700,
+        "2026-11-02T19:25:00+08:00",
+        1650,
+        1,
+        1000
+      ],
+      "expected": [
+        5700,
+        "2026-11-02T19:25:00+08:00",
+        1650,
+        1,
+        1000
+      ]
+    },
+    {
+      "name": "逐段时间不重复",
+      "passed": true,
+      "actual": [
+        720,
+        480,
+        1800,
+        480,
+        420,
+        1500,
+        300
+      ],
+      "expected": [
+        720,
+        480,
+        1800,
+        480,
+        420,
+        1500,
+        300
+      ]
+    },
+    {
+      "name": "一般预约缺项仍适用",
+      "passed": true,
+      "actual": [
+        "applicable",
+        [
+          "reservation_channel"
+        ]
+      ],
+      "expected": [
+        "applicable",
+        [
+          "reservation_channel"
+        ]
+      ]
+    },
+    {
+      "name": "恰好到站可衔接",
+      "passed": true,
+      "actual": "A1810",
+      "expected": "A1810"
+    },
+    {
+      "name": "晚一秒且当日无后续班次",
+      "passed": true,
+      "actual": "ineligible",
+      "expected": "ineligible"
+    },
+    {
+      "name": "不自动改查次日首段",
+      "passed": true,
+      "actual": "ineligible",
+      "expected": "ineligible"
+    },
+    {
+      "name": "停运覆盖星期规则",
+      "passed": true,
+      "actual": "ineligible",
+      "expected": "ineligible"
+    },
+    {
+      "name": "明确运行例外覆盖星期规则",
+      "passed": true,
+      "actual": "applicable",
+      "expected": "applicable"
+    },
+    {
+      "name": "运行例外不绕过日历有效期",
+      "passed": true,
+      "actual": "ineligible",
+      "expected": "ineligible"
+    },
+    {
+      "name": "身份缺失补填",
+      "passed": true,
+      "actual": "needs_input",
+      "expected": "needs_input"
+    },
+    {
+      "name": "身份不符排除",
+      "passed": true,
+      "actual": "ineligible",
+      "expected": "ineligible"
+    },
+    {
+      "name": "资格依据缺失单列",
+      "passed": true,
+      "actual": "data_insufficient",
+      "expected": "data_insufficient"
+    },
+    {
+      "name": "必要预约资格前提缺失",
+      "passed": true,
+      "actual": "data_insufficient",
+      "expected": "data_insufficient"
+    },
+    {
+      "name": "未知费用不计零",
+      "passed": true,
+      "actual": [
+        600,
+        null,
+        false
+      ],
+      "expected": [
+        600,
+        null,
+        false
+      ]
+    },
+    {
+      "name": "联程费用只计一次",
+      "passed": true,
+      "actual": 800,
+      "expected": 800
+    },
+    {
+      "name": "拒绝重复收费覆盖",
+      "passed": true,
+      "actual": "data_insufficient",
+      "expected": "data_insufficient"
+    },
+    {
+      "name": "关键步行失败无完整行程",
+      "passed": true,
+      "actual": [
+        "service_failed",
+        null
+      ],
+      "expected": [
+        "service_failed",
+        null
+      ]
+    },
+    {
+      "name": "部分失败保留有效结果",
+      "passed": true,
+      "actual": {
+        "overall_state": "results",
+        "coverage_complete": false
+      },
+      "expected": {
+        "overall_state": "results",
+        "coverage_complete": false
+      }
+    },
+    {
+      "name": "全失败不记无结果",
+      "passed": true,
+      "actual": {
+        "overall_state": "service_failed",
+        "coverage_complete": false
+      },
+      "expected": {
+        "overall_state": "service_failed",
+        "coverage_complete": false
+      }
+    },
+    {
+      "name": "无可用步行数据不记接口故障",
+      "passed": true,
+      "actual": "data_insufficient",
+      "expected": "data_insufficient"
+    },
+    {
+      "name": "资料不足不记正常空结果",
+      "passed": true,
+      "actual": {
+        "overall_state": "data_insufficient",
+        "coverage_complete": false
+      },
+      "expected": {
+        "overall_state": "data_insufficient",
+        "coverage_complete": false
+      }
+    },
+    {
+      "name": "跨午夜实际到达",
+      "passed": true,
+      "actual": [
+        5700,
+        "2026-11-03T01:05:00+08:00"
+      ],
+      "expected": [
+        5700,
+        "2026-11-03T01:05:00+08:00"
+      ]
+    },
+    {
+      "name": "跨午夜独立服务日期",
+      "passed": true,
+      "actual": [
+        "2026-11-02",
+        "2026-11-03"
+      ],
+      "expected": [
+        "2026-11-02",
+        "2026-11-03"
+      ]
+    },
+    {
+      "name": "接续按次日停运判断",
+      "passed": true,
+      "actual": "ineligible",
+      "expected": "ineligible"
+    },
+    {
+      "name": "前班无法完成时回退到后班",
+      "passed": true,
+      "actual": [
+        "A1820",
+        "B1855"
+      ],
+      "expected": [
+        "A1820",
+        "B1855"
+      ]
+    },
+    {
+      "name": "选择最早可衔接组而非最快到达组",
+      "passed": true,
+      "actual": [
+        "A1810",
+        "B1855"
+      ],
+      "expected": [
+        "A1810",
+        "B1855"
+      ]
+    },
+    {
+      "name": "费用排序及不可比较组",
+      "passed": true,
+      "actual": [
+        [
+          "P-DEMO-B",
+          "P-DEMO-A"
+        ],
+        [
+          "P-DEMO-C"
+        ]
+      ],
+      "expected": [
+        [
+          "P-DEMO-B",
+          "P-DEMO-A"
+        ],
+        [
+          "P-DEMO-C"
+        ]
+      ]
+    },
+    {
+      "name": "无偏好按耗时排序",
+      "passed": true,
+      "actual": [
+        "P-DEMO-A",
+        "P-DEMO-B"
+      ],
+      "expected": [
+        "P-DEMO-A",
+        "P-DEMO-B"
+      ]
+    },
+    {
+      "name": "按明确优先级比较多个指标",
+      "passed": true,
+      "actual": [
+        "P-DEMO-B",
+        "P-DEMO-A"
+      ],
+      "expected": [
+        "P-DEMO-B",
+        "P-DEMO-A"
+      ]
+    },
+    {
+      "name": "不静默忽略不支持的偏好",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "examples": {
+    "normal": {
+      "plan_id": "P-DEMO-A",
+      "version_id": "V-DEMO-A1",
+      "state": "applicable",
+      "reasons": [
+        "适用"
+      ],
+      "itinerary": {
+        "query_id": "Q-DEMO-01",
+        "plan_id": "P-DEMO-A",
+        "version_id": "V-DEMO-A1",
+        "steps": [
+          {
+            "sequence": 1,
+            "type": "walk",
+            "start_at": "2026-11-02T17:50:00+08:00",
+            "end_at": "2026-11-02T18:02:00+08:00",
+            "duration_s": 720,
+            "distance_m": 800
+          },
+          {
+            "sequence": 2,
+            "type": "wait",
+            "start_at": "2026-11-02T18:02:00+08:00",
+            "end_at": "2026-11-02T18:10:00+08:00",
+            "duration_s": 480
+          },
+          {
+            "sequence": 3,
+            "type": "ride",
+            "start_at": "2026-11-02T18:10:00+08:00",
+            "end_at": "2026-11-02T18:40:00+08:00",
+            "duration_s": 1800,
+            "leg_id": "L1",
+            "trip_id": "A1810",
+            "service_date": "2026-11-02"
+          },
+          {
+            "sequence": 4,
+            "type": "walk",
+            "start_at": "2026-11-02T18:40:00+08:00",
+            "end_at": "2026-11-02T18:48:00+08:00",
+            "duration_s": 480,
+            "distance_m": 500
+          },
+          {
+            "sequence": 5,
+            "type": "wait",
+            "start_at": "2026-11-02T18:48:00+08:00",
+            "end_at": "2026-11-02T18:55:00+08:00",
+            "duration_s": 420
+          },
+          {
+            "sequence": 6,
+            "type": "ride",
+            "start_at": "2026-11-02T18:55:00+08:00",
+            "end_at": "2026-11-02T19:20:00+08:00",
+            "duration_s": 1500,
+            "leg_id": "L2",
+            "trip_id": "B1855",
+            "service_date": "2026-11-02"
+          },
+          {
+            "sequence": 7,
+            "type": "walk",
+            "start_at": "2026-11-02T19:20:00+08:00",
+            "end_at": "2026-11-02T19:25:00+08:00",
+            "duration_s": 300,
+            "distance_m": 350
+          }
+        ],
+        "selected_trips": [
+          "A1810",
+          "B1855"
+        ],
+        "arrive_at": "2026-11-02T19:25:00+08:00",
+        "duration_s": 5700,
+        "walk_distance_m": 1650,
+        "transfer_count": 1,
+        "fare_components": [
+          {
+            "fare_id": "F1",
+            "covered_leg_ids": [
+              "L1"
+            ],
+            "state": "known",
+            "amount_fen": 600
+          },
+          {
+            "fare_id": "F2",
+            "covered_leg_ids": [
+              "L2"
+            ],
+            "state": "known",
+            "amount_fen": 400
+          }
+        ],
+        "known_fare_subtotal_fen": 1000,
+        "total_fare_fen": 1000,
+        "fare_complete": true,
+        "reservation_missing_fields": [
+          "reservation_channel"
+        ]
+      }
+    },
+    "overnight": {
+      "plan_id": "P-DEMO-A",
+      "version_id": "V-DEMO-A1",
+      "state": "applicable",
+      "reasons": [
+        "适用"
+      ],
+      "itinerary": {
+        "query_id": "Q-DEMO-01",
+        "plan_id": "P-DEMO-A",
+        "version_id": "V-DEMO-A1",
+        "steps": [
+          {
+            "sequence": 1,
+            "type": "walk",
+            "start_at": "2026-11-02T23:30:00+08:00",
+            "end_at": "2026-11-02T23:42:00+08:00",
+            "duration_s": 720,
+            "distance_m": 800
+          },
+          {
+            "sequence": 2,
+            "type": "wait",
+            "start_at": "2026-11-02T23:42:00+08:00",
+            "end_at": "2026-11-02T23:50:00+08:00",
+            "duration_s": 480
+          },
+          {
+            "sequence": 3,
+            "type": "ride",
+            "start_at": "2026-11-02T23:50:00+08:00",
+            "end_at": "2026-11-03T00:20:00+08:00",
+            "duration_s": 1800,
+            "leg_id": "L1",
+            "trip_id": "N1",
+            "service_date": "2026-11-02"
+          },
+          {
+            "sequence": 4,
+            "type": "walk",
+            "start_at": "2026-11-03T00:20:00+08:00",
+            "end_at": "2026-11-03T00:28:00+08:00",
+            "duration_s": 480,
+            "distance_m": 500
+          },
+          {
+            "sequence": 5,
+            "type": "wait",
+            "start_at": "2026-11-03T00:28:00+08:00",
+            "end_at": "2026-11-03T00:35:00+08:00",
+            "duration_s": 420
+          },
+          {
+            "sequence": 6,
+            "type": "ride",
+            "start_at": "2026-11-03T00:35:00+08:00",
+            "end_at": "2026-11-03T01:00:00+08:00",
+            "duration_s": 1500,
+            "leg_id": "L2",
+            "trip_id": "N2",
+            "service_date": "2026-11-03"
+          },
+          {
+            "sequence": 7,
+            "type": "walk",
+            "start_at": "2026-11-03T01:00:00+08:00",
+            "end_at": "2026-11-03T01:05:00+08:00",
+            "duration_s": 300,
+            "distance_m": 350
+          }
+        ],
+        "selected_trips": [
+          "N1",
+          "N2"
+        ],
+        "arrive_at": "2026-11-03T01:05:00+08:00",
+        "duration_s": 5700,
+        "walk_distance_m": 1650,
+        "transfer_count": 1,
+        "fare_components": [
+          {
+            "fare_id": "F1",
+            "covered_leg_ids": [
+              "L1"
+            ],
+            "state": "known",
+            "amount_fen": 600
+          },
+          {
+            "fare_id": "F2",
+            "covered_leg_ids": [
+              "L2"
+            ],
+            "state": "known",
+            "amount_fen": 400
+          }
+        ],
+        "known_fare_subtotal_fen": 1000,
+        "total_fare_fen": 1000,
+        "fare_complete": true,
+        "reservation_missing_fields": [
+          "reservation_channel"
+        ]
+      }
+    }
+  }
+}
