@@ -6,6 +6,10 @@
 
 课程依据：[英文原文](docs/System%20Analysis%20%26%20Design%20Assignment_2.pdf) · [完整中文翻译](docs/System%20Analysis%20%26%20Design%20Assignment_2_中文翻译.md) · [Canvas 通知](docs/Canvas_作业2通知_2026-10-26.png)。
 
+模型接入与计量资料见[技术参考资料](docs/references/README.md)，包含学校人工智能服务平台入口、使用指南及官方 API 计价参考。
+
+成员职责、阅读材料、分稿交付与内部节点见[任务分工与交付](任务分工与交付.md)。
+
 ## 时间与提交方式
 
 | 项目 | 正式要求 |
@@ -53,6 +57,7 @@
 ## 材料管理
 
 - `docs/`：本阶段作业原文、中文翻译及 Canvas 通知。
+- [docs/references](docs/references/README.md)：模型接入等技术参考原文与网站入口。
 - 设计说明、模型、决策与变更记录在本目录维护；既有源模型和原型继续从原目录引用。
 - [Submission](Submission/README.md)：本阶段课堂 PPT 和最终设计成果的交付说明。
 - 应用代码及试验代码统一放 [Assignment-3/Implementation](../Assignment-3/Implementation/README.md)。
