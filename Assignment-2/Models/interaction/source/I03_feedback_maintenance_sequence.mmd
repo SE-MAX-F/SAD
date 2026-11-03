@@ -1,0 +1,138 @@
+%% Model ID: I03
+%% Title: 反馈提交、核验与发布交互时序
+%% Owner: ChengxianWu
+%% Assignment: System Analysis & Design Assignment 2
+%% Basis: Assignment-1 SRS UC04/UC05, B03/B04, 6.2, P04-P07, Q05/Q07/Q08/Q09
+%% Logical messages are design-level interactions, not final API endpoint names.
+sequenceDiagram
+    autonumber
+    actor T as Traveller
+    participant P04 as P04 Guide
+    participant P05 as P05 Feedback
+    participant FS as Feedback Interface / Server
+    actor M as Maintainer
+    participant P06 as P06 Dashboard
+    participant P07 as P07 Review / Edit
+    participant PS as Maintenance / Publish Capability
+    participant VD as Versioned Data
+
+    Note over T,FS: A Feedback Submission：原查看方案与版本保持绑定
+    T->>P04: OpenFeedback
+    P04->>P05: OpenForm(viewed scheme + viewed version + query context)
+    T->>P05: EnterTypeAndDescription
+    P05->>P05: Validate(type, nonblank description, viewed context)
+    T->>P05: SubmitFeedback
+    P05->>P05: Feedback Submitting；阻止重复点击
+    P05->>FS: SaveFeedback(原查看版本)
+    alt Saved：明确保存
+        FS-->>P05: FeedbackSaved
+        P05-->>T: Feedback Submitted；仅确认已收到
+    else Failed：明确未保存
+        FS-->>P05: FeedbackFailed
+        P05-->>T: Feedback Failed；保留输入，允许修改或重试
+    else Unknown：响应丢失或结果不明
+        P05-->>T: Feedback Unknown；保留输入，禁止直接重提
+        T->>P05: CheckFeedbackSubmission
+        P05->>FS: CheckFeedbackSubmission(本次提交上下文)
+        alt Already Saved
+            FS-->>P05: SavedResult
+            P05-->>T: Feedback Submitted
+        else Not Saved
+            FS-->>P05: NotSaved
+            P05-->>T: Feedback Failed；现在允许重试
+        else Still Unknown
+            FS-->>P05: UnknownResult
+            P05-->>T: 保持 Unknown；继续核查或结束
+        end
+    end
+
+    Note over M,PS: B Maintainer Review：用户端不展示后台处理进度
+    M->>P06: OpenDashboard
+    P06->>FS: LoadMaintenanceItems
+    FS->>FS: CheckMaintainerPermission
+    alt Unauthorized / Session Expired
+        FS-->>P06: AccessDenied / SessionExpired
+        P06-->>M: 隐藏受限操作；提示权限或会话状态
+    else Authorized
+        FS-->>P06: MaintenanceItems / Empty
+        P06-->>M: Ready / Empty
+        M->>P06: OpenMaintenanceItem
+        P06->>P07: OpenReview(反馈、原查看版本、来源)
+        M->>P07: ReviewEvidenceAndRecordConclusion
+        alt 无须修订或依据不足
+            P07->>FS: SaveReviewConclusion / NeedsEvidence
+            FS-->>P07: Confirmed / Unknown
+            P07-->>M: 显示已确认结论或保留待核查状态
+        else 核验确认需修订
+            P07->>PS: SaveDraft(来源、内容、有效期)
+            PS-->>P07: DraftSaved
+            M->>P07: RunPublishCheck
+            P07->>PS: RunPublishCheck
+            PS-->>P07: CheckResult
+            opt 检查后再次编辑关键内容
+                M->>P07: EditDraft
+                P07->>P07: Check Invalidated；必须重新检查
+                P07->>PS: RunPublishCheck
+                PS-->>P07: CheckResult
+            end
+
+            Note over M,VD: C Publish / Withdraw：只有明确成功才改变页面完成态
+            M->>P07: Publish
+            P07->>P07: Publishing；阻止重复操作
+            P07->>PS: PublishCheckedDraft
+            alt Publish Success
+                PS->>VD: RecordActualNewVersion
+                VD-->>PS: ActualVersion + ChangeRecord
+                PS-->>P07: PublishSuccess(actual version)
+                P07-->>M: Published；显示实际新版本
+            else Publish Failed
+                PS-->>P07: PublishFailed
+                P07-->>M: Publish Failed；仅上一仍有效版本继续可用
+            else Publish Unknown
+                P07-->>M: Publish Unknown；禁止立即重发
+                M->>P07: CheckPublishResult
+                P07->>PS: CheckPublishResult(本次操作)
+                alt 已发布
+                    PS-->>P07: Published(actual version)
+                    P07-->>M: Published；显示实际版本
+                else 明确未发布
+                    PS-->>P07: NotPublished
+                    P07-->>M: 保留草稿；重新检查后允许重试
+                else 仍未知
+                    PS-->>P07: UnknownResult
+                    P07-->>M: 保持 Publish Unknown；继续核查
+                end
+            end
+            opt 维护者选择撤下当前发布内容
+                M->>P07: Withdraw
+                P07->>PS: WithdrawCurrentVersion
+                alt Withdraw Success
+                    PS->>VD: RecordWithdrawal(original version)
+                    VD-->>PS: WithdrawalRecord
+                    PS-->>P07: Withdrawn(withdrawal record)
+                    P07-->>M: Withdrawn；保留历史版本
+                else Withdraw Failed
+                    PS-->>P07: WithdrawFailed
+                    P07-->>M: 显示明确失败，保留实际状态
+                else Withdraw Unknown
+                    P07-->>M: 结果不明；禁止重复撤下，先核查
+                    M->>P07: CheckWithdrawResult
+                    P07->>PS: CheckWithdrawResult(本次操作)
+                    PS-->>P07: ActualResult / StillUnknown
+                end
+                Note over PS,VD: 撤下不生成新发布版本
+            end
+
+            Note over FS,VD: D Feedback-Version Relation：仅在资料操作明确成功后关联实际结果
+            opt 本次反馈对应的发布或撤下已明确成功
+                P07->>FS: UpdateFeedbackRelation(actual version / withdrawal record)
+                alt Feedback Record Saved
+                    FS-->>P07: FeedbackHandled
+                    P07-->>M: 已处理；保留原查看版本与实际操作关联
+                else Feedback Record Failed / Unknown
+                    FS-->>P07: RecordFailed / Unknown
+                    P07-->>M: 仅核查或恢复反馈记录；DO NOT REPUBLISH
+                end
+            end
+        end
+    end

@@ -1,0 +1,102 @@
+%% Model ID: I02
+%% Title: 自然语言查询与必要补问时序
+%% Owner: ChengxianWu
+%% Assignment: System Analysis & Design Assignment 2
+%% Basis: Assignment-1 SRS UC02/UC03, 4.6, 6.2, Q03/Q04/Q08/Q09; Assignment-2 查询输入与结果约定 §3-5 (author draft)
+%% Logical messages are design-level interactions, not final API endpoint names.
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant P01 as P01 / Frontend
+    participant CTX as Program Context
+    participant PARSE as AI Parse Capability
+    participant VAL as Validation / Program
+    participant P02 as P02 Clarification
+    participant QI as Query Interface
+    participant QS as Query Service
+    participant P03 as P03 Comparison
+    participant EX as AI Explanation Capability
+
+    U->>P01: EnterNaturalLanguage(raw text)
+    P01->>CTX: PrepareContext(raw text + existing valid conditions)
+    CTX->>CTX: 添加当前日期时间、Asia/Shanghai、获准使用的必要位置条件
+    Note over CTX,PARSE: AI 不自行读取 GPS、手机信息或系统权限；不默认未提供的必要日期时间
+    CTX->>PARSE: ParseNaturalLanguage(context)
+    alt Parse Failure：超时、不可用或输出无效
+        PARSE-->>P01: ParseFailed
+        P01->>P01: CheckCurrentParseContext
+        alt 旧解析失败回调
+            P01->>P01: IgnoreStaleParseFailure
+        else 当前解析失败回调
+            P01->>P01: 保留原文与可信已有条件
+            P01-->>U: OfferNormalForm(P01)
+        end
+    else ParsedConditions
+        PARSE-->>P01: ParsedConditions + issues
+        P01->>P01: CheckCurrentParseContext
+        alt 旧解析成功回调
+            P01->>P01: IgnoreStaleParseResult
+        else 当前解析成功回调
+        P01->>VAL: ValidateParsedConditions + issues
+        Note over P01,VAL: field_issues 为 Current Query Design Draft，不是最终 API
+        VAL->>VAL: 校验必要条件、歧义、范围及不支持要求
+        alt Complete / Valid
+            VAL-->>P01: QueryReady；Skip P02
+        else Missing / Ambiguous
+            VAL->>P02: NeedClarification(仅必要问题)
+            loop 仅剩余问题；保留已有有效条件
+                P02-->>U: ShowRemainingIssues
+                U->>P02: SupplyOrSelectRequiredFields
+                P02->>VAL: ValidateMergedConditions
+                VAL-->>P02: RemainingIssues / QueryReady
+            end
+            P02-->>P01: QueryReady(合并后的有效条件)
+        else Invalid / Unsupported / Out of Scope
+            VAL-->>P01: ShowFieldOrScopeIssue(保留有效条件)
+        end
+        opt 条件已通过校验
+            P01->>QI: SubmitQuery(与普通表单相同的查询条件)
+            QI->>QS: ExecuteSharedQuery
+            Note over QS,QI: 运行日、资格、衔接、指标与排序由统一查询服务执行；AI 不决定路线
+            QS-->>QI: QueryOutcome(实际方案与来源版本)
+            QI-->>P01: QueryResult
+            P01->>P01: CheckCurrentQueryContext
+            alt 旧查询回调
+                P01->>P01: IgnoreStaleQueryResult
+            else 当前查询回调
+            P01->>P03: ShowSystemResult(先显示方案、指标和攻略入口)
+            opt 请求 AI 解释
+                P03->>EX: RequestExplanation(本次实际结果 + 必要上下文)
+                Note over P03,EX: result_id 为 Current Query Design Draft；解释不得改写系统结果
+                opt R1 解释未返回时用户修改条件
+                    U->>P03: ModifyConditions
+                    P03->>P01: PreserveValidConditions；发起新查询
+                    P01->>QI: SubmitQuery(new conditions)
+                    QI->>QS: ExecuteSharedQuery
+                    QS-->>QI: QueryOutcome(R2)
+                    QI-->>P01: QueryResult(R2)
+                    P01->>P03: ShowSystemResult(R2)
+                end
+                alt ExplanationReady
+                    EX-->>P01: ExplanationReady(result R1)
+                    P01->>P01: CheckCurrentResultContext
+                    alt R1 仍是当前结果
+                        P01->>P03: ShowExplanation(R1)
+                    else R1 已过期；当前为 R2
+                        P01->>P01: IgnoreStaleExplanation(R1)
+                    end
+                else ExplanationFailed
+                    EX-->>P01: ExplanationFailed(result R1)
+                    P01->>P01: CheckCurrentResultContext
+                    alt R1 仍是当前结果
+                        P01->>P03: KeepSystemResultAndGuide；仅开放 RetryExplanation
+                    else R1 已过期；当前为 R2
+                        P01->>P01: IgnoreStaleExplanationFailure(R1)
+                    end
+                end
+            end
+            end
+        end
+        end
+    end
+    Note over U,P03: 旧解析、查询和解释回调先经上下文守卫；旧解释成功或失败均不改变 R2
