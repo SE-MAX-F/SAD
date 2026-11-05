@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "scope": "Assignment 2 本地合成数据 Web 原型截图人工视觉核对",
+  "source": "render-manifest.json",
+  "result": "PASS",
+  "mainPages": [
+    "mobile/P01_query_home.png",
+    "mobile/P02_ai_confirm.png",
+    "mobile/P03_scheme_comparison.png",
+    "mobile/P04_travel_guide.png",
+    "mobile/P05_feedback.png",
+    "admin/P06_maintainer_dashboard.png",
+    "admin/P07_maintainer_review.png"
+  ],
+  "keyStates": [
+    "mobile/P01_location_failed.png",
+    "mobile/P03_no_applicable.png",
+    "mobile/P03_data_insufficient.png",
+    "mobile/P03_query_failed.png",
+    "mobile/P03_explanation_failed.png",
+    "mobile/P04_map_failed.png",
+    "mobile/P05_feedback_submitted.png",
+    "mobile/P05_feedback_failed.png",
+    "mobile/P05_feedback_unknown.png",
+    "admin/P06_empty.png",
+    "admin/P06_permission_failure.png",
+    "admin/P07_check_invalidated.png",
+    "admin/P07_publish_failed.png",
+    "admin/P07_publish_unknown.png",
+    "admin/P07_feedback_record_failed.png"
+  ],
+  "showcase": "showcase/traveller_showcase.png",
+  "observations": [
+    "P01 定位入口按钮断行明确；定位失败提示与手选起点同时可见。",
+    "P02 只补缺失项的原页面布局保持完整。",
+    "P03 无适用方案、资料不足、查询失败与解释失败分别呈现；解释失败时方案卡仍可查看。",
+    "P04 地图失败提示位于攻略上方；文字步骤、来源、版本和底部操作区保留。",
+    "P05 已保存、明确失败和结果不明的标题、说明与操作按钮各不相同。",
+    "P06 空列表和无权限状态可辨；无权限页面不显示新资料录入入口。",
+    "P07 检查失效、发布失败、发布结果不明及反馈记录恢复状态可辨；检查失效时发布按钮禁用。"
+  ],
+  "layout": "七页主截图及十五张关键状态截图无横向溢出；后台三栏、手机长页与底部操作区均可见。",
+  "boundary": "视觉核对只覆盖本地渲染的截图，不计入微信开发者工具、真机或真实服务验证。"
+}
