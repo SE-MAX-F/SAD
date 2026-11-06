@@ -1,0 +1,104 @@
+{
+  "request": {
+    "model": "deepseek-flash",
+    "messages": [
+      {
+        "role": "system",
+        "content": "你解释给定的结构化出行样例，不调用查询、不改变事实。只输出 JSON：{\"itinerary_id\":\"原标识\",\"facts\":原facts对象,\"source_refs\":原引用列表,\"reason_codes\":[\"duration_summary\",\"walking_summary\",\"fare_summary\"],\"summary\":\"中文简短说明\"}。只存在一个样例，不能宣称最快、最便宜或胜过其他方案。预约渠道缺失时指出缺项，不能声称无需预约。summary 不新增时刻或交通事实。"
+      },
+      {
+        "role": "user",
+        "content": "{\"data_origin\": \"仓库已核对的合成行程算例，不是真实路线查询\", \"itinerary_id\": \"I-DEMO-A1\", \"facts\": {\"duration_s\": 5700, \"walk_distance_m\": 1650, \"transfer_count\": 1, \"total_fare_fen\": 1000, \"arrive_at\": \"2026-11-02T19:25:00+08:00\"}, \"source_refs\": [\"E-DEMO-01\"], \"ranking\": {\"preferences_used\": [\"duration_s\"], \"ranked\": [\"I-DEMO-A1\"], \"unranked\": []}, \"reservation_missing_fields\": [\"reservation_channel\"]}"
+      }
+    ],
+    "thinking": {
+      "type": "disabled"
+    },
+    "stream": false,
+    "response_format": {
+      "type": "json_object"
+    },
+    "max_tokens": 1024
+  },
+  "api": {
+    "started_at": "2026-11-06T20:54:21.713924+08:00",
+    "http_status": 200,
+    "error": null,
+    "response": {
+      "id": "afd6217d-3324-4c09-b492-10a7c5b18122",
+      "object": "chat.completion",
+      "created": 1793969658,
+      "model": "deepseek-flash",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "{\"itinerary_id\":\"I-DEMO-A1\",\"facts\":{\"duration_s\":5700,\"walk_distance_m\":1650,\"transfer_count\":1,\"total_fare_fen\":1000,\"arrive_at\":\"2026-11-02T19:25:00+08:00\"},\"source_refs\":[\"E-DEMO-01\"],\"reason_codes\":[\"duration_summary\",\"walking_summary\",\"fare_summary\"],\"summary\":\"该样例行程总时长5700秒，步行距离1650米，换乘1次，总票价1000分，到达时间2026-11-02T19:25:00+08:00；预约渠道信息缺失，需要补充。\"}"
+          },
+          "logprobs": null,
+          "finish_reason": "stop"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 287,
+        "completion_tokens": 152,
+        "total_tokens": 439,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 287
+      },
+      "system_fingerprint": "bc19ba97cbe016479903222bb1578db6"
+    },
+    "elapsed_ms": 1791.0
+  },
+  "passed": true,
+  "checks": [
+    {
+      "item": "行程关联",
+      "passed": true
+    },
+    {
+      "item": "指标与时刻保持原值",
+      "passed": true
+    },
+    {
+      "item": "来源保持原值",
+      "passed": true
+    },
+    {
+      "item": "中文摘要",
+      "passed": true
+    },
+    {
+      "item": "没有无依据比较",
+      "passed": true
+    },
+    {
+      "item": "理由类别",
+      "passed": true
+    }
+  ],
+  "validation_error": null,
+  "parsed": {
+    "itinerary_id": "I-DEMO-A1",
+    "facts": {
+      "duration_s": 5700,
+      "walk_distance_m": 1650,
+      "transfer_count": 1,
+      "total_fare_fen": 1000,
+      "arrive_at": "2026-11-02T19:25:00+08:00"
+    },
+    "source_refs": [
+      "E-DEMO-01"
+    ],
+    "reason_codes": [
+      "duration_summary",
+      "walking_summary",
+      "fare_summary"
+    ],
+    "summary": "该样例行程总时长5700秒，步行距离1650米，换乘1次，总票价1000分，到达时间2026-11-02T19:25:00+08:00；预约渠道信息缺失，需要补充。"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "reference_now": "2026-11-06T10:00:00+08:00",
+  "timezone": "Asia/Shanghai",
+  "place_catalog": [
+    "同济大学嘉定校区",
+    "虹桥火车站",
+    "虹桥机场"
+  ],
+  "cases": [
+    {
+      "id": "complete",
+      "title": "完整需求与相对日期",
+      "text": "明天下午四点从同济大学嘉定校区去虹桥火车站，我是学生，带一个行李箱，优先少走路。",
+      "known_conditions": {},
+      "expected": {
+        "state": "ready",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "destination": "虹桥火车站",
+          "departure_date": "2026-11-07",
+          "departure_time": "16:00",
+          "identity_category": "student",
+          "preferences": [
+            "walk_distance_m"
+          ]
+        },
+        "luggage_contains": "箱",
+        "missing": []
+      }
+    },
+    {
+      "id": "context",
+      "title": "复用页面已有条件",
+      "text": "下午四点出发去虹桥火车站，优先少走路。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区",
+        "departure_date": "2026-11-07",
+        "identity_category": "student"
+      },
+      "expected": {
+        "state": "ready",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "destination": "虹桥火车站",
+          "departure_date": "2026-11-07",
+          "departure_time": "16:00",
+          "identity_category": "student",
+          "preferences": [
+            "walk_distance_m"
+          ]
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "missing_time",
+      "title": "不擅自补日期和时间",
+      "text": "去虹桥火车站。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区"
+      },
+      "expected": {
+        "state": "needs_input",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "destination": "虹桥火车站"
+        },
+        "missing": [
+          "departure_date",
+          "departure_time"
+        ],
+        "absent": [
+          "departure_date",
+          "departure_time",
+          "identity_category"
+        ]
+      }
+    },
+    {
+      "id": "ambiguous",
+      "title": "虹桥目的地消歧",
+      "text": "去虹桥。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区",
+        "departure_date": "2026-11-07",
+        "departure_time": "16:00"
+      },
+      "expected": {
+        "state": "needs_input",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "departure_date": "2026-11-07",
+          "departure_time": "16:00"
+        },
+        "ambiguous_field": "destination",
+        "candidates": [
+          "虹桥火车站",
+          "虹桥机场"
+        ],
+        "absent": [
+          "destination",
+          "identity_category"
+        ]
+      }
+    },
+    {
+      "id": "modify",
+      "title": "只修改出发时间",
+      "text": "改成下午四点出发。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区",
+        "destination": "虹桥火车站",
+        "departure_date": "2026-11-07",
+        "departure_time": "14:00",
+        "identity_category": "student",
+        "luggage": "行李箱",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "expected": {
+        "state": "ready",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "destination": "虹桥火车站",
+          "departure_date": "2026-11-07",
+          "departure_time": "16:00",
+          "identity_category": "student",
+          "luggage": "行李箱",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "changed_fields": [
+          "departure_time"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "unsupported",
+      "title": "不静默忽略最晚到达限制",
+      "text": "必须在晚上七点之前到达。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区",
+        "destination": "虹桥火车站",
+        "departure_date": "2026-11-07",
+        "departure_time": "14:00",
+        "identity_category": "student",
+        "luggage": "行李箱",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "expected": {
+        "state": "unsupported_condition",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "destination": "虹桥火车站",
+          "departure_date": "2026-11-07",
+          "departure_time": "14:00",
+          "identity_category": "student",
+          "luggage": "行李箱",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "unsupported_code": "latest_arrival",
+        "changed_fields": []
+      }
+    }
+  ]
+}

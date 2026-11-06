@@ -1,0 +1,19 @@
+{
+  "provider": "DeepSeek 官方 API",
+  "base_url": "https://api.deepseek.com",
+  "model_requested": "deepseek-flash",
+  "started_at": "2026-11-06T20:53:10.484959+08:00",
+  "timeout_s": 15,
+  "thinking": "disabled",
+  "response_format": {
+    "type": "json_object"
+  },
+  "fixture_reference_now": "2026-11-06T10:00:00+08:00",
+  "source_sha256": {
+    "run_trial.py": "78e0569cac8b9b184339d9b798b9b24b68e8bff8c6fd44d73f5de288c6417a35",
+    "parse-prompt.txt": "07173ee1ed1d67cf47ca38ecd9881b1b2dceac1d2fa70de218afef2cbe890c9a",
+    "cases.json": "71a6e4147a0c6f0317b05bf94dab5e6250286dc36d2b9dda0843e7f61cfdc2f2"
+  },
+  "cases": [],
+  "explanation": null
+}
