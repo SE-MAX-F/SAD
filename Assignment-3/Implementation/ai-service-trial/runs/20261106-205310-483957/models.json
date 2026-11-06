@@ -1,0 +1,9 @@
+{
+  "started_at": "2026-11-06T20:53:10.486960+08:00",
+  "http_status": null,
+  "error": {
+    "kind": "network_error",
+    "detail": "<urlopen error [WinError 10013] 以一种访问权限不允许的方式做了一个访问套接字的尝试。>"
+  },
+  "elapsed_ms": 368.1
+}

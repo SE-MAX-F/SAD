@@ -1,0 +1,134 @@
+{
+  "provider": "DeepSeek 官方 API",
+  "base_url": "https://api.deepseek.com",
+  "model_requested": "deepseek-flash",
+  "started_at": "2026-11-06T20:54:12.793758+08:00",
+  "timeout_s": 15,
+  "thinking": "disabled",
+  "response_format": {
+    "type": "json_object"
+  },
+  "fixture_reference_now": "2026-11-06T10:00:00+08:00",
+  "source_sha256": {
+    "run_trial.py": "78e0569cac8b9b184339d9b798b9b24b68e8bff8c6fd44d73f5de288c6417a35",
+    "parse-prompt.txt": "07173ee1ed1d67cf47ca38ecd9881b1b2dceac1d2fa70de218afef2cbe890c9a",
+    "cases.json": "71a6e4147a0c6f0317b05bf94dab5e6250286dc36d2b9dda0843e7f61cfdc2f2"
+  },
+  "cases": [
+    {
+      "case_id": "complete",
+      "passed": true,
+      "elapsed_ms": 1487.9,
+      "usage": {
+        "prompt_tokens": 673,
+        "completion_tokens": 76,
+        "total_tokens": 749,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 673
+      },
+      "validation_error": null
+    },
+    {
+      "case_id": "context",
+      "passed": true,
+      "elapsed_ms": 1296.8,
+      "usage": {
+        "prompt_tokens": 690,
+        "completion_tokens": 45,
+        "total_tokens": 735,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 178
+      },
+      "validation_error": null
+    },
+    {
+      "case_id": "missing_time",
+      "passed": true,
+      "elapsed_ms": 1362.8,
+      "usage": {
+        "prompt_tokens": 662,
+        "completion_tokens": 27,
+        "total_tokens": 689,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 150
+      },
+      "validation_error": null
+    },
+    {
+      "case_id": "ambiguous",
+      "passed": true,
+      "elapsed_ms": 1480.7,
+      "usage": {
+        "prompt_tokens": 686,
+        "completion_tokens": 51,
+        "total_tokens": 737,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 174
+      },
+      "validation_error": null
+    },
+    {
+      "case_id": "modify",
+      "passed": true,
+      "elapsed_ms": 1228.5,
+      "usage": {
+        "prompt_tokens": 718,
+        "completion_tokens": 30,
+        "total_tokens": 748,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 206
+      },
+      "validation_error": null
+    },
+    {
+      "case_id": "unsupported",
+      "passed": true,
+      "elapsed_ms": 1581.0,
+      "usage": {
+        "prompt_tokens": 720,
+        "completion_tokens": 38,
+        "total_tokens": 758,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 208
+      },
+      "validation_error": null
+    }
+  ],
+  "explanation": {
+    "passed": true,
+    "elapsed_ms": 1791.0,
+    "usage": {
+      "prompt_tokens": 287,
+      "completion_tokens": 152,
+      "total_tokens": 439,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 287
+    }
+  },
+  "available_model_ids": [
+    "deepseek-flash",
+    "deepseek-v4-pro"
+  ],
+  "finished_at": "2026-11-06T20:54:23.507208+08:00"
+}

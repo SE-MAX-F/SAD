@@ -17,3 +17,5 @@
 [查询交换样例核对](query-contract/README.md)检查请求、条件、版本、行程、排名及错误状态之间的关联，供作业 2 字段交接使用。
 
 [中文评注统计](reference-review/README.md)按固定分词版本输出参考资料评注的词项及哈希记录。
+
+[DeepSeek 官方 API 试用](ai-service-trial/README.md)保存六条出行条件解析、一条结果解释的调用程序、实际响应、用量和截图，支撑作业 2 的模型接入设计。
