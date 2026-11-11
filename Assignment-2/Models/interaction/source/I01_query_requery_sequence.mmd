@@ -2,70 +2,70 @@
 %% Title: 普通查询与修改重查时序
 %% Owner: ChengxianWu
 %% Assignment: System Analysis & Design Assignment 2
-%% Basis: Assignment-1 SRS UC01/UC02, 6.2, Q08/Q09; Assignment-2 查询输入与结果约定 §2-5 (author draft)
+%% Basis: Assignment-1 SRS UC01/UC02, 6.2, Q08/Q09; Assignment-2 查询输入与结果约定 §2-5
 %% Logical messages are design-level interactions, not final API endpoint names.
 sequenceDiagram
     autonumber
-    actor U as User
-    participant P01 as P01 / Frontend
-    participant QI as Query Interface / Server
-    participant QS as Query Service
-    participant MAP as Map Adapter
-    participant P03 as P03 Comparison
-    participant P04 as P04 Guide
+    actor U as 用户
+    participant P01 as 查询页
+    participant QI as 后端查询接口
+    participant QS as 查询与计算
+    participant MAP as 步行适配
+    participant P03 as 方案比较页
+    participant P04 as 攻略页
 
-    U->>P01: EditConditions(起终点、日期时间、身份、行李、偏好)
+    U->>P01: 填写起终点、日期时间及个人条件
     opt 请求当前位置
-        U->>P01: RequestLocation
+        U->>P01: 主动请求一次定位
         P01->>P01: 等待一次定位回调
         alt 起点仍等待定位
-            P01->>P01: ApplyAuthorizedLocation
+            P01->>P01: 使用获准取得的位置
         else 用户已手动选点
-            P01->>P01: IgnoreLateLocationCallback
+            P01->>P01: 保留手选起点，忽略迟到定位
         end
     end
-    U->>P01: SubmitQuery
-    P01->>P01: 页面侧基础检查；建立当前查询上下文 r1
-    Note over P01,QI: query_id + request_revision 为 Current Query Design Draft；不是最终 API 名称
-    P01->>QI: SubmitQuery(r1, conditions)
-    P01->>P01: Submitting / Loading
-    QI->>QS: ExecuteSharedQuery(校验后的条件)
+    U->>P01: 提交查询
+    P01->>P01: 基础检查，建立本次请求 r1
+    P01->>QI: 查询标识、页面修订及有效条件
+    P01->>P01: 显示查询等待
+    QI->>QI: 校验必要条件、字段及范围
+    QI->>QS: 执行共用查询
+    QS->>QS: 取得完整资料快照，结束读取事务
     opt 已收录方案需要步行信息
-        QS->>MAP: GetRequiredWalkEstimate(既定路段)
-        MAP-->>QS: WalkEstimate / Failure
+        QS->>MAP: 获取必要路段的步行估计
+        MAP-->>QS: 距离、整体耗时或明确故障
     end
-    QS-->>QI: QueryOutcome(业务状态、结果与资料版本)
-    Note over QS,QI: Map Adapter 不生成完整公共交通候选；overall_state 为作者设计稿
-    QI-->>P01: QueryResult / QueryFailed(r1)
-    P01->>P01: ResponseContextCheck(current query + revision)
+    QS->>QS: 筛选、搜索完整班次组并计算指标
+    QS-->>QI: 候选状态、行程、来源与资料版本
+    Note over QS,MAP: 地图只提供步行信息，方案来自已核实的有限方案库
+    QI-->>P01: r1 的查询结果或失败状态
+    P01->>P01: 核对当前查询标识及页面修订
     alt 响应已过期
-        P01->>P01: Stale Response Ignored；不更新 P03
+        P01->>P01: 忽略旧成功或旧失败，不更新当前页面
     else 当前响应
-        alt Success：有适用方案
-            P01->>P03: ShowResults(实际条件、指标、来源与版本)
-            U->>P03: SelectScheme
-            P03->>P04: OpenGuide(selected result + context + source/version)
-            Note over P03,P04: result_id 为 Current Query Design Draft；攻略使用同版结果
-        else No Applicable Scheme：查询完成且无适用方案
-            P01->>P03: ShowNoMatch(保留条件与原因)
-        else Data Insufficient：关键资料不足
-            P01->>P03: ShowDataInsufficient(受影响候选与可用结果)
-        else Query Failed：查询未正常完成
-            P01->>P03: ShowQueryFailure(失败环节、保留条件、重试入口)
+        alt 有适用方案
+            P01->>P03: 展示实际条件、指标、来源及版本
+            U->>P03: 选择方案
+            P03->>P04: 打开本次行程的同版攻略
+        else 查询完成且无适用方案
+            P01->>P03: 保留条件并显示无匹配原因
+        else 无适用行程且关键资料不足
+            P01->>P03: 显示资料缺项及刷新或修改入口
+        else 查询未正常完成
+            P01->>P03: 显示失败环节，保留条件供重试
         end
     end
 
     Note over U,P03: 以下为独立并发场景：r1 仍在途，用户修改条件并发起 r2
-    U->>P03: ModifyConditions(仅受影响字段)
-    P03->>P01: PreserveOtherValidConditions
-    P01->>P01: 建立新查询上下文 r2；旧结果不标作 r2 结果
-    P01->>P03: Requerying
-    P01->>QI: SubmitQuery(r2, updated conditions)
-    QI->>QS: ExecuteSharedQuery(r2)
-    QS-->>QI: QueryOutcome(r2)
-    QI-->>P01: QueryResult(r1, late)
-    P01->>P01: ResponseContextCheck(r1 != current r2)
-    P01->>P01: Stale Response Ignored；P03 保持 r2 状态
-    QI-->>P01: QueryResult(r2)
-    P01->>P01: ResponseContextCheck(r2 == current)
-    P01->>P03: ShowCurrentResult(r2)
+    U->>P03: 修改部分条件
+    P03->>P01: 保留其余有效字段
+    P01->>P01: 建立新请求 r2，旧结果保留原条件说明
+    P01->>P03: 显示重新查询
+    P01->>QI: 提交 r2 及修改后的条件
+    QI->>QS: 执行 r2 查询
+    QS-->>QI: r2 处理结果
+    QI-->>P01: r1 的迟到成功或失败
+    P01->>P01: r1 与当前 r2 不匹配，忽略旧回调
+    QI-->>P01: r2 查询结果
+    P01->>P01: r2 与当前请求匹配
+    P01->>P03: 展示 r2 对应结果

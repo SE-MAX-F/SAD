@@ -1,0 +1,16 @@
+%% 正文图：修改重查与迟到响应。依据原 I01。
+sequenceDiagram
+    participant P as 查询与结果页
+    participant Q as 后端查询接口
+    participant C as 查询计算
+    Note over P,C: 请求 r1 尚在途，用户修改部分条件
+    P->>P: 保留其余有效字段<br/>建立新请求 r2 与页面修订
+    Note over P,C: 已有结果继续标明原条件<br/>页面显示正在重新查询
+    P->>Q: 提交 r2 及修改后的条件
+    Q->>C: 执行 r2 查询
+    Q-->>P: r1 的迟到成功或失败
+    P->>P: 与当前 r2 不匹配<br/>丢弃旧回调
+    C-->>Q: r2 的业务结果
+    Q-->>P: 返回 r2 及原请求关联
+    P->>P: 核对请求标识与页面修订<br/>匹配后更新结果
+    Note over P,C: 旧成功不覆盖新结果<br/>旧失败不覆盖当前提示

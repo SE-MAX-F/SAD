@@ -1,0 +1,30 @@
+%%{init:{"theme":"base","htmlLabels":false,"themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"18px","primaryColor":"#edf5fb","primaryBorderColor":"#547da6","primaryTextColor":"#172033","lineColor":"#64748b","edgeLabelBackground":"#ffffff"},"flowchart":{"useMaxWidth":false,"nodeSpacing":30,"rankSpacing":45,"diagramPadding":20,"curve":"linear"}}}%%
+flowchart TB
+    Draft["建立或编辑草稿<br/>保留原版本与来源"]
+    Check{"核对依据并检查<br/>当前草稿修订"}
+    Fix["保留草稿并补充依据<br/>编辑后重新检查"]
+    Publish["发起发布<br/>核对权限与草稿修订<br/>检查原公开版本"]
+    Current["当前公开版本"]
+    Withdraw["发起撤下<br/>核对权限与当前版本"]
+    Result{"确认本次操作结果"}
+    Unknown["按原请求键核查<br/>仍不明时继续核查"]
+    Failed["保留原状态<br/>重新检查后再尝试"]
+    Published["完整保存新版本<br/>及操作记录"]
+    Withdrawn["保存原版本的撤下记录<br/>新查询排除该版本"]
+    Draft --> Check
+    Check -->|通过| Publish
+    Check -->|缺项或冲突| Fix
+    Current --> Withdraw
+    Publish --> Result
+    Withdraw --> Result
+    Result -->|发布成功| Published
+    Result -->|撤下成功| Withdrawn
+    Result -->|明确失败| Failed
+    Result -->|结果不明| Unknown
+    Unknown -->|取得结果| Result
+    classDef public fill:#eaf6f0,stroke:#258363,color:#123b30;
+    classDef uncertain fill:#fff8e9,stroke:#ad915a,color:#5a4720;
+    classDef withdrawn fill:#fff0ef,stroke:#b85b55,color:#512b29;
+    class Published public;
+    class Unknown,Failed,Fix uncertain;
+    class Withdrawn withdrawn;

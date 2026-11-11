@@ -37,8 +37,36 @@
     "P04 地图失败提示位于攻略上方；文字步骤、来源、版本和底部操作区保留。",
     "P05 已保存、明确失败和结果不明的标题、说明与操作按钮各不相同。",
     "P06 空列表和无权限状态可辨；无权限页面不显示新资料录入入口。",
-    "P07 检查失效、发布失败、发布结果不明及反馈记录恢复状态可辨；检查失效时发布按钮禁用。"
+    "P07 检查失效、发布失败、发布结果不明及反馈记录恢复状态可辨；结果未明与关联恢复期间编辑、检查及再次发布均禁用，反馈恢复页保留已发布的示例 v4。",
+    "P03 解释文字只比较本次适用方案和已知指标；单个适用方案时不引用未返回方案。"
   ],
   "layout": "七页主截图及十五张关键状态截图无横向溢出；后台三栏、手机长页与底部操作区均可见。",
-  "boundary": "视觉核对只覆盖本地渲染的截图，不计入微信开发者工具、真机或真实服务验证。"
+  "boundary": "视觉核对只覆盖本地渲染的截图，不计入微信开发者工具、真机或真实服务验证。",
+  "reviewedAt": "2026-11-03T05:04:35Z",
+  "sourceRunTimestamp": "2026-11-03T04:55:29.393Z",
+  "imageHashes": {
+    "mobile/P01_query_home.png": "e8644fe695f8cd1c202b58392fb2507ba18e678ff8c2b60ca186b3ebca7b2dc6",
+    "mobile/P02_ai_confirm.png": "d27d73ffd3906177a94fd922cb562454efc2aab319dd5047d5f49aa403a1e178",
+    "mobile/P03_scheme_comparison.png": "87284b4045e730af1dd350cea9ea1ece25d226d93495d4fade0c346e4f5755a9",
+    "mobile/P04_travel_guide.png": "2a7beab662e69595aae6e256b556abc09e6fa0e027915c47b72489a18c148806",
+    "mobile/P05_feedback.png": "c41e4622b6ea7e9bcf6f394af8bc7a19e63552efc500deb904faa6c52b31da3a",
+    "admin/P06_maintainer_dashboard.png": "3192e1b59c933ee4a14c2e6e710bac2af2eac4d0df809ef129b7973c6755cc3e",
+    "admin/P07_maintainer_review.png": "c639fcf4ec56fb81a888bc6be586c89177278cdfe77fe00b0bee672d4b03b098",
+    "mobile/P01_location_failed.png": "6477b18ece8ab3f761ae80a148099522e1a88012146317ac4e8f30df93c65951",
+    "mobile/P03_no_applicable.png": "8ffc96abb1ae67232b26888c77874e5d1cfb055bc0dc95b498ff231ad37286b7",
+    "mobile/P03_data_insufficient.png": "4c4fcfd8e1a0673c19bf42a42fe3dd7660bffe0258855d675aa26c894a8e7780",
+    "mobile/P03_query_failed.png": "04c75c6d2d5ef32ecb33a039deebc173d87f11f5284c502136da54d8a3fd6cb7",
+    "mobile/P03_explanation_failed.png": "8f28baa3b907f32b2fa63451a25f6655d57e6282cbff1428c4c942189a54634d",
+    "mobile/P04_map_failed.png": "a162c872fac6922b95ee91dfaa646f63f71b1be4b2017b29a86da298bff700c2",
+    "mobile/P05_feedback_submitted.png": "747a4e3f48f6929ca5f5255bb91a4ed85c89a5613d9f9881f587bcab5e89fdbd",
+    "mobile/P05_feedback_failed.png": "6bd4b625fbf1a570dcd67777aecc3a98c81de10879c4c3b7edd05248c40974d6",
+    "mobile/P05_feedback_unknown.png": "9fce2aa6447785a8a29ded33d3359a4dc09599164cfa47b0a44c423883c7f3cd",
+    "admin/P06_empty.png": "c8a939e641531d82651228db21af1dd666ef51b79a00827c8b24924c17f85f76",
+    "admin/P06_permission_failure.png": "22a5233d6e05444238e2d489dd9e039c7ffe6a9999ae3e41a4c3c760e938d3e4",
+    "admin/P07_check_invalidated.png": "929c2beb36d1f032a549ed73dd0802207f1babd7791ed2fefe34073c2a2d0a28",
+    "admin/P07_publish_failed.png": "12332ff64d98ce6ada39b4e0877df8489eb165bfa6de430b2b2d92d28bf8b5c1",
+    "admin/P07_publish_unknown.png": "2ac669afa5f6d7e37270321d0896e4adde5f59b4384a95dc08ebbaeb5d362405",
+    "admin/P07_feedback_record_failed.png": "7ced80c996baf10d1f45e536e8261af9a29f48bbcc4b1d4f972c5a82ed9ba390",
+    "showcase/traveller_showcase.png": "c9e7c47c988539f63702d6cc4ca5a3194355a93768f1062c3eec41f99655dc37"
+  }
 }

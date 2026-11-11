@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "stage": "Assignment 2 High-Fi prototype",
   "scope": "Synthetic local Web rendering only; no real AI, query, map, location, storage, publish, WeChat DevTools or phone verification.",
-  "runTimestamp": "2026-11-02T15:43:27.063Z",
-  "browser": "Chrome/156.0.8078.74",
+  "runTimestamp": "2026-11-03T04:55:29.393Z",
+  "browser": "156.0.8078.80",
   "sourceHashes": {
     "p01-query.html": "94e1d29eaef053c1215703c0d93f9d65af35d2b8fa4eda19e40436c4c00e9b1d",
     "p02-ai-confirm.html": "8d7f47644e823c29081d62b3d80e6aed3f5caf547267334dfbfffa71561661a0",
@@ -12,7 +12,7 @@
     "p05-feedback.html": "00c4fda97598a608ae091d482dbdd36c3388cf4e2ba37bb39bca9acb7b08fb2a",
     "p06-maintainer-dashboard.html": "ca2bb1a0030f760708554f0f4c707149363d213268675d46f66ed57898a2205a",
     "p07-maintainer-review.html": "2f306a6eca34dbbf2dd293f8f693e89e9882cb757894568088fe275349d7885e",
-    "assets/hifi.js": "bb424d7ef1c09ef9e501a2223dbbeb246e750797b6be360994d827447d62acf3",
+    "assets/hifi.js": "a9186cc3e2cf1e7801f0c43c9513d446b0de3caff9bbab7d39e3c1cb62eb722c",
     "assets/hifi.css": "8d0a6ed70fa6a63cb3a6c3a47be1cf9b8003bec7d5e153b755e8e7bca0b69665",
     "assets/icons.svg": "a396ca6e4d13bb1c7a08dfcd9fb5088cbcce2f71f77f36661f11b425b57bb130",
     "assets/demo-data.json": "24e4fc48b094ce1f71402264960d4a17070cc96d8b45c3ab9145803875dd9c42"
@@ -30,8 +30,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 216276,
-      "sha256": "9ece44bf73c07e190fd2f2ba0b2b301cec79edc7c210dc356fa4d24335111d70",
+      "bytes": 218785,
+      "sha256": "e8644fe695f8cd1c202b58392fb2507ba18e678ff8c2b60ca186b3ebca7b2dc6",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -40,7 +40,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -55,8 +56,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 203030,
-      "sha256": "67fd0bfee7d51a505d3828e21229ce0981eac26f0fae5221f4ac18ac616be1cc",
+      "bytes": 202254,
+      "sha256": "d27d73ffd3906177a94fd922cb562454efc2aab319dd5047d5f49aa403a1e178",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -65,7 +66,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -79,18 +81,19 @@
       },
       "fullPage": true,
       "width": 1170,
-      "height": 3870,
-      "bytes": 416321,
-      "sha256": "48ec7cee427ff8570f6f3c18388dfae09f152f95ba8fa46fff0b26766c93784e",
+      "height": 3921,
+      "bytes": 440237,
+      "sha256": "87284b4045e730af1dd350cea9ea1ece25d226d93495d4fade0c346e4f5755a9",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
-        "scrollHeight": 1290,
-        "bodyTextLength": 637
+        "scrollHeight": 1307,
+        "bodyTextLength": 687
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -105,8 +108,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 4554,
-      "bytes": 483569,
-      "sha256": "edd5d9f6dd4dbe214ff39b5438fd2b9b4d39b7089c2bac377fe80e7f212983c4",
+      "bytes": 485460,
+      "sha256": "2a7beab662e69595aae6e256b556abc09e6fa0e027915c47b72489a18c148806",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -115,7 +118,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -130,8 +134,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 162258,
-      "sha256": "70ce88131d9575f5779250a507567285b5e0eb12fe626fd48c88720eeee2d23d",
+      "bytes": 162697,
+      "sha256": "c41e4622b6ea7e9bcf6f394af8bc7a19e63552efc500deb904faa6c52b31da3a",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -140,7 +144,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -155,8 +160,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1800,
-      "bytes": 254961,
-      "sha256": "752abdc099deab3082fad3497864d89ed9d88f920ffc1636009b9e245ac41374",
+      "bytes": 255012,
+      "sha256": "3192e1b59c933ee4a14c2e6e710bac2af2eac4d0df809ef129b7973c6755cc3e",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -165,7 +170,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -180,8 +186,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1840,
-      "bytes": 408582,
-      "sha256": "247906fd4cec80dccfad54eded6e466600263be1e6c03de66001bc596ee19efc",
+      "bytes": 408881,
+      "sha256": "c639fcf4ec56fb81a888bc6be586c89177278cdfe77fe00b0bee672d4b03b098",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -190,7 +196,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -205,8 +212,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 235349,
-      "sha256": "f6d067684c3279f1cf9bc2b86e92c238cecf5c8095b552b4a592d42a76afa558",
+      "bytes": 238303,
+      "sha256": "6477b18ece8ab3f761ae80a148099522e1a88012146317ac4e8f30df93c65951",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -215,7 +222,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -230,8 +238,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 197879,
-      "sha256": "ffe566d3357ced94fa98ac9d3c4b29dbbdf61f858c673cc77e4fd7f0ab8b8d7f",
+      "bytes": 198164,
+      "sha256": "8ffc96abb1ae67232b26888c77874e5d1cfb055bc0dc95b498ff231ad37286b7",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -240,7 +248,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -255,8 +264,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 3075,
-      "bytes": 327021,
-      "sha256": "1d382fb80bd90c466cb3da2788c6f9d69c13c932395cde83300b6e0d7bccde04",
+      "bytes": 327755,
+      "sha256": "4c4fcfd8e1a0673c19bf42a42fe3dd7660bffe0258855d675aa26c894a8e7780",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -265,7 +274,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -280,8 +290,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 179353,
-      "sha256": "e7be4e33b02e3762c2dbcab7eb58a9125286d20ecdd289ec6203c3c6dd7e15f5",
+      "bytes": 179655,
+      "sha256": "04c75c6d2d5ef32ecb33a039deebc173d87f11f5284c502136da54d8a3fd6cb7",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -290,7 +300,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -305,8 +316,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 3816,
-      "bytes": 391149,
-      "sha256": "24ef88bf22717a40068b396303db7e563b7268ed54ab8ae4334977a3568563e8",
+      "bytes": 393160,
+      "sha256": "8f28baa3b907f32b2fa63451a25f6655d57e6282cbff1428c4c942189a54634d",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -315,7 +326,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -330,8 +342,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 4869,
-      "bytes": 509180,
-      "sha256": "226ba724e035aef2b01dc099865d3aaacae714223fdc6990d5b83961b676933c",
+      "bytes": 510652,
+      "sha256": "a162c872fac6922b95ee91dfaa646f63f71b1be4b2017b29a86da298bff700c2",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -340,7 +352,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -355,8 +368,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 133807,
-      "sha256": "4769403135fc3906d14975b85740d19ac410c243baf50ef832c81637a403e9a6",
+      "bytes": 132347,
+      "sha256": "747a4e3f48f6929ca5f5255bb91a4ed85c89a5613d9f9881f587bcab5e89fdbd",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -365,7 +378,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -380,8 +394,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 137622,
-      "sha256": "ecb1c3704b693f91a12fe18cb29bd62d0540499e26b455b4a16c97fe81a4157e",
+      "bytes": 135999,
+      "sha256": "6bd4b625fbf1a570dcd67777aecc3a98c81de10879c4c3b7edd05248c40974d6",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -390,7 +404,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -405,8 +420,8 @@
       "fullPage": true,
       "width": 1170,
       "height": 2532,
-      "bytes": 149729,
-      "sha256": "c6c0e3f9eb7f3ce2030196ed42927be070135b23f9be78fdf59c1610009e1c1d",
+      "bytes": 147852,
+      "sha256": "9fce2aa6447785a8a29ded33d3359a4dc09599164cfa47b0a44c423883c7f3cd",
       "inspection": {
         "scrollWidth": 390,
         "viewportWidth": 390,
@@ -415,7 +430,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -430,8 +446,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1800,
-      "bytes": 124812,
-      "sha256": "083fededc342d63b00189bd563213bceb0bd8bfc8ecbf26eda3e56d12e1ed13b",
+      "bytes": 124279,
+      "sha256": "c8a939e641531d82651228db21af1dd666ef51b79a00827c8b24924c17f85f76",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -440,7 +456,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -455,8 +472,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1800,
-      "bytes": 117731,
-      "sha256": "ccf165922e7a8a0c6d2cbb54efd0fbf1a33828c1b39f2c6af114d2ad63df2bc9",
+      "bytes": 117295,
+      "sha256": "22a5233d6e05444238e2d489dd9e039c7ffe6a9999ae3e41a4c3c760e938d3e4",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -465,7 +482,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -480,8 +498,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1840,
-      "bytes": 404367,
-      "sha256": "9f4ea9c396979139c3ef29d214f56274c5c5d41e45f359dd5cf26c92571eeee2",
+      "bytes": 404563,
+      "sha256": "929c2beb36d1f032a549ed73dd0802207f1babd7791ed2fefe34073c2a2d0a28",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -490,7 +508,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -505,8 +524,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1840,
-      "bytes": 414577,
-      "sha256": "b91b56d381bca3e07a4bcfdad24c31e16321143d56f7fbd293b854d3decddb90",
+      "bytes": 414810,
+      "sha256": "12332ff64d98ce6ada39b4e0877df8489eb165bfa6de430b2b2d92d28bf8b5c1",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -515,7 +534,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -530,8 +550,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1884,
-      "bytes": 412319,
-      "sha256": "b8d346b98dd13059ad8bca5f7f9069b0160748323b31b5e90e93ff62f52923f1",
+      "bytes": 410278,
+      "sha256": "2ac669afa5f6d7e37270321d0896e4adde5f59b4384a95dc08ebbaeb5d362405",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -540,7 +560,8 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
@@ -555,8 +576,8 @@
       "fullPage": true,
       "width": 2880,
       "height": 1884,
-      "bytes": 415891,
-      "sha256": "2797bf04798c70359a82202fb1b328692b04caa87b1341174ffeeff68fc0064b",
+      "bytes": 413351,
+      "sha256": "7ced80c996baf10d1f45e536e8261af9a29f48bbcc4b1d4f972c5a82ed9ba390",
       "inspection": {
         "scrollWidth": 1440,
         "viewportWidth": 1440,
@@ -565,18 +586,20 @@
       },
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     },
     {
       "file": "showcase/traveller_showcase.png",
       "width": 3600,
       "height": 2100,
-      "bytes": 906318,
-      "sha256": "68c90c1824902f67b75829cdef78473dd6e8c0c6458716657d73708fe0768d42",
+      "bytes": 913110,
+      "sha256": "c9e7c47c988539f63702d6cc4ca5a3194355a93768f1062c3eec41f99655dc37",
       "visual": {
         "status": "PASS",
-        "audit": "visual-audit.json"
+        "reviewedAt": "2026-11-03T05:04:35Z",
+        "record": "visual-audit.json"
       }
     }
   ],

@@ -16,7 +16,11 @@
  let scheme=params.get('scheme')==='B'?'B':'A',raw=params.get('raw')||'周五去虹桥，带箱子，想少走路。';
  let state=params.get('state')||(page==='ai'?'clarify':page==='review'?'draft':'normal');
  let queryFault=params.get('queryFault')==='1'||(page==='comparison'&&state==='failed'),stale=params.get('stale')==='1'||state==='updated';
- let editorFields=[],editorKind='',checked=false,maintenanceState=state,feedbackState=state,toastTimer,manualRevision=0,locationPending=0;
+ let editorFields=[],editorKind='',checked=false,maintenanceState=state,feedbackState=state,toastTimer,manualRevision=0,locationPending=0,currentDataVersion=dv;
+ let activeSchemeIds=[];
+ const pendingMaintenance=()=>['publishing','publish-checking','publish-unknown','feedback-record-failed'].includes(maintenanceState);
+ const restrictedMaintenance=()=>['access-denied','session-expired'].includes(maintenanceState);
+ const guardedMaintenanceActions=new Set(['continue-review','needs-review','record-review','check-edit','publish','withdraw','republish']);
  const originalLinks=all('a[href*=".html"]').map(a=>({a,target:new URL(a.getAttribute('href'),location.href)}));
  if(page==='ai'&&keys.some(k=>params.has(k)))for(const k of keys)if(!params.has(k))c[k]='';
  if(page==='ai'&&!keys.some(k=>params.has(k))){
@@ -44,7 +48,7 @@
   return '';
  }
  function invalidate(){cv++;checked=false;}
- function accept(values){let changed=false;for(const[k,v]of Object.entries(values)){if(c[k]!==v)changed=true;c[k]=v;safe.add(k);if(k==='origin')manualRevision++;}if(changed)invalidate();return changed;}
+ function accept(values){let changed=false;for(const[k,v]of Object.entries(values)){if(c[k]!==v)changed=true;c[k]=v;safe.add(k);if(k==='origin'){manualRevision++;if(page==='home'&&locationPending){$('home-status').hidden=false;$('home-status').textContent='已保留你手动选择的起点。';$('location-label').textContent='手动起点已保留';}}}if(changed)invalidate();return changed;}
  function fillFields(host,fields){
   host.replaceChildren();
   for(const k of fields){
@@ -108,6 +112,21 @@
   $('clarify-form').addEventListener('submit',e=>{e.preventDefault();accept(readFields($('clarify-fields'),fields.length?fields:keys));const problem=conditionProblem();if(problem){toast(problem);return;}commonQuery('ai');});
  }
  function fixtureIds(){const min=Number(c.time.slice(0,2))*60+Number(c.time.slice(3));return ['A','B'].filter(id=>({A:970,B:965})[id]>=min);}
+ function explainCurrentResults(){
+  if(!activeSchemeIds.length)return '当前没有可解释的适用方案，请先重新查询。';
+  const fareKnown=id=>!(id==='A'&&(params.get('feeUnknown')==='1'||state==='fee-unknown'));
+  const details=activeSchemeIds.map(id=>{const item=demo.schemes[id];return '方案 '+id+'：预计 '+item.minutes+' 分钟，步行 '+item.walking+' km，'+(fareKnown(id)?'总费用 ¥'+item.cost:'总费用信息不完整');});
+  const comparisons=[];
+  if(activeSchemeIds.length>1){
+   const walking=activeSchemeIds.map(id=>({id,value:demo.schemes[id].walking})).sort((a,b)=>a.value-b.value);
+   if(walking[0].value<walking[1].value)comparisons.push('方案 '+walking[0].id+' 的已知步行距离更短');
+   if(activeSchemeIds.every(fareKnown)){
+    const fares=activeSchemeIds.map(id=>({id,value:demo.schemes[id].cost})).sort((a,b)=>a.value-b.value);
+    if(fares[0].value<fares[1].value)comparisons.push('方案 '+fares[0].id+' 的已知总费用更低');
+   }else comparisons.push('部分方案总费用信息不完整，暂不比较总价');
+  }
+  return '依据本次系统返回：'+details.join('；')+'。'+(comparisons.length?comparisons.join('；')+'。':'')+'查看攻略可获得乘车步骤，解释不改变当前排序。';
+ }
  function initComparison(){
   const normal=['normal','results','single','fee-unknown','mixed'].includes(state);
   if(normal&&(c.date!==defaults.date||c.origin!==defaults.origin||c.destination!==defaults.destination||c.time!==defaults.time))state='uncertain';
@@ -122,6 +141,7 @@
   if(state==='mixed')ids=ids.filter(id=>id==='A');
   if(state==='uncertain'){ids=[];$('uncertain-card').hidden=false;$('comparison-title').textContent='完整方案暂无法确认';$('uncertain-copy').textContent='关键资料不足，当前没有可确认的完整结果；本地样例仅覆盖示例日期与地点。';}
   if(state==='mixed'){$('uncertain-card').hidden=false;$('uncertain-copy').textContent='方案 B 的关键资料正在核实，不提供攻略；方案 A 仍可比较。';}
+  activeSchemeIds=messages[state]||stale?[]:[...ids];
   all('[data-scheme-card]').forEach(card=>card.hidden=!ids.includes(card.dataset.schemeCard));
   ids.forEach(id=>$('scheme-list').append(document.querySelector('[data-scheme-card="'+id+'"]')));
   for(const id of ids){document.querySelector('[data-role="'+id+'"]').textContent='系统方案';document.querySelector('[data-times="'+id+'"]').textContent=times(id)+' · Demo';
@@ -132,7 +152,7 @@
   if(state==='fee-unknown'||params.get('feeUnknown')==='1'){document.querySelector('[data-cost="A"]').textContent='暂无完整信息';document.querySelector('[data-cost="A"]').classList.add('unknown');}
   $('no-alternative').hidden=ids.length!==1;
   if(state==='uncertain'||!ids.length)document.querySelector('[data-action="explain"]').hidden=true;
-  if(params.get('source')==='ai'&&ids.length&&!messages[state]){$('explanation-status').hidden=false;$('explanation-status').textContent=params.get('explain')==='unavailable'?'解释暂不可用；系统方案与攻略仍可查看。可重试解释。':'助手依据本次系统返回呈现：'+ids.map(id=>'方案 '+id+'，预计 '+demo.schemes[id].minutes+' 分钟，步行 '+demo.schemes[id].walking+' km').join('；')+'。查看攻略可获得乘车步骤。';if(params.get('explain')==='unavailable')document.querySelector('[data-action="explain"]').textContent='重试解释';}
+  if(params.get('source')==='ai'&&ids.length&&!messages[state]){$('explanation-status').hidden=false;$('explanation-status').textContent=params.get('explain')==='unavailable'?'解释暂不可用；系统方案与攻略仍可查看。可重试解释。':explainCurrentResults();if(params.get('explain')==='unavailable')document.querySelector('[data-action="explain"]').textContent='重试解释';}
   if(stale){$('result-version-banner').hidden=false;$('comparison-title').textContent='旧结果 · 仅供识别';}
  }
  function initGuide(){
@@ -156,28 +176,33 @@
  function initFeedback(){
   try{const old=JSON.parse(sessionStorage.getItem('jigo-current-feedback-draft'));if(old?.context===draftKey()){document.querySelector('.feedback-box').value=old.description;all('[data-type]').forEach(n=>n.classList.toggle('selected',n.dataset.type===old.type));}}catch{}
   document.querySelector('.feedback-box').addEventListener('input',saveFeedback);
-  $('feedback-form').addEventListener('submit',e=>{e.preventDefault();if(feedbackState!=='normal')return;saveFeedback();feedbackResult('submitting');setTimeout(()=>feedbackResult(['unknown','failed'].includes(params.get('demo-result'))?params.get('demo-result'):'submitted'),100);});
+  $('feedback-form').addEventListener('submit',e=>{e.preventDefault();if(feedbackState!=='normal')return;const description=document.querySelector('.feedback-box');if(!description.value.trim()){description.setAttribute('aria-invalid','true');toast('请填写问题描述，不能只输入空格。');description.focus();return;}description.removeAttribute('aria-invalid');saveFeedback();feedbackResult('submitting');setTimeout(()=>feedbackResult(['unknown','failed'].includes(params.get('demo-result'))?params.get('demo-result'):'submitted'),100);});
   feedbackResult(state==='normal'?'normal':state);
  }
  function setMaintenance(next){
+  if(['published','feedback-record-failed'].includes(next))currentDataVersion='4';
   maintenanceState=next;document.body.dataset.state=next;
   const messages={draft:'草稿未公开。核实来源、有效期和关键事实后，检查并演示发布。','needs-review':'待核实：记录缺失或冲突，未核验草稿不公开；受影响失效资料不作当前可用。',waiting:'继续寻找原始依据；当前不修改正式交通资料。','check-failed':'检查未通过，请补齐关键事实或解决来源冲突。','check-invalidated':'内容已修改，需要重新检查；上次检查不再有效。',checked:'人工检查通过 · 本地演示。编辑后检查失效，发布仍只演示状态。',publishing:'正在发布，请等待本次操作结果，不要重复提交。',published:'已发布状态演示：示例 v4 成为新的当前版本；记录版本与变更。未连接真实发布服务。','feedback-record-failed':'示例 v4 已发布；反馈处理记录未保存。只恢复反馈记录，不重新发布资料。','publish-failed':params.get('previous')==='invalid'?'发布失败演示：新草稿未成为正式版本；上一版已失效，不继续推荐。':'发布失败演示：新草稿未成为正式版本；只保护仍有效的上一版。后续按维护恢复规则处理。','publish-checking':'正在演示核查发布结果；不得重复发布。','publish-unknown':'操作结果仍未确认，不虚报发布成功。保留草稿与操作上下文。',withdrawn:'撤下状态演示：记录状态与版本，不再供新查询作为当前可用内容。','no-change':'记录复核结论与依据；无须修订时不修改正式交通资料。','access-denied':'无维护权限，受限操作不可用；此处只演示拒绝状态。','session-expired':'维护会话已结束，请重新进入授权后台；受限操作不可用。'};
   const badge={draft:'草稿 · 未公开','check-invalidated':'待重新检查','needs-review':'待核实 · 未公开',checked:'检查通过 · 演示',publishing:'发布中 · 演示',published:'已发布 · 示例 v4','feedback-record-failed':'已发布 · 反馈记录待恢复','publish-failed':'发布失败 · 演示','publish-unknown':'操作结果未确认',withdrawn:'已撤下 · 演示','access-denied':'无权限 · 演示','session-expired':'会话已结束'};
   $('maintenance-badge').textContent=badge[next]||'核实处理中';$('maintenance-message').textContent=messages[next]||messages.draft;
   $('access-denied').hidden=!['access-denied','session-expired'].includes(next);$('access-denied').querySelector('h2').textContent=next==='session-expired'?'维护会话已结束':'无维护权限';$('review-workspace').hidden=['access-denied','session-expired'].includes(next);
   const locked=['publishing','published','feedback-record-failed','publish-failed','publish-unknown','publish-checking','withdrawn','access-denied','session-expired'].includes(next);
+  const controlsLocked=pendingMaintenance()||restrictedMaintenance();
+  if(controlsLocked)checked=false;
+  all('#maintenance-form input, #maintenance-form textarea, [data-verification], #review-judgment').forEach(n=>n.disabled=controlsLocked);
+  for(const action of ['continue-review','needs-review','record-review','check-edit'])document.querySelector('[data-action="'+action+'"]').disabled=controlsLocked;
   document.querySelector('[data-action="publish"]').disabled=locked||!checked;
   document.querySelector('[data-action="check-publish"]').hidden=!['publish-checking','publish-unknown'].includes(next);
   document.querySelector('[data-action="republish"]').disabled=next!=='withdrawn';
-  document.querySelector('[data-action="withdraw"]').disabled=['publishing','withdrawn','publish-checking','publish-unknown','access-denied','session-expired'].includes(next);
+  document.querySelector('[data-action="withdraw"]').disabled=controlsLocked||next==='withdrawn';
   document.querySelector('[data-action="recover-feedback-record"]').hidden=next!=='feedback-record-failed';
-  $('current-data-version').value=['published','feedback-record-failed'].includes(next)?'示例 v4':'示例 v'+dv;
+  $('current-data-version').value='示例 v'+currentDataVersion;
  }
  function initMaintenance(){
   $('maintainer-cost').value='¥'+demo.schemes[scheme].cost+' · Demo';
   $('maintenance-context').textContent='方案 '+scheme+' · '+(({new:'新资料录入',feedback:'用户反馈复核',changed:'变化 / 到期资料复核',existing:'已有资料修订'})[params.get('mode')]||'资料核实与编辑');
-  $('maintenance-form').addEventListener('input',()=>{const wasChecked=checked;checked=false;setMaintenance(wasChecked?'check-invalidated':'draft');});
-  all('[data-verification]').forEach(n=>n.addEventListener('change',()=>{if(checked){checked=false;setMaintenance('check-invalidated');}}));
+  $('maintenance-form').addEventListener('input',()=>{if(pendingMaintenance()||restrictedMaintenance())return;const wasChecked=checked;checked=false;setMaintenance(wasChecked?'check-invalidated':'draft');});
+  all('[data-verification]').forEach(n=>n.addEventListener('change',()=>{if(pendingMaintenance()||restrictedMaintenance())return;if(checked){checked=false;setMaintenance('check-invalidated');}}));
   setMaintenance(({normal:'draft',editing:'draft',review:'needs-review'})[state]||state);
  }
  function initDashboard(){
@@ -229,7 +254,7 @@
  }
  function completeLocation(){
   const stamp=manualRevision,request=++locationPending,result=params.get('location-result')||'success';$('location-label').textContent='定位中 · 演示';$('home-status').hidden=false;$('home-status').textContent='正在取得本次起点；你也可以手动选择。';
-  setTimeout(()=>{if(request!==locationPending)return;if(['denied','failed','timeout'].includes(result)){$('location-label').textContent=result==='denied'?'定位已拒绝，手动可改':result==='timeout'?'定位超时，手动可改':'定位未完成，手动可改';$('home-status').textContent='无法使用当前位置，请手动选择起点。';return;}if(stamp!==manualRevision){$('home-status').textContent='已保留你手动选择的起点。';return;}c.origin=defaults.origin;safe.add('origin');invalidate();sync();$('location-label').textContent='演示位置已填入';$('home-status').textContent='示例位置已填入，起点可继续修改。';},Math.min(2000,Math.max(100,Number(params.get('location-delay'))||100)));
+  setTimeout(()=>{if(request!==locationPending||stamp!==manualRevision)return;if(['denied','failed','timeout'].includes(result)){$('location-label').textContent=result==='denied'?'定位已拒绝，手动可改':result==='timeout'?'定位超时，手动可改':'定位未完成，手动可改';$('home-status').textContent='无法使用当前位置，请手动选择起点。';return;}c.origin=defaults.origin;safe.add('origin');invalidate();sync();$('location-label').textContent='演示位置已填入';$('home-status').textContent='示例位置已填入，起点可继续修改。';},Math.min(2000,Math.max(100,Number(params.get('location-delay'))||100)));
  }
  const ambiguousExample='明天下午从嘉定去虹桥，带行李，希望少走路。';
  const completeExample='我是学生，2026-10-23 从嘉定校区示例地点 A 去虹桥火车站，16:00 出发，带行李，希望少走路。';
@@ -238,6 +263,7 @@
   const preference=e.target.closest('[data-preference]');if(preference){accept({preference:c.preference===preference.dataset.preference?'':preference.dataset.preference});sync();return;}
   const type=e.target.closest('[data-type]');if(type){all('[data-type]').forEach(n=>n.classList.toggle('selected',n===type));saveFeedback();return;}
   const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;
+  if(page==='review'&&guardedMaintenanceActions.has(action)&&(pendingMaintenance()||restrictedMaintenance())){toast(restrictedMaintenance()?'请先恢复维护权限。':maintenanceState==='feedback-record-failed'?'请先恢复反馈处理记录。':'请先核查当前资料操作结果。');return;}
   switch(action){
    case 'close-dialog':if(editorKind==='location'){$('location-label').textContent='未使用定位，手动可改';$('home-status').hidden=false;$('home-status').textContent='你可以手动选择起点。';}closeEditor();break;
    case 'swap':accept({origin:c.destination,destination:c.origin});sync();break;
@@ -251,7 +277,7 @@
    case 'fallback':{const retained=Object.fromEntries(keys.map(k=>[k,safe.has(k)?c[k]:'']));location.href=url('p01-query.html',{...retained,state:'fallback'});break;}
    case 'retry-query':commonQuery(params.get('source')||'form');break;
    case 'refresh':dv='4';qv++;stale=false;location.href=url('p03-comparison.html',{state:queryFault?'failed':'results',scheme:'A',role:'',stale:'0'});break;
-   case 'explain':$('explanation-status').hidden=false;$('explanation-status').textContent=params.get('explain')==='unavailable'?'解释暂不可用；原条件、排序、方案和攻略保持可用。':'仅解释这组演示数据：A 步行较少，B 费用较低；不改变当前排序。';break;
+   case 'explain':$('explanation-status').hidden=false;$('explanation-status').textContent=params.get('explain')==='unavailable'?'解释暂不可用；原条件、排序、方案和攻略保持可用。':explainCurrentResults();break;
    case 'map':{const message=({'map-failed':'地图暂时打不开。下方文字乘车点、步骤和来源仍可查看。','map-unknown':'地图暂时打不开，文字攻略仍可使用。','target-unclear':'目标地点信息不足，文字攻略仍可查看。'})[state]||'此处演示打开地图；当前未连接地图服务。';$('map-status').hidden=false;$('map-status').textContent=message;break;}
    case 'check-feedback':if(['unknown','still-unknown'].includes(feedbackState)){feedbackResult('checking');setTimeout(()=>feedbackResult(({saved:'submitted',missing:'failed'})[params.get('check-result')]||'still-unknown'),100);}break;
    case 'retry-feedback':if(feedbackState==='failed')feedbackResult('normal');break;

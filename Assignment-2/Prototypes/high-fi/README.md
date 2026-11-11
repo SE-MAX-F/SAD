@@ -16,6 +16,8 @@ node Assignment-2/Prototypes/high-fi/tools/render.cjs
 
 若端口变化，先设置 `JIGO_A2_HIFI_URL` 为服务实际输出地址。工具复用本机 Chrome／Edge 与缓存的 Puppeteer；页面是静态 HTML／CSS／JS，不连接外部服务。`build` 检查七页、演示 JSON、本地链接、脚本解析及 P02 源哈希；`verify` 在浏览器检查页面转场与关键状态；`render` 生成本版截图及清单。所有检查结果只属于本地 Web 合成数据原型。
 
+已有 Playwright 环境时，可将 `JIGO_PLAYWRIGHT_PATH` 设置为其模块路径，`verify` 与 `render` 使用该环境运行；未设置时继续使用缓存的 Puppeteer。浏览器检查当前为 **68 项**，包括 22 项新增回归：维护结果不明时不能通过编辑或检查再次发布，解释仅使用当前候选及已知指标，纯空白反馈被拒绝，手选后迟到的定位成功与失败均不更新页面。
+
 ## 页面和同步状态
 
 | 页面 | 源文件 | 当前截图 | 同步结论 |

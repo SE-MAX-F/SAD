@@ -1,0 +1,30 @@
+%%{init:{"theme":"base","themeVariables":{"fontFamily":"Microsoft YaHei, Arial, sans-serif","fontSize":"18px","primaryColor":"#edf5fb","primaryBorderColor":"#547da6","lineColor":"#64748b","actorBkg":"#edf5fb","actorBorder":"#547da6","actorTextColor":"#163d60","signalColor":"#334155","signalTextColor":"#172033","noteBkgColor":"#fff8e9","noteBorderColor":"#ad915a"},"sequence":{"useMaxWidth":false,"wrap":false,"mirrorActors":false,"diagramMarginX":28,"diagramMarginY":24,"actorMargin":100,"messageMargin":30,"noteMargin":15}}}%%
+sequenceDiagram
+    participant U as 用户与反馈页
+    participant F as 反馈服务
+    participant D as 反馈与操作存储
+    U->>U: 固定原查看方案与版本<br/>检查类型和非空描述
+    U->>F: 建立本次反馈提交上下文
+    F->>D: 持久保存提交键与凭据校验值<br/>此时不保存反馈正文
+    alt 取得上下文失败
+        F-->>U: 上下文建立失败或未收到响应
+        U->>U: 保留输入，不发送正文<br/>重新取得上下文后提交
+    else 已取得提交键及凭据
+        F-->>U: 提交键与本次凭据
+        U->>F: 提交类型、描述、方案与原查看版本<br/>携带原提交键及凭据
+        F->>F: 验证凭据和关联<br/>识别同次请求，校验正文
+        F->>D: 完整保存反馈与成功结果
+        D-->>F: 保存已完成
+        alt 页面收到成功结果
+            F-->>U: 已保存及反馈标识
+            U->>U: 返回攻略或结束
+        else 响应丢失或连接中断
+            U->>U: 保留输入、键和凭据<br/>显示结果不明，禁止独立重提
+            U->>F: 凭原提交键及凭据核查
+            F->>F: 验证本次核查权限
+            F->>D: 读取真实保存结果
+            D-->>F: 已保存、明确未保存或仍不明
+            F-->>U: 仅返回本次保存结果
+            Note over U,F: 未查到记录不等于未保存<br/>明确失败后新尝试关联前次失败
+        end
+    end

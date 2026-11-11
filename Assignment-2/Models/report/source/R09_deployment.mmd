@@ -1,0 +1,29 @@
+%% 正文部署目标：官方模型API优先，学校平台作为配置替代入口。
+flowchart TB
+  subgraph DEV[" "]
+    direction TB
+    G1["访问设备"]:::groupTitle
+    W["手机微信<br/>查询与攻略"]
+    A["维护者浏览器<br/>维护网页"]
+    G1 ~~~ W
+    G1 ~~~ A
+  end
+  W --> H["HTTPS 入口<br/>目标部署<br/>访问路径"]
+  A --> H
+  subgraph HOST[" "]
+    direction TB
+    G2["应用主机"]:::groupTitle
+    G2 ~~~ H
+    G2 ~~~ K
+    H --> S["维护网页<br/>静态资源"]
+    H --> N["Node.js 后端进程<br/>查询、计算与维护<br/>外部服务适配"]
+    K["服务端<br/>密钥配置"] --> N
+    N --> D["受限数据目录<br/>SQLite 与核验依据"]
+    D --> B["独立备份位置"]
+  end
+  N --> M["高德步行服务"]
+  N --> O["官方模型 API<br/>当前优先入口"]
+  N -.配置替代<br/>不自动转发.-> T["学校平台（替代）<br/>校园网与平台授权条件<br/>仅适用于此入口"]
+  M ~~~ O
+  O ~~~ T
+  classDef groupTitle fill:#ffffff,stroke:#ffffff,color:#163d60,font-weight:bold

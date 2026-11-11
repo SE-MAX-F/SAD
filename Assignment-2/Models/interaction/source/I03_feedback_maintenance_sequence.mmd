@@ -6,132 +6,139 @@
 %% Logical messages are design-level interactions, not final API endpoint names.
 sequenceDiagram
     autonumber
-    actor T as Traveller
-    participant P04 as P04 Guide
-    participant P05 as P05 Feedback
-    participant FS as Feedback Interface / Server
-    actor M as Maintainer
-    participant P06 as P06 Dashboard
-    participant P07 as P07 Review / Edit
-    participant PS as Maintenance / Publish Capability
-    participant VD as Versioned Data
+    actor T as 出行用户
+    participant P04 as 攻略页
+    participant P05 as 反馈页
+    participant FS as 后端反馈服务
+    actor M as 维护者
+    participant P06 as 维护工作台
+    participant P07 as 核验编辑页
+    participant PS as 维护发布服务
+    participant VD as 版本与操作存储
 
-    Note over T,FS: A Feedback Submission：原查看方案与版本保持绑定
-    T->>P04: OpenFeedback
-    P04->>P05: OpenForm(viewed scheme + viewed version + query context)
-    T->>P05: EnterTypeAndDescription
-    P05->>P05: Validate(type, nonblank description, viewed context)
-    T->>P05: SubmitFeedback
-    P05->>P05: Feedback Submitting；阻止重复点击
-    P05->>FS: SaveFeedback(原查看版本)
-    alt Saved：明确保存
-        FS-->>P05: FeedbackSaved
-        P05-->>T: Feedback Submitted；仅确认已收到
-    else Failed：明确未保存
-        FS-->>P05: FeedbackFailed
-        P05-->>T: Feedback Failed；保留输入，允许修改或重试
-    else Unknown：响应丢失或结果不明
-        P05-->>T: Feedback Unknown；保留输入，禁止直接重提
-        T->>P05: CheckFeedbackSubmission
-        P05->>FS: CheckFeedbackSubmission(本次提交上下文)
-        alt Already Saved
-            FS-->>P05: SavedResult
-            P05-->>T: Feedback Submitted
-        else Not Saved
-            FS-->>P05: NotSaved
-            P05-->>T: Feedback Failed；现在允许重试
-        else Still Unknown
-            FS-->>P05: UnknownResult
-            P05-->>T: 保持 Unknown；继续核查或结束
+    Note over T,FS: 提交反馈：保留原查看方案与版本
+    T->>P04: 进入问题反馈
+    P04->>P05: 打开原查看方案、版本及必要问题上下文
+    T->>P05: 填写类型与描述
+    P05->>P05: 检查类型、非空描述及原版本关联
+    T->>P05: 提交反馈
+    P05->>FS: 建立持久提交上下文
+    alt 未取得上下文
+        FS-->>P05: 上下文建立失败或响应丢失
+        P05-->>T: 保留输入，重新取得上下文后提交
+    else 取得提交键与本次凭据
+    FS-->>P05: 提交键及本次凭据
+    P05->>P05: 提交中；阻止重复点击
+    P05->>FS: 凭原提交键及凭据保存正文和原版本关联
+    alt 已保存
+        FS-->>P05: 反馈已保存
+        P05-->>T: 已保存；仅确认已收到
+    else 明确未保存
+        FS-->>P05: 反馈明确未保存
+        P05-->>T: 明确未保存；保留输入，允许修改或重试
+    else 响应丢失或结果不明
+        P05-->>T: 结果不明；保留输入，禁止直接重提
+        T->>P05: 核查反馈保存
+        P05->>FS: 凭原提交键及凭据核查保存结果
+        alt 已经保存
+            FS-->>P05: 原反馈保存结果
+            P05-->>T: 已保存
+        else 明确未保存
+            FS-->>P05: 明确未保存
+            P05-->>T: 明确未保存；现在允许重试
+        else 仍无法确认
+            FS-->>P05: 仍无法确认
+            P05-->>T: 保持 仍不明；继续核查或结束
         end
     end
 
-    Note over M,PS: B Maintainer Review：用户端不展示后台处理进度
-    M->>P06: OpenDashboard
-    P06->>FS: LoadMaintenanceItems
-    FS->>FS: CheckMaintainerPermission
-    alt Unauthorized / Session Expired
-        FS-->>P06: AccessDenied / SessionExpired
+    end
+    Note over M,PS: 后台核验：用户端仅查看本次提交结果
+    M->>P06: 打开维护工作台
+    P06->>FS: 请求维护事项
+    FS->>FS: 检查维护会话与角色
+    alt 未授权或会话失效
+        FS-->>P06: 权限拒绝或会话失效
         P06-->>M: 隐藏受限操作；提示权限或会话状态
-    else Authorized
-        FS-->>P06: MaintenanceItems / Empty
-        P06-->>M: Ready / Empty
-        M->>P06: OpenMaintenanceItem
-        P06->>P07: OpenReview(反馈、原查看版本、来源)
-        M->>P07: ReviewEvidenceAndRecordConclusion
+    else 已授权
+        FS-->>P06: 返回维护事项或空列表
+        P06-->>M: 显示维护事项或空列表
+        M->>P06: 选择待处理事项
+        P06->>P07: 打开反馈、原查看版本及来源
+        M->>P07: 核对依据并记录结论
         alt 无须修订或依据不足
-            P07->>FS: SaveReviewConclusion / NeedsEvidence
-            FS-->>P07: Confirmed / Unknown
+            P07->>FS: 保存核验结论或待补充依据
+            FS-->>P07: 明确结果或仍不明
             P07-->>M: 显示已确认结论或保留待核查状态
         else 核验确认需修订
-            P07->>PS: SaveDraft(来源、内容、有效期)
-            PS-->>P07: DraftSaved
-            M->>P07: RunPublishCheck
-            P07->>PS: RunPublishCheck
-            PS-->>P07: CheckResult
+            P07->>PS: 保存来源、内容及有效期到草稿
+            PS-->>P07: 草稿已保存
+            M->>P07: 检查草稿修订及必要事实
+            P07->>PS: 检查草稿修订及必要事实
+            PS-->>P07: 返回对应修订的检查结果
             opt 检查后再次编辑关键内容
-                M->>P07: EditDraft
-                P07->>P07: Check Invalidated；必须重新检查
-                P07->>PS: RunPublishCheck
-                PS-->>P07: CheckResult
+                M->>P07: 编辑草稿
+                P07->>P07: 原检查失效；必须重新检查
+                P07->>PS: 检查草稿修订及必要事实
+                PS-->>P07: 返回对应修订的检查结果
             end
 
-            Note over M,VD: C Publish / Withdraw：只有明确成功才改变页面完成态
-            M->>P07: Publish
-            P07->>P07: Publishing；阻止重复操作
-            P07->>PS: PublishCheckedDraft
-            alt Publish Success
-                PS->>VD: RecordActualNewVersion
-                VD-->>PS: ActualVersion + ChangeRecord
-                PS-->>P07: PublishSuccess(actual version)
-                P07-->>M: Published；显示实际新版本
-            else Publish Failed
-                PS-->>P07: PublishFailed
-                P07-->>M: Publish Failed；仅上一仍有效版本继续可用
-            else Publish Unknown
-                P07-->>M: Publish Unknown；禁止立即重发
-                M->>P07: CheckPublishResult
-                P07->>PS: CheckPublishResult(本次操作)
+            Note over M,VD: 发布或撤下：依据明确操作结果更新页面
+            M->>P07: 发布
+            P07->>P07: 发布中；阻止重复操作
+            P07->>PS: 提交已检查草稿及原版本
+            alt 发布成功
+                PS->>VD: 完整提交新版本与实际操作
+                VD-->>PS: 实际新版本与变更记录
+                PS-->>P07: 返回实际新版本及操作记录
+                P07-->>M: 已发布；显示实际新版本
+            else 发布明确失败
+                PS-->>P07: 返回明确发布失败
+                P07-->>M: 发布明确失败；仅上一仍有效版本继续可用
+            else 发布结果不明
+                P07-->>M: 发布结果不明；禁止立即重发
+                M->>P07: 核查发布结果
+                P07->>PS: 凭原操作键核查发布结果
                 alt 已发布
-                    PS-->>P07: Published(actual version)
-                    P07-->>M: Published；显示实际版本
+                    PS-->>P07: 返回已发布的实际版本
+                    P07-->>M: 已发布；显示实际版本
                 else 明确未发布
-                    PS-->>P07: NotPublished
+                    PS-->>P07: 确认未发布
                     P07-->>M: 保留草稿；重新检查后允许重试
                 else 仍未知
-                    PS-->>P07: UnknownResult
-                    P07-->>M: 保持 Publish Unknown；继续核查
+                    PS-->>P07: 仍无法确认
+                    P07-->>M: 保持 发布结果不明；继续核查
                 end
             end
             opt 维护者选择撤下当前发布内容
-                M->>P07: Withdraw
-                P07->>PS: WithdrawCurrentVersion
-                alt Withdraw Success
-                    PS->>VD: RecordWithdrawal(original version)
-                    VD-->>PS: WithdrawalRecord
-                    PS-->>P07: Withdrawn(withdrawal record)
-                    P07-->>M: Withdrawn；保留历史版本
-                else Withdraw Failed
-                    PS-->>P07: WithdrawFailed
+                M->>P07: 撤下
+                P07->>PS: 撤下指定的原公开版本
+                alt 撤下成功
+                    PS->>VD: 保存原版本的撤下操作
+                    VD-->>PS: 原版本撤下记录
+                    PS-->>P07: 返回实际撤下记录
+                    P07-->>M: 已撤下；保留历史版本
+                else 撤下明确失败
+                    PS-->>P07: 返回明确撤下失败
                     P07-->>M: 显示明确失败，保留实际状态
-                else Withdraw Unknown
+                else 撤下结果不明
                     P07-->>M: 结果不明；禁止重复撤下，先核查
-                    M->>P07: CheckWithdrawResult
-                    P07->>PS: CheckWithdrawResult(本次操作)
-                    PS-->>P07: ActualResult / StillUnknown
+                    M->>P07: 核查撤下结果
+                    P07->>PS: 凭原操作键核查撤下结果
+                    PS-->>P07: 实际结果或仍不明
                 end
                 Note over PS,VD: 撤下不生成新发布版本
             end
 
-            Note over FS,VD: D Feedback-Version Relation：仅在资料操作明确成功后关联实际结果
+            Note over FS,VD: 处理记录：资料操作明确成功后关联实际结果
             opt 本次反馈对应的发布或撤下已明确成功
-                P07->>FS: UpdateFeedbackRelation(actual version / withdrawal record)
-                alt Feedback Record Saved
-                    FS-->>P07: FeedbackHandled
+                P07->>FS: 保存反馈与实际版本或撤下记录的关联
+                alt 处理关联已保存
+                    FS-->>P07: 反馈处理记录已保存
                     P07-->>M: 已处理；保留原查看版本与实际操作关联
-                else Feedback Record Failed / Unknown
-                    FS-->>P07: RecordFailed / Unknown
-                    P07-->>M: 仅核查或恢复反馈记录；DO NOT REPUBLISH
+                else 处理关联保存失败或结果不明
+                    FS-->>P07: 关联失败或仍不明
+                    P07-->>M: 仅核查或恢复反馈记录，保留成功资料操作
                 end
             end
         end
