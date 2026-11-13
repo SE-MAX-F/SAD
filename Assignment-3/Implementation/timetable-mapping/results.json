@@ -1,0 +1,79 @@
+{
+  "executed_at_utc": "2026-11-13T12:47:14.661736+00:00",
+  "scope": "离线合成课表字段转换；不含同济教务接口调用、授权流程或真实课表数据",
+  "source_sha256": {
+    "fixtures.json": "29c778e681507d054a2827294c3a30414b55efc6d970de15b1584ebdafbdeb92",
+    "mapping.py": "8de3bd1521c4f7cd208019ffeda61537b13ee4aa7dd9e9133e4e6ffca170158a",
+    "check_mapping.py": "f118c9adf400b02d766b1653c8264d80a87d382965210676774291fa5e0c6a8d"
+  },
+  "passed": 8,
+  "total": 8,
+  "checks": [
+    {
+      "name": "节次制单课终点与校区",
+      "passed": true,
+      "actual": [
+        "1",
+        "四平路校区"
+      ],
+      "expected": [
+        "1",
+        "四平路校区"
+      ]
+    },
+    {
+      "name": "节次制单课到课时刻",
+      "passed": true,
+      "actual": "2026-11-06T10:00:00",
+      "expected": "2026-11-06T10:00:00"
+    },
+    {
+      "name": "区间制课程拒绝生成节次条件",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "课间出行起终点",
+      "passed": true,
+      "actual": [
+        "4",
+        "1"
+      ],
+      "expected": [
+        "4",
+        "1"
+      ]
+    },
+    {
+      "name": "课间出行出发模式与时刻",
+      "passed": true,
+      "actual": [
+        "earliest",
+        "2026-11-06T09:40:00"
+      ],
+      "expected": [
+        "earliest",
+        "2026-11-06T09:40:00"
+      ]
+    },
+    {
+      "name": "课间出行到课时刻",
+      "passed": true,
+      "actual": "2026-11-06T10:00:00",
+      "expected": "2026-11-06T10:00:00"
+    },
+    {
+      "name": "缺节次时刻标记资料不足",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "classTime 缺失标记缺项",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    }
+  ]
+}

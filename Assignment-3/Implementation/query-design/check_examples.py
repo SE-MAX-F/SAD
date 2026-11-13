@@ -113,6 +113,36 @@ except ValueError:
 else:
     check('不静默忽略不支持的偏好', False, True)
 
+q, p = fresh()
+q['latest_arrival_at'] = '2026-11-02T19:25:00+08:00'
+deadline_ok = calculate(q, p)
+check('最晚到达恰好等于到达时刻仍可行', [deadline_ok['state'], deadline_ok['itinerary']['selected_trips']],
+      ['applicable', ['A1810', 'B1855']])
+
+q, p = fresh()
+q['latest_arrival_at'] = '2026-11-02T19:15:00+08:00'
+blocked = calculate(q, p)
+check('固定出发时刻无法满足最晚到达', blocked['state'], 'ineligible')
+check('诊断指出受阻路段与缺口', [blocked['diagnosis']['blocked_leg_id'], blocked['diagnosis']['shortfall_s'],
+      blocked['diagnosis']['earliest_possible_arrival']], ['L2', 600, '2026-11-02T19:25:00+08:00'])
+check('经试算验证的提前出发建议', blocked['diagnosis']['trial_adjustment'],
+      dict(kind='earlier_departure', suggested_departure_at='2026-11-02T17:40:00+08:00', verified=True))
+
+q, p = fresh()
+q['departure_at'] = '2026-11-02T17:40:00+08:00'
+q['latest_arrival_at'] = '2026-11-02T19:15:00+08:00'
+adjusted = calculate(q, p)
+check('采纳建议后可行且按早班衔接', [adjusted['state'], adjusted['itinerary']['selected_trips'],
+      adjusted['itinerary']['arrive_at']],
+      ['applicable', ['A1800', 'B1845'], '2026-11-02T19:15:00+08:00'])
+
+q, p = fresh()
+q['latest_arrival_at'] = '2026-11-02T18:00:00+08:00'
+unreachable = calculate(q, p)
+check('缺口过大时诊断仍返回受阻路段', [unreachable['diagnosis']['blocked_leg_id'], unreachable['diagnosis']['shortfall_s']],
+      ['L2', 5100])
+check('候选资料下不可行时不编造验证通过的建议', unreachable['diagnosis']['trial_adjustment'], None)
+
 report = dict(
     executed_at_utc=datetime.now(timezone.utc).isoformat(),
     scope='离线合成算例；不含 API、持久存储、并发、微信或性能验收',

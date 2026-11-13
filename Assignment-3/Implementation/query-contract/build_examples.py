@@ -65,12 +65,12 @@ for case_id, state, field, code, message in [
     ('missing','needs_input','departure_at','required','补填出发日期时间'),
     ('invalid','invalid_input','departure_at','invalid_datetime','提供合法日期时间'),
     ('ambiguous','needs_input','destination','ambiguous','选择虹桥火车站或具体航站楼'),
-    ('unsupported','unsupported_condition','latest_arrival_at','not_supported','首版按出发时间查询，不支持最晚到达筛选'),
+    ('unsupported','unsupported_condition','booking_request','not_supported','首版不提供购票或代预约，不支持该请求'),
     ('outside','out_of_scope','destination','outside_coverage','所选终点不在首版收录范围')
 ]:
     case = base(case_id)
     value = {'missing':None,'invalid':'2026-11-32T17:50:00+08:00','ambiguous':{'name':'虹桥'},
-             'unsupported':'2026-11-02T20:00:00+08:00','outside':{'name':'测试范围外地点'}}[case_id]
+             'unsupported':True,'outside':{'name':'测试范围外地点'}}[case_id]
     case['request']['conditions'][field] = value
     r = case['response']
     r.update(conditions=None, overall_state=state, coverage_complete=False, version_refs=[], candidate_outcomes=[], sources=[])
@@ -117,6 +117,28 @@ case=base('explanation_failed')
 case['data_setup']='查询结果已经取得，仅后续解释调用失败。'
 case['response']['explanation'].update(state='failed',text=None)
 case['response']['recovery']=dict(action='retry_explanation',stage='explanation')
+cases.append(case)
+
+case=base('deadline_ok')
+case['data_setup']='用户提供 latest_arrival_at=19:25，恰好等于已核对行程的到达时刻，仍为适用。'
+case['request']['conditions']['latest_arrival_at']='2026-11-02T19:25:00+08:00'
+r=case['response']
+r['conditions']=deepcopy(case['request']['conditions'])
+cases.append(case)
+
+case=base('deadline_blocked')
+case['data_setup']='用户提供 latest_arrival_at=19:15；固定出发时刻下最早只能 19:25 到达，候选不可行并附经试算验证的调整建议。'
+case['request']['conditions']['latest_arrival_at']='2026-11-02T19:15:00+08:00'
+r=case['response']
+r['conditions']=deepcopy(case['request']['conditions'])
+r.update(overall_state='no_match', coverage_complete=True)
+r['candidate_outcomes']=[dict(candidate_id='C-DEMO-A',plan_id='P-DEMO-A',version_id='V-DEMO-A1',
+    state='ineligible',reasons=['满足最晚须到达的时刻前没有完整可衔接的班次组'],itinerary=None,
+    diagnosis=dict(blocked_leg_id='L2',earliest_possible_arrival='2026-11-02T19:25:00+08:00',
+        shortfall_s=600,trial_adjustment=dict(kind='earlier_departure',
+            suggested_departure_at='2026-11-02T17:40:00+08:00',verified=True)))]
+r['ranking'].update(ranked=[],unranked=[])
+r['recovery']=dict(action='edit_conditions',stage='input')
 cases.append(case)
 
 payload=dict(schema_version='design-1', notice='本文件是作者分稿的交换样例，未接入网络服务；所有坐标、班次、费用与来源均为合成数据。',

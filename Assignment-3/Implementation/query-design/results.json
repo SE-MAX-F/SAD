@@ -1,13 +1,13 @@
 {
-  "executed_at_utc": "2026-10-31T11:20:52.862027+00:00",
+  "executed_at_utc": "2026-11-13T12:47:14.584652+00:00",
   "scope": "离线合成算例；不含 API、持久存储、并发、微信或性能验收",
   "source_sha256": {
     "fixtures.json": "7cd858cef93219a23133e8ee064de1c63caa5ef4413eca025b87de97a6d6ccc4",
-    "calculator.py": "22ba4f0e8b43cf3324af0d0ad1c87f5c9f898b3497de0766fbd20de0aa4cfbf1",
-    "check_examples.py": "19529afc081a9d65a1df5175c64d0afa827566febbb323c2a75f1d7bbfa32957"
+    "calculator.py": "11d51f79340c7ce16179fb40a1cb9342d5985a4d27da56bdf4d1f19a427ee1e7",
+    "check_examples.py": "abf1cc0edf2da9be380671f6aa3ae721252b9c2e9ea8125169d9ffe3691523f9"
   },
-  "passed": 31,
-  "total": 31,
+  "passed": 38,
+  "total": 38,
   "checks": [
     {
       "name": "正常行程选择",
@@ -322,6 +322,96 @@
       "passed": true,
       "actual": true,
       "expected": true
+    },
+    {
+      "name": "最晚到达恰好等于到达时刻仍可行",
+      "passed": true,
+      "actual": [
+        "applicable",
+        [
+          "A1810",
+          "B1855"
+        ]
+      ],
+      "expected": [
+        "applicable",
+        [
+          "A1810",
+          "B1855"
+        ]
+      ]
+    },
+    {
+      "name": "固定出发时刻无法满足最晚到达",
+      "passed": true,
+      "actual": "ineligible",
+      "expected": "ineligible"
+    },
+    {
+      "name": "诊断指出受阻路段与缺口",
+      "passed": true,
+      "actual": [
+        "L2",
+        600,
+        "2026-11-02T19:25:00+08:00"
+      ],
+      "expected": [
+        "L2",
+        600,
+        "2026-11-02T19:25:00+08:00"
+      ]
+    },
+    {
+      "name": "经试算验证的提前出发建议",
+      "passed": true,
+      "actual": {
+        "kind": "earlier_departure",
+        "suggested_departure_at": "2026-11-02T17:40:00+08:00",
+        "verified": true
+      },
+      "expected": {
+        "kind": "earlier_departure",
+        "suggested_departure_at": "2026-11-02T17:40:00+08:00",
+        "verified": true
+      }
+    },
+    {
+      "name": "采纳建议后可行且按早班衔接",
+      "passed": true,
+      "actual": [
+        "applicable",
+        [
+          "A1800",
+          "B1845"
+        ],
+        "2026-11-02T19:15:00+08:00"
+      ],
+      "expected": [
+        "applicable",
+        [
+          "A1800",
+          "B1845"
+        ],
+        "2026-11-02T19:15:00+08:00"
+      ]
+    },
+    {
+      "name": "缺口过大时诊断仍返回受阻路段",
+      "passed": true,
+      "actual": [
+        "L2",
+        5100
+      ],
+      "expected": [
+        "L2",
+        5100
+      ]
+    },
+    {
+      "name": "候选资料下不可行时不编造验证通过的建议",
+      "passed": true,
+      "actual": null,
+      "expected": null
     }
   ],
   "examples": {

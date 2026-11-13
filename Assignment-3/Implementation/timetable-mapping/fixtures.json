@@ -1,0 +1,72 @@
+{
+  "notice": "合成测试数据，仅用于作业2课表接入字段转换设计核对；课程、校区节次时刻与学期起始日均为本轮编制的示例值，非真实教务资料或调用结果。",
+  "academic_calendar": {
+    "calendar_id": "CAL-2026-AUTUMN",
+    "week1_monday": "2026-09-07"
+  },
+  "campus_period_clock": [
+    {"campus_code": "1", "period": 3, "start_time": "10:00", "end_time": "10:45"},
+    {"campus_code": "1", "period": 4, "start_time": "10:55", "end_time": "11:40"},
+    {"campus_code": "1", "period": 5, "start_time": "14:00", "end_time": "14:45"},
+    {"campus_code": "1", "period": 6, "start_time": "14:55", "end_time": "15:40"},
+    {"campus_code": "4", "period": 1, "start_time": "08:00", "end_time": "08:45"},
+    {"campus_code": "4", "period": 2, "start_time": "08:55", "end_time": "09:40"}
+  ],
+  "courses": [
+    {
+      "teachingClassId": 1111111124870610,
+      "courseCode": "101019",
+      "courseName": "数据结构",
+      "campus": "1",
+      "campusI18n": "四平路校区",
+      "classTime": "星期五 3-4节 [1-17]",
+      "classRoom": "2515",
+      "teachingWay": null,
+      "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+    },
+    {
+      "teachingClassId": 1111111124881628,
+      "courseCode": "100165",
+      "courseName": "数据结构课程设计",
+      "campus": "1",
+      "campusI18n": "四平路校区",
+      "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+      "classRoom": null,
+      "teachingWay": null,
+      "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+    },
+    {
+      "teachingClassId": 2222222200000001,
+      "courseCode": "200301",
+      "courseName": "嘉定校区示例课程",
+      "campus": "4",
+      "campusI18n": "嘉定校区",
+      "classTime": "星期五 1-2节 [1-17]",
+      "classRoom": "A101",
+      "teachingWay": null,
+      "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+    },
+    {
+      "teachingClassId": 3333333300000001,
+      "courseCode": "300401",
+      "courseName": "缺节次时刻示例课程",
+      "campus": "9",
+      "campusI18n": "示例无节次时刻校区",
+      "classTime": "星期五 1-2节 [1-17]",
+      "classRoom": "B201",
+      "teachingWay": null,
+      "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+    },
+    {
+      "teachingClassId": 4444444400000001,
+      "courseCode": "400501",
+      "courseName": "classTime 缺失示例课程",
+      "campus": "1",
+      "campusI18n": "四平路校区",
+      "classTime": null,
+      "classRoom": "C301",
+      "teachingWay": null,
+      "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+    }
+  ]
+}

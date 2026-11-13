@@ -114,7 +114,7 @@ for name in ['wrong_version','unknown_as_zero','late_request','lost_ranking','fa
     else:raise AssertionError(name+' 未被拦截')
 
 report=dict(executed_at_utc=datetime.now(timezone.utc).isoformat(),
-    scope='12 组本地交换样例、3 组上下文关联和 5 组错配拒绝检查；未调用 HTTP 服务或操作页面',
+    scope='14 组本地交换样例、3 组上下文关联和 5 组错配拒绝检查；未调用 HTTP 服务或操作页面',
     passed=len(checks),total=len(checks),checks=checks,
     source_sha256={str(p.relative_to(REPO)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [SAMPLE,ROOT/'build_examples.py',ROOT/'check_contract.py',ROOT.parent/'query-design/results.json']})
