@@ -18,8 +18,11 @@
 | I01 | 普通查询与修改重查时序 | ChengxianWu | [Mermaid](interaction/source/I01_query_requery_sequence.mmd) | [SVG](interaction/rendered/I01_query_requery_sequence.svg) · [PNG](interaction/rendered/I01_query_requery_sequence.png) | Assignment 2 设计模型 |
 | I02 | 自然语言查询与必要补问时序 | ChengxianWu | [Mermaid](interaction/source/I02_ai_query_clarification_sequence.mmd) | [SVG](interaction/rendered/I02_ai_query_clarification_sequence.svg) · [PNG](interaction/rendered/I02_ai_query_clarification_sequence.png) | Assignment 2 设计模型 |
 | I03 | 反馈提交、核验与发布交互时序 | ChengxianWu | [Mermaid](interaction/source/I03_feedback_maintenance_sequence.mmd) | [SVG](interaction/rendered/I03_feedback_maintenance_sequence.svg) · [PNG](interaction/rendered/I03_feedback_maintenance_sequence.png) | Assignment 2 设计模型 |
+| I04 | 公告提取、原文依据核对与草稿交接 | ChengxianWu | [Mermaid](interaction/source/I04_announcement_evidence_review_sequence.mmd) | [SVG](interaction/rendered/I04_announcement_evidence_review_sequence.svg) · [PNG](interaction/rendered/I04_announcement_evidence_review_sequence.png) | R4A DESIGNED MODEL |
 
-三图使用交互层逻辑消息，普通查询、必要补问、结果解释和反馈维护分别展开。后端解释读取保存的真实结果，前端传送结果标识及访问凭据；接口约定见[共享服务协议](../Interfaces/服务接口与恢复约定.md)，完整设计见[系统设计总稿](../济时出发_系统设计.md)。
+R4A 同步 I01—I04：I01 增加时间、课表和调整确认；I02 保持编排中立，Agent 决定冲突见[对齐记录](../交互与界面设计.md#18-r4a-正式规则对齐与时序同步)；I03 保留唯一发布／撤下及反馈恢复生命周期，I04 专注公告候选、证据与人工草稿交接，不发布。业务依据为[反馈与发布设计](../反馈与发布设计.md)4.4—4.7、5.1、5.5，以及[查询约定](../Interfaces/查询输入与结果约定.md)。图中消息是交互逻辑，不是新API。后端解释读取实际保存结果，前端只传关联及凭据；接口访问继续沿[服务约定](../Interfaces/服务接口与恢复约定.md)。
+
+本轮仅为设计模型，渲染与图面证据见[R4A模型审计](interaction/rendered/R4A_model_audit.json)。真实AI、课表授权、诊断服务、维护后端和微信端未在本轮执行验证；原型同步留给R4B。
 
 ## 反馈与发布
 

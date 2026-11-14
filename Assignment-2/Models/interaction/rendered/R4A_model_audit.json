@@ -1,0 +1,162 @@
+{
+  "stage": "R4A DESIGNED MODEL",
+  "baseline": "16a3deecb2d2b6a63573ad01a8be76598294d761",
+  "main": "757af962d400ac693e18154e0638fe45db4028db",
+  "checkedAt": "2026-11-14T11:59:33.907Z",
+  "scope": "Mermaid parse/render and diagram layout only; no real AI, timetable, services, prototype or WeChat verification.",
+  "renderer": {
+    "version": "12.0.0",
+    "png": "Native SVG viewport, Puppeteer element screenshot, scale 1.5"
+  },
+  "models": [
+    {
+      "source": "Assignment-2/Models/interaction/source/I01_query_requery_sequence.mmd",
+      "sourceSha256": "352fe6d57051e515effd9d6ca91b7817fb3676585838a2007dd9eb120314598d",
+      "outputs": [
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.svg",
+          "sha256": "f70aba1c145347d3fc16d1fb9ee415883247b75ca8095386ffdc5d22aff3f7ea",
+          "parseRenderExitCode": 0
+        },
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.png",
+          "sha256": "3059025f213c2cb30c1ebb246691843ea604ae2e1286a12d98ef216feeaec16a",
+          "render": "SVG screenshot",
+          "pixels": {
+            "width": 1805,
+            "height": 7325
+          }
+        }
+      ],
+      "viewBox": [
+        -24,
+        -20,
+        1203,
+        4883
+      ],
+      "noteOverflow": [],
+      "textViewportAudit": {
+        "method": "SVG text bounding boxes inside viewBox",
+        "violations": []
+      }
+    },
+    {
+      "source": "Assignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd",
+      "sourceSha256": "52a6c60cc3ad1faa94bcd9fec1f177611c80c24a28026b8254a0060d146c640f",
+      "outputs": [
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.svg",
+          "sha256": "aa1683154b25a05048fc519db7497c710eb2fd224a1cd4a0291118c62d6df672",
+          "parseRenderExitCode": 0
+        },
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.png",
+          "sha256": "a9c66275d11aa40c6db25e3d5d3c516b51b31c9f8780d2def7f7906fe1d6e979",
+          "render": "SVG screenshot",
+          "pixels": {
+            "width": 1805,
+            "height": 6689
+          }
+        }
+      ],
+      "viewBox": [
+        -24,
+        -20,
+        1203,
+        4459
+      ],
+      "noteOverflow": [],
+      "textViewportAudit": {
+        "method": "SVG text bounding boxes inside viewBox",
+        "violations": []
+      }
+    },
+    {
+      "source": "Assignment-2/Models/interaction/source/I03_feedback_maintenance_sequence.mmd",
+      "sourceSha256": "053aea97cfef827030723100ed326b9542db16dcaa0629e156ce089521c0f243",
+      "outputs": [
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I03_feedback_maintenance_sequence.svg",
+          "sha256": "b6a3496795e3a5ccb6fd64963b446076da12727fbc7ec3829fe6e2c686f10ce7",
+          "parseRenderExitCode": 0
+        },
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I03_feedback_maintenance_sequence.png",
+          "sha256": "26ba48861f52bcab3631ec1c9b73e02a952fcac5814b1341b213828696113936",
+          "render": "SVG screenshot",
+          "pixels": {
+            "width": 2750,
+            "height": 11094
+          }
+        }
+      ],
+      "viewBox": [
+        -24,
+        -20,
+        1833,
+        7396
+      ],
+      "noteOverflow": [],
+      "textViewportAudit": {
+        "method": "SVG text bounding boxes inside viewBox",
+        "violations": []
+      }
+    },
+    {
+      "source": "Assignment-2/Models/interaction/source/I04_announcement_evidence_review_sequence.mmd",
+      "sourceSha256": "459624b8c719410ccc09ca8d5667c9481fe32d334df7078dabaaa5d24c3e20e0",
+      "outputs": [
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I04_announcement_evidence_review_sequence.svg",
+          "sha256": "c5e74fd5a8c9030c7c12313bab7a1f489b7034c8e8a7102e79576323b7335546",
+          "parseRenderExitCode": 0
+        },
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I04_announcement_evidence_review_sequence.png",
+          "sha256": "1603a6024020f6f7a2fefd912ce5d47353a536bbdc09ca37328a30854be78865",
+          "render": "SVG screenshot",
+          "pixels": {
+            "width": 1242,
+            "height": 6321
+          }
+        }
+      ],
+      "viewBox": [
+        -24,
+        -20,
+        828,
+        4214
+      ],
+      "noteOverflow": [],
+      "textViewportAudit": {
+        "method": "SVG text bounding boxes inside viewBox",
+        "violations": []
+      }
+    }
+  ],
+  "visual": {
+    "status": "PASS",
+    "scope": "Rendered diagrams only, not software behavior",
+    "checkedAt": "2026-11-14T12:02:10.272Z",
+    "method": [
+      "Overview inspection of four diagrams; note overflow detected and corrected with source line breaks",
+      "Native SVG detail inspection of I01 adjustment, I02 cancellation, I03 confirmation/result checks and I04 four announcement cases",
+      "Final note text bounds and SVG viewport text bounds checks"
+    ],
+    "observations": [
+      "Chinese labels and decision frames readable at native SVG size; long diagrams require zoom/scroll",
+      "No final note overflow or text outside viewBox",
+      "Four announcement branches distinguish draft save from publication check; unknown fare is not zero",
+      "Only I03 owns publication/withdrawal and relation recovery; diagrams preserve unknown-result checks"
+    ],
+    "boundary": "DESIGNED MODEL; no real AI, timetable authorization, query/publish service or WeChat tests"
+  },
+  "static": {
+    "checkedAt": "2026-11-14T12:01:34.144Z",
+    "r2r3Preserved": true,
+    "localFileLinks": 148,
+    "plannedTasks": 51,
+    "authorizedChangedPaths": 15,
+    "errors": []
+  }
+}
