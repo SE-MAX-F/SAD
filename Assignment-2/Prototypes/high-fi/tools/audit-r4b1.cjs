@@ -1,0 +1,24 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),vm=require('node:vm'),crypto=require('node:crypto');
+const repo=path.resolve(__dirname,'../../../..'),root=path.resolve(__dirname,'..'),out=path.join(root,'final/r4b1');
+const git=(...args)=>cp.execFileSync('git',args,{cwd:repo,encoding:'utf8'}).trim();
+const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const report={stage:'R4B1 static and file-scope audit',runTimestamp:new Date().toISOString(),branch:git('branch','--show-current'),head:git('rev-parse','HEAD'),originMain:git('rev-parse','origin/main'),aheadBehind:git('rev-list','--left-right','--count','HEAD...origin/main'),checks:[],files:[]};
+const check=(name,pass,detail)=>report.checks.push({name,pass:!!pass,...(detail?{detail}:{})});
+const tracked=git('-c','core.quotepath=false','diff','--name-only','HEAD').split('\n').filter(Boolean),untracked=git('-c','core.quotepath=false','ls-files','--others','--exclude-standard').split('\n').filter(Boolean),changed=[...new Set([...tracked,...untracked])].sort();
+const prefix='Assignment-2/Prototypes/high-fi/';
+const allowed=p=>['Assignment-2/Prototypes/README.md','Assignment-2/交互与界面设计.md'].includes(p)||p.startsWith(prefix+'final/')||p.startsWith(prefix+'tools/')||['README.md','design-notes.md','src/p06-maintainer-dashboard.html','src/p07-maintainer-review.html','src/assets/hifi.js','src/assets/hifi.css','src/assets/demo-data.json'].some(n=>p===prefix+n);
+check('all changed and untracked files are inside authorization',changed.every(allowed),changed.filter(p=>!allowed(p)));
+for(const [name,args] of [['Assignment-1 untouched',['Assignment-1']],['other authors and interfaces untouched',['Assignment-2/反馈与发布设计.md','Assignment-2/数据与查询设计.md','Assignment-2/架构与服务设计.md','Assignment-2/济时出发_系统设计.md','Assignment-2/Interfaces','Assignment-2/Feedback.md','Assignment-2/任务分工与交付.md']],['all Models untouched',['Assignment-2/Models']],['P01—P05 source untouched',['p01-query.html','p02-ai-confirm.html','p03-comparison.html','p04-guide.html','p05-feedback.html'].map(n=>prefix+'src/'+n)]])check(name,!git('diff','--name-only','HEAD','--',...args));
+check('no staged changes',!git('diff','--cached','--name-only'));
+check('no unresolved conflict',!git('ls-files','-u'));
+try{git('diff','--check');check('git diff --check',true);}catch(e){check('git diff --check',false,e.message);}
+for(const n of ['src/assets/hifi.js',...fs.readdirSync(path.join(root,'tools')).filter(n=>n.endsWith('.cjs')).map(n=>'tools/'+n)]){try{new vm.Script(fs.readFileSync(path.join(root,n),'utf8'));check(n+' parses',true);}catch(e){check(n+' parses',false,e.message);}}
+const current=JSON.parse(fs.readFileSync(path.join(root,'final/interaction-checks.json'))),before=JSON.parse(git('show','HEAD:'+prefix+'final/interaction-checks.json'));
+check('all 68 original assertion names and results retained',before.checks.length===68&&current.checks.length===68&&JSON.stringify(before.checks.map(x=>x.name))===JSON.stringify(current.checks.map(x=>x.name))&&current.failed===0);
+for(const n of ['final/interaction-checks.json','final/r4b1/interaction-checks.json','final/r4b1/render-manifest.json']){const r=JSON.parse(fs.readFileSync(path.join(root,n)));check(n+' recorded source/tool hashes match current files',Object.entries(r.sourceHashes).every(([p,v])=>hash(path.join(root,p))===v));}
+const render=JSON.parse(fs.readFileSync(path.join(out,'render-manifest.json')));check('all screenshots match recorded hashes',render.images.every(x=>hash(path.join(root,'final',x.file))===x.sha256&&(!x.main||hash(path.join(root,'final',x.main))===x.sha256)));
+const adapter=fs.readFileSync(path.join(root,'src/assets/hifi.js'),'utf8').split('/* R4B1 maintainer adapter:')[1];check('maintainer adapter has no network or persistent storage calls',!/(?:fetch|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage)\s*[.(]/.test(adapter));
+for(const file of ['Assignment-2/Prototypes/README.md',prefix+'README.md',prefix+'design-notes.md',prefix+'final/r4b1/maintainer-report.md']){const p=path.join(repo,file),t=fs.readFileSync(p,'utf8'),broken=[...t.matchAll(/\]\(([^)]+)\)/g)].map(x=>x[1]).filter(x=>!/^https?:|^#/.test(x)).map(x=>x.split('#')[0]).filter(x=>x&&!fs.existsSync(path.resolve(path.dirname(p),x)));check(file+' local links exist',!broken.length,broken);}
+for(const p of changed){if(p!==prefix+'final/r4b1/static-audit.json')report.files.push({path:p,tracked:tracked.includes(p),sha256:hash(path.join(repo,p))});}
+report.passed=report.checks.filter(x=>x.pass).length;report.failed=report.checks.length-report.passed;fs.writeFileSync(path.join(out,'static-audit.json'),JSON.stringify(report,null,2)+'\n');console.log(`${report.passed} PASS / ${report.failed} FAIL`);for(const x of report.checks.filter(x=>!x.pass))console.log(x);if(report.failed)process.exitCode=1;

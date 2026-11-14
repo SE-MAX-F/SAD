@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "stage": "A2-R4B1 repeatable P06/P07 render",
+  "scope": "本地合成 Web MOCK；截图不代表真实提取、保存或发布",
+  "runTimestamp": "2026-11-14T13:33:24.201Z",
+  "browser": "Chrome/157.0.8103.52",
+  "sourceHashes": {
+    "src/p06-maintainer-dashboard.html": "43ec8c5034ff8416feea3e789b33d86ff18a2dabb2143281a65d51325225ee0e",
+    "src/p07-maintainer-review.html": "1c28a54e936711b9a88ca417ff2229bebba545c372a9c63f2e6863f0d6679469",
+    "src/assets/hifi.js": "8b7ddaeeafb2f3d42e7f159e939263bc5b5121efa2fc75e24c66de24ed6016e1",
+    "src/assets/hifi.css": "ec319977a2e0cfaf3c26d9436c44c023fb3e08d8a4f4dea0f23d1afca9ce3b96",
+    "src/assets/demo-data.json": "e82eb9879dc3d51700fb0b22fe72cca56b8826459f97263cefe41f6fda11f7b3",
+    "tools/r4b1-browser.cjs": "d2a6b4c012872d608d4bccad4bc33aae82ad5173b7f59cf173a65e21c66014f2",
+    "tools/verify-r4b1.cjs": "533ae0f68c2bd0e8512c08502f92b0cb0a2e8f21b9163d2fe403e4ae8f1f9877",
+    "tools/render-r4b1.cjs": "2b6869af698f781e024f8c61872835f456b1b4da2687ad09e332f4c14022faf0"
+  },
+  "images": [
+    {
+      "file": "r4b1/01-dashboard.png",
+      "main": "admin/P06_maintainer_dashboard.png",
+      "detail": "工作台保留事项与反馈入口",
+      "url": "http://127.0.0.1:5173/p06-maintainer-dashboard.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 0,
+      "unreadableInputs": 0,
+      "sha256": "3726491c879f32e739bca277eb67968f4a78ec35c7d19bb72fb50b670f6abee9"
+    },
+    {
+      "file": "r4b1/02-announcement-input.png",
+      "main": null,
+      "detail": "从新资料录入进入公告输入；区分发布时间与获取时间",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html?mode=new",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 0,
+      "unreadableInputs": 0,
+      "sha256": "77acc77a5da7423d51300f04e825555e2353cac3bb6bdacd6656f71145bbdc93"
+    },
+    {
+      "file": "r4b1/03-normal-review.png",
+      "main": "admin/P07_maintainer_review.png",
+      "detail": "正常候选尚未采用；方向第二处依据精确定位",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html?mode=new",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 17,
+      "unreadableInputs": 0,
+      "sha256": "3f69bb8307150d6e6430a83d89c0dfe37e5a77541217d236f5ed2fc74afc95a6"
+    },
+    {
+      "file": "r4b1/04-critical-missing.png",
+      "main": null,
+      "detail": "实际提取、逐项核对、保存和程序检查；missing",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 1557,
+      "unreadableInputs": 0,
+      "sha256": "30f0f5eef01e0342870c28df1b92816ec83b4a51bf987fefcbf0741baa682c7e"
+    },
+    {
+      "file": "r4b1/05-unknown-fare.png",
+      "main": null,
+      "detail": "实际提取、逐项核对、保存和程序检查；fare",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 2050,
+      "unreadableInputs": 0,
+      "sha256": "256da4b7082875ea0aa977f5025187f9757cc8eb252c530c093fd495ce552b32"
+    },
+    {
+      "file": "r4b1/06-source-conflict.png",
+      "main": null,
+      "detail": "实际提取、逐项核对、保存和程序检查；conflict",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 1583,
+      "unreadableInputs": 0,
+      "sha256": "fd30b0bcbc72e2df3cb1f9021ee420707048beb319bbc80235e9dcd58721d295"
+    },
+    {
+      "file": "r4b1/07-human-correction.png",
+      "main": null,
+      "detail": "人工编辑和补充依据；尚未标事实核验",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 1706,
+      "unreadableInputs": 0,
+      "sha256": "4b7139d6df515604f687e365c633b1bc1bf3b1c5ad3a9864d7cff421ce1abb58"
+    },
+    {
+      "file": "r4b1/08-check-invalidated.png",
+      "main": "admin/P07_check_invalidated.png",
+      "detail": "摘要编辑立即失去旧检查资格",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 2091,
+      "unreadableInputs": 0,
+      "sha256": "d9d84d36f3f556a7baa64145ffd85cf46cbba3c12bc3f3c3cfd0f5a42b8cdf3d"
+    },
+    {
+      "file": "r4b1/09-publish-confirmation.png",
+      "main": null,
+      "detail": "先显示对象、方向、日期、修订、变更与一般提醒；未确认无发布事件",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 2091,
+      "unreadableInputs": 0,
+      "sha256": "0257ec43c97cdc0df8ed092e40d1e99cb6185d003a7d7cb5c8ab44ca15265442"
+    },
+    {
+      "file": "r4b1/10-publish-unknown.png",
+      "main": "admin/P07_publish_unknown.png",
+      "detail": "明确确认后模拟响应不明；同稿暂停编辑、保存、提取和检查",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 2091,
+      "unreadableInputs": 0,
+      "sha256": "8eef8fd9cd04b096c16e66c74f2370029cbf625e09062ecc3f345a02a29b84d6"
+    },
+    {
+      "file": "r4b1/11-relation-failed.png",
+      "main": "admin/P07_feedback_record_failed.png",
+      "detail": "模拟已发布 v4，仅恢复反馈关联",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html?mode=feedback&item=feedback-A&draft=draft-A&revision=1&feedback=F-DEMO&viewed=3",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 2123,
+      "unreadableInputs": 0,
+      "sha256": "70bab9036285935ea5e2bc8d4719ec7d8105892083829eb57325d8693d649db9"
+    },
+    {
+      "file": "r4b1/12-publish-failed.png",
+      "main": "admin/P07_publish_failed.png",
+      "detail": "明确未发布；保留原公开版与草稿",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 2091,
+      "unreadableInputs": 0,
+      "sha256": "701602a7cc40cfb0e37dfb1cb9b0cf3a5161022f3643cf5759fe89bf5e55ce8c"
+    },
+    {
+      "file": "r4b1/13-narrow-long-text.png",
+      "main": null,
+      "detail": "390px 窄屏、长原文和长字段；原文独立滚动、字段可横向选择阅读",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "fieldScroll": 0,
+      "unreadableInputs": 0,
+      "sha256": "65379268921c9e2afd5e01d898eff120e364b74984e5451b4160019229147bf7"
+    },
+    {
+      "file": "r4b1/14-desktop-long-source.png",
+      "main": null,
+      "detail": "1440px 桌面长原文独立滚动，保持字段与操作区可读",
+      "url": "http://127.0.0.1:5173/p07-maintainer-review.html",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fieldScroll": 0,
+      "unreadableInputs": 0,
+      "sha256": "95deab012ca8e43a4304d8d069f68e48766da99dc0347853e79e6b94126bdcbd"
+    },
+    {
+      "file": "r4b1/15-dashboard-narrow.png",
+      "main": null,
+      "detail": "390px 工作台，表格在卡片内滚动",
+      "url": "http://127.0.0.1:5173/p06-maintainer-dashboard.html",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "fieldScroll": 0,
+      "unreadableInputs": 0,
+      "sha256": "c68456112a17f6a2a62a2ca953db40568dd985542bbdfee74e8237dd75652644"
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "passed": true
+}

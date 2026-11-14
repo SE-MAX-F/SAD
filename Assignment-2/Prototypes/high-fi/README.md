@@ -11,7 +11,9 @@ node Assignment-2/Prototypes/high-fi/tools/build.cjs
 node Assignment-2/Prototypes/high-fi/tools/server.cjs
 # 另一终端，使用服务实际输出的端口；默认 5173
 node Assignment-2/Prototypes/high-fi/tools/verify.cjs
-node Assignment-2/Prototypes/high-fi/tools/render.cjs
+node Assignment-2/Prototypes/high-fi/tools/verify-r4b1.cjs
+node Assignment-2/Prototypes/high-fi/tools/render-r4b1.cjs
+node Assignment-2/Prototypes/high-fi/tools/audit-r4b1.cjs
 ```
 
 若端口变化，先设置 `JIGO_A2_HIFI_URL` 为服务实际输出地址。工具复用本机 Chrome／Edge 与缓存的 Puppeteer；页面是静态 HTML／CSS／JS，不连接外部服务。`build` 检查七页、演示 JSON、本地链接、脚本解析及 P02 源哈希；`verify` 在浏览器检查页面转场与关键状态；`render` 生成本版截图及清单。所有检查结果只属于本地 Web 合成数据原型。
@@ -48,6 +50,22 @@ node Assignment-2/Prototypes/high-fi/tools/render.cjs
 
 ## 证据与范围
 
-[构建清单](final/build-manifest.json) · [浏览器交互检查](final/interaction-checks.json) · [截图清单](final/render-manifest.json) · [逐图视觉核对](final/visual-audit.json) · [设计说明](design-notes.md)。截图位于 `final/mobile/`、`final/admin/` 和 `final/showcase/`，均为本版重新渲染。
+[构建清单](final/build-manifest.json) · [68 项回归检查](final/interaction-checks.json) · [R4B1 专项交互检查](final/r4b1/interaction-checks.json) · [R4B1 截图清单](final/r4b1/render-manifest.json) · [R4B1 逐图视觉核对](final/r4b1/visual-audit.json) · [设计说明](design-notes.md)。本轮重新生成 P06／P07 正式主截图及四张 P07 状态截图，另保存 15 张专项截图。`final/mobile/`、`final/showcase/` 及根目录旧 render／visual 清单保留历史覆盖范围，不能作为 R4B1 新测试记录。
 
 演示日期、地点、路线、版本、维护事项与操作结果均为 **Synthetic Demo Data**。真实 AI、查询服务、反馈数据库、资料发布、微信定位、地图入口均 **NOT CONNECTED**。微信开发者工具 **NOT TESTED**；微信真机 **NOT TESTED**；Step 4b **MANUAL EVIDENCE TODO**。浏览器静态检查不升级为上述能力的通过证据。
+
+## R4B1 维护原型操作
+
+P06 保留六类工作台状态。事项入口带入草稿、模拟已保存字段和原依据；反馈入口同时保留原反馈及查看版。新资料录入不设置原公开版本。P07 复用两种输入方式，不新增路由。
+
+1. 从“新资料录入”进入 P07，选“从公告整理草稿”，选择正式四类 DEMO 样例。
+2. 点击“开始提取”。候选只显示在核对区；逐项点击摘录定位、采用并核对，人工修改后补充来源、原句和处理理由。
+3. 点击“保存草稿”，明确显示已保存修订后再检查。缺项及冲突可保存；检查分列 Blocking Issue、General Warning、Passed。费用未知留空，一般提醒不阻止其他条件完整的草稿发布。
+4. 点击“发布 / 更新”先看确认框，确认后才产生模拟资料操作。默认发布结果不明，先核查原操作。关联失败只恢复反馈记录。
+5. 展开“确定性模拟控制”，选择提取、保存、发布及核查结果。“手动释放”模式在操作后显示回调按钮，可按任意次序释放，日志记录接纳或拒绝旧响应。
+
+素材版本为 `SE-MAX-F-5.5-R4B1-v1`，正文直接来自[正式维护分稿 §5.5](../../反馈与发布设计.md#55-公告草稿正常缺项与冲突样例)。四类素材保存在 [demo-data.json](src/assets/demo-data.json)，P07 内嵌同份数据，专项检查核对一致性。任意改写正文不匹配固定素材时转人工录入，不生成编造的提取值。人工补充材料为维护者输入的 DEMO 依据，程序检查文本关联与核验状态，不判定外部材料真实性。
+
+R4B1 专项工具使用本机 Chrome／Edge 和缓存 Puppeteer；可设置 `JIGO_PUPPETEER_PATH` 为 Puppeteer 模块目录、`JIGO_CHROME_PATH` 为浏览器程序路径。`JIGO_A2_HIFI_URL` 继续控制本地服务地址。`audit-r4b1.cjs` 只读检查 Git、授权文件范围、旧断言保留、本地链接和证据哈希，输出专项静态记录。
+
+所有状态仅保存在当前页内存。刷新或返回重新开始，不提供跨会话恢复。URL `state` 保留为历史场景初始种子；同页未决操作不能通过切换样例或其他按钮清除。提取延时 120ms、字符位置、操作序号和修订变量仅为前端模拟参数，不冻结后端 Schema 或超时规则。EX-01—EX-04 均保持 **PLANNED Real Task Validation**。完整交付与文件审计见 [R4B1 报告](final/r4b1/maintainer-report.md)。

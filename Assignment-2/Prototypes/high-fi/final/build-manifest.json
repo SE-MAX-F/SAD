@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "stage": "Assignment 2 High-Fi source build",
   "scope": "Static HTML/CSS/JS and local links only; no services or WeChat validation.",
-  "runTimestamp": "2026-11-03T04:53:39.885Z",
+  "runTimestamp": "2026-11-14T13:30:37.846Z",
   "checks": [
     {
       "name": "p01-query.html HTML entry",
@@ -500,57 +500,12 @@
       "detail": ""
     },
     {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
       "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
+      "name": "p07-maintainer-review.html local link p07-maintainer-review.html",
       "pass": true,
       "detail": ""
     },
@@ -570,6 +525,6 @@
       "detail": ""
     }
   ],
-  "passed": 113,
+  "passed": 104,
   "failed": 0
 }

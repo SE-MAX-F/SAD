@@ -28,6 +28,14 @@ if((!playwrightPath&&!pup)||!chrome)throw Error('Set JIGO_PLAYWRIGHT_PATH or pro
   }
   const go=url=>page.goto(base+'/'+url,{waitUntil:idle});
   const body=()=>page.evaluate(()=>document.body.innerText);
+  // R4B1: exercise the required adopt/review/save/check steps before legacy invalidation assertions.
+  const prepareMaintenance=async()=>{
+   await page.click('[data-action=announcement]');await page.click('[data-action=extract]');
+   await page.waitForFunction(()=>window.JiGoMaintainerDemo.snapshot().extraction!=='Extracting');
+   await page.evaluate(()=>{for(const n of document.querySelectorAll('[data-action=adopt]'))n.click();for(const n of document.querySelectorAll('[data-verification]'))n.click();});
+   await page.click('[data-action=save]');await page.waitForFunction(()=>window.JiGoMaintainerDemo.snapshot().saveState==='saved');
+   await page.click('[data-action=check-edit]');await page.waitForFunction(()=>!!window.JiGoMaintainerDemo.snapshot().check);
+  };
   const visible=selector=>page.evaluate(s=>{const el=document.querySelector(s);return !!el&&!el.hidden&&!!el.getClientRects().length;},selector);
   const state=()=>page.evaluate(()=>document.body.dataset.state);
   for(const [file,expected] of [['p01-query.html','home'],['p02-ai-confirm.html','ai'],['p03-comparison.html','comparison'],['p04-guide.html','guide'],['p05-feedback.html','feedback'],['p06-maintainer-dashboard.html','dashboard'],['p07-maintainer-review.html','review']]){
@@ -53,13 +61,13 @@ if((!playwrightPath&&!pup)||!chrome)throw Error('Set JIGO_PLAYWRIGHT_PATH or pro
   await viewport({width:1440,height:900,deviceScaleFactor:1});
   for(const [kind,phrase] of [['loading','正在加载'],['ready','待处理事项'],['empty','暂无待处理'],['load-failed','无法加载'],['access-denied','无维护权限'],['session-expired','会话已结束']]){await go('p06-maintainer-dashboard.html?state='+kind);check(`P06 ${kind} visible`,(await body()).includes(phrase));}
   await go('p06-maintainer-dashboard.html?state=access-denied');check('P06 no restricted actions without permission',!await visible('a[href*="p07-maintainer-review.html"]'));
-  await go('p07-maintainer-review.html');await page.$$eval('[data-verification]',ns=>ns.forEach(n=>{n.checked=true;n.dispatchEvent(new Event('change',{bubbles:true}));}));await page.click('[data-action=check-edit]');await page.$eval('#maintenance-form input',n=>{n.value='修改后的演示草稿';n.dispatchEvent(new Event('input',{bubbles:true}));});check('P07 edit invalidates prior check',await state()==='check-invalidated'&&(await body()).includes('需要重新检查'));check('P07 invalid check cannot publish',await page.$eval('[data-action=publish]',n=>n.disabled));
-  await go('p07-maintainer-review.html');await page.$$eval('[data-verification]',ns=>ns.forEach(n=>n.checked=true));await page.click('[data-action=check-edit]');await page.$eval('[data-verification]',n=>{n.checked=false;n.dispatchEvent(new Event('change',{bubbles:true}));});check('P07 verification change invalidates prior check',await state()==='check-invalidated'&&await page.$eval('[data-action=publish]',n=>n.disabled));
+  await go('p07-maintainer-review.html');await prepareMaintenance();await page.$eval('#maintenance-form input',n=>{n.value='修改后的演示草稿';n.dispatchEvent(new Event('input',{bubbles:true}));});check('P07 edit invalidates prior check',await state()==='check-invalidated'&&(await body()).includes('需要重新检查'));check('P07 invalid check cannot publish',await page.$eval('[data-action=publish]',n=>n.disabled));
+  await go('p07-maintainer-review.html');await prepareMaintenance();await page.$eval('[data-verification]',n=>{n.checked=false;n.dispatchEvent(new Event('change',{bubbles:true}));});check('P07 verification change invalidates prior check',await state()==='check-invalidated'&&await page.$eval('[data-action=publish]',n=>n.disabled));
   await go('p07-maintainer-review.html?state=publishing');check('P07 publishing blocks repeated publish',await page.$eval('[data-action=publish]',n=>n.disabled)&&(await body()).includes('正在发布'));
   await go('p07-maintainer-review.html?state=published');check('P07 published version visible',await state()==='published'&&await page.$eval('#current-data-version',n=>n.value)==='示例 v4');
   await go('p07-maintainer-review.html?state=publish-failed');check('P07 publish failure preserves draft',(await body()).includes('新草稿未成为正式版本'));
-  await go('p07-maintainer-review.html?state=publish-unknown&operation-result=success');check('P07 publish unknown blocks repeated publish',await visible('[data-action=check-publish]')&&await page.$eval('[data-action=publish]',n=>n.disabled));await page.click('[data-action=check-publish]');check('P07 check result can confirm published',await state()==='published'&&await page.$eval('#current-data-version',n=>n.value)==='示例 v4');
-  await go('p07-maintainer-review.html?state=feedback-record-failed');check('P07 feedback recovery does not offer republish',await visible('[data-action=recover-feedback-record]')&&await page.$eval('[data-action=publish]',n=>n.disabled));await page.click('[data-action=recover-feedback-record]');check('P07 feedback record recovery preserves version',await state()==='published'&&await page.$eval('#current-data-version',n=>n.value)==='示例 v4');
+  await go('p07-maintainer-review.html?state=publish-unknown&operation-result=success');check('P07 publish unknown blocks repeated publish',await visible('[data-action=check-publish]')&&await page.$eval('[data-action=publish]',n=>n.disabled));await page.click('[data-action=check-publish]');await page.waitForFunction(()=>document.body.dataset.state==='published');check('P07 check result can confirm published',await state()==='published'&&await page.$eval('#current-data-version',n=>n.value)==='示例 v4');
+  await go('p07-maintainer-review.html?state=feedback-record-failed');check('P07 feedback recovery does not offer republish',await visible('[data-action=recover-feedback-record]')&&await page.$eval('[data-action=publish]',n=>n.disabled));await page.click('[data-action=recover-feedback-record]');await page.waitForFunction(()=>document.body.dataset.state==='published');check('P07 feedback record recovery preserves version',await state()==='published'&&await page.$eval('#current-data-version',n=>n.value)==='示例 v4');
   await go('p07-maintainer-review.html?state=withdrawn');check('P07 withdrawn state visible',(await body()).includes('已撤下'));
   await go('p07-maintainer-review.html?state=access-denied');check('P07 restricted workspace hidden',!await visible('#review-workspace'));
   // Regression cases exercise combinations that standalone URL-state checks do not cover.
@@ -96,12 +104,15 @@ if((!playwrightPath&&!pup)||!chrome)throw Error('Set JIGO_PLAYWRIGHT_PATH or pro
    await page.evaluate(()=>{for(const action of ['continue-review','needs-review','withdraw'])document.querySelector('[data-action="'+action+'"]')?.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
    check(`P07 ${kind} preserves pending state across other actions`,await state()===kind&&await page.$eval('[data-action=publish]',n=>n.disabled)&&await page.$eval('#current-data-version',n=>n.value)===before);
   }
-  await go('p07-maintainer-review.html?state=published');
+  await go('p07-maintainer-review.html?state=published');await prepareMaintenance();
   await page.$eval('#maintenance-form input',n=>{n.value='下一份合法修订草稿';n.dispatchEvent(new Event('input',{bubbles:true}));});
-  await page.$$eval('[data-verification]',ns=>ns.forEach(n=>n.checked=true));await page.click('[data-action=check-edit]');
+  await page.$$eval('[data-verification]',ns=>ns.forEach(n=>{if(!n.checked)n.click();}));
+  await page.click('[data-action=save]');await page.waitForFunction(()=>window.JiGoMaintainerDemo.snapshot().saveState==='saved');
+  await page.click('[data-action=check-edit]');await page.waitForFunction(()=>!!window.JiGoMaintainerDemo.snapshot().check);
   check('P07 new draft check retains the actual published version',await page.$eval('#current-data-version',n=>n.value)==='示例 v4');
   check('no JavaScript page errors',report.pageErrors.length===0);check('no external requests',report.remoteRequests.length===0);
  }finally{await browser.close();}
+ report.sourceHashes=Object.fromEntries(['src/p01-query.html','src/p02-ai-confirm.html','src/p03-comparison.html','src/p04-guide.html','src/p05-feedback.html','src/p06-maintainer-dashboard.html','src/p07-maintainer-review.html','src/assets/hifi.js','src/assets/hifi.css','src/assets/demo-data.json','tools/verify.cjs'].map(n=>[n,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,n))).digest('hex')]));
  report.passed=report.checks.filter(x=>x.pass).length;report.failed=report.checks.filter(x=>!x.pass).length;
  fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'interaction-checks.json'),JSON.stringify(report,null,2)+'\n');
  console.log(`interaction checks: ${report.passed} PASS, ${report.failed} FAIL`);

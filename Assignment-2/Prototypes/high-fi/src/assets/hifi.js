@@ -2,6 +2,7 @@
 (() => {
  'use strict';
  const page=document.body.dataset.page,params=new URLSearchParams(location.search);
+ if(page==='review'&&document.body.hasAttribute('data-r4'))return;
  const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
  const demo=JSON.parse($('demo-data').textContent),keys=['origin','destination','date','time','qualification','luggage','preference'];
  const defaults={origin:'嘉定校区 · 示例地点 A',destination:'虹桥火车站',date:'2026-10-23',time:'16:00',qualification:'学生',luggage:'携带行李',preference:'少走路'};
@@ -39,7 +40,9 @@
   for(const[k,v]of Object.entries({...base,...extra}))u.searchParams.set(k,v==null?'':String(v));
   return u.href;
  }
- function syncLinks(){for(const {a,target}of originalLinks){a.href=url(target.pathname.split('/').pop(),Object.fromEntries(target.searchParams));if(target.hash)a.hash=target.hash;}}
+ function syncLinks(){for(const {a,target}of originalLinks){
+  if(page==='dashboard'&&target.pathname.endsWith('p07-maintainer-review.html')){a.href=target.href;continue;}
+  a.href=url(target.pathname.split('/').pop(),Object.fromEntries(target.searchParams));if(target.hash)a.hash=target.hash;}}
  function missing(){return ['origin','destination','date','time','qualification'].filter(k=>!c[k]||(['origin','destination'].includes(k)&&['嘉定','虹桥','嘉定校区','虹桥枢纽'].includes(c[k])));}
  function conditionProblem(){
   if(missing().length)return '请补充或明确：'+missing().map(k=>labels[k]).join('、')+'。';
@@ -210,7 +213,10 @@
   const messages={loading:['正在加载维护事项','请等待当前列表。'],empty:['暂无待处理事项','当前没有需要维护者处理的事项。'], 'load-failed':['事项暂时无法加载','请稍后重试；列表未正常返回。'], 'access-denied':['无维护权限','当前无法查看或操作受限资料。'], 'session-expired':['维护会话已结束','请重新进入授权后台后再查看事项。']};
   document.body.dataset.state=current;
   if(messages[current]){const panel=$('dashboard-state');panel.hidden=false;panel.querySelector('h2').textContent=messages[current][0];panel.querySelector('p').textContent=messages[current][1];all('.stats,.list-card').forEach(n=>n.hidden=true);}
-  if(['access-denied','session-expired'].includes(current))all('a[href*="p07-maintainer-review.html"]').forEach(n=>n.hidden=true);
+  if(['access-denied','session-expired'].includes(current)){
+   all('a[href*="p07-maintainer-review.html"]').forEach(n=>n.hidden=true);
+   document.addEventListener('click',e=>{if(e.target.closest('a[href*="p07-maintainer-review.html"]')){e.preventDefault();e.stopImmediatePropagation();}},true);
+  }
  }
  $('editor-form')?.addEventListener('submit',e=>{
   e.preventDefault();
@@ -304,4 +310,198 @@
   if(params.get('edit')==='1'){$('home-status').hidden=false;$('home-status').textContent='修改后旧结果失效，按新条件重新查询；其他正确字段保留。';}
   if(['missing','ambiguous','out-of-scope'].includes(state)){$('home-status').hidden=false;$('home-status').textContent=state==='out-of-scope'?'当前地点不在演示服务范围内，请更换地点；这不是无适用方案。':'请集中补充或修正必要条件后查询。';}
  }
+})();
+
+/* R4B1 maintainer adapter: deterministic, in-memory MOCK; no service/storage calls. */
+(() => {
+ 'use strict';
+ if(!document.body.hasAttribute('data-r4')||document.body.dataset.page!=='review')return;
+ const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],q=new URLSearchParams(location.search);
+ const config=JSON.parse($('demo-data').textContent).maintainer,clone=x=>JSON.parse(JSON.stringify(x));
+ const meta=['publisher','title','entry','publishedAt','retrievedAt','scope','original'];
+ let fixture=config.fixtures.normal,source={},history=[],sourceRev=0,edit=0,savedEdit=-1,savedRev=0,serverRev=0;
+ let fields={},candidates={},check=null,phase='unsaved',extraction='未提取',saveState='unsaved',active={},seq=0;
+ let permission=true,version=q.get('mode')==='new'?'无':'3',baseVersion=version,stale=false,publication=null,confirmContext=null,announcement=false;
+ let baselineFields={},savedDraft=null;
+ const jobs=[],log=[],writes={publish:0,withdraw:0,relation:0},savedOperations=[];
+ const context={item:q.get('item')||'DEMO-NEW',draft:q.get('draft')||'DEMO-DRAFT',feedback:q.get('feedback')||'',viewed:q.get('viewed')||'3',mode:q.get('mode')||'review',scheme:q.get('scheme')||'A'};
+ const pending=()=>publication&&['pending','unknown','checking','relation-failed','relation-saving'].includes(publication.status);
+ const writable=()=>permission&&!pending();
+ const ctx=()=>({item:context.item,draft:context.draft,sourceRev,edit,savedRev,version});
+ const same=a=>a.item===context.item&&a.draft===context.draft&&a.sourceRev===sourceRev&&a.edit===edit&&a.savedRev===savedRev&&a.version===version;
+ const say=s=>{$('maintenance-message').textContent=s;};
+ const eventLog=s=>{log.push(s);$('operation-log').textContent=log.slice(-16).join('\n');};
+ function queue(kind,result,fn,opts={}){
+  const job={id:++seq,kind,result,context:ctx(),publication:publication?.id,done:false};
+  if(kind==='save')job.payload=clone({source,fields,summary:$('summary').value});active[kind]=job.id;jobs.push(job);
+  job.run=()=>{if(job.done)return;job.done=true;const current=active[kind]===job.id&&permission&&(opts.operation?publication?.id===job.publication:same(job.context));
+   if(kind==='save')savedOperations.push({id:job.id,result,submitted:job.context,payload:job.payload});
+   if(!current){eventLog(`#${job.id} ${kind}: 忽略旧${result}回调；写操作结果仅留原关联`);renderQueue();return;}
+   delete active[kind];fn(result,job);eventLog(`#${job.id} ${kind}: ${result}`);render();};
+  eventLog(`#${job.id} ${kind}: 排队 / ${result}`);renderQueue();
+  if($('delivery').value==='auto')setTimeout(job.run,120);return job;
+ }
+ function renderQueue(){const box=$('callback-queue');box.replaceChildren();jobs.filter(j=>!j.done).forEach(j=>{const b=document.createElement('button');b.type='button';b.className='btn outline small';b.textContent=`释放 #${j.id} ${j.kind} / ${j.result}`;b.dataset.release=j.id;box.append(b);});}
+ function invalidate(label){edit++;check=null;confirmContext=null;$('publish-confirm').close();delete active.extract;delete active.check;
+  if(extraction==='Extracting')extraction='操作已失效，可继续人工录入';
+  if(saveState!=='unknown')saveState='unsaved';phase='check-invalidated';say(label+'；未保存，需要重新检查。');}
+ function loadFixture(id){fixture=config.fixtures[id];source=Object.fromEntries(meta.map(k=>[k,fixture[k]]));sourceRev++;history.push({revision:sourceRev,...clone(source)});
+  candidates={};fields=Object.fromEntries(fixture.fields.map(f=>[f.key,{value:'',status:'Pending Verification',verified:false,evidence:[],sourceRev,supplement:{source:'',quote:'',reason:''}}]));
+  baselineFields=Object.fromEntries(fixture.fields.map(f=>[f.key,'']));savedDraft=null;
+  invalidate('已载入'+fixture.label);extraction='未提取';savedEdit=-1;savedRev=0;stale=false;
+  renderFields();render();}
+ function validEvidence(f){return f.sourceRev===sourceRev&&f.evidence.length>0&&f.evidence.every(e=>source.original.slice(e.start,e.end)===e.quote);}
+ function support(key,f){if(f.supplement.source.trim()&&f.supplement.quote.trim()&&f.supplement.quote.includes(f.value)&&f.value.trim())return true;
+  const fixed=fixture.fields.find(x=>x.key===key);return f.value===fixed.value&&validEvidence(f)&&!fixed.conflict&&!!f.value;}
+ function conflictResolved(key,f){return !fixture.fields.find(x=>x.key===key).conflict||!!(f.supplement.source.trim()&&f.supplement.quote.includes(f.value)&&f.value.trim()&&f.supplement.reason.trim());}
+ function issues(){const blockers=[],warnings=[];
+  if(!source.publisher.trim()||!source.title.trim()||!source.entry.trim()||!source.original.trim()||!source.retrievedAt.trim())blockers.push('原文或来源不可识别：补齐发布方、标题、入口、原文及获取时间');
+  if(!source.publishedAt.trim())warnings.push('公告发布时间未注明；与获取时间分别记录');
+  for(const def of fixture.fields){const f=fields[def.key],general=['fare','reservation','luggage'].includes(def.key);
+   if(!f.value.trim()){(general?warnings:blockers).push(def.key==='eligibility'?'缺少乘车资格依据':def.label+'缺失'+(def.key==='fare'?'：费用资料未明确，未知不计零':''));
+    if(general&&!f.verified)blockers.push(def.label+'的未知状态尚未人工核对');
+   }else if(!f.verified||!support(def.key,f))blockers.push(def.label+'尚未核验或缺少支持当前值的依据');
+   if(!conflictResolved(def.key,f))blockers.push('资格依据冲突：保留双方原句，补充依据与处理理由');
+  }
+  if(fields.origin.value===fields.destination.value&&fields.origin.value)blockers.push('方向节点相同，路段不连通');
+  const date=fields.dates.value.match(/(\d{4}) 年 (\d+) 月 (\d+) 日至 (\d+) 日/);
+  if(!date||+date[3]>+date[4]||+date[2]<1||+date[2]>12||+date[4]>31)blockers.push('适用日期区间无法解析或矛盾');
+  else if(`${date[1]}-${date[2].padStart(2,'0')}-${date[4].padStart(2,'0')}`<'2026-11-14')blockers.push('资料已过期（DEMO 基准日 2026-11-14）');
+  const time=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?+v.slice(0,2)*60+ +v.slice(3):NaN;
+  if(!Number.isFinite(time(fields.depart.value))||!Number.isFinite(time(fields.arrive.value))||time(fields.arrive.value)<time(fields.depart.value))blockers.push('关键时间无效或到达早于发车');
+  const fare=fields.fare.value;if(fare&&!/^\d+(\.\d{1,2})? 元$/.test(fare))blockers.push('费用金额 / 单位格式错误');
+  if(fare&&parseFloat(fare)===0&&!support('fare',fields.fare))blockers.push('未知费用不得填零，免费须有依据');
+  if(!fields.reservation.value&&/预约|凭预约/.test(fields.eligibility.value))blockers.push('预约缺项影响必要乘车资格判断');
+  if(!fields.luggage.value&&/禁止|不得携带|限重/.test(source.original))blockers.push('遗漏原文明确的行李限制');
+  if(!$('summary').value.trim())blockers.push('缺少变更摘要');if(stale||baseVersion!==version)blockers.push('公开版本已过时：读取差异、重新核对再保存检查');
+  return {blockers:[...new Set(blockers)],warnings:[...new Set(warnings)]};
+ }
+ const canCheck=()=>writable()&&savedEdit===edit&&savedRev>0&&!active.save&&saveState==='saved'&&extraction!=='Extracting';
+ const canPublish=()=>canCheck()&&check&&same(check.context)&&check.revision===savedRev&&!check.blockers.length&&!stale&&baseVersion===version&&publication?.status!=='success';
+ function renderFields(){const box=$('maintenance-form');box.replaceChildren();for(const def of fixture.fields){const key=def.key,f=fields[key],card=document.createElement('article');card.className='r4-field';card.dataset.field=key;
+   const head=document.createElement('div');head.className='r4-field-head';const label=document.createElement('label');label.htmlFor='field-'+key;label.textContent=def.label;const status=document.createElement('span');status.dataset.fieldStatus=key;head.append(label,status);card.append(head);
+   const diff=document.createElement('p');diff.className='r4-diff';diff.dataset.diff=key;card.append(diff);
+   const input=document.createElement('input');input.id='field-'+key;input.dataset.key=key;input.value=f.value;if(key==='fare')input.setAttribute('aria-label','费用，未知留空');card.append(input);
+   const evidence=document.createElement('div');evidence.dataset.evidence=key;card.append(evidence);
+   const actions=document.createElement('div');actions.className='r4-field-actions';for(const [action,text] of [['adopt','采用候选'],['pending','标待核实']]){const b=document.createElement('button');b.type='button';b.className='text-link';b.dataset.action=action;b.dataset.key=key;b.textContent=text;actions.append(b);}
+   const verify=document.createElement('label');verify.className='verify-line';const cb=document.createElement('input');cb.type='checkbox';cb.dataset.verification=key;verify.append(cb,document.createTextNode('已核对当前值与依据 / 未知状态'));actions.append(verify);card.append(actions);
+   const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='人工补充来源、原句及处理理由';details.append(summary);
+   for(const [name,text] of [['source','补充来源 / 文件'],['quote','补充原句（须支持当前值）'],['reason','冲突处理理由 / 修订原因']]){const l=document.createElement('label');l.textContent=text;const n=document.createElement('textarea');n.rows=2;n.dataset.supplement=name;n.dataset.key=key;l.append(n);details.append(l);}card.append(details);box.append(card);
+  }}
+ function showEvidence(key,index=0){const f=candidates[key]||fields[key],e=f.evidence[index],reader=$('source-reader');reader.replaceChildren();
+  if(!e||f.sourceRev!==sourceRev||source.original.slice(e.start,e.end)!==e.quote){reader.textContent=source.original;$('evidence-location').textContent='依据定位失败 / 缺少依据；未生成高亮。';return;}
+  reader.append(document.createTextNode(source.original.slice(0,e.start)));const mark=document.createElement('mark');mark.textContent=e.quote;reader.append(mark,document.createTextNode(source.original.slice(e.end)));
+  const related=fixture.fields.filter(x=>x.evidence.some(y=>Math.max(y.start,e.start)<Math.min(y.end,e.end))).map(x=>x.label);
+  $('evidence-location').textContent=`来源 s${sourceRev} · 字符 ${e.start}–${e.end} · 支持：${related.join('、')}`;reader.focus({preventScroll:true});mark.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
+ function render(){
+  document.body.dataset.state=phase;$('review-workspace').hidden=!permission;$('access-denied').hidden=permission;
+  $('maintenance-context').textContent=`${context.mode==='new'?'新增资料':`事项 ${context.item}`} · 方案 ${context.scheme} · 草稿 ${context.draft} · ${baseVersion==='无'?'无原公开版本（新增）':'基于示例 v'+baseVersion}`;
+  $('feedback-context').textContent=context.feedback?`${context.feedback}：乘车点说明需要复核；原查看 v${context.viewed}。关联实际资料操作另行记录。`:'无原反馈关联；不创建用户查看版本。';
+  $('maintenance-badge').textContent=({unsaved:'未保存',saving:'Draft Saving',saved:'草稿已保存',failed:'保存失败',unknown:'保存结果不明'})[saveState]+' · '+phase;
+  $('revision-status').textContent=`来源 s${sourceRev} / 编辑 e${edit} / 已保存 r${savedRev}${savedEdit!==edit?'（当前编辑未保存）':''}`;
+  $('extraction-status').textContent=extraction+' · MOCK / DEMO';$('source-revision').textContent=`来源 s${sourceRev}`;$('source-reader').textContent=source.original;
+  $('source-history').replaceChildren();history.forEach(h=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');s.textContent=`s${h.revision} · ${h.title}`;p.textContent=h.original;d.append(s,p);$('source-history').append(d);});
+  meta.forEach(k=>{$(k).value=source[k];$(k).disabled=!writable();});$('announcement-input').hidden=!announcement;
+  $('current-data-version').value=version==='无'?'无（新增资料）':'示例 v'+version;
+  for(const def of fixture.fields){const key=def.key,f=fields[key],c=candidates[key],card=document.querySelector(`[data-field="${key}"]`);$('field-'+key).value=f.value;
+   card.querySelector('[data-field-status]').textContent=f.status;card.querySelector('[data-diff]').textContent=`原值：${baselineFields[key]||'空值 / 新增'} · 当前：${f.value||'空值 / 未知'}\n`+(c?`AI 候选：${c.conflict?'冲突，不选边':c.value||'原文未提及'} · ${c.value===f.value?'值一致':'存在差异，需主动采用'}`:'无候选；可人工补充');
+   const ebox=card.querySelector('[data-evidence]');ebox.replaceChildren();const shown=c||f;shown.evidence.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.className='r4-quote';b.dataset.action='locate';b.dataset.key=key;b.dataset.index=i;b.textContent='↗ '+e.quote;ebox.append(b);});
+   if(!shown.evidence.length)ebox.textContent='原文未提及 / 缺少依据';
+   card.querySelector('[data-verification]').checked=f.verified;
+   card.querySelectorAll('input,textarea,button').forEach(n=>n.disabled=!writable());
+   card.querySelectorAll('[data-supplement]').forEach(n=>n.value=f.supplement[n.dataset.supplement]);
+   card.querySelector('[data-action=adopt]').disabled=!writable()||!c||c.sourceRev!==sourceRev||c.conflict;
+  }
+  all('[data-action]').filter(n=>!n.closest('#maintenance-form')).forEach(n=>{n.disabled=!writable();});
+  $('summary').disabled=!writable();$('fixture').disabled=!writable()||saveState==='unknown';$('review-judgment').disabled=!writable();
+  const button=a=>document.querySelector(`[data-action="${a}"]`);
+  button('extract').disabled=!writable()||!source.original.trim()||extraction==='Extracting';button('cancel-extract').disabled=!writable()||extraction!=='Extracting';
+  button('check-edit').disabled=!canCheck();button('publish').disabled=!canPublish();button('save').disabled=!writable()||saveState==='unknown'||jobs.some(j=>j.id===active.save&&j.context.edit===edit);
+  button('withdraw').disabled=!writable()||version==='无';
+  for(const a of ['check-publish','recover-feedback-record','check-save'])button(a).hidden=true;
+  if(publication&&['unknown','checking'].includes(publication.status)){button('check-publish').hidden=false;button('check-publish').disabled=!permission;}
+  if(publication?.status==='relation-failed'){button('recover-feedback-record').hidden=false;button('recover-feedback-record').disabled=!permission;}
+  if(saveState==='unknown'){button('check-save').hidden=false;button('check-save').disabled=!writable();}
+  button('expire').disabled=!permission;
+  const box=$('check-results');box.replaceChildren();if(check){const h=document.createElement('strong');h.textContent=check.blockers.length?'Blocking Issue':'Passed · 当前修订检查通过';box.append(h);for(const [kind,rows] of [['blocking',check.blockers],['warning',check.warnings]])for(const text of rows){const p=document.createElement('p');p.className='r4-'+kind;p.textContent=(kind==='warning'?'General Warning：':'Blocking Issue：')+text;box.append(p);}}else box.textContent='Check Required：先保存当前修订，再完整检查。';renderQueue();
+ }
+ function adopt(key){const c=candidates[key];if(!c||c.sourceRev!==sourceRev||c.conflict)return;invalidate('已采用候选，尚未事实核验');fields[key]={...fields[key],value:c.value,evidence:clone(c.evidence),sourceRev,status:'AI Suggested',verified:false};}
+ function extract(){if(!writable()||!source.original.trim()||extraction==='Extracting')return;extraction='Extracting';phase='extracting';check=null;const result=$('extract-result').value;
+  queue('extract',result,(r)=>{if(r==='expired'){expire();return;}if(['timeout','failed'].includes(r)){extraction=r==='timeout'?'提取超时':'提取明确失败';phase='extraction-failed';say(extraction+'；原文、人工内容及已保存草稿保留，可重试或人工录入。');return;}
+   const match=Object.values(config.fixtures).find(x=>x.original===source.original);if(!match){extraction='固定样例未匹配；未生成候选';phase='extraction-failed';say('当前正文不属于固定 DEMO 素材，请继续人工录入并补充依据。');return;}
+   let response=clone(match.fields.filter((f,i)=>r!=='partial'||i<7));
+   if(r==='empty')response=[];if(r==='invalid')response={fields:'invalid'};
+   if(r==='bad-evidence')response[0].evidence[0].quote='不存在于原文中的错误摘录';
+   let problem='';
+   if(!Array.isArray(response)||response.some(f=>!fields[f.key]||typeof f.value!=='string'||!Array.isArray(f.evidence)))problem='候选结构或字段类型无效';
+   else if(!response.length)problem='返回为空';
+   else if(response.some(f=>f.evidence.some(e=>typeof e.quote!=='string'||!Number.isInteger(e.start)||!Number.isInteger(e.end)||e.start<0||source.original.slice(e.start,e.end)!==e.quote)))problem='依据定位失败：原句不存在或位置不符';
+   if(problem){extraction=problem;phase='extraction-failed';say(problem+'；新候选未采用，原文和可信人工草稿保留，可重试或人工录入。');return;}
+   candidates=Object.fromEntries(response.map(f=>[f.key,{...f,sourceRev}]));extraction=r==='partial'?'Partial Extraction：其余字段缺失':'候选已取得，尚未写入草稿';phase='reviewing';say('逐项查看依据及差异后采用，人工修改内容保持原值。');});render();}
+ function save(){if(!writable()||saveState==='unknown'||jobs.some(j=>j.id===active.save&&j.context.edit===edit))return;const sentEdit=edit;saveState='saving';phase='draft-saving';check=null;
+  queue('save',$('save-result').value,(r,j)=>{if(r==='success'){savedRev=++serverRev;savedEdit=sentEdit;savedDraft=clone(j.payload);saveState='saved';phase='draft-saved';say(`MOCK：修订 r${savedRev} 已保存；尚未检查和发布。`);}else if(r==='unknown'){saveState='unknown';phase='save-unknown';active.saveUnknown={...j,sentEdit};say(`保存结果不明，保留操作 #${j.id}；先核查保存结果。`);}else{saveState='failed';phase='save-failed';say('草稿明确未保存，当前输入保留。');}});render();}
+ function checkDraft(){if(!canCheck())return;const result=issues();phase='checking';queue('check','complete',()=>{check={...result,context:ctx(),revision:savedRev};phase=result.blockers.length?'check-failed':'checked';say(result.blockers.length?'存在阻断项；草稿可继续补充，禁止发布。':'当前修订检查通过；查看变更并明确确认后才发布。');});render();}
+ function publicationResult(r){if(r==='record-failed'&&!context.feedback)r='success';check=null;if(r==='stale'){publication.status='failed';stale=true;version=String(+version+1);phase='version-stale';say('模拟服务返回版本过时。保留草稿，读取版本差异并重新核对。');return;}
+  if(r==='unknown'){publication.status='unknown';phase=publication.kind==='withdraw'?'withdraw-unknown':'publish-unknown';say('操作结果不明；同稿暂停编辑、保存、提取和检查，沿原操作核查。');return;}
+  if(r==='failed'){publication.status='failed';phase=publication.kind==='withdraw'?'withdraw-failed':'publish-failed';say('操作明确未生效；新草稿未成为正式版本。保留草稿，重新检查后再尝试。');return;}
+  if(publication.kind==='publish'){version=publication.actualVersion;phase='published';}else phase='withdrawn';publication.status=r==='record-failed'?'relation-failed':'success';
+  if(r==='record-failed'){phase='feedback-record-failed';say(`MOCK：资料${publication.kind==='publish'?'已发布 v'+version:'已撤下'}，反馈关联失败；仅恢复反馈处理记录，禁止重复资料操作。`);}else say(`MOCK：${phase==='published'?'实际已发布 v'+version:'当前版本已撤下'}；操作 #${publication.id}。`);
+ }
+ function startPublication(kind){if(!writable()||kind==='publish'&&!canPublish()||kind==='withdraw'&&version==='无')return;const id=++seq;publication={id,kind,status:'pending',target:version,actualVersion:version==='无'?'1':String(+version+1)};writes[kind]++;phase=kind==='publish'?'publishing':'withdrawing';say(kind==='publish'?'正在发布 · MOCK，禁止重复操作。':'正在撤下 · MOCK，尚未确认成功。');queue('publication',$('publish-result').value,publicationResult,{operation:true});render();}
+ function expire(){permission=false;phase='session-expired';extraction='会话失效：提取已停止接纳';active={};confirmContext=null;$('publish-confirm').close();say('会话已结束；停止受限操作，恢复授权后重新读取。');render();}
+ document.addEventListener('input',e=>{const n=e.target;if(!n.matches('[data-source],[data-key],#summary,#review-judgment'))return;if(!writable()){render();return;}
+  if(n.id==='review-judgment')return;
+  if(n.hasAttribute('data-source')){source[n.id]=n.value;sourceRev++;history.push({revision:sourceRev,...clone(source)});for(const f of Object.values(fields)){f.verified=false;f.status='Pending Verification';}invalidate('来源已保存新副本，旧依据保留在历史中');}
+  else if(n.dataset.key){const f=fields[n.dataset.key];if(n.dataset.supplement)f.supplement[n.dataset.supplement]=n.value;else f.value=n.value;f.verified=false;f.status='Human Edited';invalidate('人工编辑后须核对受影响字段');}
+  else invalidate('变更摘要已修改');render();
+ });
+ document.addEventListener('change',e=>{const n=e.target;if(n.id==='fixture'){if(writable()&&saveState!=='unknown')loadFixture(n.value);else{$('fixture').value=fixture.id;render();}return;}
+  if(n.hasAttribute('data-verification')){if(!writable()){render();return;}const f=fields[n.dataset.verification];invalidate('人工核验记录已变更');f.verified=n.checked;f.status=n.checked?'Human Verified':'Pending Verification';render();}
+ });
+ document.addEventListener('click',e=>{const release=e.target.closest('[data-release]');if(release){jobs.find(j=>j.id===+release.dataset.release)?.run();return;}
+  const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,key=b.dataset.key;
+  if(a==='close-confirm'){$('publish-confirm').close();confirmContext=null;return;}
+  if(!permission){render();return;}
+  if(a==='check-publish'){if(!publication||!['unknown','checking'].includes(publication.status))return;publication.status='checking';phase=publication.kind==='withdraw'?'withdraw-checking':'publish-checking';queue('result-check',$('operation-result').value,publicationResult,{operation:true});render();return;}
+  if(a==='recover-feedback-record'){if(publication?.status!=='relation-failed')return;publication.status='relation-saving';writes.relation++;queue('relation','success',()=>{publication.status='success';phase=publication.kind==='publish'?'published':'withdrawn';say('MOCK：反馈关联已恢复；保留原资料操作及实际版本，未再次发布。');},{operation:true});render();return;}
+  if(a==='expire'){expire();return;}if(!writable()){render();return;}
+  switch(a){
+   case 'announcement':announcement=true;break;
+   case 'manual':delete active.extract;extraction='人工录入；旧提取不回填';phase='reviewing';announcement=false;break;
+   case 'cancel-extract':delete active.extract;extraction='已取消；本页停止接纳旧返回';phase='reviewing';break;
+   case 'extract':extract();return;
+   case 'locate':showEvidence(key,+b.dataset.index);return;
+   case 'adopt':adopt(key);break;
+   case 'pending':invalidate('字段标待核实');fields[key].verified=false;fields[key].status='Pending Verification';break;
+   case 'save':save();return;
+   case 'check-save':{const old=active.saveUnknown;if(saveState!=='unknown'||!old)return;queue('save-check',$('save-check-result').value,(r)=>{if(r==='unknown'){say('原保存仍不明；保留关联继续核查。');return;}if(r==='success'){savedRev=++serverRev;savedEdit=old.sentEdit;savedDraft=clone(old.payload);saveState=savedEdit===edit?'saved':'unsaved';phase=savedEdit===edit?'draft-saved':'check-invalidated';say(`MOCK：原操作 #${old.id} 对应 r${savedRev} 已保存${savedEdit===edit?'':'；当前新编辑未保存'}。`);}else{saveState='failed';phase='save-failed';say('核查确认原草稿未保存；允许新尝试。');}delete active.saveUnknown;});render();return;}
+   case 'check-edit':checkDraft();return;
+   case 'publish':if(canPublish()){confirmContext=ctx();const result=issues();$('confirm-detail').textContent=`方案 ${context.scheme} / ${context.draft} r${savedRev}\n${fields.origin.value} → ${fields.destination.value}\n方向 ${fields.direction.value}；${fields.dates.value}；运行日 / 例外：${fields.calendar.value}\n来源：${source.publisher} / ${source.title} / ${source.entry} / s${sourceRev}\n原版 v${baseVersion} → 新草稿：${$('summary').value}\nPassed：当前修订程序检查通过\n${result.warnings.map(x=>'General Warning：'+x).join('\n')}\n动作：整版模拟发布，新查询使用本版资料。`;$('publish-confirm').showModal();}return;
+   case 'confirm-publish':if(confirmContext&&same(confirmContext)&&canPublish()&&$('publish-confirm').open){$('publish-confirm').close();confirmContext=null;startPublication('publish');}return;
+   case 'withdraw':if(stale||baseVersion!==version||version==='无')return;startPublication('withdraw');return;
+   case 'republish':publication=null;Object.values(fields).forEach(f=>{f.verified=false;f.status='Pending Verification';});baseVersion=version;invalidate('历史资料另建草稿，重新核对后保存检查');break;
+   case 'reread':if(stale){baseVersion=version;stale=false;Object.values(fields).forEach(f=>{f.verified=false;f.status='Pending Verification';});invalidate('已读取模拟新版差异：公开版本变化；原草稿保留，必须重新核对全部字段');}break;
+   case 'continue-review':case 'needs-review':invalidate(a==='needs-review'?'已记录待补充依据':'继续人工核实');break;
+   case 'record-review':$('review-record').textContent=$('review-judgment').value.trim()?'MOCK：复核判断已记录；未修改正式资料。':'请填写核验依据与结论。';break;
+  }render();
+ });
+ loadFixture('normal');
+ if(q.has('draft')){
+  for(const def of fixture.fields){fields[def.key]={...fields[def.key],value:def.value,evidence:clone(def.evidence),sourceRev,verified:true,status:'Human Verified'};baselineFields[def.key]=def.value;}
+  savedRev=serverRev=Number(q.get('revision'))||1;savedEdit=edit;saveState='saved';phase='needs-review';savedDraft=clone({source,fields,summary:$('summary').value});
+  say('已读取事项关联的已保存 DEMO 草稿、原依据及核验记录；本次程序检查尚未执行。');
+ }
+ // Legacy URL states are isolated showcase seeds, never a control for clearing live operations.
+ const seed=q.get('state');if(seed){if(seed==='feedback-record-failed')context.feedback='F-DEMO';eventLog('URL 状态为历史场景 DEMO 初始种子，不代表本页已执行操作。');
+  if(['access-denied','session-expired'].includes(seed)){permission=false;phase=seed;}
+  else if(['publishing','publish-checking','publish-unknown','published','feedback-record-failed','publish-failed','withdrawn'].includes(seed)){
+   publication={id:++seq,kind:seed==='withdrawn'?'withdraw':'publish',status:({publishing:'pending','publish-checking':'checking','publish-unknown':'unknown',published:'success','feedback-record-failed':'relation-failed','publish-failed':'failed',withdrawn:'success'})[seed],target:'3',actualVersion:'4'};
+   phase=seed;if(['published','feedback-record-failed'].includes(seed))version='4';
+   say(({publishing:'正在发布 · 历史场景 MOCK','publish-failed':'新草稿未成为正式版本；保留草稿。',withdrawn:'当前版本已撤下 · MOCK','feedback-record-failed':'MOCK 已发布 v4，反馈关联失败，仅恢复反馈记录。'})[seed]||'结果不明，先核查原操作 · 历史场景 MOCK');
+  }else if(seed==='check-invalidated'){phase=seed;say('检查失效，需要重新检查。');}
+ }
+ if(q.get('operation-result'))$('operation-result').value=q.get('operation-result');
+ window.JiGoMaintainerDemo={snapshot:()=>clone({fixture:fixture.id,fixtureVersion:config.fixtureVersion,source,sourceRev,history,edit,savedEdit,savedRev,savedDraft,baselineFields,fields,candidates,check,phase,extraction,saveState,version,baseVersion,stale,permission,publication,writes,context,jobs:jobs.map(({id,kind,result,context,done})=>({id,kind,result,context,done})),log,savedOperations})};
+ render();
 })();

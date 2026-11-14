@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "stage": "A2-R4B1 visual audit",
+  "reviewTimestamp": "2026-11-14T13:19:31.315Z",
+  "method": "实际打开生成的 PNG 逐图目视核对，结合浏览器宽度与输入尺寸记录；字段滚动容器边缘为可继续滚动内容，不作为整页截断。",
+  "scope": "P06/P07 合成 Web 图面检查；不代替真实维护者任务检查",
+  "renderTimestamp": "2026-11-14T13:18:14.877Z",
+  "images": [
+    {
+      "file": "r4b1/01-dashboard.png",
+      "sha256": "3726491c879f32e739bca277eb67968f4a78ec35c7d19bb72fb50b670f6abee9",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "工作台三张计数卡、事项表格与新资料入口完整；沿用现有视觉。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/02-announcement-input.png",
+      "sha256": "77acc77a5da7423d51300f04e825555e2353cac3bb6bdacd6656f71145bbdc93",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "新增资料无原公开版本；原文和独立发布时间／获取时间可读，发布禁用。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/03-normal-review.png",
+      "sha256": "3f69bb8307150d6e6430a83d89c0dfe37e5a77541217d236f5ed2fc74afc95a6",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "正常候选未自动写入；第二段站点原句高亮正确，原文与字段并排。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/04-critical-missing.png",
+      "sha256": "30f0f5eef01e0342870c28df1b92816ec83b4a51bf987fefcbf0741baa682c7e",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "资格空值及缺少依据可见；阻断问题、已保存修订与禁用发布同时呈现。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/05-unknown-fare.png",
+      "sha256": "256da4b7082875ea0aa977f5025187f9757cc8eb252c530c093fd495ce552b32",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "费用空值字段已滚入视图；一般提醒与可用发布按钮同时可见，未显示零费用。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/06-source-conflict.png",
+      "sha256": "20c3d76fa3dc46e782b500465bbc9368ed51f8226177ff722fe42985363698b4",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "冲突资格空值及学生、教职工两段原句同时可读；阻断问题未消除。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/07-human-correction.png",
+      "sha256": "4b7139d6df515604f687e365c633b1bc1bf3b1c5ad3a9864d7cff421ce1abb58",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "资格字段显示 Human Edited、原候选差异、补充来源及原句；核验勾选未自动通过。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/08-check-invalidated.png",
+      "sha256": "d9d84d36f3f556a7baa64145ffd85cf46cbba3c12bc3f3c3cfd0f5a42b8cdf3d",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "修改后的摘要、未保存编辑和禁用检查／发布可见；保留原已保存修订。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/09-publish-confirmation.png",
+      "sha256": "0257ec43c97cdc0df8ed092e40d1e99cb6185d003a7d7cb5c8ab44ca15265442",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "模态对话框在视口内，信息、一般提醒、返回与确认按钮完整；背景统一遮罩。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/10-publish-unknown.png",
+      "sha256": "8eef8fd9cd04b096c16e66c74f2370029cbf625e09062ecc3f345a02a29b84d6",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "发布未知时字段与编辑／保存／提取／检查禁用；仅核查原操作入口可用。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/11-relation-failed.png",
+      "sha256": "70bab9036285935ea5e2bc8d4719ec7d8105892083829eb57325d8693d649db9",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "原反馈 F-DEMO 和原查看 v3 保留；实际 v4、关联失败说明和仅恢复记录入口可见。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/12-publish-failed.png",
+      "sha256": "701602a7cc40cfb0e37dfb1cb9b0cf3a5161022f3643cf5759fe89bf5e55ce8c",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "明确未发布说明、当前 v3 与已保存草稿保留；无虚构成功状态。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/13-narrow-long-text.png",
+      "sha256": "65379268921c9e2afd5e01d898eff120e364b74984e5451b4160019229147bf7",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observations": "390px 页面无横向溢出；长原文独立滚动，长字段当前值折行，操作区未遮盖正文。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/14-desktop-long-source.png",
+      "sha256": "95deab012ca8e43a4304d8d069f68e48766da99dc0347853e79e6b94126bdcbd",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "horizontalOverflow": false,
+      "observations": "1440px 长原文限制在独立滚动区，字段及操作卡未被推成单栏。",
+      "result": "PASS"
+    },
+    {
+      "file": "r4b1/15-dashboard-narrow.png",
+      "sha256": "c68456112a17f6a2a62a2ca953db40568dd985542bbdfee74e8237dd75652644",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observations": "390px 导航换行、统计卡完整，表格在卡片内滚动；整页宽度为390px。",
+      "result": "PASS"
+    }
+  ],
+  "fixes": [
+    "P06窄屏导航改为换行，消除478px整页溢出",
+    "费用未知和人工纠错截图分别滚入对应字段",
+    "确认框使用视口截图，保持模态遮罩完整",
+    "关联失败场景从含原反馈的事项进入，保留原查看版和实际发布版"
+  ],
+  "passed": 15,
+  "failed": 0
+}

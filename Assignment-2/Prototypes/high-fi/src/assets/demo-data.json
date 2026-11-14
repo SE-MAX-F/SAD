@@ -1,8 +1,675 @@
 {
   "notice": "Synthetic Demo Data only. No verified transport facts.",
   "schemes": {
-    "A": {"minutes": 68, "cost": 12, "walking": 0.8, "transfers": 1, "modes": ["校园交通", "轨道交通"], "tag": "步行较少"},
-    "B": {"minutes": 82, "cost": 8, "walking": 1.4, "transfers": 2, "modes": ["公共交通", "轨道交通"], "tag": "费用较低"}
+    "A": {
+      "minutes": 68,
+      "cost": 12,
+      "walking": 0.8,
+      "transfers": 1,
+      "modes": [
+        "校园交通",
+        "轨道交通"
+      ],
+      "tag": "步行较少"
+    },
+    "B": {
+      "minutes": 82,
+      "cost": 8,
+      "walking": 1.4,
+      "transfers": 2,
+      "modes": [
+        "公共交通",
+        "轨道交通"
+      ],
+      "tag": "费用较低"
+    }
   },
-  "maintainerCounts": {"review": 6, "feedback": 3, "schemes": 12}
+  "maintainerCounts": {
+    "review": 6,
+    "feedback": 3,
+    "schemes": 12
+  },
+  "maintainer": {
+    "fixtureVersion": "SE-MAX-F-5.5-R4B1-v1",
+    "ruleSource": "反馈与发布设计 §4.4—4.7、5.1、5.5",
+    "fixtures": {
+      "normal": {
+        "id": "normal",
+        "label": "正常公告",
+        "original": "2026 年 11 月 16 日至 20 日，每天 17:10 从嘉定校区示例站点甲发车，17:50 到达四平路校区示例站点乙；仅限持有效校园卡的在校学生，无需预约，票价 2 元，可携带普通行李。",
+        "publisher": "测试发布方",
+        "title": "合成公告甲",
+        "entry": "反馈与发布设计 §5.5 / 正常公告",
+        "publishedAt": "",
+        "retrievedAt": "2026-11-14 10:00（DEMO）",
+        "scope": "嘉定 → 四平；同方向、班次及运行期",
+        "fields": [
+          {
+            "key": "origin",
+            "label": "起点 / 必要乘车点",
+            "value": "嘉定校区示例站点甲",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              }
+            ]
+          },
+          {
+            "key": "destination",
+            "label": "终点 / 必要乘车点",
+            "value": "四平路校区示例站点乙",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "direction",
+            "label": "方向与路段",
+            "value": "嘉定 → 四平",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              },
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "dates",
+            "label": "适用期",
+            "value": "2026 年 11 月 16 日至 20 日",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "2026 年 11 月 16 日至 20 日",
+                "start": 0,
+                "end": 22
+              }
+            ]
+          },
+          {
+            "key": "calendar",
+            "label": "运行日 / 例外",
+            "value": "每天",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "每天",
+                "start": 23,
+                "end": 25
+              }
+            ]
+          },
+          {
+            "key": "depart",
+            "label": "发车时间",
+            "value": "17:10",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:10",
+                "start": 26,
+                "end": 31
+              }
+            ]
+          },
+          {
+            "key": "arrive",
+            "label": "到达时间",
+            "value": "17:50",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:50",
+                "start": 45,
+                "end": 50
+              }
+            ]
+          },
+          {
+            "key": "eligibility",
+            "label": "资格 / 凭证",
+            "value": "仅限持有效校园卡的在校学生",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "仅限持有效校园卡的在校学生",
+                "start": 64,
+                "end": 77
+              }
+            ]
+          },
+          {
+            "key": "reservation",
+            "label": "预约 / 前提",
+            "value": "无需预约",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "无需预约",
+                "start": 78,
+                "end": 82
+              }
+            ]
+          },
+          {
+            "key": "fare",
+            "label": "费用 / 单位",
+            "value": "2 元",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "2 元",
+                "start": 86,
+                "end": 89
+              }
+            ]
+          },
+          {
+            "key": "luggage",
+            "label": "行李限制",
+            "value": "可携带普通行李",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "可携带普通行李",
+                "start": 90,
+                "end": 97
+              }
+            ]
+          }
+        ]
+      },
+      "missing": {
+        "id": "missing",
+        "label": "关键缺项",
+        "original": "2026 年 11 月 16 日至 20 日，每天 17:10 从嘉定校区示例站点甲发车，17:50 到达四平路校区示例站点乙；无需预约，票价 2 元，可携带普通行李。",
+        "publisher": "测试发布方",
+        "title": "合成公告甲",
+        "entry": "反馈与发布设计 §5.5 / 关键缺项",
+        "publishedAt": "",
+        "retrievedAt": "2026-11-14 10:00（DEMO）",
+        "scope": "嘉定 → 四平；同方向、班次及运行期",
+        "fields": [
+          {
+            "key": "origin",
+            "label": "起点 / 必要乘车点",
+            "value": "嘉定校区示例站点甲",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              }
+            ]
+          },
+          {
+            "key": "destination",
+            "label": "终点 / 必要乘车点",
+            "value": "四平路校区示例站点乙",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "direction",
+            "label": "方向与路段",
+            "value": "嘉定 → 四平",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              },
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "dates",
+            "label": "适用期",
+            "value": "2026 年 11 月 16 日至 20 日",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "2026 年 11 月 16 日至 20 日",
+                "start": 0,
+                "end": 22
+              }
+            ]
+          },
+          {
+            "key": "calendar",
+            "label": "运行日 / 例外",
+            "value": "每天",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "每天",
+                "start": 23,
+                "end": 25
+              }
+            ]
+          },
+          {
+            "key": "depart",
+            "label": "发车时间",
+            "value": "17:10",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:10",
+                "start": 26,
+                "end": 31
+              }
+            ]
+          },
+          {
+            "key": "arrive",
+            "label": "到达时间",
+            "value": "17:50",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:50",
+                "start": 45,
+                "end": 50
+              }
+            ]
+          },
+          {
+            "key": "eligibility",
+            "label": "资格 / 凭证",
+            "value": "",
+            "conflict": false,
+            "evidence": []
+          },
+          {
+            "key": "reservation",
+            "label": "预约 / 前提",
+            "value": "无需预约",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "无需预约",
+                "start": 64,
+                "end": 68
+              }
+            ]
+          },
+          {
+            "key": "fare",
+            "label": "费用 / 单位",
+            "value": "2 元",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "2 元",
+                "start": 72,
+                "end": 75
+              }
+            ]
+          },
+          {
+            "key": "luggage",
+            "label": "行李限制",
+            "value": "可携带普通行李",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "可携带普通行李",
+                "start": 76,
+                "end": 83
+              }
+            ]
+          }
+        ]
+      },
+      "fare": {
+        "id": "fare",
+        "label": "费用未知",
+        "original": "2026 年 11 月 16 日至 20 日，每天 17:10 从嘉定校区示例站点甲发车，17:50 到达四平路校区示例站点乙；仅限持有效校园卡的在校学生，无需预约，可携带普通行李。",
+        "publisher": "测试发布方",
+        "title": "合成公告甲",
+        "entry": "反馈与发布设计 §5.5 / 费用未知",
+        "publishedAt": "",
+        "retrievedAt": "2026-11-14 10:00（DEMO）",
+        "scope": "嘉定 → 四平；同方向、班次及运行期",
+        "fields": [
+          {
+            "key": "origin",
+            "label": "起点 / 必要乘车点",
+            "value": "嘉定校区示例站点甲",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              }
+            ]
+          },
+          {
+            "key": "destination",
+            "label": "终点 / 必要乘车点",
+            "value": "四平路校区示例站点乙",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "direction",
+            "label": "方向与路段",
+            "value": "嘉定 → 四平",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              },
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "dates",
+            "label": "适用期",
+            "value": "2026 年 11 月 16 日至 20 日",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "2026 年 11 月 16 日至 20 日",
+                "start": 0,
+                "end": 22
+              }
+            ]
+          },
+          {
+            "key": "calendar",
+            "label": "运行日 / 例外",
+            "value": "每天",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "每天",
+                "start": 23,
+                "end": 25
+              }
+            ]
+          },
+          {
+            "key": "depart",
+            "label": "发车时间",
+            "value": "17:10",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:10",
+                "start": 26,
+                "end": 31
+              }
+            ]
+          },
+          {
+            "key": "arrive",
+            "label": "到达时间",
+            "value": "17:50",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:50",
+                "start": 45,
+                "end": 50
+              }
+            ]
+          },
+          {
+            "key": "eligibility",
+            "label": "资格 / 凭证",
+            "value": "仅限持有效校园卡的在校学生",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "仅限持有效校园卡的在校学生",
+                "start": 64,
+                "end": 77
+              }
+            ]
+          },
+          {
+            "key": "reservation",
+            "label": "预约 / 前提",
+            "value": "无需预约",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "无需预约",
+                "start": 78,
+                "end": 82
+              }
+            ]
+          },
+          {
+            "key": "fare",
+            "label": "费用 / 单位",
+            "value": "",
+            "conflict": false,
+            "evidence": []
+          },
+          {
+            "key": "luggage",
+            "label": "行李限制",
+            "value": "可携带普通行李",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "可携带普通行李",
+                "start": 83,
+                "end": 90
+              }
+            ]
+          }
+        ]
+      },
+      "conflict": {
+        "id": "conflict",
+        "label": "来源冲突",
+        "original": "2026 年 11 月 16 日至 20 日，每天 17:10 从嘉定校区示例站点甲发车，17:50 到达四平路校区示例站点乙；无需预约，票价 2 元，可携带普通行李。\n来源甲：本班车仅限在校学生乘坐。\n来源乙：本班车仅限教职工乘坐。",
+        "publisher": "测试发布方",
+        "title": "合成公告甲",
+        "entry": "反馈与发布设计 §5.5 / 来源冲突",
+        "publishedAt": "",
+        "retrievedAt": "2026-11-14 10:00（DEMO）",
+        "scope": "嘉定 → 四平；同方向、班次及运行期",
+        "fields": [
+          {
+            "key": "origin",
+            "label": "起点 / 必要乘车点",
+            "value": "嘉定校区示例站点甲",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              }
+            ]
+          },
+          {
+            "key": "destination",
+            "label": "终点 / 必要乘车点",
+            "value": "四平路校区示例站点乙",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "direction",
+            "label": "方向与路段",
+            "value": "嘉定 → 四平",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "嘉定校区示例站点甲",
+                "start": 33,
+                "end": 42
+              },
+              {
+                "quote": "四平路校区示例站点乙",
+                "start": 53,
+                "end": 63
+              }
+            ]
+          },
+          {
+            "key": "dates",
+            "label": "适用期",
+            "value": "2026 年 11 月 16 日至 20 日",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "2026 年 11 月 16 日至 20 日",
+                "start": 0,
+                "end": 22
+              }
+            ]
+          },
+          {
+            "key": "calendar",
+            "label": "运行日 / 例外",
+            "value": "每天",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "每天",
+                "start": 23,
+                "end": 25
+              }
+            ]
+          },
+          {
+            "key": "depart",
+            "label": "发车时间",
+            "value": "17:10",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:10",
+                "start": 26,
+                "end": 31
+              }
+            ]
+          },
+          {
+            "key": "arrive",
+            "label": "到达时间",
+            "value": "17:50",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "17:50",
+                "start": 45,
+                "end": 50
+              }
+            ]
+          },
+          {
+            "key": "eligibility",
+            "label": "资格 / 凭证",
+            "value": "",
+            "conflict": true,
+            "evidence": [
+              {
+                "quote": "来源甲：本班车仅限在校学生乘坐。",
+                "start": 85,
+                "end": 101
+              },
+              {
+                "quote": "来源乙：本班车仅限教职工乘坐。",
+                "start": 102,
+                "end": 117
+              }
+            ]
+          },
+          {
+            "key": "reservation",
+            "label": "预约 / 前提",
+            "value": "无需预约",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "无需预约",
+                "start": 64,
+                "end": 68
+              }
+            ]
+          },
+          {
+            "key": "fare",
+            "label": "费用 / 单位",
+            "value": "2 元",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "2 元",
+                "start": 72,
+                "end": 75
+              }
+            ]
+          },
+          {
+            "key": "luggage",
+            "label": "行李限制",
+            "value": "可携带普通行李",
+            "conflict": false,
+            "evidence": [
+              {
+                "quote": "可携带普通行李",
+                "start": 76,
+                "end": 83
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
 }
