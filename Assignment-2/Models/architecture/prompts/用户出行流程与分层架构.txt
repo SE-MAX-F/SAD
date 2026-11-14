@@ -1,0 +1,122 @@
+图像生成方式：内置 imagegen。输出为 PNG。
+
+
+初始生成提示词
+Use case: infographic-diagram.
+Create ONE finished high-resolution raster architecture diagram in Simplified Chinese for a university system design report. Landscape wide canvas approximately 16:10 with large, sharp readable Chinese typography. PNG appearance, white background, clean restrained professional technical document style, flat boxes, thin orthogonal arrowed connectors, generous spacing. This must be an actual layered process architecture diagram, not a decorative infographic and not source code or SVG.
+
+Title verbatim: “用户出行流程与分层架构”
+Subtitle verbatim: “程序控制流程 · DeepSeek 理解与解释 · 外部 API 提供地图能力”
+
+Two-axis structure:
+LEFT TO RIGHT is the user interaction journey, with SIX aligned column headings:
+“提出需求” | “理解与补问” | “查询与判断” | “展示方案” | “追问攻略” | “修改重查”
+TOP TO BOTTOM is architecture responsibility. Make FOUR horizontal swimlanes with large left-hand labels:
+“前端交互层”
+“应用协调层”
+“业务服务层”
+“资源适配层”
+Then a separate bottom band titled “数据与外部依赖”.
+A clearly marked enclosing boundary around backend rows, labelled “模块化单体后端”. Frontend remains outside it. The layers are logical modules, not independently deployed microservices.
+
+Top of figure, under title and above the column headings, use four compact user-utterance chips, all Chinese exact:
+“我要去同济大学四平路校区”
+“我要去虹桥”
+“我下一节课在四平，来得及吗？”
+“这个车在哪上，要预约吗？”
+They are four scenarios sharing components, NOT four serial steps. Associate them with small labels “共同查询”“地点消歧”“到达期限”“攻略追问”. Do not draw a sequential arrow between the four chips.
+
+Front-end swimlane: six blue program boxes under matching columns connected left-to-right as the user journey:
+1 “对话输入” small sublabel “已有起点优先；未指定时间按现在”
+2 “必要补问” small sublabel “机场还是火车站？”
+3 “条件摘要” small sublabel “地点、时间、身份与偏好”
+4 “方案卡片” small sublabel “耗时、费用、步行、换乘”
+5 “乘车攻略” small sublabel “上车点、预约与来源”
+6 “修改需求” small sublabel “保留其他有效条件”
+Place two small green external API chips adjacent to the frontend lane (not inside backend):
+“微信定位” connect directly to frontend input, label “授权后获取一次；失败可手选”.
+“微信地图入口” connect directly to “乘车攻略”, label “查看上车点”.
+These platform calls do not go through DeepSeek.
+
+Application coordination lane:
+Below columns 1–2: blue program box “条件合并与校验” with sublabel “保存有效条件；检查解析结果”.
+Below column 3: blue program box “查询协调” sublabel “资料快照＋步行估计”.
+Below column 4: blue program box “解释组织” sublabel “读取真实计算结果”.
+Below column 5: blue program box “当前方案关联” sublabel “方案、乘车段、版本”.
+Below column 6: blue program box “更新查询” sublabel “新请求关联；拒绝旧响应”.
+From condition validation, decision branch label “缺项或歧义” returns UP to frontend necessary clarification. Clarification answer returns to validation.
+From condition validation, branch label “条件完整” leads to query coordination.
+From query coordination output, branch up to scheme cards labelled “先返回结构化方案”.
+From scheme cards context to interpretation organization, purple labelled “随后补充解释”.
+From selected guide to current scheme binding, continue to guide reading below.
+From modify demand to update query, a dashed return arrow along a clear reserved corridor returns to condition validation labelled “合并修改 → 重新查询”. Do not make the loop cover text.
+Put small blue status tag near update query: “状态由程序管理”.
+
+Business service lane:
+Under query coordination, a blue program panel “方案计算与排序”, two concise inner lines:
+“运行日、资格、班次衔接”
+“耗时、费用、步行、换乘”
+Beside it, an attached blue subpanel “到达期限判断／诊断试算” with inner line “来得及？依据完整行程计算”.
+Connect query coordinator downward into calculation and upward back with actual results. IMPORTANT: calculation only receives conditions, a frozen data snapshot, and walking estimates supplied by query coordination. No direct arrows between calculation and DeepSeek or database.
+Under column 5, blue program box “攻略读取” sublabel “读取同版上车点与预约说明”, binding links down to it, return guide data upward.
+An optional tiny dashed-border box “课程信息（扩展接入）” can connect to condition validation, sublabel “未接入时直接询问上课时间”.
+No course provider logo or false claim of completed integration.
+
+Resource adapter lane, three reusable blue program modules:
+“模型适配” sublabel “组装相关上下文”
+“资料访问” sublabel “按方案、日期、版本读取”
+“地图适配” sublabel “起终点坐标 → 步行估计”
+Condition validation uses model adapter for natural-language extraction. Interpretation organization uses same model adapter for explanation. Guide reading uses model adapter only as optional wording assistance, and uses material access for actual guide data.
+Query coordination connects to material access and map adapter for data, not via AI. Guide reading also connects to same material access. Use a few clean connectors with explicit labels; avoid tangled crossing lines. Small connection ports and labelled short branches are preferable to a web of criss-cross wires.
+
+Bottom dependency band:
+Purple service block “DeepSeek API” with exactly TWO responsibilities: “自然语言条件解析” and “依据结果组织回答”. Model adapter connects bidirectionally with it.
+Neutral database cylinder “交通资料库” with inner labels “班次／运行日／乘车规则／来源版本”. Material access connects to it.
+Green service block “高德 Web API” with inner labels “步行路线／距离／预计耗时”. Map adapter connects bidirectionally with it.
+Keep DeepSeek as a dependent service, not the central controller of business flow.
+Tiny separate muted note in lower margin: “资料检索备选：关键词检索不足时，再评估语义／混合检索 RAG”. Do not draw RAG or Agent as an active component.
+
+Legend, clearly readable:
+Blue “程序：状态、校验、计算与展示”
+Purple “DeepSeek：语言理解与表达”
+Green “外部 API：定位、地图与步行数据”
+Solid arrows “处理与调用”; dashed return arrows “补问／修改回路”.
+
+One short bottom caption: “交通事实来自核实资料，方案由程序计算；AI 解释失败仍可查看方案。”
+No invented transport data, no example numeric route durations, no UC/Q code identifiers, no team member names, no warning/disclaimer corner text, no watermarks, no fake screenshots, no source code. Maximize legibility over decorative detail. Chinese must be spelled exactly, no gibberish. Render a polished complete image with all margins intact.
+
+调用关系修订提示词
+Use case: precise-object-edit. This is a technical Chinese diagram. Keep the whole image, title, rows, columns, four example utterances, colors and all upper boxes unchanged. Fix only the call markers at the boundary between the business and adapter rows, and restore guide linkage. Do not redesign.
+
+Mandatory corrections:
+A. Erase ALL six little colored tags currently floating above the three adapter boxes and all their short arrows. These tags currently imply wrong callers, including guide-to-map and compute-to-model, so REMOVE THEM ALL. Remove the two corresponding “调用标签” entries from the legend. Keep just the legend for blue program, purple DeepSeek, green external API, black processing arrows, blue dashed return arrows.
+B. Enlarge the three adapter boxes UPWARD into the just-cleared whitespace so each has a blue title and three readable lines of content. Use these EXACT labels:
+Left box title “模型适配”; contents “组装相关上下文” / “调用方：条件解析、结果解释” / “攻略问答按需调用”.
+Center box title “资料访问”; contents “按方案、日期、版本读取” / “调用方：查询协调、攻略读取”.
+Right box title “地图适配”; contents “坐标转为步行距离与耗时” / “调用方：查询协调”.
+No input arrows into these three adapter boxes are needed: the explicit CALLER text replaces crossing lines. KEEP each adapter's bidirectional arrow to its bottom dependency. Model only to DeepSeek; material access only to traffic database; map only to Gaode API. Do not draw arrows between adapter boxes. Do not draw arrows from calculation to adapters.
+C. Restore TWO VERTICAL arrows between “当前方案关联” and “攻略读取”: downward “读取攻略”, upward “返回攻略”. Use separate narrow parallel connectors with labels; do not overlap the boxes.
+D. Restore a short dashed arrow from left edge of “课程信息（扩展接入）” upward to the bottom-left of “条件合并与校验”, routed through the left empty corridor. Label “课程条件”.
+E. The “修改需求” to “更新查询” downward arrow should be blue or black and have a clear arrowhead at 更新查询. The green map connector is only between 乘车攻略 and 微信地图入口.
+F. Preserve calculation inputs from query coordinator labelled “条件、资料快照、步行估计” and upward “真实计算结果”. Preserve the frontend clarification and modification loops. No other new wiring.
+G. Preserve footer RAG note and factual-source caption. No disclaimers, no invented numbers. The finished graphic must read cleanly at normal document scale. PNG raster, not SVG.
+
+分层标签对齐提示词
+Use case: precise-object-edit. Fix ONLY the extreme left sidebar of this diagram; preserve all image pixels/content to the right of the backend frame. The last version still has five different width layer-name blocks. User requires exact column alignment.
+
+Replace the FIVE separate left blocks with ONE SINGLE TABLE-LIKE VERTICAL SIDEBAR spanning from the top of “前端交互层” row to the bottom of “数据与外部依赖” row. This sidebar must have TWO STRAIGHT CONTINUOUS VERTICAL EDGES shared by all five cells, like the first column of a well-typeset table. Left edge is x≈18, right edge x≈158. Every cell occupies that entire same 140px width. Fill all five cells with the SAME uniform pale blue. Use horizontal separators between the five row cells matching the existing swimlane boundaries. NO different rounded cards, NO lavender bottom cell, NO varying widths, NO protruding bottom block. A single straight vertical sidebar column makes alignment explicit.
+Center the original exact two-line labels in each cell:
+“前端” / “交互层”
+“应用” / “协调层”
+“业务” / “服务层”
+“资源” / “适配层”
+“数据与” / “外部依赖”
+Use matching font size and boldness for all five labels. Their y centers match their corresponding content rows.
+Keep the backend frame and horizontal “模块化单体后端” caption as currently placed; do not restore vertical caption. Keep all arrows, modules, utterances, title, external services, footer and legend EXACTLY as they are. Only edit the label sidebar. No extra changes. Raster image, not SVG.
+
+删除底部标记文字提示词
+Use case: precise-object-edit. Remove ONLY the two footer text areas at the very bottom of the supplied architecture diagram. User marked these areas for deletion.
+Delete the bottom-left line beginning “资料检索备选：关键词检索不足时，再评估语义／混合检索 RAG”.
+Delete the bottom-right line beginning “交通事实来自核实资料，方案由程序计算；AI 解释失败仍可查看方案。”
+Fill both text areas with the matching clean white background and leave a simple blank bottom margin.
+Preserve absolutely everything above these footer text lines: the title, subtitle, four example utterances, six journey headings, ALL five aligned left sidebar cells, backend frame and caption, all arrows, all module labels, API nodes, database cylinder and legend. Do not remove the data/dependency row. Do not change the picture dimensions. Do not add replacement text, disclaimers or annotations. This is footer-text removal only. Output clean PNG raster, not SVG.
