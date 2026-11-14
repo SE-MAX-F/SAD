@@ -28,7 +28,7 @@
 | `latest_arrival_date`、`latest_arrival_time` | `latest_arrival_at` | 只说时刻时不让模型补日期；程序在条件有出发日期时沿用，没有时按“相对日期先落为具体日期”的规则补问。 |
 | 出发字段 | `departure_at` | 不能由最晚到达反推。 |
 
-程序校验已加入：最晚到达须晚于出发时间，否则按解析失败处理；模型把 `latest_arrival` 放进 `unsupported_conditions` 也视为不合格输出。这两条规则在 `run_trial.py` 里。
+程序校验已加入：最晚到达不得早于出发时间，否则按解析失败处理；两者相等保留零长度窗口，与课表转换一致，由查询判断能否出行；模型把 `latest_arrival` 放进 `unsupported_conditions` 也视为不合格输出。这两条规则在 `run_trial.py` 里。
 
 ## 已完成的试验侧改动（Shalom0919）
 

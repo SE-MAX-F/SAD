@@ -150,12 +150,13 @@ def merge_and_validate(obj, case, suite):
         day_time.fromisoformat(value)
     if "latest_arrival_time" in merged and "departure_time" in merged:
         # 仅用于一致性校验：最晚到达未给日期时与出发日期比较，不把该日期写入条件。
+        # 两者相等保留零长度窗口，与课表转换一致，交由查询判断能否出行；只拒绝早于出发的倒挂。
         d_date = merged.get("departure_date")
         a_date = merged.get("latest_arrival_date", d_date)
         if d_date and a_date and (
                 datetime.fromisoformat(a_date + "T" + merged["latest_arrival_time"])
-                <= datetime.fromisoformat(d_date + "T" + merged["departure_time"])):
-            raise ValueError("最晚到达不晚于出发时间")
+                < datetime.fromisoformat(d_date + "T" + merged["departure_time"])):
+            raise ValueError("最晚到达早于出发时间")
     if "identity_category" in merged and merged["identity_category"] not in ("student", "staff"):
         raise ValueError("身份类别非法")
     if "luggage" in merged and not isinstance(merged["luggage"], str):
