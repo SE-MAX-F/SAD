@@ -20,13 +20,14 @@ def trip_times(trip):
             midnight + timedelta(seconds=trip['arrival_offset_s']))
 
 
-def _search_group(choices, walks, start, deadline, apply_deadline, require_same_day_first_leg):
+def _search_group(choices, walks, start, deadline, apply_deadline, require_same_day_first_leg, earliest_arrival=False):
     """按发车顺序回退搜索完整可衔接班次组；`deadline` 仅在 `apply_deadline` 时约束末段到达。"""
     def rec(index, current):
         if index == len(choices):
             return []
         ready = current + timedelta(seconds=walks[index]['duration_s'])
         last_leg = index == len(choices) - 1
+        best = None
         for dep, arr, trip in choices[index]:
             if dep < ready:
                 continue
@@ -38,29 +39,52 @@ def _search_group(choices, walks, start, deadline, apply_deadline, require_same_
                     continue
             suffix = rec(index + 1, arr)
             if suffix is not None:
-                return [(dep, arr, trip)] + suffix
-        return None
+                group = [(dep, arr, trip)] + suffix
+                if not earliest_arrival:
+                    return group
+                if best is None or group[-1][1] < best[-1][1]:
+                    best = group
+        return best
     return rec(0, start)
 
 
-def _diagnose_deadline(plan, choices, start, deadline, unconstrained_group):
-    """最晚须到达不可行时的受阻路段与经试算验证的调整建议；不改变用户未同意的条件，仅给出验证结果。"""
+def _diagnose_deadline(query, plan, choices, start, deadline, unconstrained_group):
+    """返回最早到达证据，并按首段班次就绪时刻搜索当日提前出发建议。"""
     final_arrival = unconstrained_group[-1][1] + timedelta(seconds=plan['walks'][-1]['duration_s'])
-    shortfall_s = int((final_arrival - deadline).total_seconds())
-    blocked_leg_id = plan['legs'][-1]['leg_id']
+    candidates = sorted({
+        dep - timedelta(seconds=plan['walks'][0]['duration_s'])
+        for dep, _, _ in choices[0]
+        if (dep - timedelta(seconds=plan['walks'][0]['duration_s'])).date() == start.date()
+        and dep - timedelta(seconds=plan['walks'][0]['duration_s']) < start
+    }, reverse=True)
     trial_adjustment = None
-    if shortfall_s > 0:
-        candidate = start - timedelta(seconds=shortfall_s)
-        verified = _search_group(choices, plan['walks'], candidate, deadline,
-                                  apply_deadline=True, require_same_day_first_leg=False)
-        if verified is not None:
-            trial_adjustment = dict(kind='earlier_departure',
-                                     suggested_departure_at=candidate.isoformat(), verified=True)
-    return dict(blocked_leg_id=blocked_leg_id, earliest_possible_arrival=final_arrival.isoformat(),
-                shortfall_s=shortfall_s, trial_adjustment=trial_adjustment)
+    trial_issues = []
+    for candidate in candidates:
+        adjusted_query = dict(query, departure_at=candidate.isoformat())
+        result = calculate(adjusted_query, plan, diagnose=False)
+        if result['state'] in {'data_insufficient', 'service_failed', 'needs_input'}:
+            trial_issues.append(dict(departure_at=candidate.isoformat(), state=result['state'], reasons=result['reasons']))
+        if result['state'] == 'applicable':
+            itinerary = result['itinerary']
+            trial_adjustment = dict(
+                kind='earlier_departure', suggested_departure_at=candidate.isoformat(),
+                changed_fields=['departure_at'], original_conditions=dict(query),
+                adjusted_conditions=adjusted_query, verified=True,
+                verification=dict(state='applicable', plan_id=plan['plan_id'],
+                    version_id=plan['version_id'], itinerary=itinerary,
+                    arrival_margin_s=int((deadline - datetime.fromisoformat(itinerary['arrive_at'])).total_seconds())))
+            break
+    return dict(blocked_leg_id=plan['legs'][-1]['leg_id'],
+                reason_code='arrival_deadline_exceeded',
+                earliest_possible_arrival=final_arrival.isoformat(),
+                earliest_arrival_trip_ids=[trip['trip_id'] for _, _, trip in unconstrained_group],
+                shortfall_s=int((final_arrival - deadline).total_seconds()),
+                trial_status=('verified' if trial_adjustment else 'incomplete' if trial_issues else 'no_feasible_same_day_departure'),
+                trial_issues=trial_issues,
+                trial_adjustment=trial_adjustment)
 
 
-def calculate(query, plan):
+def calculate(query, plan, *, diagnose=True):
     """调用前已完成输入校验、范围匹配、版本读取；保留候选级状态。
 
     `query['departure_mode']` 为 `fixed`（默认，固定出发时刻）或 `earliest`
@@ -120,12 +144,12 @@ def calculate(query, plan):
     selected = _search_group(choices, plan['walks'], start, deadline,
                               apply_deadline=True, require_same_day_first_leg=True)
     if selected is None:
-        if deadline is not None:
+        if deadline is not None and diagnose:
             unconstrained = _search_group(choices, plan['walks'], start, deadline,
-                                           apply_deadline=False, require_same_day_first_leg=True)
+                                           apply_deadline=False, require_same_day_first_leg=True, earliest_arrival=True)
             if unconstrained is not None:
                 return outcome('ineligible', '满足最晚须到达的时刻前没有完整可衔接的班次组',
-                                diagnosis=_diagnose_deadline(plan, choices, start, deadline, unconstrained))
+                                diagnosis=_diagnose_deadline(query, plan, choices, start, deadline, unconstrained))
         return outcome('ineligible', '收录班次中没有当日开始且完整可衔接的班次组')
     steps = []
     current = start

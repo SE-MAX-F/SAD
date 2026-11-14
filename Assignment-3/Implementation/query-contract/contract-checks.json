@@ -1,8 +1,8 @@
 {
-  "executed_at_utc": "2026-11-13T12:47:14.803949+00:00",
-  "scope": "14 组本地交换样例、3 组上下文关联和 5 组错配拒绝检查；未调用 HTTP 服务或操作页面",
-  "passed": 22,
-  "total": 22,
+  "executed_at_utc": "2026-11-14T09:36:30.966345+00:00",
+  "scope": "15 组本地交换样例、3 组上下文关联和 12 组错配拒绝检查；未调用 HTTP 服务或操作页面",
+  "passed": 30,
+  "total": 30,
   "checks": [
     {
       "name": "normal",
@@ -61,6 +61,10 @@
       "passed": true
     },
     {
+      "name": "arrival_only",
+      "passed": true
+    },
+    {
       "name": "late_query_response",
       "passed": true
     },
@@ -91,12 +95,40 @@
     {
       "name": "reject_failed_with_itinerary",
       "passed": true
+    },
+    {
+      "name": "reject_changed_identity",
+      "passed": true
+    },
+    {
+      "name": "reject_proof_wrong_version",
+      "passed": true
+    },
+    {
+      "name": "reject_wrong_margin",
+      "passed": true
+    },
+    {
+      "name": "reject_proof_itinerary_version",
+      "passed": true
+    },
+    {
+      "name": "reject_proof_negative_duration",
+      "passed": true
+    },
+    {
+      "name": "reject_proof_broken_timeline",
+      "passed": true
+    },
+    {
+      "name": "reject_proof_wrong_fare",
+      "passed": true
     }
   ],
   "source_sha256": {
-    "Assignment-2/Interfaces/query-examples.json": "4c548e7a25d70700717781cd19e32067c6fbcf2b9e3c19d0373e43702ad91fea",
-    "Assignment-3/Implementation/query-contract/build_examples.py": "007e59057c681f0577e63c069809877116733eeb8f8fef80c65f3e6bce0ab466",
-    "Assignment-3/Implementation/query-contract/check_contract.py": "c4731a608425f72722738f36ffa1f0c734e62e5a58041f5c9aeae89269b0f29f",
-    "Assignment-3/Implementation/query-design/results.json": "b334a09c632c194ec411f08ad59bfdde51e25a8d12158986306453814d3df89f"
+    "Assignment-2/Interfaces/query-examples.json": "d6b3e90ef03557c6c53dc0df4e39989eac85dec1f94bb7b1a550fd69529d6917",
+    "Assignment-3/Implementation/query-contract/build_examples.py": "c2d3d8cc864481dbe63ee899b5453214d89730c241f79bcf78658b1c2d970d5c",
+    "Assignment-3/Implementation/query-contract/check_contract.py": "0be44bf8d42089b36182fb999c3a561c2602dece3a4741ecf01a2f37fdccb3b8",
+    "Assignment-3/Implementation/query-design/results.json": "1525c686e473fa869b564f0d23f23b6e057828cb092a1472a0200d9a6a67757e"
   }
 }

@@ -125,11 +125,18 @@ blocked = calculate(q, p)
 check('固定出发时刻无法满足最晚到达', blocked['state'], 'ineligible')
 check('诊断指出受阻路段与缺口', [blocked['diagnosis']['blocked_leg_id'], blocked['diagnosis']['shortfall_s'],
       blocked['diagnosis']['earliest_possible_arrival']], ['L2', 600, '2026-11-02T19:25:00+08:00'])
-check('经试算验证的提前出发建议', blocked['diagnosis']['trial_adjustment'],
-      dict(kind='earlier_departure', suggested_departure_at='2026-11-02T17:40:00+08:00', verified=True))
+trial = blocked['diagnosis']['trial_adjustment']
+check('经试算验证的最晚提前出发建议', [trial['suggested_departure_at'], trial['verified']],
+      ['2026-11-02T17:48:00+08:00', True])
+check('试算保留其他条件', trial['adjusted_conditions'],
+      dict(trial['original_conditions'], departure_at=trial['suggested_departure_at']))
+check('试算完整结果可重复计算', trial['verification']['itinerary'],
+      calculate(trial['adjusted_conditions'], p)['itinerary'])
+check('试算版本和到达余量', [trial['verification']['version_id'], trial['verification']['arrival_margin_s']],
+      ['V-DEMO-A1', 0])
 
 q, p = fresh()
-q['departure_at'] = '2026-11-02T17:40:00+08:00'
+q['departure_at'] = '2026-11-02T17:48:00+08:00'
 q['latest_arrival_at'] = '2026-11-02T19:15:00+08:00'
 adjusted = calculate(q, p)
 check('采纳建议后可行且按早班衔接', [adjusted['state'], adjusted['itinerary']['selected_trips'],
@@ -143,11 +150,39 @@ check('缺口过大时诊断仍返回受阻路段', [unreachable['diagnosis']['b
       ['L2', 5100])
 check('候选资料下不可行时不编造验证通过的建议', unreachable['diagnosis']['trial_adjustment'], None)
 
+q, p = fresh()
+q['latest_arrival_at'] = '2026-11-02T19:24:00+08:00'
+check('缺口一分钟仍搜索班次边界', calculate(q, p)['diagnosis']['trial_adjustment']['suggested_departure_at'],
+      '2026-11-02T17:48:00+08:00')
+
+q, p = fresh()
+p['legs'][1]['trips'].append(dict(p['legs'][1]['trips'][-1], trip_id='B1900',
+                                departure_offset_s=68400, arrival_offset_s=68760))
+q['latest_arrival_at'] = '2026-11-02T19:15:00+08:00'
+check('后班满足截止时间时不遗漏', calculate(q, p)['itinerary']['selected_trips'], ['A1810', 'B1900'])
+q['latest_arrival_at'] = '2026-11-02T19:00:00+08:00'
+check('诊断搜索真正最早到达', [calculate(q, p)['diagnosis'][k] for k in ('earliest_possible_arrival', 'shortfall_s')],
+      ['2026-11-02T19:11:00+08:00', 660])
+
+q, p = fresh()
+q['departure_at'] = '2026-11-02T00:01:00+08:00'
+q['latest_arrival_at'] = '2026-11-02T18:00:00+08:00'
+check('当日无更早就绪时刻则不跨日建议', calculate(q, p)['diagnosis']['trial_status'],
+      'no_feasible_same_day_departure')
+
+q, p = fresh()
+q['latest_arrival_at'] = '2026-11-02T19:15:00+08:00'
+p['fare_components'][0]['state'] = 'invalid'
+check('试算全流程校验费用失败时不标成功', calculate(q, p)['diagnosis']['trial_adjustment'], None)
+check('试算资料不足单独记录', [calculate(q,p)['diagnosis']['trial_status'],
+      calculate(q,p)['diagnosis']['trial_issues'][0]['state']], ['incomplete','data_insufficient'])
+
+
 report = dict(
     executed_at_utc=datetime.now(timezone.utc).isoformat(),
     scope='离线合成算例；不含 API、持久存储、并发、微信或性能验收',
     source_sha256={n: hashlib.sha256((ROOT/n).read_bytes()).hexdigest() for n in ('fixtures.json','calculator.py','check_examples.py')},
     passed=len(checks), total=len(checks), checks=checks,
-    examples=dict(normal=normal, overnight=overnight))
+    examples=dict(normal=normal, overnight=overnight, deadline_blocked=blocked))
 (ROOT/'results.json').write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 print(f'{len(checks)}/{len(checks)} checks passed; results.json written')

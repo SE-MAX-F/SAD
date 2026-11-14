@@ -1,10 +1,11 @@
 """执行课表字段转换合成样例，核对节次解析、单课与课间条件生成、缺项处理；不调用外部接口。"""
+from copy import deepcopy
 import hashlib
 import json
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from mapping import (MappingError, to_between_courses_condition,
+from mapping import (MappingError, parse_class_time, to_between_courses_condition,
                       to_single_course_condition)
 
 ROOT = Path(__file__).resolve().parent
@@ -28,7 +29,7 @@ after = date(2026, 11, 1)
 cond_101019 = to_single_course_condition(courses['101019'], calendar, clock, after)
 check('节次制单课终点与校区', [cond_101019['destination_campus'], cond_101019['destination_campus_name']],
       ['1', '四平路校区'])
-check('节次制单课到课时刻', cond_101019['latest_arrival_at'], '2026-11-06T10:00:00')
+check('节次制单课到课时刻', cond_101019['latest_arrival_at'], '2026-11-06T10:00:00+08:00')
 
 # 区间制课程不生成具体节次出行条件。
 try:
@@ -43,8 +44,8 @@ else:
 cond_between = to_between_courses_condition(courses['200301'], courses['101019'], calendar, clock, after)
 check('课间出行起终点', [cond_between['origin_campus'], cond_between['destination_campus']], ['4', '1'])
 check('课间出行出发模式与时刻', [cond_between['departure_mode'], cond_between['departure_at']],
-      ['earliest', '2026-11-06T09:40:00'])
-check('课间出行到课时刻', cond_between['latest_arrival_at'], '2026-11-06T10:00:00')
+      ['earliest', '2026-11-06T09:40:00+08:00'])
+check('课间出行到课时刻', cond_between['latest_arrival_at'], '2026-11-06T10:00:00+08:00')
 
 # 缺少校区节次时刻的课程：资料不足，不生成条件。
 try:
@@ -61,6 +62,40 @@ except MappingError as e:
     check('classTime 缺失标记缺项', True, True)
 else:
     check('classTime 缺失标记缺项', False, True)
+
+def expect_mapping_error(name, action):
+    try:
+        action()
+    except MappingError:
+        check(name, True, True)
+    else:
+        check(name, False, True)
+
+expect_mapping_error('拒绝倒序课程', lambda: to_between_courses_condition(
+    courses['101019'], courses['200301'], calendar, clock, after))
+overlap_clock = deepcopy(clock)
+overlap_clock[0]['start_time'] = '09:30'
+expect_mapping_error('拒绝重叠课程', lambda: to_between_courses_condition(
+    courses['200301'], courses['101019'], calendar, overlap_clock, after))
+touching_clock = deepcopy(clock)
+touching_clock[0]['start_time'] = '09:40'
+touching = to_between_courses_condition(courses['200301'], courses['101019'], calendar, touching_clock, after)
+check('课程边界相等保留零出行窗口供查询判断', touching['departure_at'], touching['latest_arrival_at'])
+check('课表输出显式上海时区', [datetime.fromisoformat(cond_between[k]).utcoffset().total_seconds()
+      for k in ('departure_at','latest_arrival_at')], [28800,28800])
+
+for name, raw in [
+    ('星期字段截断', '星期'), ('教学周非数字', '星期五 3-4节 [x]'),
+    ('教学周空值', '星期五 3-4节 []'), ('教学周倒序', '星期五 3-4节 [17-1]'),
+    ('节次倒序', '星期五 4-3节 [1-17]'), ('零节次', '星期五 0节 [1]'),
+    ('零教学周', '星期五 3节 [0]'), ('文本类型错误', 123),
+    ('空白文本', '  '), ('区间日期非法', '2026-99-01 00:00:00-2026-11-20 00:00:00')
+]:
+    expect_mapping_error(name+'统一返回MappingError', lambda raw=raw: parse_class_time(raw))
+check('单节单周正常解析', parse_class_time('星期五 3节 [1]')['teaching_weeks'], [1])
+check('区间制保留完整起止日期', parse_class_time(courses['100165']['classTime'])['start'],
+      '2026-11-09 00:00:00')
+
 
 report = dict(
     executed_at_utc=datetime.now(timezone.utc).isoformat(),
