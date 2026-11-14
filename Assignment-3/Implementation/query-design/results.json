@@ -1,5 +1,5 @@
 {
-  "executed_at_utc": "2026-11-14T09:18:26.657939+00:00",
+  "executed_at_utc": "2026-11-14T11:59:36.182490+00:00",
   "scope": "离线合成算例；不含 API、持久存储、并发、微信或性能验收",
   "source_sha256": {
     "fixtures.json": "7cd858cef93219a23133e8ee064de1c63caa5ef4413eca025b87de97a6d6ccc4",

@@ -22,7 +22,10 @@ def main():
         "missing_time": "模型仅更新目的地；程序列出日期、时间缺项",
         "ambiguous": "提出火车站／机场选项，不替用户选定",
         "modify": "只将出发时间改为16:00，其余条件保持",
-        "unsupported": "保留最晚到达要求，返回不支持状态"
+        "deadline": "附加最晚到达19:00，出发条件保持不变",
+        "earliest_deadline": "最早可离开09:00，最晚到达10:30",
+        "latest_only": "只记录最晚到达，出发日期与时间由程序补问",
+        "unsupported": "保留范围外要求，返回不支持状态"
     }
     rows = []
     for r in records:

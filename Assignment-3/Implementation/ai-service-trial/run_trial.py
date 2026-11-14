@@ -15,7 +15,8 @@ from urllib import error, parse, request
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SHANGHAI = timezone(timedelta(hours=8))
-FIELDS = {"origin", "destination", "departure_date", "departure_time",
+FIELDS = {"origin", "destination", "departure_date", "departure_time", "departure_mode",
+          "latest_arrival_date", "latest_arrival_time",
           "identity_category", "luggage", "preferences"}
 PREFERENCES = {"duration_s", "total_fare_fen", "walk_distance_m", "transfer_count"}
 REQUIRED = ("origin", "destination", "departure_date", "departure_time")
@@ -135,6 +136,26 @@ def merge_and_validate(obj, case, suite):
         if not isinstance(value, str) or not re.fullmatch(r"\d{2}:\d{2}", value):
             raise ValueError("时间格式非法")
         day_time.fromisoformat(value)
+    if "departure_mode" in merged and merged["departure_mode"] not in ("fixed", "earliest"):
+        raise ValueError("出发模式非法")
+    if "latest_arrival_date" in merged:
+        value = merged["latest_arrival_date"]
+        if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            raise ValueError("最晚到达日期格式非法")
+        date.fromisoformat(value)
+    if "latest_arrival_time" in merged:
+        value = merged["latest_arrival_time"]
+        if not isinstance(value, str) or not re.fullmatch(r"\d{2}:\d{2}", value):
+            raise ValueError("最晚到达时间格式非法")
+        day_time.fromisoformat(value)
+    if "latest_arrival_time" in merged and "departure_time" in merged:
+        # 仅用于一致性校验：最晚到达未给日期时与出发日期比较，不把该日期写入条件。
+        d_date = merged.get("departure_date")
+        a_date = merged.get("latest_arrival_date", d_date)
+        if d_date and a_date and (
+                datetime.fromisoformat(a_date + "T" + merged["latest_arrival_time"])
+                <= datetime.fromisoformat(d_date + "T" + merged["departure_time"])):
+            raise ValueError("最晚到达不晚于出发时间")
     if "identity_category" in merged and merged["identity_category"] not in ("student", "staff"):
         raise ValueError("身份类别非法")
     if "luggage" in merged and not isinstance(merged["luggage"], str):
@@ -156,6 +177,8 @@ def merge_and_validate(obj, case, suite):
         if (not isinstance(item, dict) or set(item) != {"code", "text"}
                 or not all(isinstance(item[k], str) and item[k].strip() for k in ("code", "text"))):
             raise ValueError("不支持要求的结构不合规")
+    if any(item["code"] == "latest_arrival" for item in obj["unsupported_conditions"]):
+        raise ValueError("最晚到达是支持的条件，不能列入不支持要求")
     missing = [k for k in REQUIRED if not merged.get(k)]
     state = ("unsupported_condition" if obj["unsupported_conditions"] else
              "needs_input" if missing or obj["ambiguities"] else "ready")
