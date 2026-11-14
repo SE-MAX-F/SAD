@@ -1,0 +1,88 @@
+生成方式：内置 imagegen。交付格式：四张 PNG。
+
+明确目的地：获取出行方案
+
+Use case: infographic-diagram. Generate ONE finished raster PNG technical swimlane process diagram in Simplified Chinese. This is one of four diagrams for the SAME university travel assistant; follow the shared template precisely.
+LANDSCAPE approximately 1800x1050. White background, clean flat academic report graphic, professional readable Chinese sans-serif font, restrained light fills, ample whitespace. No illustrations or decorative icons.
+STRUCTURE: EXACTLY FIVE equally wide process columns left-to-right, and EXACTLY THREE horizontal swimlanes top-to-bottom. A fixed-width left sidebar is the row-label column, NOT a sixth process step. Left sidebar has three aligned equal-width cells labelled exactly “小程序页面”, “后端程序”, “外部服务”. All sidebar left and right edges are aligned. Five column headings are equal width. Use a rigid grid: every content card has identical width and height, is centered on its column centerline and its swimlane centerline. Empty cells remain blank, with no placeholder node. Use thin pale gray row and column guide lines. Keep row heights equal, readable labels and full margins.
+COLOR: all frontend/backend PROGRAM nodes blue border and pale blue fill; DeepSeek service nodes purple border/pale purple; WeChat/Gaode API nodes green border/pale green. Text labels name the service explicitly. Small horizontal legend under title: “蓝色：程序” “紫色：DeepSeek” “绿色：地图与定位 API”. No giant legend panel.
+CONTENT: one short bold node heading plus at most one concise subtitle. Do not invent additional modules, layers or functions. Do not draw databases, adapters, Agent, RAG or maintenance backend. Do not force empty cells to be filled.
+ARROWS: Follow the specified process relations. Thin orthogonal black arrowed connectors for processing; purple/green short vertical request-and-return pairs can be rendered as bidirectional arrows for calls. Dashed blue arrows only for user modification or conditional clarification. Route lines in gaps, never through node text. Do NOT link the external service row left-to-right. External services are dependencies invoked by the aligned PROGRAM node, not a pipeline and not controllers.
+No footer, no disclaimer, no warning, no source paragraphs, no UC/Q labels, no numerical travel results, no watermarks. Crisp Chinese text; prioritize alignment, accurate arrows and brevity.
+Title exact “明确目的地：获取出行方案”. Subtitle exact “我要去同济大学四平路校区”.
+Five headings exact: “输入目的地” | “整理条件” | “查询计算” | “展示方案” | “补充解释”.
+Occupied cells only:
+Page row c1 “输入出行需求”; c2 “查看条件摘要”; c4 “查看方案卡片” / “耗时、费用、步行、换乘”; c5 “查看方案说明”.
+Backend row c1 “准备查询上下文” / “已有起点优先，默认现在”; c2 “解析并校验条件” / “仅补问必要信息”; c3 “读取资料并计算” / “日期、资格、班次衔接”; c5 “组织结果解释” / “使用实际计算结果”.
+External row c1 green “微信定位 API” / “无有效起点时授权获取”; c2 purple “DeepSeek” / “理解自然语言条件”; c3 green “高德步行 API” / “返回距离与预计耗时”; c5 purple “DeepSeek” / “依据结果解释差异”.
+Arrows: page c1 down backend c1; backend c1 bidirectional external c1 (optional use, dashed); backend c1 right backend c2; backend c2 bidirectional external c2; backend c2 up page c2; backend c2 right backend c3 labelled “条件完整”; backend c3 bidirectional external c3; backend c3 up-right page c4 labelled “先展示方案”; page c4 right page c5 labelled “随后补充”; backend c3 right backend c5 labelled “实际结果”; backend c5 bidirectional external c5; backend c5 up page c5. Keep backend c4 blank so the right-going result line has clear space. Do not show AI producing routes or directly calling Gaode.
+
+====================
+
+地点消歧：补问与修改重查
+
+Use case: infographic-diagram. Generate ONE finished raster PNG technical swimlane process diagram in Simplified Chinese. This is one of four diagrams for the SAME university travel assistant; follow the shared template precisely.
+LANDSCAPE approximately 1800x1050. White background, clean flat academic report graphic, professional readable Chinese sans-serif font, restrained light fills, ample whitespace. No illustrations or decorative icons.
+STRUCTURE: EXACTLY FIVE equally wide process columns left-to-right, and EXACTLY THREE horizontal swimlanes top-to-bottom. A fixed-width left sidebar is the row-label column, NOT a sixth process step. Left sidebar has three aligned equal-width cells labelled exactly “小程序页面”, “后端程序”, “外部服务”. All sidebar left and right edges are aligned. Five column headings are equal width. Use a rigid grid: every content card has identical width and height, is centered on its column centerline and its swimlane centerline. Empty cells remain blank, with no placeholder node. Use thin pale gray row and column guide lines. Keep row heights equal, readable labels and full margins.
+COLOR: all frontend/backend PROGRAM nodes blue border and pale blue fill; DeepSeek service nodes purple border/pale purple; WeChat/Gaode API nodes green border/pale green. Text labels name the service explicitly. Small horizontal legend under title: “蓝色：程序” “紫色：DeepSeek” “绿色：地图与定位 API”. No giant legend panel.
+CONTENT: one short bold node heading plus at most one concise subtitle. Do not invent additional modules, layers or functions. Do not draw databases, adapters, Agent, RAG or maintenance backend. Do not force empty cells to be filled.
+ARROWS: Follow the specified process relations. Thin orthogonal black arrowed connectors for processing; purple/green short vertical request-and-return pairs can be rendered as bidirectional arrows for calls. Dashed blue arrows only for user modification or conditional clarification. Route lines in gaps, never through node text. Do NOT link the external service row left-to-right. External services are dependencies invoked by the aligned PROGRAM node, not a pipeline and not controllers.
+No footer, no disclaimer, no warning, no source paragraphs, no UC/Q labels, no numerical travel results, no watermarks. Crisp Chinese text; prioritize alignment, accurate arrows and brevity.
+Title exact “地点消歧：补问与修改重查”. Subtitle exact “我要去虹桥”.
+Five headings exact: “提出需求” | “明确地点” | “查询展示” | “修改时间” | “重新查询”.
+Occupied cells:
+Page row c1 “输入：我要去虹桥”; c2 “机场还是火车站？” / “点击选项或补充回答”; c3 “查看出行方案”; c4 “改成下午四点出发”; c5 “查看更新后的方案”.
+Backend row c1 “识别地点歧义” / “匹配已收录地点”; c2 “合并地点条件” / “保留起点、时间与偏好”; c3 “查询并返回方案” / “复用共同查询流程”; c4 “更新出发时间” / “保留其他有效条件”; c5 “重查并返回结果” / “旧响应不覆盖新结果”.
+External row c2 purple “DeepSeek（按需）” / “理解自由文本回答”; c4 purple “DeepSeek” / “提取本次时间修改”.
+All other external cells blank. Do not invent or add a map box: query computations are intentionally collapsed into the shared query flow in this specific clarification diagram.
+Arrows: page c1 down backend c1; backend c1 up-right page c2 labelled “地点有歧义”; page c2 down backend c2; backend c2 bidirectional external c2 labelled “自由文本时”; backend c2 right backend c3 labelled “条件完整”; backend c3 up page c3; page c3 right page c4 labelled “继续修改”; page c4 down backend c4; backend c4 bidirectional external c4; backend c4 right backend c5; backend c5 up page c5. Put one dashed blue return arrow routed in the gap ABOVE the backend row from backend c5 back to backend c3, labelled “复用查询逻辑”. Do not imply a new search restarts clarification or erases conditions. No unnecessary arrows between c3 and c4 backend nodes.
+
+====================
+
+到课判断：能否按时到达
+
+Use case: infographic-diagram. Generate ONE finished raster PNG technical swimlane process diagram in Simplified Chinese. This is one of four diagrams for the SAME university travel assistant; follow the shared template precisely.
+LANDSCAPE approximately 1800x1050. White background, clean flat academic report graphic, professional readable Chinese sans-serif font, restrained light fills, ample whitespace. No illustrations or decorative icons.
+STRUCTURE: EXACTLY FIVE equally wide process columns left-to-right, and EXACTLY THREE horizontal swimlanes top-to-bottom. A fixed-width left sidebar is the row-label column, NOT a sixth process step. Left sidebar has three aligned equal-width cells labelled exactly “小程序页面”, “后端程序”, “外部服务”. All sidebar left and right edges are aligned. Five column headings are equal width. Use a rigid grid: every content card has identical width and height, is centered on its column centerline and its swimlane centerline. Empty cells remain blank, with no placeholder node. Use thin pale gray row and column guide lines. Keep row heights equal, readable labels and full margins.
+COLOR: all frontend/backend PROGRAM nodes blue border and pale blue fill; DeepSeek service nodes purple border/pale purple; WeChat/Gaode API nodes green border/pale green. Text labels name the service explicitly. Small horizontal legend under title: “蓝色：程序” “紫色：DeepSeek” “绿色：地图与定位 API”. No giant legend panel.
+CONTENT: one short bold node heading plus at most one concise subtitle. Do not invent additional modules, layers or functions. Do not draw databases, adapters, Agent, RAG or maintenance backend. Do not force empty cells to be filled.
+ARROWS: Follow the specified process relations. Thin orthogonal black arrowed connectors for processing; purple/green short vertical request-and-return pairs can be rendered as bidirectional arrows for calls. Dashed blue arrows only for user modification or conditional clarification. Route lines in gaps, never through node text. Do NOT link the external service row left-to-right. External services are dependencies invoked by the aligned PROGRAM node, not a pipeline and not controllers.
+No footer, no disclaimer, no warning, no source paragraphs, no UC/Q labels, no numerical travel results, no watermarks. Crisp Chinese text; prioritize alignment, accurate arrows and brevity.
+Title exact “到课判断：能否按时到达”. Subtitle exact “我下一节课在四平，来得及吗？”
+Five headings exact: “提出问题” | “补齐条件” | “查询行程” | “判断到达” | “展示依据”.
+Occupied cells:
+Page row c1 “提出到课问题”; c2 “补充课程时间与地点” / “仍在上课时说明几点能走”; c4 “查看能否赶上” / “能赶上／赶不上”; c5 “查看判断依据”.
+Backend row c1 “识别到达要求”; c2 “整理时间与地点” / “保留最早可离开限制”; c3 “计算完整行程” / “步行、候车、乘车、换乘”; c4 “比较到达与上课时间” / “返回到达时间与时间差”; c5 “提供结果依据” / “依据真实行程说明”.
+External row c1 purple “DeepSeek” / “理解问题与已有条件”; c3 green “高德步行 API” / “提供必要步行估计”; c5 purple “DeepSeek” / “解释计算结论”.
+Other cells blank. No timetable API shown: course time can come directly from user; keep the flow focused.
+Arrows: page c1 down backend c1; backend c1 bidirectional external c1; backend c1 up-right page c2 labelled “缺项才问”; page c2 down backend c2; backend c2 right backend c3; backend c3 bidirectional external c3; backend c3 right backend c4; backend c4 up page c4; backend c4 right backend c5; backend c5 bidirectional external c5; backend c5 up page c5. Page c4 right page c5 may be a short viewing arrow.
+The arrival comparison is explicitly BLUE PROGRAM code. The AI only explains the code result. Do not show an invented arrival or course time. Distinguish arrival at campus from classroom only if text space allows; no extra note panels. Do not suggest departing before user's earliest departure.
+
+====================
+
+攻略追问：上车点与预约
+
+Use case: infographic-diagram. Generate ONE finished raster PNG technical swimlane process diagram in Simplified Chinese. This is one of four diagrams for the SAME university travel assistant; follow the shared template precisely.
+LANDSCAPE approximately 1800x1050. White background, clean flat academic report graphic, professional readable Chinese sans-serif font, restrained light fills, ample whitespace. No illustrations or decorative icons.
+STRUCTURE: EXACTLY FIVE equally wide process columns left-to-right, and EXACTLY THREE horizontal swimlanes top-to-bottom. A fixed-width left sidebar is the row-label column, NOT a sixth process step. Left sidebar has three aligned equal-width cells labelled exactly “小程序页面”, “后端程序”, “外部服务”. All sidebar left and right edges are aligned. Five column headings are equal width. Use a rigid grid: every content card has identical width and height, is centered on its column centerline and its swimlane centerline. Empty cells remain blank, with no placeholder node. Use thin pale gray row and column guide lines. Keep row heights equal, readable labels and full margins.
+COLOR: all frontend/backend PROGRAM nodes blue border and pale blue fill; DeepSeek service nodes purple border/pale purple; WeChat/Gaode API nodes green border/pale green. Text labels name the service explicitly. Small horizontal legend under title: “蓝色：程序” “紫色：DeepSeek” “绿色：地图与定位 API”. No giant legend panel.
+CONTENT: one short bold node heading plus at most one concise subtitle. Do not invent additional modules, layers or functions. Do not draw databases, adapters, Agent, RAG or maintenance backend. Do not force empty cells to be filled.
+ARROWS: Follow the specified process relations. Thin orthogonal black arrowed connectors for processing; purple/green short vertical request-and-return pairs can be rendered as bidirectional arrows for calls. Dashed blue arrows only for user modification or conditional clarification. Route lines in gaps, never through node text. Do NOT link the external service row left-to-right. External services are dependencies invoked by the aligned PROGRAM node, not a pipeline and not controllers.
+No footer, no disclaimer, no warning, no source paragraphs, no UC/Q labels, no numerical travel results, no watermarks. Crisp Chinese text; prioritize alignment, accurate arrows and brevity.
+Title exact “攻略追问：上车点与预约”. Subtitle exact “这个车在哪上，要预约吗？”
+Five headings exact: “选定方案” | “明确乘车段” | “读取攻略” | “展示回答” | “查看位置”.
+Occupied cells:
+Page row c1 “围绕已选方案提问”; c2 “按需确认是哪段车”; c4 “查看上车点与预约说明”; c5 “点击查看上车点”.
+Backend row c1 “关联当前方案” / “保留方案与资料版本”; c2 “确定所指乘车段” / “指代明确时直接继续”; c3 “读取同版攻略” / “上车点、预约要求、来源”; c4 “组织有依据的回答” / “简单问题用字段模板”.
+External row c4 purple “DeepSeek（按需）” / “整理自由表达和组合回答”; c5 green “微信地图入口” / “打开上车点位置”.
+All backend c5 and all other empty cells stay blank. No Gaode API: this scenario opens the boarding point; it does not request walking duration.
+Arrows: page c1 down backend c1; backend c1 right backend c2; backend c2 bidirectional page c2 dashed, label “有歧义时”; backend c2 right backend c3; backend c3 right backend c4; backend c4 bidirectional external c4 labelled “按需”; backend c4 up page c4; page c4 right page c5; page c5 directly down to external c5 through the EMPTY backend cell c5. That last arrow is a FRONTEND platform call, NOT a backend invocation. Do not connect external c4 and c5. Do not make DeepSeek generate reservation facts. Missing requirement is displayed as “资料未说明” if a small second subtitle fits in backend c4, otherwise omit rather than adding new nodes.
+
+第一张图定位调用关系修订
+
+Use case: precise-object-edit. Edit this diagram with ONLY one architectural correction. Preserve the entire rigid five-column, three-swimlane grid, all text and card positions, colors and every other connector exactly.
+The green “微信定位 API” box in external services row column 1 must be invoked DIRECTLY BY the “输入出行需求” FRONTEND box in page row column 1. It is NOT invoked by backend “准备查询上下文”.
+Remove the short green dashed bidirectional arrow currently between 微信定位 API and backend 准备查询上下文.
+Instead draw ONE green dashed bidirectional connector between 微信定位 API and frontend 输入出行需求. Route it in the vertical empty gutter on the LEFT SIDE of the column-1 content cards, just right of the row-label sidebar, so it BYPASSES the backend card and does not touch, cross or point to it. Use a right-angled path from the LEFT EDGE of the green API card, along the gutter upward, then right into the LEFT EDGE of frontend 输入出行需求. Put a tiny label “按需定位” alongside the gutter if it fits without overlap; otherwise no label.
+Keep the black arrow frontend 输入出行需求 down to backend 准备查询上下文. It conveys the input plus acquired context. Keep the green Gaode walking call at column 3 attached to the backend; that one is correct. Keep the two DeepSeek calls unchanged.
+No other changes, no footer, no additional nodes. Clear arrowheads, crisp readable Chinese. Output PNG raster, not SVG.
