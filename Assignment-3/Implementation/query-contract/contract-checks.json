@@ -1,5 +1,5 @@
 {
-  "executed_at_utc": "2026-11-14T09:36:30.966345+00:00",
+  "executed_at_utc": "2026-11-14T11:59:36.239096+00:00",
   "scope": "15 组本地交换样例、3 组上下文关联和 12 组错配拒绝检查；未调用 HTTP 服务或操作页面",
   "passed": 30,
   "total": 30,
@@ -129,6 +129,6 @@
     "Assignment-2/Interfaces/query-examples.json": "d6b3e90ef03557c6c53dc0df4e39989eac85dec1f94bb7b1a550fd69529d6917",
     "Assignment-3/Implementation/query-contract/build_examples.py": "c2d3d8cc864481dbe63ee899b5453214d89730c241f79bcf78658b1c2d970d5c",
     "Assignment-3/Implementation/query-contract/check_contract.py": "0be44bf8d42089b36182fb999c3a561c2602dece3a4741ecf01a2f37fdccb3b8",
-    "Assignment-3/Implementation/query-design/results.json": "1525c686e473fa869b564f0d23f23b6e057828cb092a1472a0200d9a6a67757e"
+    "Assignment-3/Implementation/query-design/results.json": "2268218ff0950fe49ea83dbb7ad9eddb914b5ba5c794064f24fe35747bc45038"
   }
 }

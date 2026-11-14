@@ -138,9 +138,99 @@
       }
     },
     {
-      "id": "unsupported",
-      "title": "不静默忽略最晚到达限制",
+      "id": "deadline",
+      "title": "出发条件已有时附加最晚到达",
       "text": "必须在晚上七点之前到达。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区",
+        "destination": "虹桥火车站",
+        "departure_date": "2026-11-07",
+        "departure_time": "14:00",
+        "identity_category": "student",
+        "luggage": "行李箱",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "expected": {
+        "state": "ready",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "destination": "虹桥火车站",
+          "departure_date": "2026-11-07",
+          "departure_time": "14:00",
+          "identity_category": "student",
+          "luggage": "行李箱",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_time": "19:00"
+        },
+        "changed_fields": [
+          "latest_arrival_time"
+        ],
+        "absent": [
+          "latest_arrival_date"
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "earliest_deadline",
+      "title": "最早可离开并附加最晚到达",
+      "text": "我九点后才能走，十点半前要到。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区",
+        "destination": "虹桥火车站",
+        "departure_date": "2026-11-07",
+        "identity_category": "student",
+        "luggage": "行李箱",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "expected": {
+        "state": "ready",
+        "conditions": {
+          "origin": "同济大学嘉定校区",
+          "destination": "虹桥火车站",
+          "departure_date": "2026-11-07",
+          "departure_time": "09:00",
+          "departure_mode": "earliest",
+          "latest_arrival_time": "10:30"
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "latest_only",
+      "title": "仅有最晚到达时补问出发条件",
+      "text": "明天晚上七点前必须到达。",
+      "known_conditions": {
+        "origin": "同济大学嘉定校区",
+        "destination": "虹桥火车站",
+        "identity_category": "student"
+      },
+      "expected": {
+        "state": "needs_input",
+        "conditions": {
+          "latest_arrival_date": "2026-11-07",
+          "latest_arrival_time": "19:00"
+        },
+        "missing": [
+          "departure_date",
+          "departure_time"
+        ],
+        "absent": [
+          "departure_date",
+          "departure_time"
+        ]
+      }
+    },
+    {
+      "id": "unsupported",
+      "title": "范围外要求不静默忽略",
+      "text": "顺便帮我把车票买了。",
       "known_conditions": {
         "origin": "同济大学嘉定校区",
         "destination": "虹桥火车站",
@@ -165,7 +255,7 @@
             "duration_s"
           ]
         },
-        "unsupported_code": "latest_arrival",
+        "unsupported_code": "ticket_purchase",
         "changed_fields": []
       }
     }

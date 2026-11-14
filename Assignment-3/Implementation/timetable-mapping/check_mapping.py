@@ -97,7 +97,32 @@ check('区间制保留完整起止日期', parse_class_time(courses['100165']['c
       '2026-11-09 00:00:00')
 
 
+# 多课次：官方示例 "星期五 3-4节 [1-17],星期三 5-6节 [1-17]" 附 timeTableList。
+from mapping import expand_sessions, session_windows
+multi = data['multi_session_courses'][0]
+sess = expand_sessions(multi)
+check('多课次展开为两次课', [[s['weekday'], s['period_start'], s['period_end']] for s in sess],
+      [[5, 3, 4], [3, 5, 6]])
+check('多课次逐次换算且按时间升序', [w[0].isoformat() for w in session_windows(multi, calendar, clock, after)],
+      ['2026-11-04T14:00:00+08:00', '2026-11-06T10:00:00+08:00'])
+check('多课次单课条件取最近一次', to_single_course_condition(multi, calendar, clock, after)['latest_arrival_at'],
+      '2026-11-04T14:00:00+08:00')
+check('多课次参照日后移则取下一次', to_single_course_condition(multi, calendar, clock, date(2026, 11, 5))['latest_arrival_at'],
+      '2026-11-06T10:00:00+08:00')
+text_only = {k: v for k, v in multi.items() if k != 'timeTableList'}
+check('无 timeTableList 时按 classTime 拆分', len(expand_sessions(text_only)), 2)
+check('多课次课间出行选同日可行的一对', to_between_courses_condition(
+    courses['200301'], multi, calendar, clock, after)['latest_arrival_at'], '2026-11-06T10:00:00+08:00')
+mismatch = dict(multi, classTime='星期五 3-4节 [1-17],星期一 5-6节 [1-17]')
+expect_mapping_error('classTime 与 timeTableList 不一致', lambda: expand_sessions(mismatch))
+bad_entry = dict(multi, timeTableList=[{'dayOfWeek': 5, 'timeStart': 4, 'timeEnd': 3, 'weeks': [1]}])
+expect_mapping_error('timeTableList 节次倒序', lambda: expand_sessions(bad_entry))
+expect_mapping_error('多课次末尾空课次', lambda: expand_sessions(dict(text_only, classTime='星期五 3-4节 [1-17],')))
+expect_mapping_error('区间制与节次制混用', lambda: expand_sessions(dict(
+    text_only, classTime='2026-11-09 00:00:00-2026-11-20 00:00:00,星期五 3-4节 [1-17]')))
+
 report = dict(
+
     executed_at_utc=datetime.now(timezone.utc).isoformat(),
     scope='离线合成课表字段转换；不含同济教务接口调用、授权流程或真实课表数据',
     source_sha256={n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest()

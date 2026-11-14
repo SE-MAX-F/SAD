@@ -39,6 +39,58 @@ def parse_class_time(raw):
                 period_end=period_end, teaching_weeks=list(range(week_start, week_end + 1)))
 
 
+def _split_class_time(raw):
+    """把 classTime 按逗号/分号拆成逐课次文本；区间制整串保留，拆出空段视为格式错误。"""
+    if not isinstance(raw, str) or not raw.strip():
+        raise MappingError('classTime 缺失或不是文本')
+    if re.match(r'\s*\d{4}-', raw):
+        return [raw]
+    parts = [p.strip() for p in re.split(r'[,，;；]', raw)]
+    if not all(parts):
+        raise MappingError(f'classTime 含空课次: {raw!r}')
+    return parts
+
+
+def _session_from_entry(entry, course):
+    """把官方 timeTableList 的一项转为课次；字段缺失或不合法统一返回 MappingError。"""
+    if not isinstance(entry, dict):
+        raise MappingError('timeTableList 项不是对象')
+    try:
+        weekday, p_start, p_end = int(entry['dayOfWeek']), int(entry['timeStart']), int(entry['timeEnd'])
+        weeks = sorted({int(w) for w in entry['weeks']})
+    except (KeyError, TypeError, ValueError) as exc:
+        raise MappingError('timeTableList 项缺少或错误的 dayOfWeek/timeStart/timeEnd/weeks') from exc
+    if not 1 <= weekday <= 7 or not 1 <= p_start <= p_end or not weeks or weeks[0] < 1:
+        raise MappingError('timeTableList 项的星期、节次或教学周不合法')
+    return dict(kind='period', weekday=weekday, period_start=p_start, period_end=p_end,
+                teaching_weeks=weeks, campus=entry.get('campus') or course.get('campus'),
+                campus_name=entry.get('campusI18n') or course.get('campusI18n'))
+
+
+def expand_sessions(course):
+    """把一门课展开为逐课次列表（每项含 weekday/节次/教学周/校区）。
+
+    有非空 timeTableList 时以其为准，并与 classTime 逐项核对；否则只用 classTime 拆分。
+    区间制只允许单项，且不得与节次制混用。"""
+    table = course.get('timeTableList')
+    if table:
+        sessions = [_session_from_entry(e, course) for e in table]
+        raw = course.get('classTime')
+        if isinstance(raw, str) and raw.strip():
+            texts = [parse_class_time(t) for t in _split_class_time(raw)]
+            key = lambda s: (s['weekday'], s['period_start'], s['period_end'], tuple(s['teaching_weeks']))
+            if any(t['kind'] != 'period' for t in texts) or \
+                    sorted(map(key, texts)) != sorted(map(key, sessions)):
+                raise MappingError('classTime 与 timeTableList 的课次不一致，不生成出行条件')
+        return sessions
+    parsed = [parse_class_time(t) for t in _split_class_time(course.get('classTime'))]
+    if any(p['kind'] == 'range' for p in parsed) and len(parsed) > 1:
+        raise MappingError('区间制与其他课次混用，无法解析')
+    for p in parsed:
+        p['campus'], p['campus_name'] = course.get('campus'), course.get('campusI18n')
+    return parsed
+
+
 def next_occurrence_date(parsed, week1_monday, after_date):
     """返回不早于 after_date 的下一次上课日期；教学周集合用尽时返回 None。"""
     if parsed['kind'] != 'period':
@@ -58,37 +110,52 @@ def period_clock(campus_code, period, clock_table):
     raise MappingError(f'校区 {campus_code} 节次 {period} 缺少节次时刻')
 
 
-def course_session_window(course, academic_calendar, clock_table, after_date):
-    """返回该课程下一次上课的 (start_datetime, end_datetime)；缺项时抛出 MappingError。"""
-    parsed = parse_class_time(course.get('classTime'))
-    day = next_occurrence_date(parsed, academic_calendar['week1_monday'], after_date)
-    if day is None:
+def session_windows(course, academic_calendar, clock_table, after_date):
+    """逐课次计算各自下一次上课，返回按开始时间升序的 [(start, end, campus, campus_name)]。
+
+    无后续课次的课次跳过；全部用尽或缺节次时刻时抛出 MappingError。"""
+    windows = []
+    for s in expand_sessions(course):
+        day = next_occurrence_date(s, academic_calendar['week1_monday'], after_date)
+        if day is None:
+            continue
+        start_row = period_clock(s['campus'], s['period_start'], clock_table)
+        end_row = period_clock(s['campus'], s['period_end'], clock_table)
+        start_dt = datetime.combine(day, time.fromisoformat(start_row['start_time']), SHANGHAI)
+        end_dt = datetime.combine(day, time.fromisoformat(end_row['end_time']), SHANGHAI)
+        if end_dt < start_dt:
+            raise MappingError('课程结束早于开始，检查校区节次时刻表')
+        windows.append((start_dt, end_dt, s['campus'], s['campus_name']))
+    if not windows:
         raise MappingError('教学周集合中没有不早于参照日期的课次')
-    start_row = period_clock(course['campus'], parsed['period_start'], clock_table)
-    end_row = period_clock(course['campus'], parsed['period_end'], clock_table)
-    start_dt = datetime.combine(day, time.fromisoformat(start_row['start_time']), SHANGHAI)
-    end_dt = datetime.combine(day, time.fromisoformat(end_row['end_time']), SHANGHAI)
-    if end_dt < start_dt:
-        raise MappingError('课程结束早于开始，检查校区节次时刻表')
+    return sorted(windows)
+
+
+def course_session_window(course, academic_calendar, clock_table, after_date):
+    """返回该课程各课次中最近一次上课的 (start_datetime, end_datetime)；缺项时抛出 MappingError。"""
+    start_dt, end_dt, _, _ = session_windows(course, academic_calendar, clock_table, after_date)[0]
     return start_dt, end_dt
 
 
 def to_single_course_condition(course, academic_calendar, clock_table, after_date):
-    """单门课：终点为该课校区，latest_arrival_at 为上课时间；不生成出发条件，交由用户或定位补填。"""
-    start_dt, _ = course_session_window(course, academic_calendar, clock_table, after_date)
-    return dict(destination_campus=course['campus'], destination_campus_name=course['campusI18n'],
+    """单门课：取最近一次课次；终点为该课次校区，latest_arrival_at 为上课时间；不生成出发条件。"""
+    start_dt, _, campus, campus_name = session_windows(course, academic_calendar, clock_table, after_date)[0]
+    return dict(destination_campus=campus, destination_campus_name=campus_name,
                 latest_arrival_at=start_dt.isoformat())
 
 
 def to_between_courses_condition(course_a, course_b, academic_calendar, clock_table, after_date):
-    """课间出行：A 下课到 B 上课；仅当两门课为同一次具体日期时生成，跨校区示例按不同校区字段体现。"""
-    _, end_a = course_session_window(course_a, academic_calendar, clock_table, after_date)
-    start_b, _ = course_session_window(course_b, academic_calendar, clock_table, after_date)
-    if end_a.date() != start_b.date():
+    """课间出行：在两门课的各课次中，取最早的同一具体日期且前课结束不晚于后课开始的一对。"""
+    wins_a = session_windows(course_a, academic_calendar, clock_table, after_date)
+    wins_b = session_windows(course_b, academic_calendar, clock_table, after_date)
+    same_day = [(a, b) for a in wins_a for b in wins_b if a[1].date() == b[0].date()]
+    if not same_day:
         raise MappingError('两门课下一次上课日期不一致，不能直接组成课间出行条件')
-    if end_a > start_b:
+    valid = sorted((a, b) for a, b in same_day if a[1] <= b[0])
+    if not valid:
         raise MappingError('前课结束晚于后课开始，课程倒序或重叠，请重新选择课程或手动填写')
-    return dict(origin_campus=course_a['campus'], origin_campus_name=course_a['campusI18n'],
-                destination_campus=course_b['campus'], destination_campus_name=course_b['campusI18n'],
-                departure_mode='earliest', departure_at=end_a.isoformat(),
-                latest_arrival_at=start_b.isoformat())
+    a, b = valid[0]
+    return dict(origin_campus=a[2], origin_campus_name=a[3],
+                destination_campus=b[2], destination_campus_name=b[3],
+                departure_mode='earliest', departure_at=a[1].isoformat(),
+                latest_arrival_at=b[0].isoformat())

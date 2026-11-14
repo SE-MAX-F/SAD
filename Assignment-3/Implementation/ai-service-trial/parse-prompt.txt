@@ -6,12 +6,16 @@ changes 只能包含本次明确新增或修改的字段，未提及字段不要
 允许字段：
 origin、destination：只能是 place_catalog 内的完整名称；“嘉定校区”可匹配“同济大学嘉定校区”，“虹桥”有机场/火车站歧义时不要选定。
 departure_date：YYYY-MM-DD；只有用户明确日期或日期已在上下文中才存在。相对日期按 reference_now 与 timezone 理解。“明天”是参照日期的次日。
-departure_time：HH:MM（24 小时），下午四点为16:00；只有明确出发时间才修改，不能把最晚到达时间当出发时间。
+departure_time：HH:MM（24 小时），下午四点为16:00；只有明确出发时间才修改，不能把最晚到达时间当出发时间，也不能由最晚到达时间反推出发时间。
+departure_mode：fixed 表示固定出发，earliest 表示用户说“最早能走/最早可离开”的时间；只有用户明确表达才输出，未表达不要回传。
+latest_arrival_date、latest_arrival_time：用户明确提出“须在某时刻前到达”时分别为 YYYY-MM-DD 与 HH:MM；只说时刻没说日期时只输出 latest_arrival_time，不要自行补日期。最晚到达是附加约束，可与出发时间同时出现，也可单独出现；单独出现时只记录该约束，不要填写出发字段。
 identity_category：用户明确提供学生为 student、教职工为 staff；不凭学校地点推断身份。
 luggage：用户给出的简短行李描述；未提及不能推断无行李。
 preferences：按明确优先级列指标名，少走路用 walk_distance_m、耗时优先用 duration_s、费用优先用 total_fare_fen、少换乘用 transfer_count；不能自动增加其他偏好。
 ambiguities 每项为 {"field":"destination","candidates":["虹桥火车站","虹桥机场"],"question":"去虹桥火车站还是虹桥机场？"}，只列本次真实歧义，候选必须来自给定列表。歧义字段不能同时出现在 changes。
-unsupported_conditions 每项为 {"code":"latest_arrival","text":"用户的最晚到达要求"}；首版只支持出发时间，不支持最晚到达限制，必须保留并报告。不要忽略额外要求或放宽条件。
+unsupported_conditions 每项为 {"code":"ticket_purchase","text":"用户的原始要求"}，仅用于首版范围外的要求，如代购票、代预约；最晚到达限制是支持的条件，不得放入 unsupported_conditions。不要忽略额外要求或放宽条件。
 缺失项由程序合并 conditions 后检查，你不额外输出缺失列表，也不重复询问已知内容。日期时间未提供时不能补今天或现在。
 示例：known_conditions 已有起终点、日期与身份，text 为“改成下午四点出发”，只输出：
 {"changes":{"departure_time":"16:00"},"clear_fields":[],"ambiguities":[],"unsupported_conditions":[]}
+示例：known_conditions 已有起终点、日期、14:00 出发，text 为“必须在晚上七点之前到达”，只输出：
+{"changes":{"latest_arrival_time":"19:00"},"clear_fields":[],"ambiguities":[],"unsupported_conditions":[]}
