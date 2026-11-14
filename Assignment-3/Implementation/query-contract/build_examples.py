@@ -132,12 +132,25 @@ case['request']['conditions']['latest_arrival_at']='2026-11-02T19:15:00+08:00'
 r=case['response']
 r['conditions']=deepcopy(case['request']['conditions'])
 r.update(overall_state='no_match', coverage_complete=True)
-r['candidate_outcomes']=[dict(candidate_id='C-DEMO-A',plan_id='P-DEMO-A',version_id='V-DEMO-A1',
-    state='ineligible',reasons=['满足最晚须到达的时刻前没有完整可衔接的班次组'],itinerary=None,
-    diagnosis=dict(blocked_leg_id='L2',earliest_possible_arrival='2026-11-02T19:25:00+08:00',
-        shortfall_s=600,trial_adjustment=dict(kind='earlier_departure',
-            suggested_departure_at='2026-11-02T17:40:00+08:00',verified=True)))]
+candidate = deepcopy(calculation['examples']['deadline_blocked'])
+candidate['candidate_id'] = 'C-DEMO-A'
+trial = candidate['diagnosis']['trial_adjustment']
+trial['original_conditions'] = deepcopy(case['request']['conditions'])
+trial['adjusted_conditions'] = dict(trial['original_conditions'], departure_at=trial['suggested_departure_at'])
+trial['verification']['itinerary']['query_id'] = case['request']['query_id']
+r['candidate_outcomes'] = [candidate]
 r['ranking'].update(ranked=[],unranked=[])
+r['recovery']=dict(action='edit_conditions',stage='input')
+cases.append(case)
+
+case=base('arrival_only')
+case['data_setup']='仅给出最晚到达时刻，返回补填出发条件。'
+case['request']['conditions'].pop('departure_at')
+case['request']['conditions']['latest_arrival_at']='2026-11-02T19:15:00+08:00'
+r=case['response']
+r.update(conditions=None,overall_state='needs_input',coverage_complete=False,version_refs=[],candidate_outcomes=[],sources=[])
+r['field_issues']=[dict(field='departure_at',code='required',message='补填固定出发时刻或最早可离开时间')]
+r['ranking'].update(preferences_used=[],ranked=[],unranked=[])
 r['recovery']=dict(action='edit_conditions',stage='input')
 cases.append(case)
 

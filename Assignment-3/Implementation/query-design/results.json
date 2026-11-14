@@ -1,13 +1,13 @@
 {
-  "executed_at_utc": "2026-11-13T12:47:14.584652+00:00",
+  "executed_at_utc": "2026-11-14T09:18:26.657939+00:00",
   "scope": "离线合成算例；不含 API、持久存储、并发、微信或性能验收",
   "source_sha256": {
     "fixtures.json": "7cd858cef93219a23133e8ee064de1c63caa5ef4413eca025b87de97a6d6ccc4",
-    "calculator.py": "11d51f79340c7ce16179fb40a1cb9342d5985a4d27da56bdf4d1f19a427ee1e7",
-    "check_examples.py": "abf1cc0edf2da9be380671f6aa3ae721252b9c2e9ea8125169d9ffe3691523f9"
+    "calculator.py": "183a0e7fd882f0a99b3f784a4012aa528a75fc269d9a1c465a8bad4a73abbec7",
+    "check_examples.py": "a2e85e1fdfe52002e3155e55a6395a6187e6459b759134ce91b9e34789d43b13"
   },
-  "passed": 38,
-  "total": 38,
+  "passed": 47,
+  "total": 47,
   "checks": [
     {
       "name": "正常行程选择",
@@ -362,18 +362,256 @@
       ]
     },
     {
-      "name": "经试算验证的提前出发建议",
+      "name": "经试算验证的最晚提前出发建议",
+      "passed": true,
+      "actual": [
+        "2026-11-02T17:48:00+08:00",
+        true
+      ],
+      "expected": [
+        "2026-11-02T17:48:00+08:00",
+        true
+      ]
+    },
+    {
+      "name": "试算保留其他条件",
       "passed": true,
       "actual": {
-        "kind": "earlier_departure",
-        "suggested_departure_at": "2026-11-02T17:40:00+08:00",
-        "verified": true
+        "query_id": "Q-DEMO-01",
+        "request_revision": 1,
+        "origin": "测试起点O",
+        "destination": "测试终点D",
+        "departure_at": "2026-11-02T17:48:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
       },
       "expected": {
-        "kind": "earlier_departure",
-        "suggested_departure_at": "2026-11-02T17:40:00+08:00",
-        "verified": true
+        "query_id": "Q-DEMO-01",
+        "request_revision": 1,
+        "origin": "测试起点O",
+        "destination": "测试终点D",
+        "departure_at": "2026-11-02T17:48:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
       }
+    },
+    {
+      "name": "试算完整结果可重复计算",
+      "passed": true,
+      "actual": {
+        "query_id": "Q-DEMO-01",
+        "plan_id": "P-DEMO-A",
+        "version_id": "V-DEMO-A1",
+        "steps": [
+          {
+            "sequence": 1,
+            "type": "walk",
+            "start_at": "2026-11-02T17:48:00+08:00",
+            "end_at": "2026-11-02T18:00:00+08:00",
+            "duration_s": 720,
+            "distance_m": 800
+          },
+          {
+            "sequence": 2,
+            "type": "wait",
+            "start_at": "2026-11-02T18:00:00+08:00",
+            "end_at": "2026-11-02T18:00:00+08:00",
+            "duration_s": 0
+          },
+          {
+            "sequence": 3,
+            "type": "ride",
+            "start_at": "2026-11-02T18:00:00+08:00",
+            "end_at": "2026-11-02T18:30:00+08:00",
+            "duration_s": 1800,
+            "leg_id": "L1",
+            "trip_id": "A1800",
+            "service_date": "2026-11-02"
+          },
+          {
+            "sequence": 4,
+            "type": "walk",
+            "start_at": "2026-11-02T18:30:00+08:00",
+            "end_at": "2026-11-02T18:38:00+08:00",
+            "duration_s": 480,
+            "distance_m": 500
+          },
+          {
+            "sequence": 5,
+            "type": "wait",
+            "start_at": "2026-11-02T18:38:00+08:00",
+            "end_at": "2026-11-02T18:45:00+08:00",
+            "duration_s": 420
+          },
+          {
+            "sequence": 6,
+            "type": "ride",
+            "start_at": "2026-11-02T18:45:00+08:00",
+            "end_at": "2026-11-02T19:10:00+08:00",
+            "duration_s": 1500,
+            "leg_id": "L2",
+            "trip_id": "B1845",
+            "service_date": "2026-11-02"
+          },
+          {
+            "sequence": 7,
+            "type": "walk",
+            "start_at": "2026-11-02T19:10:00+08:00",
+            "end_at": "2026-11-02T19:15:00+08:00",
+            "duration_s": 300,
+            "distance_m": 350
+          }
+        ],
+        "selected_trips": [
+          "A1800",
+          "B1845"
+        ],
+        "arrive_at": "2026-11-02T19:15:00+08:00",
+        "duration_s": 5220,
+        "walk_distance_m": 1650,
+        "transfer_count": 1,
+        "fare_components": [
+          {
+            "fare_id": "F1",
+            "covered_leg_ids": [
+              "L1"
+            ],
+            "state": "known",
+            "amount_fen": 600
+          },
+          {
+            "fare_id": "F2",
+            "covered_leg_ids": [
+              "L2"
+            ],
+            "state": "known",
+            "amount_fen": 400
+          }
+        ],
+        "known_fare_subtotal_fen": 1000,
+        "total_fare_fen": 1000,
+        "fare_complete": true,
+        "reservation_missing_fields": [
+          "reservation_channel"
+        ]
+      },
+      "expected": {
+        "query_id": "Q-DEMO-01",
+        "plan_id": "P-DEMO-A",
+        "version_id": "V-DEMO-A1",
+        "steps": [
+          {
+            "sequence": 1,
+            "type": "walk",
+            "start_at": "2026-11-02T17:48:00+08:00",
+            "end_at": "2026-11-02T18:00:00+08:00",
+            "duration_s": 720,
+            "distance_m": 800
+          },
+          {
+            "sequence": 2,
+            "type": "wait",
+            "start_at": "2026-11-02T18:00:00+08:00",
+            "end_at": "2026-11-02T18:00:00+08:00",
+            "duration_s": 0
+          },
+          {
+            "sequence": 3,
+            "type": "ride",
+            "start_at": "2026-11-02T18:00:00+08:00",
+            "end_at": "2026-11-02T18:30:00+08:00",
+            "duration_s": 1800,
+            "leg_id": "L1",
+            "trip_id": "A1800",
+            "service_date": "2026-11-02"
+          },
+          {
+            "sequence": 4,
+            "type": "walk",
+            "start_at": "2026-11-02T18:30:00+08:00",
+            "end_at": "2026-11-02T18:38:00+08:00",
+            "duration_s": 480,
+            "distance_m": 500
+          },
+          {
+            "sequence": 5,
+            "type": "wait",
+            "start_at": "2026-11-02T18:38:00+08:00",
+            "end_at": "2026-11-02T18:45:00+08:00",
+            "duration_s": 420
+          },
+          {
+            "sequence": 6,
+            "type": "ride",
+            "start_at": "2026-11-02T18:45:00+08:00",
+            "end_at": "2026-11-02T19:10:00+08:00",
+            "duration_s": 1500,
+            "leg_id": "L2",
+            "trip_id": "B1845",
+            "service_date": "2026-11-02"
+          },
+          {
+            "sequence": 7,
+            "type": "walk",
+            "start_at": "2026-11-02T19:10:00+08:00",
+            "end_at": "2026-11-02T19:15:00+08:00",
+            "duration_s": 300,
+            "distance_m": 350
+          }
+        ],
+        "selected_trips": [
+          "A1800",
+          "B1845"
+        ],
+        "arrive_at": "2026-11-02T19:15:00+08:00",
+        "duration_s": 5220,
+        "walk_distance_m": 1650,
+        "transfer_count": 1,
+        "fare_components": [
+          {
+            "fare_id": "F1",
+            "covered_leg_ids": [
+              "L1"
+            ],
+            "state": "known",
+            "amount_fen": 600
+          },
+          {
+            "fare_id": "F2",
+            "covered_leg_ids": [
+              "L2"
+            ],
+            "state": "known",
+            "amount_fen": 400
+          }
+        ],
+        "known_fare_subtotal_fen": 1000,
+        "total_fare_fen": 1000,
+        "fare_complete": true,
+        "reservation_missing_fields": [
+          "reservation_channel"
+        ]
+      }
+    },
+    {
+      "name": "试算版本和到达余量",
+      "passed": true,
+      "actual": [
+        "V-DEMO-A1",
+        0
+      ],
+      "expected": [
+        "V-DEMO-A1",
+        0
+      ]
     },
     {
       "name": "采纳建议后可行且按早班衔接",
@@ -412,6 +650,60 @@
       "passed": true,
       "actual": null,
       "expected": null
+    },
+    {
+      "name": "缺口一分钟仍搜索班次边界",
+      "passed": true,
+      "actual": "2026-11-02T17:48:00+08:00",
+      "expected": "2026-11-02T17:48:00+08:00"
+    },
+    {
+      "name": "后班满足截止时间时不遗漏",
+      "passed": true,
+      "actual": [
+        "A1810",
+        "B1900"
+      ],
+      "expected": [
+        "A1810",
+        "B1900"
+      ]
+    },
+    {
+      "name": "诊断搜索真正最早到达",
+      "passed": true,
+      "actual": [
+        "2026-11-02T19:11:00+08:00",
+        660
+      ],
+      "expected": [
+        "2026-11-02T19:11:00+08:00",
+        660
+      ]
+    },
+    {
+      "name": "当日无更早就绪时刻则不跨日建议",
+      "passed": true,
+      "actual": "no_feasible_same_day_departure",
+      "expected": "no_feasible_same_day_departure"
+    },
+    {
+      "name": "试算全流程校验费用失败时不标成功",
+      "passed": true,
+      "actual": null,
+      "expected": null
+    },
+    {
+      "name": "试算资料不足单独记录",
+      "passed": true,
+      "actual": [
+        "incomplete",
+        "data_insufficient"
+      ],
+      "expected": [
+        "incomplete",
+        "data_insufficient"
+      ]
     }
   ],
   "examples": {
@@ -623,6 +915,164 @@
         "reservation_missing_fields": [
           "reservation_channel"
         ]
+      }
+    },
+    "deadline_blocked": {
+      "plan_id": "P-DEMO-A",
+      "version_id": "V-DEMO-A1",
+      "state": "ineligible",
+      "reasons": [
+        "满足最晚须到达的时刻前没有完整可衔接的班次组"
+      ],
+      "itinerary": null,
+      "diagnosis": {
+        "blocked_leg_id": "L2",
+        "reason_code": "arrival_deadline_exceeded",
+        "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+        "earliest_arrival_trip_ids": [
+          "A1810",
+          "B1855"
+        ],
+        "shortfall_s": 600,
+        "trial_status": "verified",
+        "trial_issues": [],
+        "trial_adjustment": {
+          "kind": "earlier_departure",
+          "suggested_departure_at": "2026-11-02T17:48:00+08:00",
+          "changed_fields": [
+            "departure_at"
+          ],
+          "original_conditions": {
+            "query_id": "Q-DEMO-01",
+            "request_revision": 1,
+            "origin": "测试起点O",
+            "destination": "测试终点D",
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+          },
+          "adjusted_conditions": {
+            "query_id": "Q-DEMO-01",
+            "request_revision": 1,
+            "origin": "测试起点O",
+            "destination": "测试终点D",
+            "departure_at": "2026-11-02T17:48:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+          },
+          "verified": true,
+          "verification": {
+            "state": "applicable",
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1",
+            "itinerary": {
+              "query_id": "Q-DEMO-01",
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "steps": [
+                {
+                  "sequence": 1,
+                  "type": "walk",
+                  "start_at": "2026-11-02T17:48:00+08:00",
+                  "end_at": "2026-11-02T18:00:00+08:00",
+                  "duration_s": 720,
+                  "distance_m": 800
+                },
+                {
+                  "sequence": 2,
+                  "type": "wait",
+                  "start_at": "2026-11-02T18:00:00+08:00",
+                  "end_at": "2026-11-02T18:00:00+08:00",
+                  "duration_s": 0
+                },
+                {
+                  "sequence": 3,
+                  "type": "ride",
+                  "start_at": "2026-11-02T18:00:00+08:00",
+                  "end_at": "2026-11-02T18:30:00+08:00",
+                  "duration_s": 1800,
+                  "leg_id": "L1",
+                  "trip_id": "A1800",
+                  "service_date": "2026-11-02"
+                },
+                {
+                  "sequence": 4,
+                  "type": "walk",
+                  "start_at": "2026-11-02T18:30:00+08:00",
+                  "end_at": "2026-11-02T18:38:00+08:00",
+                  "duration_s": 480,
+                  "distance_m": 500
+                },
+                {
+                  "sequence": 5,
+                  "type": "wait",
+                  "start_at": "2026-11-02T18:38:00+08:00",
+                  "end_at": "2026-11-02T18:45:00+08:00",
+                  "duration_s": 420
+                },
+                {
+                  "sequence": 6,
+                  "type": "ride",
+                  "start_at": "2026-11-02T18:45:00+08:00",
+                  "end_at": "2026-11-02T19:10:00+08:00",
+                  "duration_s": 1500,
+                  "leg_id": "L2",
+                  "trip_id": "B1845",
+                  "service_date": "2026-11-02"
+                },
+                {
+                  "sequence": 7,
+                  "type": "walk",
+                  "start_at": "2026-11-02T19:10:00+08:00",
+                  "end_at": "2026-11-02T19:15:00+08:00",
+                  "duration_s": 300,
+                  "distance_m": 350
+                }
+              ],
+              "selected_trips": [
+                "A1800",
+                "B1845"
+              ],
+              "arrive_at": "2026-11-02T19:15:00+08:00",
+              "duration_s": 5220,
+              "walk_distance_m": 1650,
+              "transfer_count": 1,
+              "fare_components": [
+                {
+                  "fare_id": "F1",
+                  "covered_leg_ids": [
+                    "L1"
+                  ],
+                  "state": "known",
+                  "amount_fen": 600
+                },
+                {
+                  "fare_id": "F2",
+                  "covered_leg_ids": [
+                    "L2"
+                  ],
+                  "state": "known",
+                  "amount_fen": 400
+                }
+              ],
+              "known_fare_subtotal_fen": 1000,
+              "total_fare_fen": 1000,
+              "fare_complete": true,
+              "reservation_missing_fields": [
+                "reservation_channel"
+              ]
+            },
+            "arrival_margin_s": 0
+          }
+        }
       }
     }
   }

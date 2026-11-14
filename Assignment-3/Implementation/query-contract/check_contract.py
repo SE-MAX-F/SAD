@@ -18,6 +18,24 @@ def require(value, message):
         raise ValueError(message)
 
 
+def validate_itinerary(i, conditions, query_id, plan_id, version_id):
+    require(i is not None, '适用结果缺行程')
+    require((i['query_id'],i['plan_id'],i['version_id'])==(query_id,plan_id,version_id), '行程跨请求或混版')
+    require(bool(i['steps']), '完整行程缺步骤')
+    steps=i['steps']
+    require([s['sequence'] for s in steps]==list(range(1,len(steps)+1)),'步骤顺序错误')
+    require(steps[0]['start_at']==conditions['departure_at'],'行程未从查询时刻开始')
+    require(all(a['end_at']==b['start_at'] and ('to' not in a and 'from' not in b or a.get('to')==b.get('from')) for a,b in zip(steps,steps[1:])),'步骤时间或端点断裂')
+    require(sum(s['duration_s'] for s in steps)==i['duration_s'],'总耗时不匹配')
+    require(steps[-1]['end_at']==i['arrive_at'],'到达时间不匹配')
+    for s in steps:
+        require((datetime.fromisoformat(s['end_at'])-datetime.fromisoformat(s['start_at'])).total_seconds()==s['duration_s']>=0,'步骤时长错误')
+    fares=i['fare_components']
+    require(sum(f['amount_fen'] for f in fares if f['state']=='known')==i['known_fare_subtotal_fen'],'费用小计错误')
+    complete=all(f['state']=='known' for f in fares)
+    require(i['fare_complete']==complete,'费用完整性错误')
+    require(i['total_fare_fen']==(i['known_fare_subtotal_fen'] if complete else None),'未知费用冒充总价')
+
 def validate(case):
     q,r=case['request'],case['response']
     require((q['query_id'],q['request_revision'])==(r['query_id'],r['request_revision']),'请求关联不一致')
@@ -42,6 +60,21 @@ def validate(case):
         candidate_ids.add(c['candidate_id'])
         require((c['plan_id'],c['version_id']) in refs,'候选不属于本次版本集合')
         require(c['state'] in {'applicable','ineligible','data_insufficient','service_failed'},'未知候选状态')
+        diagnosis = c.get('diagnosis')
+        if diagnosis and diagnosis.get('trial_adjustment'):
+            trial = diagnosis['trial_adjustment']
+            require(trial['verified'] and trial['changed_fields']==['departure_at'],'试算变更字段错误')
+            require(trial['original_conditions']==q['conditions'],'试算原条件错配')
+            require(trial['adjusted_conditions']==dict(q['conditions'],departure_at=trial['suggested_departure_at']),
+                    '试算改动了其他明确条件')
+            proof = trial['verification']
+            require(proof['state']=='applicable' and (proof['plan_id'],proof['version_id'])==(c['plan_id'],c['version_id']),
+                    '试算证明状态或版本错误')
+            validate_itinerary(proof['itinerary'], trial['adjusted_conditions'], q['query_id'], c['plan_id'], c['version_id'])
+            arrive = datetime.fromisoformat(proof['itinerary']['arrive_at'])
+            deadline = datetime.fromisoformat(q['conditions']['latest_arrival_at'])
+            require(proof['arrival_margin_s']==(deadline-arrive).total_seconds()>=0,'试算到达余量错误')
+            require(proof['itinerary']['steps'][0]['start_at']==trial['suggested_departure_at'],'试算起点时间错误')
         if c['state']!='applicable':
             require(c['itinerary'] is None,'非适用候选泄露完整攻略')
             continue
@@ -49,22 +82,10 @@ def validate(case):
         require(i is not None,'适用候选缺行程')
         require(i['itinerary_id'] not in items,'行程标识重复')
         items[i['itinerary_id']]=i
-        require((i['query_id'],i['plan_id'],i['version_id'])==(q['query_id'],c['plan_id'],c['version_id']),'行程跨请求或混版')
+        require(all('from' in step and 'to' in step for step in i['steps']), '交换行程缺少步骤端点')
+        validate_itinerary(i, r['conditions'], q['query_id'], c['plan_id'], c['version_id'])
         require(i['feedback_context']==dict(plan_id=c['plan_id'],viewed_version_id=c['version_id']),'反馈换绑版本')
         require(set(i['source_refs'])<=sources and i['source_refs'],'来源引用失联')
-        steps=i['steps']
-        require([s['sequence'] for s in steps]==list(range(1,len(steps)+1)),'步骤顺序错误')
-        require(steps[0]['start_at']==r['conditions']['departure_at'],'行程未从查询时刻开始')
-        require(all(a['end_at']==b['start_at'] and a['to']==b['from'] for a,b in zip(steps,steps[1:])),'步骤时间或端点断裂')
-        require(sum(s['duration_s'] for s in steps)==i['duration_s'],'总耗时不匹配')
-        require(steps[-1]['end_at']==i['arrive_at'],'到达时间不匹配')
-        for s in steps:
-            require((datetime.fromisoformat(s['end_at'])-datetime.fromisoformat(s['start_at'])).total_seconds()==s['duration_s']>=0,'步骤时长错误')
-        fares=i['fare_components']
-        require(sum(f['amount_fen'] for f in fares if f['state']=='known')==i['known_fare_subtotal_fen'],'费用小计错误')
-        complete=all(f['state']=='known' for f in fares)
-        require(i['fare_complete']==complete,'费用完整性错误')
-        require(i['total_fare_fen']==(i['known_fare_subtotal_fen'] if complete else None),'未知费用冒充总价')
     rk=r['ranking']
     require(set(rk['preferences_used'])<=METRICS,'不支持的排序指标')
     ids=rk['ranked']+rk['unranked']
@@ -113,8 +134,34 @@ for name in ['wrong_version','unknown_as_zero','late_request','lost_ranking','fa
     except ValueError:checks.append(dict(name='reject_'+name,passed=True))
     else:raise AssertionError(name+' 未被拦截')
 
+for name in ['changed_identity', 'proof_wrong_version', 'wrong_margin', 'proof_itinerary_version',
+             'proof_negative_duration', 'proof_broken_timeline', 'proof_wrong_fare']:
+    case = deepcopy(next(x for x in data['cases'] if x['case_id']=='deadline_blocked'))
+    trial = case['response']['candidate_outcomes'][0]['diagnosis']['trial_adjustment']
+    if name == 'changed_identity':
+        trial['adjusted_conditions']['identity_category'] = 'staff'
+    elif name == 'proof_wrong_version':
+        trial['verification']['version_id'] = 'OTHER'
+    elif name == 'wrong_margin':
+        trial['verification']['arrival_margin_s'] = 60
+    elif name == 'proof_itinerary_version':
+        trial['verification']['itinerary']['version_id'] = 'OTHER'
+    elif name == 'proof_negative_duration':
+        trial['verification']['itinerary']['steps'][2]['duration_s'] = -100
+    elif name == 'proof_broken_timeline':
+        trial['verification']['itinerary']['steps'][2]['start_at'] = '2026-11-02T17:00:00+08:00'
+    else:
+        trial['verification']['itinerary']['total_fare_fen'] = 0
+    try:
+        validate(case)
+    except ValueError:
+        checks.append(dict(name='reject_'+name, passed=True))
+    else:
+        raise AssertionError(name+' 未被拦截')
+
+
 report=dict(executed_at_utc=datetime.now(timezone.utc).isoformat(),
-    scope='14 组本地交换样例、3 组上下文关联和 5 组错配拒绝检查；未调用 HTTP 服务或操作页面',
+    scope='15 组本地交换样例、3 组上下文关联和 12 组错配拒绝检查；未调用 HTTP 服务或操作页面',
     passed=len(checks),total=len(checks),checks=checks,
     source_sha256={str(p.relative_to(REPO)).replace('\\','/'):hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in [SAMPLE,ROOT/'build_examples.py',ROOT/'check_contract.py',ROOT.parent/'query-design/results.json']})
