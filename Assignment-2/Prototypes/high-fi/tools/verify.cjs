@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {pathToFileURL}=require('node:url');
-const root=path.resolve(__dirname,'..'),out=path.join(root,'final'),base=process.env.JIGO_A2_HIFI_URL||'http://127.0.0.1:5173';
+const root=path.resolve(__dirname,'..'),out=process.env.JIGO_VERIFY_OUT||path.join(root,'final'),base=process.env.JIGO_A2_HIFI_URL||'http://127.0.0.1:5173';
 const playwrightPath=process.env.JIGO_PLAYWRIGHT_PATH;
 const cache=path.join(os.homedir(),'AppData/Local/npm-cache/_npx');
 const pup=playwrightPath?null:(fs.existsSync(cache)?fs.readdirSync(cache):[]).map(n=>path.join(cache,n,'node_modules/puppeteer/lib/puppeteer/puppeteer.js')).find(fs.existsSync);

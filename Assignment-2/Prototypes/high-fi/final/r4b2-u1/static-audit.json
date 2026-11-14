@@ -1,0 +1,459 @@
+{
+  "stage": "R4B2-U1 static and file audit",
+  "timestamp": "2026-11-14T15:52:07.481Z",
+  "baseline": {
+    "stage": "R4B2-U1 baseline",
+    "timestamp": "2026-11-14T13:41:36.678Z",
+    "head": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9",
+    "main": "7456ca8a7772698fbee6a114e7f00cbf29f9ab11",
+    "preexisting": [
+      {
+        "path": "Assignment-2/Prototypes/README.md",
+        "sha256": "48adf54f9b178a7c3dd28906d42054e92f5f13d9f12ca0163f877e22e017c8e9",
+        "origin": "本聊天 R4B1 已交付而未纳入 d8ef9d7 的索引段落；本轮不修改"
+      }
+    ],
+    "sourceHashes": {
+      "Assignment-2/数据与查询设计.md": "ab1ceb26277965aa4d2400762fb3d4d105127d8444c48380f4f7b6f30d07aabd",
+      "Assignment-2/Interfaces/查询输入与结果约定.md": "70aaf71887cb8260e34682da42d1ba6368679234798d7056f1b4e1cf599b6af8",
+      "Assignment-3/Implementation/timetable-mapping/fixtures.json": "8e01a1c173569749d95d8092835977f09aad21b9d1d0dfa09e90d46d2df63d93",
+      "Assignment-2/架构与服务设计.md": "ce7810502e3933ea7904b0545957780c584f05d35b853b7e5d07b5ad3a1f93d1"
+    }
+  },
+  "checks": [
+    {
+      "name": "only authorized new edits plus exact known baseline residue",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "known R4B1 index residue preserved byte-for-byte",
+      "pass": true
+    },
+    {
+      "name": "branch, HEAD and origin/main retained",
+      "pass": true
+    },
+    {
+      "name": "no staged files or unresolved conflict",
+      "pass": true
+    },
+    {
+      "name": "Assignment-1 unchanged",
+      "pass": true
+    },
+    {
+      "name": "formal domain/architecture/release/Interfaces unchanged",
+      "pass": true
+    },
+    {
+      "name": "I01—I04 and all Models unchanged",
+      "pass": true
+    },
+    {
+      "name": "P03—P07 HTML unchanged",
+      "pass": true
+    },
+    {
+      "name": "R4B1 history and root historical manifests unchanged",
+      "pass": true
+    },
+    {
+      "name": "R4B1 maintainer adapter text preserved",
+      "pass": true
+    },
+    {
+      "name": "src/assets/hifi.js parses",
+      "pass": true
+    },
+    {
+      "name": "tools/audit-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/audit-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/build.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/check-markdown-links.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/check-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/r4b1-browser.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/server.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/u1-browser.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "regression-legacy/interaction-checks.json original assertion names retained and all pass",
+      "pass": true
+    },
+    {
+      "name": "regression-maintainer/interaction-checks.json original assertion names retained and all pass",
+      "pass": true
+    },
+    {
+      "name": "interaction-checks.json current source/tool hashes match",
+      "pass": true
+    },
+    {
+      "name": "render-manifest.json current source/tool hashes match",
+      "pass": true
+    },
+    {
+      "name": "regression-legacy/interaction-checks.json current source/tool hashes match",
+      "pass": true
+    },
+    {
+      "name": "regression-maintainer/interaction-checks.json current source/tool hashes match",
+      "pass": true
+    },
+    {
+      "name": "screenshot hashes and main copies match",
+      "pass": true
+    },
+    {
+      "name": "visual audit belongs to current images",
+      "pass": true
+    },
+    {
+      "name": "p01-query.html embedded U1 data equals canonical data",
+      "pass": true
+    },
+    {
+      "name": "p02-ai-confirm.html embedded U1 data equals canonical data",
+      "pass": true
+    },
+    {
+      "name": "official synthetic timetable fixture copied exactly",
+      "pass": true
+    },
+    {
+      "name": "U1 adapter has no network/storage APIs",
+      "pass": true
+    },
+    {
+      "name": "README.md local document links exist",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "design-notes.md local document links exist",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "final/r4b2-u1/query-input-report.md local document links exist",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "git diff --check",
+      "pass": true
+    }
+  ],
+  "files": [
+    {
+      "path": "Assignment-2/Prototypes/README.md",
+      "category": "preexisting untouched",
+      "sha256": "48adf54f9b178a7c3dd28906d42054e92f5f13d9f12ca0163f877e22e017c8e9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/README.md",
+      "category": "U1 authorized",
+      "sha256": "40a1601d544e674aa830e86caf5321085c88e0ecdf46d703af08c98e24fd0e13"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/design-notes.md",
+      "category": "U1 authorized",
+      "sha256": "965ff3addf41c4d8acd227989de305290f4b28d39c99409b94f4d80a4434c224"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/mobile/P01_query_home.png",
+      "category": "U1 authorized",
+      "sha256": "de808016e33a853649b42e81f1eda6e7bd897d93a93ec5af3f7e7053310e8dc6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/mobile/P02_ai_confirm.png",
+      "category": "U1 authorized",
+      "sha256": "430b7c42303633d2562fdfd900969704b6734ecd40eb98a0274a0af129156f3d"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/01-p01-manual.png",
+      "category": "U1 authorized",
+      "sha256": "de808016e33a853649b42e81f1eda6e7bd897d93a93ec5af3f7e7053310e8dc6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/02-mode-a.png",
+      "category": "U1 authorized",
+      "sha256": "ea1b978968a49038b5d1c0599a5d8936d7069c3f56ae01154548d3f0570652d1"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/03-mode-b.png",
+      "category": "U1 authorized",
+      "sha256": "65c3f04978aa24def57a31fbe33629d81565b06be5ff85a91d1687c2335228b1"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/04-mode-c.png",
+      "category": "U1 authorized",
+      "sha256": "72c61ec39bbbb79d1d173fe22b8cae9250f2c159d8a534306819c3b1a78a2e20"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/05-mode-d.png",
+      "category": "U1 authorized",
+      "sha256": "6803d8e0a5bcee5866319d603e7133519da56137034861fe7a62767a865f5e1c"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/06-zero-window.png",
+      "category": "U1 authorized",
+      "sha256": "09d258fe6d7e8e313210057e68ccadedad6dcceb9d60cdbfb817038e7ce6b0ff"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/07-cross-midnight.png",
+      "category": "U1 authorized",
+      "sha256": "8f6353cfdfbc05db2c521aabea9065e92cd253f2aa88dc9397794a24812d1452"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/08-course-selection.png",
+      "category": "U1 authorized",
+      "sha256": "73257d1a145b50566e7cc2a5a172c315a01bf43fb38e3a55c02b0b361c8f3cea"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/09-multi-session.png",
+      "category": "U1 authorized",
+      "sha256": "fa7adbcc75c64f43807fb7c309000af3232cfc45b6051a990543f9fd86456a51"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/10-denied-manual.png",
+      "category": "U1 authorized",
+      "sha256": "db00648e4ef9039ec0f98d1510d5b391a18563c4b7c30d6618bda83ac6210b35"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/11-p02-time-missing.png",
+      "category": "U1 authorized",
+      "sha256": "430b7c42303633d2562fdfd900969704b6734ecd40eb98a0274a0af129156f3d"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/12-p02-course-place.png",
+      "category": "U1 authorized",
+      "sha256": "c6034583e7f6b3f0b56b192a82b6288d73af2053b87e11d836918f90eb9ebc60"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/13-p02-arrival-only.png",
+      "category": "U1 authorized",
+      "sha256": "40878ed531769329099fd9dcf0ef89a193aed660c75434235d4db4db363cfc55"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/14-narrow-crossday.png",
+      "category": "U1 authorized",
+      "sha256": "449ef6db9162630ac929e7ad58c4e1ba10d07cf2cd87a7fe4c5a06bbe8035a8c"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/baseline.json",
+      "category": "U1 authorized",
+      "sha256": "9ed3af5e45c183fca8ccde7ed733022b56f39c627ff3df41bf417c902d82d586"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/build-manifest.json",
+      "category": "U1 authorized",
+      "sha256": "d0faa9ea65f711663746b841b0b7578a6233080088949e4b96d6e8e500d5b9b1"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/interaction-checks.json",
+      "category": "U1 authorized",
+      "sha256": "a291111fabbcfc179e61e3c4bad0ea33daf07e24bc2bc08dcea622e5c0449a1a"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/latest-main-audit.json",
+      "category": "U1 authorized",
+      "sha256": "dc93c56f4d67694988b9e0edf8864508c09b7f94480c7a559f92b48b49b6ed39"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/query-input-report.md",
+      "category": "U1 authorized",
+      "sha256": "a11e960bbcf84ed355723e9d399f1c07cb2345fbabaa218f627060914ec7571a"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/regression-legacy/interaction-checks.json",
+      "category": "U1 authorized",
+      "sha256": "bac01effc63bf7bc473452347732fec44707b35d27f3f51e881a8f7dedc98646"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/regression-maintainer/interaction-checks.json",
+      "category": "U1 authorized",
+      "sha256": "0ff3852d178bc70b6ddd0eee89ef3a26b06f7c1f6eae5b6760d5e532eb26b1d2"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/render-manifest.json",
+      "category": "U1 authorized",
+      "sha256": "f07125679858ad7631ea237642046b40f10d3daa1ddf11a5a32c11f697fbc5a8"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/visual-audit.json",
+      "category": "U1 authorized",
+      "sha256": "b2a3bbbab77a826fa6e28200ff6fb52809600995bb722b53d4df270ebe3cd2b6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/demo-data.json",
+      "category": "U1 authorized",
+      "sha256": "aa2342f779acc6865d9923fc64b29628ec978976729798578e36378a560a74fd"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/hifi.css",
+      "category": "U1 authorized",
+      "sha256": "1a715542117536cb35b3e772bf61119e1540c555347276138f98262b1fddb75f"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/hifi.js",
+      "category": "U1 authorized",
+      "sha256": "f6b6e455e33477dbfc684319806e1f83d4662ee9e56ee446849ccf1cae7ab0c1"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p01-query.html",
+      "category": "U1 authorized",
+      "sha256": "15dffa02036f82b7127c1403c9d4ac3e5841c23aa0fbb06642ca73339896baf8"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p02-ai-confirm.html",
+      "category": "U1 authorized",
+      "sha256": "fdf5e4937c4ce4a8516c581ebbdfe295d31c8ce74f0800ca3393c2de1ac68d90"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/audit-u1.cjs",
+      "category": "U1 authorized",
+      "sha256": "b6b2ecf0a79f536dc7f67037143277e7dbd152b04b5c4372133b5efea83d0b65"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/build.cjs",
+      "category": "U1 authorized",
+      "sha256": "bc11b9ef92ab45353c01718081840bf05234b859217bd05c64ed1d72acfac752"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/check-u1.cjs",
+      "category": "U1 authorized",
+      "sha256": "052dc44fdf584a6eb1862ff6cfa9f0c9fdd7f5f1eed036851794b58f2f5278a0"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/render-u1.cjs",
+      "category": "U1 authorized",
+      "sha256": "44b3956302576562affbd4eae281e3051c3559075d3e675b8113d0ac68a74ffe"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/u1-browser.cjs",
+      "category": "U1 authorized",
+      "sha256": "4908b46513bd17cd456c82996c7c4f60bd07fd240e1b96ccca8aaaf23213b198"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/verify-r4b1.cjs",
+      "category": "U1 authorized",
+      "sha256": "d9217e79d7d092ed99fb4cf857da3b1dd8df42de1f85bedf58d959afc875ce47"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/verify-u1.cjs",
+      "category": "U1 authorized",
+      "sha256": "d6455eaa50c7f0ed1431b2b43fe751308c2cea98b2cfaddf03a3f4a6a5da4651"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/verify.cjs",
+      "category": "U1 authorized",
+      "sha256": "2c46f096c0d9529670ae25071e490bccec3c19ace377bb6c89458979bf3c6d20"
+    },
+    {
+      "path": "Assignment-2/交互与界面设计.md",
+      "category": "U1 authorized",
+      "sha256": "cf633d04024262a3ff7d45ec4ba080535e9bff81110f700704db219cae54f7a8"
+    }
+  ],
+  "buildReconciliation": [
+    {
+      "stage": "Assignment 2 High-Fi source build",
+      "passed": 113,
+      "failed": 0,
+      "delta": []
+    },
+    {
+      "stage": "Assignment 2 High-Fi source build",
+      "passed": 104,
+      "failed": 0,
+      "delta": [
+        {
+          "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
+          "before": 5,
+          "after": 2
+        },
+        {
+          "name": "p07-maintainer-review.html local link assets/icons.svg",
+          "before": 7,
+          "after": 0
+        },
+        {
+          "name": "p07-maintainer-review.html local link p07-maintainer-review.html",
+          "before": 0,
+          "after": 1
+        }
+      ]
+    },
+    {
+      "stage": "Assignment 2 High-Fi source build",
+      "passed": 102,
+      "failed": 0,
+      "delta": [
+        {
+          "name": "p01-query.html local link assets/icons.svg",
+          "before": 9,
+          "after": 7
+        },
+        {
+          "name": "P02 inherited source unchanged",
+          "before": 1,
+          "after": 0
+        },
+        {
+          "name": "P02 original Assignment-1 baseline preserved",
+          "before": 0,
+          "after": 1
+        }
+      ]
+    }
+  ],
+  "passed": 41,
+  "failed": 0
+}

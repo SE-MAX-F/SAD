@@ -74,5 +74,5 @@ const h=require('./r4b1-browser.cjs');
   await h.open(p);check('refresh starts new in-memory demo and never invents recovery',(await s()).savedRev===0&&(await s()).publication===null&&(await s()).writes.publish===0);
   check('no JavaScript or HTTP page errors',report.pageErrors.length===0);check('no external requests',report.remoteRequests.length===0);
  }catch(e){report.fatal=e.stack;check('suite completed',false,e.message);}finally{await browser.close();}
- report.passed=report.checks.filter(x=>x.pass).length;report.failed=report.checks.length-report.passed;h.fs.mkdirSync(h.out,{recursive:true});h.fs.writeFileSync(h.path.join(h.out,'interaction-checks.json'),JSON.stringify(report,null,2)+'\n');console.log(`${report.passed} PASS / ${report.failed} FAIL`);if(report.failed)process.exitCode=1;
+ report.passed=report.checks.filter(x=>x.pass).length;report.failed=report.checks.length-report.passed;const evidenceOut=process.env.JIGO_R4B1_OUT||h.out;h.fs.mkdirSync(evidenceOut,{recursive:true});h.fs.writeFileSync(h.path.join(evidenceOut,'interaction-checks.json'),JSON.stringify(report,null,2)+'\n');console.log(`${report.passed} PASS / ${report.failed} FAIL`);if(report.failed)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});

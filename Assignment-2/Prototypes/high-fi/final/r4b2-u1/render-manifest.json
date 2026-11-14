@@ -1,0 +1,208 @@
+{
+  "stage": "R4B2-U1 P01/P02 render",
+  "runTimestamp": "2026-11-14T14:05:48.867Z",
+  "scope": "合成 Web MOCK；真实课表授权 NOT VERIFIED；TC/SCH 任务 PLANNED",
+  "browser": "Chrome/157.0.8103.52",
+  "sourceHashes": {
+    "src/p01-query.html": "15dffa02036f82b7127c1403c9d4ac3e5841c23aa0fbb06642ca73339896baf8",
+    "src/p02-ai-confirm.html": "fdf5e4937c4ce4a8516c581ebbdfe295d31c8ce74f0800ca3393c2de1ac68d90",
+    "src/p03-comparison.html": "e2e0b41a8362dd8db20d4032d736f99348465ba5ecb09e1a7d4103d72a0144f3",
+    "src/p04-guide.html": "559467154b5a30f16be644d937d07326dbb8f03cce0eb6644aff08d23a2f6e26",
+    "src/p05-feedback.html": "315304298d6a37d6569f749756b0b55517ecf3f4445624328c5c44627b9640ca",
+    "src/p06-maintainer-dashboard.html": "43ec8c5034ff8416feea3e789b33d86ff18a2dabb2143281a65d51325225ee0e",
+    "src/p07-maintainer-review.html": "1c28a54e936711b9a88ca417ff2229bebba545c372a9c63f2e6863f0d6679469",
+    "src/assets/hifi.js": "f6b6e455e33477dbfc684319806e1f83d4662ee9e56ee446849ccf1cae7ab0c1",
+    "src/assets/hifi.css": "1a715542117536cb35b3e772bf61119e1540c555347276138f98262b1fddb75f",
+    "src/assets/demo-data.json": "aa2342f779acc6865d9923fc64b29628ec978976729798578e36378a560a74fd",
+    "tools/u1-browser.cjs": "4908b46513bd17cd456c82996c7c4f60bd07fd240e1b96ccca8aaaf23213b198",
+    "tools/verify-u1.cjs": "d6455eaa50c7f0ed1431b2b43fe751308c2cea98b2cfaddf03a3f4a6a5da4651",
+    "tools/render-u1.cjs": "44b3956302576562affbd4eae281e3051c3559075d3e675b8113d0ac68a74ffe"
+  },
+  "images": [
+    {
+      "file": "01-p01-manual.png",
+      "detail": "首次手填不默认日期、时刻或学生身份",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": "P01_query_home.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "de808016e33a853649b42e81f1eda6e7bd897d93a93ec5af3f7e7053310e8dc6"
+    },
+    {
+      "file": "02-mode-a.png",
+      "detail": "实际切换模式与当前生效约束 A",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "ea1b978968a49038b5d1c0599a5d8936d7069c3f56ae01154548d3f0570652d1"
+    },
+    {
+      "file": "03-mode-b.png",
+      "detail": "实际切换模式与当前生效约束 B",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "65c3f04978aa24def57a31fbe33629d81565b06be5ff85a91d1687c2335228b1"
+    },
+    {
+      "file": "04-mode-c.png",
+      "detail": "实际切换模式与当前生效约束 C",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "72c61ec39bbbb79d1d173fe22b8cae9250f2c159d8a534306819c3b1a78a2e20"
+    },
+    {
+      "file": "05-mode-d.png",
+      "detail": "实际切换模式与当前生效约束 D",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "6803d8e0a5bcee5866319d603e7133519da56137034861fe7a62767a865f5e1c"
+    },
+    {
+      "file": "06-zero-window.png",
+      "detail": "完整两端日期；只判断输入，不宣称存在可行交通",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "09d258fe6d7e8e313210057e68ccadedad6dcceb9d60cdbfb817038e7ce6b0ff"
+    },
+    {
+      "file": "07-cross-midnight.png",
+      "detail": "完整两端日期；只判断输入，不宣称存在可行交通",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "8f6353cfdfbc05db2c521aabea9065e92cd253f2aa88dc9397794a24812d1452"
+    },
+    {
+      "file": "08-course-selection.png",
+      "detail": "正式课程原文、校区精度、选择与转换差异；尚未应用",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "73257d1a145b50566e7cc2a5a172c315a01bf43fb38e3a55c02b0b361c8f3cea"
+    },
+    {
+      "file": "09-multi-session.png",
+      "detail": "周三与周五展开，选取同日课间组合",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "fa7adbcc75c64f43807fb7c309000af3232cfc45b6051a990543f9fd86456a51"
+    },
+    {
+      "file": "10-denied-manual.png",
+      "detail": "拒绝授权后继续手动路径，保留已填时间",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "db00648e4ef9039ec0f98d1510d5b391a18563c4b7c30d6618bda83ac6210b35"
+    },
+    {
+      "file": "11-p02-time-missing.png",
+      "detail": "只补尚未提供的出发时刻",
+      "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22schema%22%3A%22R4B2-U1+UI+handoff+%28not+a+complete+HTTP+request%29%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-1-1%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%222026-11-15%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-15T%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=2026-11-15&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+      "main": "P02_ai_confirm.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "430b7c42303633d2562fdfd900969704b6734ecd40eb98a0274a0af129156f3d"
+    },
+    {
+      "file": "12-p02-course-place.png",
+      "detail": "课程时间已保留，只补缺少的具体目的地",
+      "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22schema%22%3A%22R4B2-U1+UI+handoff+%28not+a+complete+HTTP+request%29%22%2C%22inputSource%22%3A%22timetable%22%2C%22query_id%22%3A%22DEMO-U1-3-1%22%2C%22request_revision%22%3A3%2C%22ui%22%3A%7B%22mode%22%3A%22D%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%22%2C%22date%22%3A%222026-11-06%22%2C%22time%22%3A%2209%3A40%22%2C%22arrivalDate%22%3A%222026-11-06%22%2C%22arrivalTime%22%3A%2210%3A00%22%2C%22departureKind%22%3A%22earliest%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22campus%22%2C%22destination%22%3A%22campus%22%7D%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22campus%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%22%2C%22precision%22%3A%22campus%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22earliest%22%2C%22departure_at%22%3A%222026-11-06T09%3A40%3A00%2B08%3A00%22%2C%22latest_arrival_at%22%3A%222026-11-06T10%3A00%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22MOCK+%E8%AF%BB%E5%8F%96+%231%EF%BC%9B%E8%AF%BB%E5%8F%96%E4%BA%8E%E5%9B%BA%E5%AE%9A%E6%BC%94%E7%A4%BA%E5%8F%82%E7%85%A7%E6%97%A5+2026-11-01%EF%BC%8C%E6%9D%A5%E6%BA%90%E6%9B%B4%E6%96%B0%E6%97%B6%E9%97%B4%E6%9C%AA%E6%8F%90%E4%BE%9B%EF%BC%9B%E6%A0%A1%E5%8C%BA%E7%BA%A7%E5%9C%B0%E7%82%B9%E3%80%82+%C2%B7+%E5%B7%B2%E5%BA%94%E7%94%A8%E5%BD%93%E5%89%8D%E8%AF%BE%E7%A8%8B%E8%BD%AC%E6%8D%A2%EF%BC%8C%E6%A0%A1%E5%8C%BA%E7%BA%A7%E5%9C%B0%E7%82%B9%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=D&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=&date=2026-11-06&time=09%3A40&arrivalDate=2026-11-06&arrivalTime=10%3A00&departureKind=earliest&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "c6034583e7f6b3f0b56b192a82b6288d73af2053b87e11d836918f90eb9ebc60"
+    },
+    {
+      "file": "13-p02-arrival-only.png",
+      "detail": "仅到达模式按当前规则补出发模式与时刻",
+      "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22schema%22%3A%22R4B2-U1+UI+handoff+%28not+a+complete+HTTP+request%29%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-1-1%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22C%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%222026-11-15%22%2C%22arrivalTime%22%3A%2218%3A00%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22%22%2C%22departure_at%22%3Anull%2C%22latest_arrival_at%22%3A%222026-11-15T18%3A00%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=C&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=&time=&arrivalDate=2026-11-15&arrivalTime=18%3A00&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+      "main": null,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "40878ed531769329099fd9dcf0ef89a193aed660c75434235d4db4db363cfc55"
+    },
+    {
+      "file": "14-narrow-crossday.png",
+      "detail": "320px 窄屏两端日期可读",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "main": null,
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "sha256": "449ef6db9162630ac929e7ad58c4e1ba10d07cf2cd87a7fe4c5a06bbe8035a8c"
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "passed": true
+}
