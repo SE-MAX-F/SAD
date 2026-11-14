@@ -68,5 +68,23 @@
       "teachingWay": null,
       "notice": "合成示例：classTime 为空，用于核对缺项处理。"
     }
+  ],
+  "multi_session_courses": [
+    {
+      "teachingClassId": 1111111124870610,
+      "courseCode": "101019",
+      "courseName": "数据结构",
+      "campus": "1",
+      "campusI18n": "四平路校区",
+      "classTime": "星期五 3-4节 [1-17],星期三 5-6节 [1-17]",
+      "classRoom": "2515",
+      "timeTableList": [
+        {"dayOfWeek": 5, "timeStart": 3, "timeEnd": 4, "weekNum": "[1-17]", "weekstr": "星期五",
+         "campus": "1", "campusI18n": "四平路校区", "weeks": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]},
+        {"dayOfWeek": 3, "timeStart": 5, "timeEnd": 6, "weekNum": "[1-17]", "weekstr": "星期三",
+         "campus": "1", "campusI18n": "四平路校区", "weeks": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]}
+      ],
+      "notice": "按官方返回示例的多课次结构编制（星期五 3-4 节与星期三 5-6 节）；其余字段为合成值。"
+    }
   ]
 }

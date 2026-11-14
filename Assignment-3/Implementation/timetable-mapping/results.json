@@ -1,13 +1,13 @@
 {
-  "executed_at_utc": "2026-11-14T09:36:31.033785+00:00",
+  "executed_at_utc": "2026-11-14T11:54:21.920371+00:00",
   "scope": "离线合成课表字段转换；不含同济教务接口调用、授权流程或真实课表数据",
   "source_sha256": {
-    "fixtures.json": "29c778e681507d054a2827294c3a30414b55efc6d970de15b1584ebdafbdeb92",
-    "mapping.py": "012ad4e85c96ec2895d667e39078266be1fdddab4da6e4aa193c178064fe80b3",
-    "check_mapping.py": "da741111d993ed90238e0a012bff80565d7b6d58d3e8b08d348e6c19c6def2a7"
+    "fixtures.json": "8e01a1c173569749d95d8092835977f09aad21b9d1d0dfa09e90d46d2df63d93",
+    "mapping.py": "902d259970afe2c1e5714c0d8187a879ff786dcc7a8a86b00ee1145d14e431c8",
+    "check_mapping.py": "ce802dd596fd27a1a5f05faecca5257ab4552b38fa5e56cc363b9062b8b6d17d"
   },
-  "passed": 24,
-  "total": 24,
+  "passed": 34,
+  "total": 34,
   "checks": [
     {
       "name": "节次制单课终点与校区",
@@ -180,6 +180,94 @@
       "passed": true,
       "actual": "2026-11-09 00:00:00",
       "expected": "2026-11-09 00:00:00"
+    },
+    {
+      "name": "多课次展开为两次课",
+      "passed": true,
+      "actual": [
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          3,
+          5,
+          6
+        ]
+      ],
+      "expected": [
+        [
+          5,
+          3,
+          4
+        ],
+        [
+          3,
+          5,
+          6
+        ]
+      ]
+    },
+    {
+      "name": "多课次逐次换算且按时间升序",
+      "passed": true,
+      "actual": [
+        "2026-11-04T14:00:00+08:00",
+        "2026-11-06T10:00:00+08:00"
+      ],
+      "expected": [
+        "2026-11-04T14:00:00+08:00",
+        "2026-11-06T10:00:00+08:00"
+      ]
+    },
+    {
+      "name": "多课次单课条件取最近一次",
+      "passed": true,
+      "actual": "2026-11-04T14:00:00+08:00",
+      "expected": "2026-11-04T14:00:00+08:00"
+    },
+    {
+      "name": "多课次参照日后移则取下一次",
+      "passed": true,
+      "actual": "2026-11-06T10:00:00+08:00",
+      "expected": "2026-11-06T10:00:00+08:00"
+    },
+    {
+      "name": "无 timeTableList 时按 classTime 拆分",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "多课次课间出行选同日可行的一对",
+      "passed": true,
+      "actual": "2026-11-06T10:00:00+08:00",
+      "expected": "2026-11-06T10:00:00+08:00"
+    },
+    {
+      "name": "classTime 与 timeTableList 不一致",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "timeTableList 节次倒序",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "多课次末尾空课次",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "区间制与节次制混用",
+      "passed": true,
+      "actual": true,
+      "expected": true
     }
   ]
 }
