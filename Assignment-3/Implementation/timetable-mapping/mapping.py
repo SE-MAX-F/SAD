@@ -25,18 +25,28 @@ def parse_class_time(raw):
         if end < start:
             raise MappingError('classTime 区间结束早于开始')
         return dict(kind='range', start=interval[1], end=interval[2])
-    match = re.fullmatch(r'星期([一二三四五六日天])\s*(\d+)(?:-(\d+))?节\s*\[(\d+)(?:-(\d+))?\]', raw)
+    match = re.fullmatch(r'星期([一二三四五六日天])\s*(\d+)(?:-(\d+))?节\s*\[([^\[\]]+)\]', raw)
     if match is None:
         raise MappingError(f'classTime 格式无法解析: {raw!r}')
-    weekday, p_start, p_end, w_start, w_end = match.groups()
+    weekday, p_start, p_end, week_text = match.groups()
     period_start, period_end = int(p_start), int(p_end or p_start)
-    week_start, week_end = int(w_start), int(w_end or w_start)
     if not 1 <= period_start <= period_end:
         raise MappingError('节次须为正整数且开始不晚于结束')
-    if not 1 <= week_start <= week_end:
-        raise MappingError('教学周须为正整数且开始不晚于结束')
+    weeks = set()
+    for part in re.split(r'[,，、]', week_text):
+        week_match = re.fullmatch(r'\s*(\d+)(?:\s*-\s*(\d+))?\s*([单双])?\s*', part)
+        if not week_match:
+            raise MappingError(f'教学周格式无法解析: {week_text!r}')
+        first, last, parity = week_match.groups()
+        first, last = int(first), int(last or first)
+        if not 1 <= first <= last:
+            raise MappingError('教学周须为正整数且开始不晚于结束')
+        weeks.update(w for w in range(first, last + 1)
+                     if not parity or w % 2 == (1 if parity == '单' else 0))
+    if not weeks:
+        raise MappingError('教学周集合为空')
     return dict(kind='period', weekday=WEEKDAY_CN[weekday], period_start=period_start,
-                period_end=period_end, teaching_weeks=list(range(week_start, week_end + 1)))
+                period_end=period_end, teaching_weeks=sorted(weeks))
 
 
 def _split_class_time(raw):
@@ -45,7 +55,20 @@ def _split_class_time(raw):
         raise MappingError('classTime 缺失或不是文本')
     if re.match(r'\s*\d{4}-', raw):
         return [raw]
-    parts = [p.strip() for p in re.split(r'[,，;；]', raw)]
+    parts, start, depth = [], 0, 0
+    for index, char in enumerate(raw):
+        if char == '[':
+            depth += 1
+        elif char == ']':
+            depth -= 1
+        elif char in ',，;；' and depth == 0:
+            parts.append(raw[start:index].strip())
+            start = index + 1
+        if depth not in (0, 1):
+            raise MappingError('classTime 教学周括号不完整')
+    if depth:
+        raise MappingError('classTime 教学周括号不完整')
+    parts.append(raw[start:].strip())
     if not all(parts):
         raise MappingError(f'classTime 含空课次: {raw!r}')
     return parts
