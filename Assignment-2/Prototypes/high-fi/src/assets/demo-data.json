@@ -1007,5 +1007,4532 @@
         "validation": "由 verify-u1.cjs 实际记录"
       }
     ]
+  },
+  "resultDemo": {
+    "version": "U2-v1",
+    "source": "Interfaces/query-examples.json @ a29d8ce",
+    "fixtures": {
+      "normal": {
+        "id": "normal",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-normal",
+          "request_revision": 1,
+          "result_id": "R-normal",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-normal",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-normal",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "expected": "results",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "no_match": {
+        "id": "no_match",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-no_match",
+          "request_revision": 1,
+          "result_id": "R-no_match",
+          "overall_state": "no_match",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "ineligible",
+              "reasons": [
+                "已收录有效方案均不满足本次条件"
+              ],
+              "itinerary": null,
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-no_match",
+            "text": null
+          },
+          "recovery": {
+            "action": "edit_conditions",
+            "stage": "eligibility"
+          }
+        },
+        "expected": "no_match",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "no_match",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "data_insufficient": {
+        "id": "data_insufficient",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-data_insufficient",
+          "request_revision": 1,
+          "result_id": "R-data_insufficient",
+          "overall_state": "data_insufficient",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": false,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "data_insufficient",
+              "reasons": [
+                "资格依据缺失"
+              ],
+              "itinerary": null,
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-data_insufficient",
+            "text": null
+          },
+          "recovery": {
+            "action": "refresh_or_edit",
+            "stage": "data"
+          }
+        },
+        "expected": "data_insufficient",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "data_insufficient",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "data_service_failed": {
+        "id": "data_service_failed",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-data_service_failed",
+          "request_revision": 1,
+          "result_id": "R-data_service_failed",
+          "overall_state": "service_failed",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": false,
+          "field_issues": [],
+          "version_refs": [],
+          "candidate_outcomes": [],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-data_service_failed",
+            "text": null
+          },
+          "recovery": {
+            "action": "retry_query",
+            "stage": "data"
+          }
+        },
+        "expected": "service_failed",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "service_failed",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "partial_map_failed": {
+        "id": "partial_map_failed",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-partial_map_failed",
+          "request_revision": 1,
+          "result_id": "R-partial_map_failed",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": false,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            },
+            {
+              "plan_id": "P-DEMO-B",
+              "version_id": "V-DEMO-B1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-partial_map_failed",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            },
+            {
+              "candidate_id": "C-DEMO-B",
+              "plan_id": "P-DEMO-B",
+              "version_id": "V-DEMO-B1",
+              "state": "service_failed",
+              "reasons": [
+                "该候选必要步行调用失败"
+              ],
+              "itinerary": null
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-partial_map_failed",
+            "text": null
+          },
+          "recovery": {
+            "action": "retry_query",
+            "stage": "walking"
+          }
+        },
+        "expected": "results",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "unknown_fare": {
+        "id": "unknown_fare",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "total_fare_fen"
+          ]
+        },
+        "response": {
+          "query_id": "Q-unknown_fare",
+          "request_revision": 1,
+          "result_id": "R-unknown_fare",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "total_fare_fen"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-unknown_fare",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "unknown",
+                    "amount_fen": null
+                  }
+                ],
+                "known_fare_subtotal_fen": 600,
+                "total_fare_fen": null,
+                "fare_complete": false,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "total_fare_fen"
+            ],
+            "ranked": [],
+            "unranked": [
+              "I-DEMO-A1"
+            ]
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-unknown_fare",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "expected": "results",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "total_fare_fen"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "explanation_failed": {
+        "id": "explanation_failed",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-explanation_failed",
+          "request_revision": 1,
+          "result_id": "R-explanation_failed",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-explanation_failed",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "failed",
+            "result_id": "R-explanation_failed",
+            "text": null
+          },
+          "recovery": {
+            "action": "retry_explanation",
+            "stage": "explanation"
+          }
+        },
+        "expected": "results",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "deadline_blocked": {
+        "id": "deadline_blocked",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "response": {
+          "query_id": "Q-deadline_blocked",
+          "request_revision": 1,
+          "result_id": "R-deadline_blocked",
+          "overall_state": "no_match",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "ineligible",
+              "reasons": [
+                "满足最晚须到达的时刻前没有完整可衔接的班次组"
+              ],
+              "itinerary": null,
+              "diagnosis": {
+                "blocked_leg_id": "L2",
+                "reason_code": "arrival_deadline_exceeded",
+                "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+                "earliest_arrival_trip_ids": [
+                  "A1810",
+                  "B1855"
+                ],
+                "shortfall_s": 600,
+                "trial_status": "verified",
+                "trial_issues": [],
+                "trial_adjustment": {
+                  "kind": "earlier_departure",
+                  "suggested_departure_at": "2026-11-02T17:48:00+08:00",
+                  "changed_fields": [
+                    "departure_at"
+                  ],
+                  "original_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:50:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "adjusted_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:48:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "verified": true,
+                  "verification": {
+                    "state": "applicable",
+                    "plan_id": "P-DEMO-A",
+                    "version_id": "V-DEMO-A1",
+                    "itinerary": {
+                      "query_id": "Q-deadline_blocked",
+                      "plan_id": "P-DEMO-A",
+                      "version_id": "V-DEMO-A1",
+                      "steps": [
+                        {
+                          "sequence": 1,
+                          "type": "walk",
+                          "start_at": "2026-11-02T17:48:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 720,
+                          "distance_m": 800
+                        },
+                        {
+                          "sequence": 2,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 0
+                        },
+                        {
+                          "sequence": 3,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:30:00+08:00",
+                          "duration_s": 1800,
+                          "leg_id": "L1",
+                          "trip_id": "A1800",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 4,
+                          "type": "walk",
+                          "start_at": "2026-11-02T18:30:00+08:00",
+                          "end_at": "2026-11-02T18:38:00+08:00",
+                          "duration_s": 480,
+                          "distance_m": 500
+                        },
+                        {
+                          "sequence": 5,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:38:00+08:00",
+                          "end_at": "2026-11-02T18:45:00+08:00",
+                          "duration_s": 420
+                        },
+                        {
+                          "sequence": 6,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:45:00+08:00",
+                          "end_at": "2026-11-02T19:10:00+08:00",
+                          "duration_s": 1500,
+                          "leg_id": "L2",
+                          "trip_id": "B1845",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 7,
+                          "type": "walk",
+                          "start_at": "2026-11-02T19:10:00+08:00",
+                          "end_at": "2026-11-02T19:15:00+08:00",
+                          "duration_s": 300,
+                          "distance_m": 350
+                        }
+                      ],
+                      "selected_trips": [
+                        "A1800",
+                        "B1845"
+                      ],
+                      "arrive_at": "2026-11-02T19:15:00+08:00",
+                      "duration_s": 5220,
+                      "walk_distance_m": 1650,
+                      "transfer_count": 1,
+                      "fare_components": [
+                        {
+                          "fare_id": "F1",
+                          "covered_leg_ids": [
+                            "L1"
+                          ],
+                          "state": "known",
+                          "amount_fen": 600
+                        },
+                        {
+                          "fare_id": "F2",
+                          "covered_leg_ids": [
+                            "L2"
+                          ],
+                          "state": "known",
+                          "amount_fen": 400
+                        }
+                      ],
+                      "known_fare_subtotal_fen": 1000,
+                      "total_fare_fen": 1000,
+                      "fare_complete": true,
+                      "reservation_missing_fields": [
+                        "reservation_channel"
+                      ]
+                    },
+                    "arrival_margin_s": 0
+                  }
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-deadline_blocked",
+            "text": null
+          },
+          "recovery": {
+            "action": "edit_conditions",
+            "stage": "input"
+          }
+        },
+        "expected": "no_match",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "expected_state": "no_match",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "arrival_only": {
+        "id": "arrival_only",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "response": {
+          "query_id": "Q-arrival_only",
+          "request_revision": 1,
+          "result_id": "R-arrival_only",
+          "overall_state": "needs_input",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+          },
+          "coverage_complete": false,
+          "field_issues": [
+            {
+              "field": "departure_at",
+              "code": "required",
+              "message": "补填固定出发时刻或最早可离开时间"
+            }
+          ],
+          "version_refs": [],
+          "candidate_outcomes": [],
+          "ranking": {
+            "preferences_used": [],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-arrival_only",
+            "text": null
+          },
+          "recovery": {
+            "action": "edit_conditions",
+            "stage": "input"
+          }
+        },
+        "expected": "needs_input",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "expected_state": "needs_input",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "zero": {
+        "id": "zero",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T17:50:00+08:00"
+        },
+        "response": {
+          "query_id": "Q-normal",
+          "request_revision": 1,
+          "result_id": "R-normal",
+          "overall_state": "no_match",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T17:50:00+08:00"
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-normal",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "expected": "no_match",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T17:50:00+08:00"
+        },
+        "expected_state": "no_match",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "crossday": {
+        "id": "crossday",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-15T23:30:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-normal",
+          "request_revision": 1,
+          "result_id": "R-normal",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-15T23:30:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-normal",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-15T23:30:00+08:00",
+                    "end_at": "2026-11-15T23:42:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-15T23:42:00+08:00",
+                    "end_at": "2026-11-15T23:50:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-15T23:50:00+08:00",
+                    "end_at": "2026-11-16T00:20:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-15",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-16T00:20:00+08:00",
+                    "end_at": "2026-11-16T00:28:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-16T00:28:00+08:00",
+                    "end_at": "2026-11-16T00:35:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-16T00:35:00+08:00",
+                    "end_at": "2026-11-16T01:00:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-16",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-16T01:00:00+08:00",
+                    "end_at": "2026-11-16T01:05:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-16T01:05:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-normal",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "expected": "results",
+        "source": "U2 合成平移：normal 全步骤统一移至 2026-11-15T23:30:00+08:00；沿用版本证据标识，无真实运营含义",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-15T23:30:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "diagnosis_failed": {
+        "id": "diagnosis_failed",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-normal",
+          "request_revision": 1,
+          "result_id": "R-normal",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-normal",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-normal",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "expected": "results",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "trial_failed": {
+        "id": "trial_failed",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "response": {
+          "query_id": "Q-deadline_blocked",
+          "request_revision": 1,
+          "result_id": "R-deadline_blocked",
+          "overall_state": "no_match",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "ineligible",
+              "reasons": [
+                "满足最晚须到达的时刻前没有完整可衔接的班次组"
+              ],
+              "itinerary": null,
+              "diagnosis": {
+                "blocked_leg_id": "L2",
+                "reason_code": "arrival_deadline_exceeded",
+                "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+                "earliest_arrival_trip_ids": [
+                  "A1810",
+                  "B1855"
+                ],
+                "shortfall_s": 600,
+                "trial_status": "verified",
+                "trial_issues": [],
+                "trial_adjustment": {
+                  "kind": "earlier_departure",
+                  "suggested_departure_at": "2026-11-02T17:48:00+08:00",
+                  "changed_fields": [
+                    "departure_at"
+                  ],
+                  "original_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:50:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "adjusted_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:48:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "verified": true,
+                  "verification": {
+                    "state": "applicable",
+                    "plan_id": "P-DEMO-A",
+                    "version_id": "V-DEMO-A1",
+                    "itinerary": {
+                      "query_id": "Q-deadline_blocked",
+                      "plan_id": "P-DEMO-A",
+                      "version_id": "V-DEMO-A1",
+                      "steps": [
+                        {
+                          "sequence": 1,
+                          "type": "walk",
+                          "start_at": "2026-11-02T17:48:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 720,
+                          "distance_m": 800
+                        },
+                        {
+                          "sequence": 2,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 0
+                        },
+                        {
+                          "sequence": 3,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:30:00+08:00",
+                          "duration_s": 1800,
+                          "leg_id": "L1",
+                          "trip_id": "A1800",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 4,
+                          "type": "walk",
+                          "start_at": "2026-11-02T18:30:00+08:00",
+                          "end_at": "2026-11-02T18:38:00+08:00",
+                          "duration_s": 480,
+                          "distance_m": 500
+                        },
+                        {
+                          "sequence": 5,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:38:00+08:00",
+                          "end_at": "2026-11-02T18:45:00+08:00",
+                          "duration_s": 420
+                        },
+                        {
+                          "sequence": 6,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:45:00+08:00",
+                          "end_at": "2026-11-02T19:10:00+08:00",
+                          "duration_s": 1500,
+                          "leg_id": "L2",
+                          "trip_id": "B1845",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 7,
+                          "type": "walk",
+                          "start_at": "2026-11-02T19:10:00+08:00",
+                          "end_at": "2026-11-02T19:15:00+08:00",
+                          "duration_s": 300,
+                          "distance_m": 350
+                        }
+                      ],
+                      "selected_trips": [
+                        "A1800",
+                        "B1845"
+                      ],
+                      "arrive_at": "2026-11-02T19:15:00+08:00",
+                      "duration_s": 5220,
+                      "walk_distance_m": 1650,
+                      "transfer_count": 1,
+                      "fare_components": [
+                        {
+                          "fare_id": "F1",
+                          "covered_leg_ids": [
+                            "L1"
+                          ],
+                          "state": "known",
+                          "amount_fen": 600
+                        },
+                        {
+                          "fare_id": "F2",
+                          "covered_leg_ids": [
+                            "L2"
+                          ],
+                          "state": "known",
+                          "amount_fen": 400
+                        }
+                      ],
+                      "known_fare_subtotal_fen": 1000,
+                      "total_fare_fen": 1000,
+                      "fare_complete": true,
+                      "reservation_missing_fields": [
+                        "reservation_channel"
+                      ]
+                    },
+                    "arrival_margin_s": 0
+                  }
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-deadline_blocked",
+            "text": null
+          },
+          "recovery": {
+            "action": "edit_conditions",
+            "stage": "input"
+          }
+        },
+        "expected": "no_match",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "expected_state": "no_match",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "hard_bound": {
+        "id": "hard_bound",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00",
+          "departure_mode": "earliest"
+        },
+        "response": {
+          "query_id": "Q-deadline_blocked",
+          "request_revision": 1,
+          "result_id": "R-deadline_blocked",
+          "overall_state": "no_match",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00",
+            "departure_mode": "earliest"
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "ineligible",
+              "reasons": [
+                "满足最晚须到达的时刻前没有完整可衔接的班次组"
+              ],
+              "itinerary": null,
+              "diagnosis": {
+                "blocked_leg_id": "L2",
+                "reason_code": "arrival_deadline_exceeded",
+                "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+                "earliest_arrival_trip_ids": [
+                  "A1810",
+                  "B1855"
+                ],
+                "shortfall_s": 600,
+                "trial_status": "verified",
+                "trial_issues": [],
+                "trial_adjustment": {
+                  "kind": "earlier_departure",
+                  "suggested_departure_at": "2026-11-02T17:48:00+08:00",
+                  "changed_fields": [
+                    "departure_at"
+                  ],
+                  "original_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:50:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "adjusted_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:48:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "verified": true,
+                  "verification": {
+                    "state": "applicable",
+                    "plan_id": "P-DEMO-A",
+                    "version_id": "V-DEMO-A1",
+                    "itinerary": {
+                      "query_id": "Q-deadline_blocked",
+                      "plan_id": "P-DEMO-A",
+                      "version_id": "V-DEMO-A1",
+                      "steps": [
+                        {
+                          "sequence": 1,
+                          "type": "walk",
+                          "start_at": "2026-11-02T17:48:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 720,
+                          "distance_m": 800
+                        },
+                        {
+                          "sequence": 2,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 0
+                        },
+                        {
+                          "sequence": 3,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:30:00+08:00",
+                          "duration_s": 1800,
+                          "leg_id": "L1",
+                          "trip_id": "A1800",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 4,
+                          "type": "walk",
+                          "start_at": "2026-11-02T18:30:00+08:00",
+                          "end_at": "2026-11-02T18:38:00+08:00",
+                          "duration_s": 480,
+                          "distance_m": 500
+                        },
+                        {
+                          "sequence": 5,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:38:00+08:00",
+                          "end_at": "2026-11-02T18:45:00+08:00",
+                          "duration_s": 420
+                        },
+                        {
+                          "sequence": 6,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:45:00+08:00",
+                          "end_at": "2026-11-02T19:10:00+08:00",
+                          "duration_s": 1500,
+                          "leg_id": "L2",
+                          "trip_id": "B1845",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 7,
+                          "type": "walk",
+                          "start_at": "2026-11-02T19:10:00+08:00",
+                          "end_at": "2026-11-02T19:15:00+08:00",
+                          "duration_s": 300,
+                          "distance_m": 350
+                        }
+                      ],
+                      "selected_trips": [
+                        "A1800",
+                        "B1845"
+                      ],
+                      "arrive_at": "2026-11-02T19:15:00+08:00",
+                      "duration_s": 5220,
+                      "walk_distance_m": 1650,
+                      "transfer_count": 1,
+                      "fare_components": [
+                        {
+                          "fare_id": "F1",
+                          "covered_leg_ids": [
+                            "L1"
+                          ],
+                          "state": "known",
+                          "amount_fen": 600
+                        },
+                        {
+                          "fare_id": "F2",
+                          "covered_leg_ids": [
+                            "L2"
+                          ],
+                          "state": "known",
+                          "amount_fen": 400
+                        }
+                      ],
+                      "known_fare_subtotal_fen": 1000,
+                      "total_fare_fen": 1000,
+                      "fare_complete": true,
+                      "reservation_missing_fields": [
+                        "reservation_channel"
+                      ]
+                    },
+                    "arrival_margin_s": 0
+                  }
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-deadline_blocked",
+            "text": null
+          },
+          "recovery": {
+            "action": "edit_conditions",
+            "stage": "input"
+          }
+        },
+        "expected": "no_match",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00",
+          "departure_mode": "earliest"
+        },
+        "expected_state": "no_match",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "version_changed": {
+        "id": "version_changed",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-normal",
+          "request_revision": 1,
+          "result_id": "R-normal",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-normal",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-normal",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "expected": "results",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "old_trial": {
+        "id": "old_trial",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "response": {
+          "query_id": "Q-deadline_blocked",
+          "request_revision": 1,
+          "result_id": "R-deadline_blocked",
+          "overall_state": "no_match",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "ineligible",
+              "reasons": [
+                "满足最晚须到达的时刻前没有完整可衔接的班次组"
+              ],
+              "itinerary": null,
+              "diagnosis": {
+                "blocked_leg_id": "L2",
+                "reason_code": "arrival_deadline_exceeded",
+                "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+                "earliest_arrival_trip_ids": [
+                  "A1810",
+                  "B1855"
+                ],
+                "shortfall_s": 600,
+                "trial_status": "verified",
+                "trial_issues": [],
+                "trial_adjustment": {
+                  "kind": "earlier_departure",
+                  "suggested_departure_at": "2026-11-02T17:48:00+08:00",
+                  "changed_fields": [
+                    "departure_at"
+                  ],
+                  "original_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:50:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "adjusted_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:48:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "verified": true,
+                  "verification": {
+                    "state": "applicable",
+                    "plan_id": "P-DEMO-A",
+                    "version_id": "V-DEMO-A1",
+                    "itinerary": {
+                      "query_id": "Q-deadline_blocked",
+                      "plan_id": "P-DEMO-A",
+                      "version_id": "V-DEMO-A1",
+                      "steps": [
+                        {
+                          "sequence": 1,
+                          "type": "walk",
+                          "start_at": "2026-11-02T17:48:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 720,
+                          "distance_m": 800
+                        },
+                        {
+                          "sequence": 2,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 0
+                        },
+                        {
+                          "sequence": 3,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:30:00+08:00",
+                          "duration_s": 1800,
+                          "leg_id": "L1",
+                          "trip_id": "A1800",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 4,
+                          "type": "walk",
+                          "start_at": "2026-11-02T18:30:00+08:00",
+                          "end_at": "2026-11-02T18:38:00+08:00",
+                          "duration_s": 480,
+                          "distance_m": 500
+                        },
+                        {
+                          "sequence": 5,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:38:00+08:00",
+                          "end_at": "2026-11-02T18:45:00+08:00",
+                          "duration_s": 420
+                        },
+                        {
+                          "sequence": 6,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:45:00+08:00",
+                          "end_at": "2026-11-02T19:10:00+08:00",
+                          "duration_s": 1500,
+                          "leg_id": "L2",
+                          "trip_id": "B1845",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 7,
+                          "type": "walk",
+                          "start_at": "2026-11-02T19:10:00+08:00",
+                          "end_at": "2026-11-02T19:15:00+08:00",
+                          "duration_s": 300,
+                          "distance_m": 350
+                        }
+                      ],
+                      "selected_trips": [
+                        "A1800",
+                        "B1845"
+                      ],
+                      "arrive_at": "2026-11-02T19:15:00+08:00",
+                      "duration_s": 5220,
+                      "walk_distance_m": 1650,
+                      "transfer_count": 1,
+                      "fare_components": [
+                        {
+                          "fare_id": "F1",
+                          "covered_leg_ids": [
+                            "L1"
+                          ],
+                          "state": "known",
+                          "amount_fen": 600
+                        },
+                        {
+                          "fare_id": "F2",
+                          "covered_leg_ids": [
+                            "L2"
+                          ],
+                          "state": "known",
+                          "amount_fen": 400
+                        }
+                      ],
+                      "known_fare_subtotal_fen": 1000,
+                      "total_fare_fen": 1000,
+                      "fare_complete": true,
+                      "reservation_missing_fields": [
+                        "reservation_channel"
+                      ]
+                    },
+                    "arrival_margin_s": 0
+                  }
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-deadline_blocked",
+            "text": null
+          },
+          "recovery": {
+            "action": "edit_conditions",
+            "stage": "input"
+          }
+        },
+        "expected": "no_match",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "expected_state": "no_match",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      },
+      "past_adjustment": {
+        "id": "past_adjustment",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "response": {
+          "query_id": "Q-deadline_blocked",
+          "request_revision": 1,
+          "result_id": "R-deadline_blocked",
+          "overall_state": "no_match",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ],
+            "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "ineligible",
+              "reasons": [
+                "满足最晚须到达的时刻前没有完整可衔接的班次组"
+              ],
+              "itinerary": null,
+              "diagnosis": {
+                "blocked_leg_id": "L2",
+                "reason_code": "arrival_deadline_exceeded",
+                "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+                "earliest_arrival_trip_ids": [
+                  "A1810",
+                  "B1855"
+                ],
+                "shortfall_s": 600,
+                "trial_status": "verified",
+                "trial_issues": [],
+                "trial_adjustment": {
+                  "kind": "earlier_departure",
+                  "suggested_departure_at": "2026-11-02T17:48:00+08:00",
+                  "changed_fields": [
+                    "departure_at"
+                  ],
+                  "original_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:50:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "adjusted_conditions": {
+                    "origin": {
+                      "place_id": "O",
+                      "name": "测试起点O",
+                      "longitude": 121,
+                      "latitude": 31,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "destination": {
+                      "place_id": "D",
+                      "name": "测试终点D",
+                      "longitude": 121.01,
+                      "latitude": 31.01,
+                      "coordinate_system": "GCJ-02",
+                      "selection_source": "manual"
+                    },
+                    "departure_at": "2026-11-02T17:48:00+08:00",
+                    "timezone": "Asia/Shanghai",
+                    "identity_category": "student",
+                    "luggage": "携带行李",
+                    "preferences": [
+                      "duration_s"
+                    ],
+                    "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+                  },
+                  "verified": true,
+                  "verification": {
+                    "state": "applicable",
+                    "plan_id": "P-DEMO-A",
+                    "version_id": "V-DEMO-A1",
+                    "itinerary": {
+                      "query_id": "Q-deadline_blocked",
+                      "plan_id": "P-DEMO-A",
+                      "version_id": "V-DEMO-A1",
+                      "steps": [
+                        {
+                          "sequence": 1,
+                          "type": "walk",
+                          "start_at": "2026-11-02T17:48:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 720,
+                          "distance_m": 800
+                        },
+                        {
+                          "sequence": 2,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:00:00+08:00",
+                          "duration_s": 0
+                        },
+                        {
+                          "sequence": 3,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:00:00+08:00",
+                          "end_at": "2026-11-02T18:30:00+08:00",
+                          "duration_s": 1800,
+                          "leg_id": "L1",
+                          "trip_id": "A1800",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 4,
+                          "type": "walk",
+                          "start_at": "2026-11-02T18:30:00+08:00",
+                          "end_at": "2026-11-02T18:38:00+08:00",
+                          "duration_s": 480,
+                          "distance_m": 500
+                        },
+                        {
+                          "sequence": 5,
+                          "type": "wait",
+                          "start_at": "2026-11-02T18:38:00+08:00",
+                          "end_at": "2026-11-02T18:45:00+08:00",
+                          "duration_s": 420
+                        },
+                        {
+                          "sequence": 6,
+                          "type": "ride",
+                          "start_at": "2026-11-02T18:45:00+08:00",
+                          "end_at": "2026-11-02T19:10:00+08:00",
+                          "duration_s": 1500,
+                          "leg_id": "L2",
+                          "trip_id": "B1845",
+                          "service_date": "2026-11-02"
+                        },
+                        {
+                          "sequence": 7,
+                          "type": "walk",
+                          "start_at": "2026-11-02T19:10:00+08:00",
+                          "end_at": "2026-11-02T19:15:00+08:00",
+                          "duration_s": 300,
+                          "distance_m": 350
+                        }
+                      ],
+                      "selected_trips": [
+                        "A1800",
+                        "B1845"
+                      ],
+                      "arrive_at": "2026-11-02T19:15:00+08:00",
+                      "duration_s": 5220,
+                      "walk_distance_m": 1650,
+                      "transfer_count": 1,
+                      "fare_components": [
+                        {
+                          "fare_id": "F1",
+                          "covered_leg_ids": [
+                            "L1"
+                          ],
+                          "state": "known",
+                          "amount_fen": 600
+                        },
+                        {
+                          "fare_id": "F2",
+                          "covered_leg_ids": [
+                            "L2"
+                          ],
+                          "state": "known",
+                          "amount_fen": 400
+                        }
+                      ],
+                      "known_fare_subtotal_fen": 1000,
+                      "total_fare_fen": 1000,
+                      "fare_complete": true,
+                      "reservation_missing_fields": [
+                        "reservation_channel"
+                      ]
+                    },
+                    "arrival_margin_s": 0
+                  }
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-deadline_blocked",
+            "text": null
+          },
+          "recovery": {
+            "action": "edit_conditions",
+            "stage": "input"
+          }
+        },
+        "expected": "no_match",
+        "source": "Interfaces/query-examples.json @ a29d8ce",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ],
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+        },
+        "expected_state": "no_match",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T18:00:00+08:00"
+      },
+      "partial_insufficient": {
+        "id": "partial_insufficient",
+        "input": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "response": {
+          "query_id": "Q-partial_map_failed",
+          "request_revision": 1,
+          "result_id": "R-partial_map_failed",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": false,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            },
+            {
+              "plan_id": "P-DEMO-B",
+              "version_id": "V-DEMO-B1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "Q-partial_map_failed",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            },
+            {
+              "candidate_id": "C-DEMO-B",
+              "plan_id": "P-DEMO-B",
+              "version_id": "V-DEMO-B1",
+              "state": "data_insufficient",
+              "reasons": [
+                "U2 合成资料缺项：另一候选缺少必要运行资料，无法判定"
+              ],
+              "itinerary": null
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "R-partial_map_failed",
+            "text": null
+          },
+          "recovery": {
+            "action": "retry_query",
+            "stage": "walking"
+          }
+        },
+        "expected": "results",
+        "source": "U2 固定状态派生：partial_map_failed 的受阻候选改为资料不足；非实际交通事实",
+        "mock": true,
+        "version": "U2-v1",
+        "input_context": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "expected_state": "results",
+        "source_version": "a29d8ce / U2-v1",
+        "reference_now": "2026-11-02T17:00:00+08:00"
+      }
+    },
+    "reference_now": "2026-11-02T17:00:00+08:00",
+    "reference_note": "合成试算时钟；不代表设备或服务器当前时间。所有日期均为离线素材。"
   }
 }

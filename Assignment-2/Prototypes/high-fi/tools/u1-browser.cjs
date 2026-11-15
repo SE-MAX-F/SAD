@@ -1,6 +1,6 @@
 'use strict';
 const h=require('./r4b1-browser.cjs');
-const out=h.path.join(h.root,'final/r4b2-u1');
+const out=process.env.JIGO_U1_OUT||h.path.join(h.root,'final/r4b2-u1');
 const snapshot=p=>p.evaluate(()=>window.JiGoQueryDemo.snapshot());
 async function open(p,file='p01-query.html',query=''){await p.goto(h.base+'/'+file+query,{waitUntil:'networkidle0'});}
 async function set(p,selector,value){await p.$eval(selector,(n,v)=>{n.value=v;n.dispatchEvent(new Event(n.tagName==='SELECT'?'change':'input',{bubbles:true}));},value);}

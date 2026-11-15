@@ -84,3 +84,23 @@ P03/P04 HTML 本轮未修改。带 U1 上下文进入时，共享脚本保留两
 U1 使用 `R4B2-U1-v1` 素材，课程原始数据逐字对应 `Assignment-3/Implementation/timetable-mapping/fixtures.json`；转换参照日为 2026-11-01，仅用于重现领域样例。真实课表授权为 **NOT VERIFIED**；TC、SCH 及其他真实用户／微信任务仍为 **PLANNED**。U1 构建 102 项、专项 69 项、原回归 68 项及维护专项 92 项均通过；构建计数差异见专项报告第 15 节及静态审计。
 
 所有状态仅保存在当前页内存。刷新或返回重新开始，不提供跨会话恢复。URL `state` 保留为历史场景初始种子；同页未决操作不能通过切换样例或其他按钮清除。提取延时 120ms、字符位置、操作序号和修订变量仅为前端模拟参数，不冻结后端 Schema 或超时规则。EX-01—EX-04 均保持 **PLANNED Real Task Validation**。完整交付与文件审计见 [R4B1 报告](final/r4b1/maintainer-report.md)。
+
+
+## R4B2-U2 结果、诊断、试算与攻略
+
+P03/P04新增可操作固定合成结果层。运行 node tools/server.cjs 后打开 [U2比较入口](src/p03-comparison.html?u2=1&fixture=normal)。U1交接页点击“进入U2结果模拟（保留当前条件）”；未匹配素材的条件显示“尚无可信模拟结果”。主动载入素材会明确替换演示条件，P01/P02默认及U1旧边界保留。
+
+1. 展开“合成场景 / 回调控制”，选择normal、deadline_blocked、hard_bound、crossday等固定场景并明确载入。
+2. 查看条件、完整日期、指标、来源与版本；点击“查看原因”读取候选依据。
+3. deadline_blocked可提出17:48调整。试算只显示证明，当前17:50条件保持。接受先看差异，确认后新修订重查；拒绝不查询。
+4. hard_bound过滤早于17:50下界的普通建议；主动另建硬约束修改提案仍须试算和确认。past_adjustment演示早于合成参照时钟的建议过滤。
+5. 从方案进入P04，携带同次结果和版本快照。跨午夜显示两天日期，返回保留关联。地图及解释失败保留步骤；无新版素材时重查仍标旧版。
+6. 入口增加 &delivery=manual，操作后从素材控制按序号释放回调，复现旧成功、失败、取消、修改及接受后的迟到保护。
+
+复现（服务保持运行）：node tools/check-u2.cjs → node tools/render-u2.cjs → 检查PNG → node tools/audit-u2.cjs。
+
+包装器实际执行原build、verify、verify-r4b1、verify-u1和U2专项，输出独立存入final/r4b2-u2。旧68、维护92及U1 69项断言文件原样保留；仅u1-browser增加输出目录参数。P03/P04主图更新，其他主图保留。静态审计读取本轮报告和逐图视觉记录。
+
+[24节报告](final/r4b2-u2/result-guide-report.md) · [兼容差异](final/r4b2-u2/compatibility.md) · [构建](final/r4b2-u2/build-manifest.json) · [U2交互](final/r4b2-u2/interaction-checks.json) · [原回归](final/r4b2-u2/regression-legacy/interaction-checks.json) · [U1回归](final/r4b2-u2/regression-u1/interaction-checks.json) · [维护回归](final/r4b2-u2/regression-maintainer/interaction-checks.json) · [17张截图](final/r4b2-u2/render-manifest.json) · [视觉审计](final/r4b2-u2/visual-audit.json) · [文件审计](final/r4b2-u2/static-audit.json)。
+
+默认now服务规范与U1旧显式日期规则列为TEAM RECONCILIATION REQUIRED；U2使用离线完整时间，不声称服务器now规范化已接入。真实交通、课表、AI、地图、数据库和微信检查均未执行，原51项真人任务状态保持原记录。
