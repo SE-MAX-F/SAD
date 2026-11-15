@@ -1,0 +1,130 @@
+{
+  "stage": "Unmodified Legacy post-fix abort",
+  "timestamp": "2026-11-15T09:35:01.829Z",
+  "sourceVersion": "9b3bf8c3a1f1755e0b16101b41c1ae9a6728affb",
+  "sourceHashes": {
+    "src/p01-query.html": "19b798e007b0fe1bcc8841931e96ae1b794f5764eede6f0dae8a4255efe46d8c",
+    "src/p02-ai-confirm.html": "8cd7f6ff5e5eea29a8bfa83e13ccab17017de7eff8bf2baca548948f0a4a53a5",
+    "src/p03-comparison.html": "e9f0c8123053470f5793b80d5bf48d00a8617cb049bc05b3677ff00b3a58f9df",
+    "src/p04-guide.html": "cd4336e1ccd691a1e488f7649b651f5c034459edc51f51fcf71ae78b95752690",
+    "src/p05-feedback.html": "315304298d6a37d6569f749756b0b55517ecf3f4445624328c5c44627b9640ca",
+    "src/p06-maintainer-dashboard.html": "43ec8c5034ff8416feea3e789b33d86ff18a2dabb2143281a65d51325225ee0e",
+    "src/p07-maintainer-review.html": "1c28a54e936711b9a88ca417ff2229bebba545c372a9c63f2e6863f0d6679469",
+    "src/assets/hifi.js": "341933522fad37a5547e60edd9753cdf41df3ecd20e15bfe2a443dfe28216efd",
+    "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+    "src/assets/demo-data.json": "88fb2a599cae094a7b6908aa48eb3f1e31dd2c312e180097cd038afec1640e1b",
+    "tools/audit-r4c-visual.cjs": "04296dbb4df765890ccb5d6afb2ba749ade023b49f87b0abf64969ec1af4a7c2",
+    "tools/check-r4c.cjs": "5a68832a96f8fdc6e59df3d884610c5dda195f10e88c447279c84f94a927b2f1",
+    "tools/preflight-r4c.cjs": "52001801efec5c2b4ba16f3419ea452e7830f580e83354702fb4c186af7f6aba",
+    "tools/r4c-browser.cjs": "089e06f89c99db678d4b956d8835d56651b58568710d11019896ed22e9fa18ab",
+    "tools/r4c-u2-browser.cjs": "d668b188fd12c3311c5cf895a236d502e41c213817d0436e24194253ba6f1f1c",
+    "tools/verify-r4c-feedback.cjs": "39129a2cad7734acc9cd71e83e0f673c3e89e970677c40ed79281cfead26f33e",
+    "tools/verify-r4c-journeys.cjs": "910e4a8f79b1e0a61fff24abe445ef95caed9e7fa95c9f35f200575963a35af3",
+    "tools/verify-r4c-legacy.cjs": "2695dccecf92664618719602632706c00852961eb3121d4c342fec426a8bf810",
+    "tools/verify-r4c-u1.cjs": "62e16240d45b1e444d7ba55a83534b612125b67f0d598999ed09c51df13d9689",
+    "tools/verify-r4c-u2.cjs": "31ca28f770e96e9f0189bfffe06b7c9c4e7338adabb214ac1afe7ae255bcfb03"
+  },
+  "checks": [
+    {
+      "name": "home page opens",
+      "pass": true
+    },
+    {
+      "name": "ai page opens",
+      "pass": true
+    },
+    {
+      "name": "comparison page opens",
+      "pass": true
+    },
+    {
+      "name": "guide page opens",
+      "pass": true
+    },
+    {
+      "name": "feedback page opens",
+      "pass": true
+    },
+    {
+      "name": "dashboard page opens",
+      "pass": true
+    },
+    {
+      "name": "review page opens",
+      "pass": true
+    },
+    {
+      "name": "P01 location asks for user action",
+      "pass": true
+    },
+    {
+      "name": "P01 failed location retains manual place",
+      "pass": true
+    },
+    {
+      "name": "P01 manual place wins over delayed location",
+      "pass": true
+    },
+    {
+      "name": "P02 skipped for complete valid conditions",
+      "pass": true
+    },
+    {
+      "name": "P02 only lists missing fields",
+      "pass": true
+    },
+    {
+      "name": "P03 none distinct",
+      "pass": true
+    },
+    {
+      "name": "P03 mixed distinct",
+      "pass": true
+    },
+    {
+      "name": "P03 failed distinct",
+      "pass": true
+    },
+    {
+      "name": "P03 loading visible",
+      "pass": true
+    },
+    {
+      "name": "P03 explanation failure retains scheme and retry",
+      "pass": true
+    },
+    {
+      "name": "P03 requery opens condition editing",
+      "pass": true
+    },
+    {
+      "name": "P04 map failure retains guide, source and version",
+      "pass": true
+    },
+    {
+      "name": "P04 changed version prompts requery",
+      "pass": true
+    },
+    {
+      "name": "P05 submitted visible",
+      "pass": true
+    },
+    {
+      "name": "P05 failed visible",
+      "pass": true
+    },
+    {
+      "name": "P05 unknown visible",
+      "pass": true
+    },
+    {
+      "name": "P05 unknown has no direct retry",
+      "pass": true
+    }
+  ],
+  "passed": 24,
+  "failed": 0,
+  "aborted": true,
+  "error": "TimeoutError: Waiting failed: 30000ms exceeded\n    at new WaitTask (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/common/WaitTask.js:46:34)\n    at IsolatedWorld.waitForFunction (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Realm.js:49:26)\n    at CdpFrame.waitForFunction (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:585:43)\n    at CdpFrame.<anonymous> (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/util/decorators.js:101:27)\n    at CdpPage.waitForFunction (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:1537:37)\n    at D:\\SAD\\Assignment-2\\Prototypes\\high-fi\\tools\\verify.cjs:60:263\n",
+  "reason": "原脚本期待missing直接变failed，与服务§5.2冲突；等待failed超时，后续未执行。原68项以明确失败证明素材另测。"
+}

@@ -1,0 +1,31 @@
+PASS home page opens
+PASS ai page opens
+PASS comparison page opens
+PASS guide page opens
+PASS feedback page opens
+PASS dashboard page opens
+PASS review page opens
+PASS P01 location asks for user action
+PASS P01 failed location retains manual place
+PASS P01 manual place wins over delayed location
+PASS P02 skipped for complete valid conditions
+PASS P02 only lists missing fields
+PASS P03 none distinct
+PASS P03 mixed distinct
+PASS P03 failed distinct
+PASS P03 loading visible
+PASS P03 explanation failure retains scheme and retry
+PASS P03 requery opens condition editing
+PASS P04 map failure retains guide, source and version
+PASS P04 changed version prompts requery
+PASS P05 submitted visible
+PASS P05 failed visible
+PASS P05 unknown visible
+PASS P05 unknown has no direct retry
+TimeoutError: Waiting failed: 30000ms exceeded
+    at new WaitTask (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/common/WaitTask.js:46:34)
+    at IsolatedWorld.waitForFunction (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Realm.js:49:26)
+    at CdpFrame.waitForFunction (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:585:43)
+    at CdpFrame.<anonymous> (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/util/decorators.js:101:27)
+    at CdpPage.waitForFunction (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Page.js:1537:37)
+    at D:\SAD\Assignment-2\Prototypes\high-fi\tools\verify.cjs:60:263

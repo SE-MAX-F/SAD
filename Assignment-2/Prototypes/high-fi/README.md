@@ -2,21 +2,21 @@
 
 ## 结论与运行步骤
 
-本目录保存 Assignment 2 的 P01—P07 静态交互原型，视觉基线来自 `Assignment-1/Prototypes/high-fi/`。当前 U3 按团队提交 `29c3ec7` 实现 now／scheduled 意图、必要补问、模拟服务执行取时与固定程序流程。P03/P04 保留 U2 结果、试算和同版攻略；本轮只同步其内嵌演示数据。P05—P07 与维护业务适配层保持原提交。
+本目录保存 Assignment 2 的 P01—P07 静态交互原型，视觉基线来自 Assignment-1。U3落实now／scheduled、必要补问及模拟服务取时；当前R4C-A在此基础上修复导航、P05核查语义、焦点和可读性，完成七页质量验收。七页HTML、合成素材、Models和维护业务层保持原提交。
 
 在仓库根目录执行：
 
 ```powershell
 node Assignment-2/Prototypes/high-fi/tools/server.cjs
 # 另一终端，使用服务实际输出的端口；默认 5173
-node Assignment-2/Prototypes/high-fi/tools/check-u3.cjs
-node Assignment-2/Prototypes/high-fi/tools/render-u3.cjs
-node Assignment-2/Prototypes/high-fi/tools/render-u3-models.cjs
-# 检查本轮 PNG 后执行文件与证据审计
-node Assignment-2/Prototypes/high-fi/tools/audit-u3.cjs
+node Assignment-2/Prototypes/high-fi/tools/check-r4c.cjs
+node Assignment-2/Prototypes/high-fi/tools/render-r4c-feedback.cjs
+node Assignment-2/Prototypes/high-fi/tools/report-r4c.cjs
+# 核对本轮 PNG 后执行文件审计；保留历史目录
+node Assignment-2/Prototypes/high-fi/tools/audit-r4c.cjs
 ```
 
-若端口变化，先设置 `JIGO_A2_HIFI_URL` 为服务实际输出地址。工具复用本机 Chrome／Edge 与缓存 Puppeteer。`check-u3` 执行构建、Legacy、维护端、U1、U2 与 U3；旧脚本在新版默认入口的失败独立留证，再以明确 scheduled 历史入口复测。输出写入 `final/r4b2-u3/`，历史证据目录保留。旧 `check-u1/check-u2/render-u1/render-u2` 仅用于各自历史版本，不用于当前 U3 交付。全部结果属于本地 Web 合成数据原型。
+若端口变化，先设置 JIGO_A2_HIFI_URL 为服务实际输出地址。R4C工具复用本机Chrome／Edge与缓存Puppeteer。check-r4c执行构建、原脚本、必要协议迁移和新版默认流程，保留原Legacy因旧missing语义退出的记录；本轮输出仅写入final/r4c-a。旧阶段工具和证据保持历史范围。
 
 已有 Playwright 环境时，可将 `JIGO_PLAYWRIGHT_PATH` 设置为其模块路径，`verify` 与 `render` 使用该环境运行；未设置时继续使用缓存的 Puppeteer。浏览器检查当前为 **68 项**，包括 22 项新增回归：维护结果不明时不能通过编辑或检查再次发布，解释仅使用当前候选及已知指标，纯空白反馈被拒绝，手选后迟到的定位成功与失败均不更新页面。
 
@@ -120,3 +120,11 @@ P03/P04新增可操作固定合成结果层。运行 node tools/server.cjs 后�
 [20节实施报告](final/r4b2-u3/implementation-report.md) · [测试迁移](final/r4b2-u3/test-migration.md) · [正式来源与Git基线](final/r4b2-u3/baseline-and-decisions.json) · [完整回归](final/r4b2-u3/regression-summary.json) · [U3 50项](final/r4b2-u3/interaction-checks.json) · [15张截图](final/r4b2-u3/render-manifest.json) · [视觉记录](final/r4b2-u3/visual-audit.json) · [模型审计](final/r4b2-u3/model-render-audit.json) · [文件审计](final/r4b2-u3/static-audit.json)。
 
 本轮为 **INTERACTIVE SYNTHETIC WEB PROTOTYPE**。真实查询、课表授权、AI工具、地图、微信真机和真实用户测试均未据此获得通过状态。
+
+## R4C-A 当前质量验收
+
+状态：**READY FOR R4C-B**。已修复结果返回丢条件、攻略缺反馈入口、P05未找到误判明确失败、编辑焦点、窄屏工作台操作列和辅助文字对比。七页HTML、合成数据、Models及维护业务层保持。当前运行使用上方R4C命令；U3及更早工具仅保留历史复现范围，不将新输出写入历史目录。
+
+[18节质量门报告](final/r4c-a/quality-gate-report.md) · [最小缺陷记录](final/r4c-a/defect-log.md) · [完整执行](final/r4c-a/run-summary.json) · [旧断言追踪](final/r4c-a/legacy-test-mapping.md) · [文件审计](final/r4c-a/static-audit.json) · [R4C-B真实任务计划](final/r4c-a/r4c-b-real-task-plan.md)。
+
+新版默认U1 69、默认U2 86、用户及维护链路34、P05恢复21、视觉可访问性29项通过；历史scheduled兼容69/86及U3 50项另列。修复后原Legacy24项后因missing旧语义超时退出；明确失败证明素材下68项通过。总稿默认now和多偏好两处正式文本冲突仍未关闭。真人任务PLANNED，微信NOT TESTED；自动化结果不填入真人记录。

@@ -1,0 +1,1489 @@
+{
+  "timestamp": "2026-11-15T09:14:05.262Z",
+  "head": "9b3bf8c3a1f1755e0b16101b41c1ae9a6728affb",
+  "originMain": "bbd2a9339842884f227472fa9366c4a8a5de06c0",
+  "branch": "codex/a2-r2-interaction-supplement",
+  "ahead": 11,
+  "behind": 0,
+  "initialStatus": "CLEAN",
+  "u3Commit": "0fc8b80",
+  "newMainScope": "电脑端1系统课表自动导入及领域课次校区转换；不升级本Web MOCK为真实授权通过",
+  "files": [
+    {
+      "file": "AGENTS.md",
+      "bytes": 2304,
+      "sha256": "9d6c724dd5b01613c348bd5f125ffdd9fed408c19da99bb487c4c89e61e4fc49",
+      "filesystemModifiedAt": "2026-10-06T14:59:32.426Z",
+      "lastCommit": "f50ac53e7a0a195bf96ec2de8e191926f010dd92 2026-09-29T22:56:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Feedback.md",
+      "bytes": 5652,
+      "sha256": "9ab3f0376c7b86e90c9a48cd63f85f08b4c4c81e56862a207049bd52050f7d46",
+      "filesystemModifiedAt": "2026-11-15T04:28:22.499Z",
+      "lastCommit": "29c3ec727226122dd191827f6d403795203105ba 2026-11-15T12:18:31+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/任务分工与交付.md",
+      "bytes": 26020,
+      "sha256": "85410a56b38d6372ed60c8c6a0389a2295b6a15297d4bc9d5f1f714717f986f6",
+      "filesystemModifiedAt": "2026-11-15T04:28:22.503Z",
+      "lastCommit": "29c3ec727226122dd191827f6d403795203105ba 2026-11-15T12:18:31+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Interfaces/查询输入与结果约定.md",
+      "bytes": 17531,
+      "sha256": "0838f7e65a817211d0664fcd6c61f39293869afd9731eb147110f4248e9d843e",
+      "filesystemModifiedAt": "2026-11-15T04:28:22.502Z",
+      "lastCommit": "29c3ec727226122dd191827f6d403795203105ba 2026-11-15T12:18:31+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Interfaces/服务接口与恢复约定.md",
+      "bytes": 31238,
+      "sha256": "07c6cbd7db05b4b8183a291c056260d191887026cfd5cbecd510afa62b5f8a55",
+      "filesystemModifiedAt": "2026-11-15T09:09:28.777Z",
+      "lastCommit": "9cf2d7113a13e7bfc1a147e66c60fd8d979e558b 2026-11-15T13:56:31+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/交互与界面设计.md",
+      "bytes": 192350,
+      "sha256": "43bef168f2fcd8e55bfd77f8c8d81aae61e800589e6f91eb3f70a9d9763bad3e",
+      "filesystemModifiedAt": "2026-11-15T05:22:15.060Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Models/interaction/source/I01_query_requery_sequence.mmd",
+      "bytes": 3745,
+      "sha256": "eba6869d3501b702f23fadfd4d3a6a51db6eb29856633df1988251287923435c",
+      "filesystemModifiedAt": "2026-11-15T05:01:58.764Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd",
+      "bytes": 3384,
+      "sha256": "d0c756906470204f7da5a861b3eb1bd50bd9475c7c90ddccf448cd22ec52a676",
+      "filesystemModifiedAt": "2026-11-15T05:01:58.765Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Models/interaction/source/I03_feedback_maintenance_sequence.mmd",
+      "bytes": 8137,
+      "sha256": "053aea97cfef827030723100ed326b9542db16dcaa0629e156ce089521c0f243",
+      "filesystemModifiedAt": "2026-11-14T11:58:42.776Z",
+      "lastCommit": "503fd5b42130f0641dc23756640451f20fce4968 2026-11-14T20:37:58+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Models/interaction/source/I04_announcement_evidence_review_sequence.mmd",
+      "bytes": 4201,
+      "sha256": "459624b8c719410ccc09ca8d5667c9481fe32d334df7078dabaaa5d24c3e20e0",
+      "filesystemModifiedAt": "2026-11-14T11:58:42.779Z",
+      "lastCommit": "503fd5b42130f0641dc23756640451f20fce4968 2026-11-14T20:37:58+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/assets/demo-data.json",
+      "bytes": 218636,
+      "sha256": "88fb2a599cae094a7b6908aa48eb3f1e31dd2c312e180097cd038afec1640e1b",
+      "filesystemModifiedAt": "2026-11-15T04:56:36.316Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/assets/hifi.css",
+      "bytes": 45168,
+      "sha256": "953e6566be44fea63dd3e0817dbd858a27f67ca4af6e39c4de6eed6317be5cce",
+      "filesystemModifiedAt": "2026-11-15T05:06:42.288Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/assets/hifi.js",
+      "bytes": 133600,
+      "sha256": "f02725bae6410a19fc0baf1614b5a1928c6773548265b65c7b7425d0b863c978",
+      "filesystemModifiedAt": "2026-11-15T05:18:54.497Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/assets/icons.svg",
+      "bytes": 2626,
+      "sha256": "a396ca6e4d13bb1c7a08dfcd9fb5088cbcce2f71f77f36661f11b425b57bb130",
+      "filesystemModifiedAt": "2026-10-04T08:22:49.393Z",
+      "lastCommit": "aa338c33b80d0267e56ab9ac39186bb23da5ecaf 2026-11-03T08:09:12+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/p01-query.html",
+      "bytes": 121521,
+      "sha256": "19b798e007b0fe1bcc8841931e96ae1b794f5764eede6f0dae8a4255efe46d8c",
+      "filesystemModifiedAt": "2026-11-15T04:56:36.320Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/p02-ai-confirm.html",
+      "bytes": 118346,
+      "sha256": "8cd7f6ff5e5eea29a8bfa83e13ccab17017de7eff8bf2baca548948f0a4a53a5",
+      "filesystemModifiedAt": "2026-11-15T04:56:36.320Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/p03-comparison.html",
+      "bytes": 119082,
+      "sha256": "e9f0c8123053470f5793b80d5bf48d00a8617cb049bc05b3677ff00b3a58f9df",
+      "filesystemModifiedAt": "2026-11-15T04:56:36.325Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/p04-guide.html",
+      "bytes": 117086,
+      "sha256": "cd4336e1ccd691a1e488f7649b651f5c034459edc51f51fcf71ae78b95752690",
+      "filesystemModifiedAt": "2026-11-15T04:56:36.328Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/p05-feedback.html",
+      "bytes": 4736,
+      "sha256": "315304298d6a37d6569f749756b0b55517ecf3f4445624328c5c44627b9640ca",
+      "filesystemModifiedAt": "2026-10-20T15:42:30.005Z",
+      "lastCommit": "aa338c33b80d0267e56ab9ac39186bb23da5ecaf 2026-11-03T08:09:12+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/p06-maintainer-dashboard.html",
+      "bytes": 5698,
+      "sha256": "43ec8c5034ff8416feea3e789b33d86ff18a2dabb2143281a65d51325225ee0e",
+      "filesystemModifiedAt": "2026-11-14T13:03:13.293Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/p07-maintainer-review.html",
+      "bytes": 17883,
+      "sha256": "1c28a54e936711b9a88ca417ff2229bebba545c372a9c63f2e6863f0d6679469",
+      "filesystemModifiedAt": "2026-11-14T12:48:51.381Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/audit-r4b1.cjs",
+      "bytes": 4971,
+      "sha256": "8cae3e748c6ec49f33c2f1b7fc04a4039673417cffc101cec31477523c827136",
+      "filesystemModifiedAt": "2026-11-14T13:13:21.768Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/audit-u1.cjs",
+      "bytes": 7493,
+      "sha256": "b6b2ecf0a79f536dc7f67037143277e7dbd152b04b5c4372133b5efea83d0b65",
+      "filesystemModifiedAt": "2026-11-14T14:09:29.157Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/audit-u2.cjs",
+      "bytes": 7744,
+      "sha256": "021bb0c63e2a08879d842226e976eb0a2784d373f07069f2a52d88e56d53ff7d",
+      "filesystemModifiedAt": "2026-11-15T04:01:26.621Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/audit-u3.cjs",
+      "bytes": 10890,
+      "sha256": "c8bc749492839ed53b15192352b1bcadd4f5e9bfd8db249eba2d57454bd1d1a8",
+      "filesystemModifiedAt": "2026-11-15T05:29:09.901Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/build.cjs",
+      "bytes": 2387,
+      "sha256": "bc11b9ef92ab45353c01718081840bf05234b859217bd05c64ed1d72acfac752",
+      "filesystemModifiedAt": "2026-11-14T13:47:58.572Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/check-markdown-links.cjs",
+      "bytes": 1163,
+      "sha256": "d3dd9bc863b27edae6a6921351d7814f4345d19a692c2c85c48a525038e8f2cf",
+      "filesystemModifiedAt": "2026-11-02T15:45:32.936Z",
+      "lastCommit": "aa338c33b80d0267e56ab9ac39186bb23da5ecaf 2026-11-03T08:09:12+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/check-u1.cjs",
+      "bytes": 571,
+      "sha256": "052dc44fdf584a6eb1862ff6cfa9f0c9fdd7f5f1eed036851794b58f2f5278a0",
+      "filesystemModifiedAt": "2026-11-14T14:00:40.908Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/check-u2.cjs",
+      "bytes": 598,
+      "sha256": "b6f615d355fda1d5ad6a21e577109a93925bb91e16aebe9a6ed97a0a7d369c24",
+      "filesystemModifiedAt": "2026-11-15T03:45:14.503Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/check-u3.cjs",
+      "bytes": 2731,
+      "sha256": "776d3c485668548a53e2c69f7968fbdae077dd5631f02023b79e6c31d770b5ba",
+      "filesystemModifiedAt": "2026-11-15T05:19:45.000Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/r4b1-browser.cjs",
+      "bytes": 3519,
+      "sha256": "d2a6b4c012872d608d4bccad4bc33aae82ad5173b7f59cf173a65e21c66014f2",
+      "filesystemModifiedAt": "2026-11-14T13:17:52.469Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/render-r4b1.cjs",
+      "bytes": 5766,
+      "sha256": "2b6869af698f781e024f8c61872835f456b1b4da2687ad09e332f4c14022faf0",
+      "filesystemModifiedAt": "2026-11-14T13:17:52.472Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/render-u1.cjs",
+      "bytes": 3498,
+      "sha256": "44b3956302576562affbd4eae281e3051c3559075d3e675b8113d0ac68a74ffe",
+      "filesystemModifiedAt": "2026-11-14T13:52:15.011Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/render-u2.cjs",
+      "bytes": 4460,
+      "sha256": "f4697a3e6b36eba987545052d1c6d23338935c16d049dec3b6cf6e42303365a1",
+      "filesystemModifiedAt": "2026-11-15T03:56:55.279Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/render-u3-models.cjs",
+      "bytes": 4399,
+      "sha256": "8d578ba3d7c77541fa0c138704a6cdb6948c93c99eafdab57e7dbe79fb484ca4",
+      "filesystemModifiedAt": "2026-11-15T05:08:28.581Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/render-u3.cjs",
+      "bytes": 4267,
+      "sha256": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "filesystemModifiedAt": "2026-11-15T05:12:48.647Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/render.cjs",
+      "bytes": 7455,
+      "sha256": "f86e643b19a5043badd9840743501760bcc9abfb96a4ef9f92d3f65e4d3ef94a",
+      "filesystemModifiedAt": "2026-11-13T12:18:47.082Z",
+      "lastCommit": "b3222f497242da8e3bdc931b000541c3fe0c4fb5 2026-11-11T14:15:32+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/report-u2.cjs",
+      "bytes": 12377,
+      "sha256": "fdc39363b5d6a723da5aff7a77907a6e83b84be4a08c5ebaef77f4e402f55fc8",
+      "filesystemModifiedAt": "2026-11-15T03:59:32.431Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/server.cjs",
+      "bytes": 1146,
+      "sha256": "d3bf70a4b6ca1a54188a7c4bf3d0a50cb15ff1d7e9eb5f84e3299de3591e14d4",
+      "filesystemModifiedAt": "2026-10-04T08:30:35.339Z",
+      "lastCommit": "aa338c33b80d0267e56ab9ac39186bb23da5ecaf 2026-11-03T08:09:12+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/sync-u2-data.cjs",
+      "bytes": 2154,
+      "sha256": "7acb573ec93ce5d4a7010d55500dc7711c6b02f5f1aedd9ca8a7e394a208d569",
+      "filesystemModifiedAt": "2026-11-15T03:51:58.587Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/sync-u3-data.cjs",
+      "bytes": 2702,
+      "sha256": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d",
+      "filesystemModifiedAt": "2026-11-15T04:54:52.477Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/u1-browser.cjs",
+      "bytes": 2401,
+      "sha256": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "filesystemModifiedAt": "2026-11-15T04:58:35.203Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/u2-browser.cjs",
+      "bytes": 1657,
+      "sha256": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "filesystemModifiedAt": "2026-11-15T04:58:35.204Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/u3-browser.cjs",
+      "bytes": 1034,
+      "sha256": "e71fb16187d6c2780d3cf09fff41ef6feed05fd7075194475007f1c8d074f1a6",
+      "filesystemModifiedAt": "2026-11-15T05:05:06.027Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/verify-r4b1.cjs",
+      "bytes": 19580,
+      "sha256": "d9217e79d7d092ed99fb4cf857da3b1dd8df42de1f85bedf58d959afc875ce47",
+      "filesystemModifiedAt": "2026-11-14T13:47:58.575Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/verify-u1.cjs",
+      "bytes": 16564,
+      "sha256": "d6455eaa50c7f0ed1431b2b43fe751308c2cea98b2cfaddf03a3f4a6a5da4651",
+      "filesystemModifiedAt": "2026-11-14T13:58:22.484Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/verify-u2.cjs",
+      "bytes": 16417,
+      "sha256": "20cfd75484c0f152178476643984c8435138a33a06c7bd9852b0c1b5c3a0e0f8",
+      "filesystemModifiedAt": "2026-11-15T03:49:04.204Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/verify-u3.cjs",
+      "bytes": 14041,
+      "sha256": "d6d82bdcf79877624ea45df3f8892e8afc68bc4171939d14857ec3f101f84014",
+      "filesystemModifiedAt": "2026-11-15T05:13:30.392Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/verify.cjs",
+      "bytes": 16689,
+      "sha256": "2c46f096c0d9529670ae25071e490bccec3c19ace377bb6c89458979bf3c6d20",
+      "filesystemModifiedAt": "2026-11-14T13:47:58.573Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "current HEAD 9b3bf8c",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/01-dashboard.png",
+      "bytes": 80241,
+      "sha256": "3726491c879f32e739bca277eb67968f4a78ec35c7d19bb72fb50b670f6abee9",
+      "filesystemModifiedAt": "2026-11-14T13:33:25.223Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/02-announcement-input.png",
+      "bytes": 186540,
+      "sha256": "77acc77a5da7423d51300f04e825555e2353cac3bb6bdacd6656f71145bbdc93",
+      "filesystemModifiedAt": "2026-11-14T13:33:26.494Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/03-normal-review.png",
+      "bytes": 193937,
+      "sha256": "3f69bb8307150d6e6430a83d89c0dfe37e5a77541217d236f5ed2fc74afc95a6",
+      "filesystemModifiedAt": "2026-11-14T13:33:26.886Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/04-critical-missing.png",
+      "bytes": 185115,
+      "sha256": "30f0f5eef01e0342870c28df1b92816ec83b4a51bf987fefcbf0741baa682c7e",
+      "filesystemModifiedAt": "2026-11-14T13:33:28.966Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/05-unknown-fare.png",
+      "bytes": 190470,
+      "sha256": "256da4b7082875ea0aa977f5025187f9757cc8eb252c530c093fd495ce552b32",
+      "filesystemModifiedAt": "2026-11-14T13:33:31.109Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/06-source-conflict.png",
+      "bytes": 199665,
+      "sha256": "fd30b0bcbc72e2df3cb1f9021ee420707048beb319bbc80235e9dcd58721d295",
+      "filesystemModifiedAt": "2026-11-14T13:33:33.535Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/07-human-correction.png",
+      "bytes": 187124,
+      "sha256": "4b7139d6df515604f687e365c633b1bc1bf3b1c5ad3a9864d7cff421ce1abb58",
+      "filesystemModifiedAt": "2026-11-14T13:33:35.766Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/08-check-invalidated.png",
+      "bytes": 183325,
+      "sha256": "d9d84d36f3f556a7baa64145ffd85cf46cbba3c12bc3f3c3cfd0f5a42b8cdf3d",
+      "filesystemModifiedAt": "2026-11-14T13:33:38.389Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/09-publish-confirmation.png",
+      "bytes": 187479,
+      "sha256": "0257ec43c97cdc0df8ed092e40d1e99cb6185d003a7d7cb5c8ab44ca15265442",
+      "filesystemModifiedAt": "2026-11-14T13:33:39.001Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/10-publish-unknown.png",
+      "bytes": 184538,
+      "sha256": "8eef8fd9cd04b096c16e66c74f2370029cbf625e09062ecc3f345a02a29b84d6",
+      "filesystemModifiedAt": "2026-11-14T13:33:39.439Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/11-relation-failed.png",
+      "bytes": 186499,
+      "sha256": "70bab9036285935ea5e2bc8d4719ec7d8105892083829eb57325d8693d649db9",
+      "filesystemModifiedAt": "2026-11-14T13:33:42.030Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/12-publish-failed.png",
+      "bytes": 183957,
+      "sha256": "701602a7cc40cfb0e37dfb1cb9b0cf3a5161022f3643cf5759fe89bf5e55ce8c",
+      "filesystemModifiedAt": "2026-11-14T13:33:44.698Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/13-narrow-long-text.png",
+      "bytes": 165804,
+      "sha256": "65379268921c9e2afd5e01d898eff120e364b74984e5451b4160019229147bf7",
+      "filesystemModifiedAt": "2026-11-14T13:33:45.698Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/14-desktop-long-source.png",
+      "bytes": 206447,
+      "sha256": "95deab012ca8e43a4304d8d069f68e48766da99dc0347853e79e6b94126bdcbd",
+      "filesystemModifiedAt": "2026-11-14T13:33:46.695Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/15-dashboard-narrow.png",
+      "bytes": 57112,
+      "sha256": "c68456112a17f6a2a62a2ca953db40568dd985542bbdfee74e8237dd75652644",
+      "filesystemModifiedAt": "2026-11-14T13:33:47.576Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/interaction-checks.json",
+      "bytes": 10440,
+      "sha256": "678149fa0f21f352deb2615a068fb7923ccb10dc7ce259922413ecf497e76a6b",
+      "filesystemModifiedAt": "2026-11-14T13:33:22.680Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/maintainer-report.md",
+      "bytes": 10799,
+      "sha256": "e93324564a2a392c924993101e00708dfe1069ca96eec8ef20da58c686d8cd3b",
+      "filesystemModifiedAt": "2026-11-14T13:15:04.290Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json",
+      "bytes": 8916,
+      "sha256": "e6453a79f4d8e9b82c0e4164079e6a41ce1e36f1fbc2577701fa5f70b6d45f32",
+      "filesystemModifiedAt": "2026-11-14T13:33:48.299Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/static-audit.json",
+      "bytes": 11088,
+      "sha256": "4222abb07e4d556fd2bd5bc75d2446a0e39d81fcb0c80a4727961512dd2dc1da",
+      "filesystemModifiedAt": "2026-11-14T13:33:49.699Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b1/visual-audit.json",
+      "bytes": 6734,
+      "sha256": "0256278f736e0b319658eb0119fbf774b6495df6dd0d03bcbbf9d874d1f6ba64",
+      "filesystemModifiedAt": "2026-11-14T13:19:31.318Z",
+      "lastCommit": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9 2026-11-14T21:33:52+08:00",
+      "stage": "r4b1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/01-p01-manual.png",
+      "bytes": 196325,
+      "sha256": "de808016e33a853649b42e81f1eda6e7bd897d93a93ec5af3f7e7053310e8dc6",
+      "filesystemModifiedAt": "2026-11-14T14:05:50.120Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/02-mode-a.png",
+      "bytes": 199107,
+      "sha256": "ea1b978968a49038b5d1c0599a5d8936d7069c3f56ae01154548d3f0570652d1",
+      "filesystemModifiedAt": "2026-11-14T14:05:51.180Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/03-mode-b.png",
+      "bytes": 210172,
+      "sha256": "65c3f04978aa24def57a31fbe33629d81565b06be5ff85a91d1687c2335228b1",
+      "filesystemModifiedAt": "2026-11-14T14:05:52.225Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/04-mode-c.png",
+      "bytes": 226747,
+      "sha256": "72c61ec39bbbb79d1d173fe22b8cae9250f2c159d8a534306819c3b1a78a2e20",
+      "filesystemModifiedAt": "2026-11-14T14:05:53.217Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/05-mode-d.png",
+      "bytes": 221582,
+      "sha256": "6803d8e0a5bcee5866319d603e7133519da56137034861fe7a62767a865f5e1c",
+      "filesystemModifiedAt": "2026-11-14T14:05:54.263Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/06-zero-window.png",
+      "bytes": 203587,
+      "sha256": "09d258fe6d7e8e313210057e68ccadedad6dcceb9d60cdbfb817038e7ce6b0ff",
+      "filesystemModifiedAt": "2026-11-14T14:05:55.197Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/07-cross-midnight.png",
+      "bytes": 202681,
+      "sha256": "8f6353cfdfbc05db2c521aabea9065e92cd253f2aa88dc9397794a24812d1452",
+      "filesystemModifiedAt": "2026-11-14T14:05:56.226Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/08-course-selection.png",
+      "bytes": 371038,
+      "sha256": "73257d1a145b50566e7cc2a5a172c315a01bf43fb38e3a55c02b0b361c8f3cea",
+      "filesystemModifiedAt": "2026-11-14T14:05:57.680Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/09-multi-session.png",
+      "bytes": 377626,
+      "sha256": "fa7adbcc75c64f43807fb7c309000af3232cfc45b6051a990543f9fd86456a51",
+      "filesystemModifiedAt": "2026-11-14T14:05:59.330Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/10-denied-manual.png",
+      "bytes": 214204,
+      "sha256": "db00648e4ef9039ec0f98d1510d5b391a18563c4b7c30d6618bda83ac6210b35",
+      "filesystemModifiedAt": "2026-11-14T14:06:00.420Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/11-p02-time-missing.png",
+      "bytes": 153381,
+      "sha256": "430b7c42303633d2562fdfd900969704b6734ecd40eb98a0274a0af129156f3d",
+      "filesystemModifiedAt": "2026-11-14T14:06:02.244Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/12-p02-course-place.png",
+      "bytes": 177185,
+      "sha256": "c6034583e7f6b3f0b56b192a82b6288d73af2053b87e11d836918f90eb9ebc60",
+      "filesystemModifiedAt": "2026-11-14T14:06:04.834Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/13-p02-arrival-only.png",
+      "bytes": 180959,
+      "sha256": "40878ed531769329099fd9dcf0ef89a193aed660c75434235d4db4db363cfc55",
+      "filesystemModifiedAt": "2026-11-14T14:06:07.222Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/14-narrow-crossday.png",
+      "bytes": 75344,
+      "sha256": "449ef6db9162630ac929e7ad58c4e1ba10d07cf2cd87a7fe4c5a06bbe8035a8c",
+      "filesystemModifiedAt": "2026-11-14T14:06:08.310Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/baseline.json",
+      "bytes": 968,
+      "sha256": "9ed3af5e45c183fca8ccde7ed733022b56f39c627ff3df41bf417c902d82d586",
+      "filesystemModifiedAt": "2026-11-14T13:41:36.833Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/build-manifest.json",
+      "bytes": 12116,
+      "sha256": "d0faa9ea65f711663746b841b0b7578a6233080088949e4b96d6e8e500d5b9b1",
+      "filesystemModifiedAt": "2026-11-14T14:05:16.771Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/interaction-checks.json",
+      "bytes": 102647,
+      "sha256": "a291111fabbcfc179e61e3c4bad0ea33daf07e24bc2bc08dcea622e5c0449a1a",
+      "filesystemModifiedAt": "2026-11-14T14:06:28.472Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/latest-main-audit.json",
+      "bytes": 3481,
+      "sha256": "dc93c56f4d67694988b9e0edf8864508c09b7f94480c7a559f92b48b49b6ed39",
+      "filesystemModifiedAt": "2026-11-14T15:52:07.383Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/query-input-report.md",
+      "bytes": 12107,
+      "sha256": "a11e960bbcf84ed355723e9d399f1c07cb2345fbabaa218f627060914ec7571a",
+      "filesystemModifiedAt": "2026-11-14T15:52:07.384Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/regression-legacy/interaction-checks.json",
+      "bytes": 7423,
+      "sha256": "bac01effc63bf7bc473452347732fec44707b35d27f3f51e881a8f7dedc98646",
+      "filesystemModifiedAt": "2026-11-14T14:06:17.601Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/regression-maintainer/interaction-checks.json",
+      "bytes": 10440,
+      "sha256": "0ff3852d178bc70b6ddd0eee89ef3a26b06f7c1f6eae5b6760d5e532eb26b1d2",
+      "filesystemModifiedAt": "2026-11-14T14:06:57.453Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/render-manifest.json",
+      "bytes": 13729,
+      "sha256": "f07125679858ad7631ea237642046b40f10d3daa1ddf11a5a32c11f697fbc5a8",
+      "filesystemModifiedAt": "2026-11-14T14:06:08.894Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/static-audit.json",
+      "bytes": 14971,
+      "sha256": "97d752f255a02673a98ac4301d68a5d71874a0555128debdf5954715b402f29e",
+      "filesystemModifiedAt": "2026-11-14T15:52:08.866Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u1/visual-audit.json",
+      "bytes": 5810,
+      "sha256": "b2a3bbbab77a826fa6e28200ff6fb52809600995bb722b53d4df270ebe3cd2b6",
+      "filesystemModifiedAt": "2026-11-14T14:10:10.697Z",
+      "lastCommit": "a44c131354dbd2a0b9c345a0a3e719a1dc43700f 2026-11-15T00:14:30+08:00",
+      "stage": "r4b2-u1",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/01-normal-comparison.png",
+      "bytes": 193437,
+      "sha256": "0ccb29b37212c8e1a6f4d29627d7cf5ea92c7ba9025222298202ed2550e5877e",
+      "filesystemModifiedAt": "2026-11-15T04:00:03.413Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/02-data-insufficient.png",
+      "bytes": 192431,
+      "sha256": "c9fc5b9226a2760a069f41b0b8f8b66d89827dee4dd28b14d8186131ad2ed604",
+      "filesystemModifiedAt": "2026-11-15T04:00:04.337Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/03-no-match.png",
+      "bytes": 187122,
+      "sha256": "f9b6167fec86431b54f1b1b8f0b9327f08baa8a5496c5ad6defe1528df3fc62a",
+      "filesystemModifiedAt": "2026-11-15T04:00:05.318Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/04-query-failed.png",
+      "bytes": 128147,
+      "sha256": "fd2cf0cecf38200e67d473d08835efd76cb715ea356ac5c06fec1a134c947ed9",
+      "filesystemModifiedAt": "2026-11-15T04:00:06.306Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/05-partial-insufficient.png",
+      "bytes": 227550,
+      "sha256": "b5273d035a0eabc61b30b9ae205a0382fb402e5b7cf596db227171abdeafa096",
+      "filesystemModifiedAt": "2026-11-15T04:00:07.323Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/06-diagnosis.png",
+      "bytes": 270110,
+      "sha256": "74eaa27b5bacec9a0739c1b9c23f3a18b62d48dc31997ee7c0711832ebda111c",
+      "filesystemModifiedAt": "2026-11-15T04:00:08.522Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/07-trial-difference.png",
+      "bytes": 357487,
+      "sha256": "2ffbbdb40b13a91ddbdd73b6c68177a57f83c9b465cb820e574d7adb515bc7ee",
+      "filesystemModifiedAt": "2026-11-15T04:00:08.925Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/08-accept-confirmation.png",
+      "bytes": 168344,
+      "sha256": "83ce69d549917ad7fdc840d707f0dc787a5f841bc5ad4fcdb98c3e3723807ebf",
+      "filesystemModifiedAt": "2026-11-15T04:00:09.117Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/09-accepted-new-result.png",
+      "bytes": 206749,
+      "sha256": "d83658ee3702f9b4185518ae60d0bb430a56b648ea25467d79fe67e78dbaca8b",
+      "filesystemModifiedAt": "2026-11-15T04:00:09.466Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/10-rejected.png",
+      "bytes": 202805,
+      "sha256": "dfc6b8bba890c55ec5246b5edcda997a5bca00d846b6218c744f67098b10b3a5",
+      "filesystemModifiedAt": "2026-11-15T04:00:10.595Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/11-same-version-guide.png",
+      "bytes": 373596,
+      "sha256": "af2d0fc8df83376f1da4a5b4fb2e7f6ce8d770131f95c1374676872e35c93d8b",
+      "filesystemModifiedAt": "2026-11-15T04:00:12.428Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/12-cross-midnight-guide.png",
+      "bytes": 369689,
+      "sha256": "2d21cb2112438902f816af73490bc3b6aeb5c2d5c99933bee85f60d02e1ea929",
+      "filesystemModifiedAt": "2026-11-15T04:00:14.485Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/13-old-version.png",
+      "bytes": 381497,
+      "sha256": "e2ac9146a98c01f66b8b47471a59fc6229421ef9ea30c84604c7b6d775a4b378",
+      "filesystemModifiedAt": "2026-11-15T04:00:14.787Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/14-explanation-failed.png",
+      "bytes": 389415,
+      "sha256": "5771a2f8fb13f64985b1a828182176f1b842f19212be73c8b2b626ade81937d3",
+      "filesystemModifiedAt": "2026-11-15T04:00:16.628Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/15-map-failed.png",
+      "bytes": 387818,
+      "sha256": "65a9bf7476def28f56012d321e07fac2fb09e34d721475fc304ac4605e5c5880",
+      "filesystemModifiedAt": "2026-11-15T04:00:16.912Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/16-hard-bound-proposal.png",
+      "bytes": 312118,
+      "sha256": "67fb0638a023832f6f2589a40e94d2596ab312c55bf2119346b2e75b3d081937",
+      "filesystemModifiedAt": "2026-11-15T04:00:18.381Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/17-narrow-full-page.png",
+      "bytes": 95962,
+      "sha256": "9e94f24d392810be60341fd43bd5311598b7691c706a87fee57dfd618cae96fc",
+      "filesystemModifiedAt": "2026-11-15T04:00:20.404Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/baseline.json",
+      "bytes": 471,
+      "sha256": "697011dd8c180597e6a30332de6de5191a61cb483a154f54b570d013c1444b26",
+      "filesystemModifiedAt": "2026-11-15T03:53:50.746Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/build-manifest.json",
+      "bytes": 12116,
+      "sha256": "7f0da6d04119ea3149d312b87f268c0812b64f8ab10cb8d05564a8b9a0796a65",
+      "filesystemModifiedAt": "2026-11-15T03:57:20.022Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/compatibility.md",
+      "bytes": 2167,
+      "sha256": "b2d36904dbe29a17710c173570d5e54ccba0dfda0a3484b9715a1602ed606bbd",
+      "filesystemModifiedAt": "2026-11-15T03:43:05.255Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/interaction-checks.json",
+      "bytes": 107593,
+      "sha256": "126a45ad8f3b61451b92051ba7162ce218f82ca1e5e1c45797f397963a7d9b84",
+      "filesystemModifiedAt": "2026-11-15T03:58:22.716Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/latest-main-audit.json",
+      "bytes": 2874,
+      "sha256": "56f59cc48a25fb26650cfd5f151dd29f90e640a038f492484851f75f9bb29ad0",
+      "filesystemModifiedAt": "2026-11-15T03:53:51.465Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/regression-legacy/interaction-checks.json",
+      "bytes": 7423,
+      "sha256": "d69af32ac40c48b160cdc86fd5b0a95f6e18b34357db5258666796a8be602608",
+      "filesystemModifiedAt": "2026-11-15T03:58:21.135Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/regression-maintainer/interaction-checks.json",
+      "bytes": 10440,
+      "sha256": "8d2cc42bcc5dfa2bd1a4d242c8c9d48b9cc5e5b7990ee32edf2efdf614469df0",
+      "filesystemModifiedAt": "2026-11-15T03:58:37.580Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/regression-u1/interaction-checks.json",
+      "bytes": 102659,
+      "sha256": "3b2e261276b4e83a087ee154a9a78359158fcd8a7a36e843b9bbf09e658ff672",
+      "filesystemModifiedAt": "2026-11-15T03:58:21.023Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/render-manifest.json",
+      "bytes": 55112,
+      "sha256": "86fef8896463902a3c6ff900fff05511a239720faed0d3631e282fb3a9d0b161",
+      "filesystemModifiedAt": "2026-11-15T04:00:20.942Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/result-guide-report.md",
+      "bytes": 14807,
+      "sha256": "927f79fadd322f88bfdbde765d19db4f67ea98615f138c008ea809cb64cea304",
+      "filesystemModifiedAt": "2026-11-15T04:01:26.714Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/static-audit.json",
+      "bytes": 15948,
+      "sha256": "96e214ba29768d4916d2c379e1672d7904833f9462b9384b2e6b0cd005433801",
+      "filesystemModifiedAt": "2026-11-15T04:01:28.843Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u2/visual-audit.json",
+      "bytes": 9236,
+      "sha256": "190869625253de1e1484ce558561e8314419041381462cd87d332f75e44d2093",
+      "filesystemModifiedAt": "2026-11-15T04:01:26.625Z",
+      "lastCommit": "e38a283a5cd1083b78a3ee2442d3052cb1b2db02 2026-11-15T12:27:20+08:00",
+      "stage": "r4b2-u2",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/01-p01-default-now.png",
+      "bytes": 222984,
+      "sha256": "61e8d9407864692b1f5145878fe8ba62a0e044bbe5e4a5a740a3ab46e3af0ffb",
+      "filesystemModifiedAt": "2026-11-15T05:22:23.542Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/02-scheduled-missing.png",
+      "bytes": 232962,
+      "sha256": "633879415fddff11f7d38485a6d363442b6aec94bfd32f0948d85c212f15f4e4",
+      "filesystemModifiedAt": "2026-11-15T05:22:23.785Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/03-p02-future-clock.png",
+      "bytes": 181275,
+      "sha256": "9808946a99edc7fbe2d8ed666181bdef67174fc1b5ed699360b41eacc5379225",
+      "filesystemModifiedAt": "2026-11-15T05:22:25.811Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/04-p02-cleared-clock.png",
+      "bytes": 178675,
+      "sha256": "7381af0d94bf6eb56b1b26790af379b41adad279fafab82bb9078bb9ab1211ca",
+      "filesystemModifiedAt": "2026-11-15T05:22:27.794Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/05-clear-then-now.png",
+      "bytes": 186386,
+      "sha256": "6da6d6b403eafcb860d05a6ddf20b4d233a72963e777fa6054e443819bfbe931",
+      "filesystemModifiedAt": "2026-11-15T05:22:28.078Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/06-incomplete-period.png",
+      "bytes": 225156,
+      "sha256": "244d9f4db0df95ecd257b72805bcc0baf8d5f507b65ff567253e1df0198eca03",
+      "filesystemModifiedAt": "2026-11-15T05:22:29.402Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/07-arrival-now.png",
+      "bytes": 232295,
+      "sha256": "647569cbc618d8e7ff268f33d48c86c9f5912f3b571a48a062659361aab0890b",
+      "filesystemModifiedAt": "2026-11-15T05:22:30.757Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/08-arrival-future.png",
+      "bytes": 205250,
+      "sha256": "84274bf614a2d372f12da5a994e8515f9d89108fb996952960d98e60e0812f70",
+      "filesystemModifiedAt": "2026-11-15T05:22:31.916Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/09-course-priority.png",
+      "bytes": 378854,
+      "sha256": "379ff8aab24235b054ac5950abae0a188799ec7e90d483c36193682348dfcc21",
+      "filesystemModifiedAt": "2026-11-15T05:22:33.616Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/10-p03-actual-clock.png",
+      "bytes": 215811,
+      "sha256": "5f20b75654472902752d8004dd9487dfeb62b713889d9475b847b10d1a86ba04",
+      "filesystemModifiedAt": "2026-11-15T05:22:35.982Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/11-p04-original-clock.png",
+      "bytes": 395532,
+      "sha256": "5ea05b6f2ee0ea71e6381549456f3e11d5241bb524b062dbfaaeb53157e0e2c1",
+      "filesystemModifiedAt": "2026-11-15T05:22:37.471Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/12-p03-requery-clock.png",
+      "bytes": 215404,
+      "sha256": "1758a5bb14a797f188fdffe5c21a1e7129a259c15c36d7122cfbadd808c41c93",
+      "filesystemModifiedAt": "2026-11-15T05:22:39.136Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/13-scheduled-result.png",
+      "bytes": 193437,
+      "sha256": "0ccb29b37212c8e1a6f4d29627d7cf5ea92c7ba9025222298202ed2550e5877e",
+      "filesystemModifiedAt": "2026-11-15T05:22:41.298Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/14-narrow-now.png",
+      "bytes": 81864,
+      "sha256": "7df53089b66b82183df8e10e3315b438624dd32cf8e23cc99c99ab7012e517e9",
+      "filesystemModifiedAt": "2026-11-15T05:22:42.132Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/15-narrow-actual-result.png",
+      "bytes": 62196,
+      "sha256": "b84d8095589dd3a1813b453b0e36f33eb2b74fc4d0b9b9f80b9a4dd7fc040c9c",
+      "filesystemModifiedAt": "2026-11-15T05:22:43.637Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/baseline-and-decisions.json",
+      "bytes": 25871,
+      "sha256": "b3f0421f6634f1cdae074eba3df6ed42931397b65953f4fb93274ddd921181ea",
+      "filesystemModifiedAt": "2026-11-15T05:25:09.484Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/build-manifest.json",
+      "bytes": 12116,
+      "sha256": "767868c00a501a5a44bef06ad80d11e95c1755cdbe7b56173d289205b2d80d8a",
+      "filesystemModifiedAt": "2026-11-15T05:19:45.808Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/build.log",
+      "bytes": 31,
+      "sha256": "b4172ea8214f788ebc0b7bc9876f0bc894a36ef926069850d0a4fe6a9fd3688f",
+      "filesystemModifiedAt": "2026-11-15T05:19:45.839Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u1-default/interaction-checks.json",
+      "bytes": 6389,
+      "sha256": "864b19761b6d241168b7f12c79834c6322fc711daffcd596349cda0c9d5c076d",
+      "filesystemModifiedAt": "2026-11-15T05:22:30.803Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u1-default.log",
+      "bytes": 161,
+      "sha256": "fb0ea1356bcdd0493a7fcb4e58fe1aab318e527ff73761081f067110f55eddf2",
+      "filesystemModifiedAt": "2026-11-15T05:22:30.851Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u2-default/interaction-checks.json",
+      "bytes": 43037,
+      "sha256": "f5d6c1060a787fa33f9152350666e2983013a67e8d463d5b29ff13dd4d99771a",
+      "filesystemModifiedAt": "2026-11-15T05:23:03.412Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u2-default.log",
+      "bytes": 1552,
+      "sha256": "8d5f0712ff1ac147b5db77ef775baf173b3bb79a2ac75ea00e755717d5a6a8c2",
+      "filesystemModifiedAt": "2026-11-15T05:23:03.554Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/implementation-report.md",
+      "bytes": 12938,
+      "sha256": "da381e6a46a4edb12bbdfd70379fbe9bc2682f88b81508e9e7c7fb54bffdd07d",
+      "filesystemModifiedAt": "2026-11-15T05:30:06.397Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/interaction-checks.json",
+      "bytes": 250437,
+      "sha256": "1237f220dd577d70eda6fcf106bf7088b3aecfb30a45f0b97d97fca3cdcac6ed",
+      "filesystemModifiedAt": "2026-11-15T05:25:51.810Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/legacy.log",
+      "bytes": 2919,
+      "sha256": "451970be80cf35eae57661f79b080afcdab5046b217580693fb842090999458f",
+      "filesystemModifiedAt": "2026-11-15T05:20:49.013Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/maintainer.log",
+      "bytes": 5230,
+      "sha256": "86c6df6fbac23f5a3390a21e4c185729e7387e569ebf2b680c45550800d7ea1b",
+      "filesystemModifiedAt": "2026-11-15T05:22:24.422Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/model-render-audit.json",
+      "bytes": 1983,
+      "sha256": "5c6ca91f5691e22b62e15547de1c41d74a06092ff1951a5d8a8ea4122105c2dc",
+      "filesystemModifiedAt": "2026-11-15T05:08:32.269Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-1.png",
+      "bytes": 339385,
+      "sha256": "9b2b417bc16b5e64ec5fe12af825ca822cb1ff2c36d69b49b8895b0ba60272a4",
+      "filesystemModifiedAt": "2026-11-15T05:25:56.128Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-2.png",
+      "bytes": 508416,
+      "sha256": "463c080751360137338a39627b46f21a83891f7722972e408ed53081418248c8",
+      "filesystemModifiedAt": "2026-11-15T05:25:56.488Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-3.png",
+      "bytes": 490595,
+      "sha256": "58e1a8261bff508a1eb8be4ffc9290fb01af0fe7d4f996517e728ac21a5c8412",
+      "filesystemModifiedAt": "2026-11-15T05:25:56.827Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-legacy/interaction-checks.json",
+      "bytes": 7423,
+      "sha256": "c4a1063b26783eea83cefff9357c19b778b9f9e64523eb2c57b4c1b8dd8913bc",
+      "filesystemModifiedAt": "2026-11-15T05:20:48.932Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-maintainer/interaction-checks.json",
+      "bytes": 10440,
+      "sha256": "d6b399b2848b1b3bdf1de6fdc2afa42f2966f9441069a2be6d2e37776febafb7",
+      "filesystemModifiedAt": "2026-11-15T05:22:24.328Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-summary.json",
+      "bytes": 2444,
+      "sha256": "0325202508158ef9d43104bb38b81aa002c46ef31fe6d54d96af82438794a5ba",
+      "filesystemModifiedAt": "2026-11-15T05:25:51.914Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-u1/interaction-checks.json",
+      "bytes": 102659,
+      "sha256": "52454ca098ed5707dab55847ab4a7b599caf37f5a86b832c683816cdd6d72126",
+      "filesystemModifiedAt": "2026-11-15T05:24:07.858Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-u2/interaction-checks.json",
+      "bytes": 111406,
+      "sha256": "8d4c30d691c670a3f59c7add65022f29569a2036f5012da80fbc8a95342662f5",
+      "filesystemModifiedAt": "2026-11-15T05:25:15.958Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/render-manifest.json",
+      "bytes": 123668,
+      "sha256": "23d657c2ed51d05b3d91ce1a7b36dc1b6dad7facd35b3b9ad6871e805819e0dd",
+      "filesystemModifiedAt": "2026-11-15T05:22:44.370Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/static-audit.json",
+      "bytes": 25468,
+      "sha256": "f79ccab6d2e22de642ee6032b482e290fc0c2aef36e491229abf2f5423075e1d",
+      "filesystemModifiedAt": "2026-11-15T05:30:09.569Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/test-migration.md",
+      "bytes": 2248,
+      "sha256": "486cf971212e08bbe8afcae9088d9a12cf7fc9c69933695e67ad69e745818a81",
+      "filesystemModifiedAt": "2026-11-15T04:54:52.474Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u1-scheduled-compatibility.log",
+      "bytes": 4007,
+      "sha256": "3bfeb8d815e6b63afdf2be3a6a2d6bcfd0ec538595194fcefa827ecafbca9247",
+      "filesystemModifiedAt": "2026-11-15T05:24:07.942Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u2-scheduled-compatibility.log",
+      "bytes": 4372,
+      "sha256": "5bbd7de5570fa4de27cbd5f7dae35d1008d19e09aab6dbd49eabdca0c3003bb1",
+      "filesystemModifiedAt": "2026-11-15T05:25:16.073Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u3.log",
+      "bytes": 2786,
+      "sha256": "1181b66daf8b224b8aaf1987c34e7f8ea3fe90f30e2aa6138d20a477672c2462",
+      "filesystemModifiedAt": "2026-11-15T05:25:51.909Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/visual-audit.json",
+      "bytes": 5321,
+      "sha256": "16766ecbc0d1e789a3d5cc3221562650e410f29dc55ba82b2aa0582247a8b7f9",
+      "filesystemModifiedAt": "2026-11-15T05:28:43.558Z",
+      "lastCommit": "0fc8b808dd06039ebb32a1228f0cc551bb25d262 2026-11-15T17:08:56+08:00",
+      "stage": "r4b2-u3",
+      "read": true
+    }
+  ]
+}

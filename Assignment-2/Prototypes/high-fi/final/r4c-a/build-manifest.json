@@ -1,0 +1,520 @@
+{
+  "schemaVersion": 1,
+  "stage": "Assignment 2 High-Fi source build",
+  "scope": "Static HTML/CSS/JS and local links only; no services or WeChat validation.",
+  "runTimestamp": "2026-11-15T09:35:01.982Z",
+  "checks": [
+    {
+      "name": "p01-query.html HTML entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html demo JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/hifi.css",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/hifi.js",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p01-query.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html HTML entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html demo JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/hifi.css",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/hifi.js",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link p01-query.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p02-ai-confirm.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html HTML entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html demo JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/hifi.css",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/hifi.js",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link p01-query.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link p01-query.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link p04-guide.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link p04-guide.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p03-comparison.html local link p01-query.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html HTML entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html demo JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/hifi.css",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/hifi.js",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link p03-comparison.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link p05-feedback.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p04-guide.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html HTML entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html demo JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link assets/hifi.css",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link assets/hifi.js",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link p04-guide.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link p04-guide.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link p01-query.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link p04-guide.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p05-feedback.html local link p04-guide.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html HTML entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html demo JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/hifi.css",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/hifi.js",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p06-maintainer-dashboard.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p06-maintainer-dashboard.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p06-maintainer-dashboard.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p06-maintainer-dashboard.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p07-maintainer-review.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p07-maintainer-review.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p07-maintainer-review.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p07-maintainer-review.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link p07-maintainer-review.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p06-maintainer-dashboard.html local link assets/icons.svg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p07-maintainer-review.html HTML entry",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p07-maintainer-review.html demo JSON",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p07-maintainer-review.html local link assets/hifi.css",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p07-maintainer-review.html local link assets/hifi.js",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "p07-maintainer-review.html local link p07-maintainer-review.html",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "JavaScript parses",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CSS nonempty",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "P02 original Assignment-1 baseline preserved",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "passed": 102,
+  "failed": 0
+}
