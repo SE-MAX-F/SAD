@@ -1,6 +1,6 @@
 'use strict';
 const h=require('./r4b1-browser.cjs');
-const out=h.path.join(h.root,'final/r4b2-u2');
+const out=process.env.JIGO_U2_OUT||h.path.join(h.root,'final/r4b2-u2');
 const snapshot=p=>p.evaluate(()=>window.JiGoResultDemo.snapshot());
 async function open(p,id='normal',extra='',file='p03-comparison.html'){await p.goto(h.base+'/'+file+'?u2=1&fixture='+id+extra,{waitUntil:'networkidle0'});}
 async function action(p,a){const sel=`[data-u2-action="${a}"]`;await p.$eval(sel,n=>{for(let d=n.closest('details');d;d=d.parentElement?.closest('details'))d.open=true;});await p.click(sel);}

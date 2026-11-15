@@ -79,3 +79,10 @@ R4A 同步 I01—I04：I01 增加时间、课表和调整确认；I02 保持编�
 | 官方 API 优先的目标部署 | [Mermaid](report/source/R09_deployment.mmd) | [SVG](report/rendered/R09_deployment.svg) · [PNG](report/rendered/R09_deployment.png) |
 
 [正文界面图](report/ui/)按方案比较、乘车攻略、维护工作区及核验操作分区域展示。页面源码、完整截图和全部状态见[交互原型](../Prototypes/high-fi/README.md)。
+
+
+### U3 时间与固定流程同步
+
+I01/I02当前源图及SVG／PNG按29c3ec7更新：默认now判定、主动清除、未来日期补问、查询执行取时、实际条件回传、重查新取时及P04原取时。I02采用固定程序协调；必要补问的用户循环保留，Agent loop仅作备选。I03/I04及维护发布模型不变。
+
+[U3模型审计](interaction/rendered/U3_model_audit.json)记录当前来源、输出哈希和图面检查；R4A审计作为历史记录保留，不作为当前I01/I02图像哈希。原型与真实环境边界见[U3报告](../Prototypes/high-fi/final/r4b2-u3/implementation-report.md)。

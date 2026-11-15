@@ -2,19 +2,21 @@
 
 ## 结论与运行步骤
 
-本目录保存 Assignment 2 当前 P01—P07 静态交互原型。**Baseline Source：**`Assignment-1/Prototypes/high-fi/`。继承七页 HTML、CSS、JavaScript、图标及合成数据，在本目录定向同步 Step 1—6 的交互设计；Assignment 1 不变。R4B2-U1 已修改 P01/P02，落实时间约束、课程来源及必要补问；P03—P07 HTML 保持 R4B1 提交状态。Assignment-1 保持原样。
+本目录保存 Assignment 2 的 P01—P07 静态交互原型，视觉基线来自 `Assignment-1/Prototypes/high-fi/`。当前 U3 按团队提交 `29c3ec7` 实现 now／scheduled 意图、必要补问、模拟服务执行取时与固定程序流程。P03/P04 保留 U2 结果、试算和同版攻略；本轮只同步其内嵌演示数据。P05—P07 与维护业务适配层保持原提交。
 
 在仓库根目录执行：
 
 ```powershell
 node Assignment-2/Prototypes/high-fi/tools/server.cjs
 # 另一终端，使用服务实际输出的端口；默认 5173
-node Assignment-2/Prototypes/high-fi/tools/check-u1.cjs
-node Assignment-2/Prototypes/high-fi/tools/render-u1.cjs
-node Assignment-2/Prototypes/high-fi/tools/audit-u1.cjs
+node Assignment-2/Prototypes/high-fi/tools/check-u3.cjs
+node Assignment-2/Prototypes/high-fi/tools/render-u3.cjs
+node Assignment-2/Prototypes/high-fi/tools/render-u3-models.cjs
+# 检查本轮 PNG 后执行文件与证据审计
+node Assignment-2/Prototypes/high-fi/tools/audit-u3.cjs
 ```
 
-若端口变化，先设置 `JIGO_A2_HIFI_URL` 为服务实际输出地址。工具复用本机 Chrome／Edge 与缓存的 Puppeteer；页面是静态 HTML／CSS／JS，不连接外部服务。`check-u1` 顺序运行现有 build、原 68 项 verify、维护端 verify-r4b1 及新增 verify-u1，输出统一写入 `final/r4b2-u1/`，保留 R4B1 历史证据。build 继续检查七页、演示 JSON、本地链接、脚本与 Assignment-1 原 P02；render-u1 只更新 P01/P02 主图和专项截图。所有检查结果只属于本地 Web 合成数据原型。
+若端口变化，先设置 `JIGO_A2_HIFI_URL` 为服务实际输出地址。工具复用本机 Chrome／Edge 与缓存 Puppeteer。`check-u3` 执行构建、Legacy、维护端、U1、U2 与 U3；旧脚本在新版默认入口的失败独立留证，再以明确 scheduled 历史入口复测。输出写入 `final/r4b2-u3/`，历史证据目录保留。旧 `check-u1/check-u2/render-u1/render-u2` 仅用于各自历史版本，不用于当前 U3 交付。全部结果属于本地 Web 合成数据原型。
 
 已有 Playwright 环境时，可将 `JIGO_PLAYWRIGHT_PATH` 设置为其模块路径，`verify` 与 `render` 使用该环境运行；未设置时继续使用缓存的 Puppeteer。浏览器检查当前为 **68 项**，包括 22 项新增回归：维护结果不明时不能通过编辑或检查再次发布，解释仅使用当前候选及已知指标，纯空白反馈被拒绝，手选后迟到的定位成功与失败均不更新页面。
 
@@ -22,8 +24,8 @@ node Assignment-2/Prototypes/high-fi/tools/audit-u1.cjs
 
 | 页面 | 源文件 | 当前截图 | 同步结论 |
 | --- | --- | --- | --- |
-| P01 查询首页 | [HTML](src/p01-query.html) | [PNG](final/mobile/P01_query_home.png) | R4B2-U1：四种时间模式、课程预览应用及原定位恢复 |
-| P02 必要补问 | [HTML](src/p02-ai-confirm.html) | [PNG](final/mobile/P02_ai_confirm.png) | R4B2-U1：按当前时间模式只补必要项，完整条件跳过 |
+| P01 查询首页 | [HTML](src/p01-query.html) | [PNG](final/mobile/P01_query_home.png) | U3：now／scheduled、课程复用、清除记录及原定位恢复 |
+| P02 必要补问 | [HTML](src/p02-ai-confirm.html) | [PNG](final/mobile/P02_ai_confirm.png) | U3：规范化后仅补必要项，完整条件直接查询 |
 | P03 方案比较 | [HTML](src/p03-comparison.html) | [PNG](final/mobile/P03_scheme_comparison.png) | REFINE → SYNCED：查询与解释状态分开 |
 | P04 出行攻略 | [HTML](src/p04-guide.html) | [PNG](final/mobile/P04_travel_guide.png) | REFINE → SYNCED：地图失败保留文字、来源和版本 |
 | P05 问题反馈 | [HTML](src/p05-feedback.html) | [PNG](final/mobile/P05_feedback.png) | REFINE → SYNCED：Submitted／Failed／Unknown 分开 |
@@ -104,3 +106,17 @@ P03/P04新增可操作固定合成结果层。运行 node tools/server.cjs 后�
 [24节报告](final/r4b2-u2/result-guide-report.md) · [兼容差异](final/r4b2-u2/compatibility.md) · [构建](final/r4b2-u2/build-manifest.json) · [U2交互](final/r4b2-u2/interaction-checks.json) · [原回归](final/r4b2-u2/regression-legacy/interaction-checks.json) · [U1回归](final/r4b2-u2/regression-u1/interaction-checks.json) · [维护回归](final/r4b2-u2/regression-maintainer/interaction-checks.json) · [17张截图](final/r4b2-u2/render-manifest.json) · [视觉审计](final/r4b2-u2/visual-audit.json) · [文件审计](final/r4b2-u2/static-audit.json)。
 
 默认now服务规范与U1旧显式日期规则列为TEAM RECONCILIATION REQUIRED；U2使用离线完整时间，不声称服务器now规范化已接入。真实交通、课表、AI、地图、数据库和微信检查均未执行，原51项真人任务状态保持原记录。
+
+## R4B2-U3 当前时间规则与固定流程
+
+状态：**PROTOTYPE READY / FINAL DOCUMENT RECONCILIATION PENDING**。以上 U1/U2 专章及其报告保留各自阶段范围；当前运行行为以本节和交互分稿 §18.7 为准。U2 当时记录的默认 now 冲突已依据29c3ec7在个人原型中处理，全仓仍有总稿附录A和多偏好两处正式文本冲突。
+
+1. 打开 P01，默认“现在出发”，表单不填设备钟点，也不默认学生；点击“指定时间”再填写日期钟点。未来日期、时段、清除记录及课程硬约束按规则阻止默认 now。
+2. 展开模拟场景，选择 u3-today、u3-future、u3-period 或 arrival 样例。未来日期缺钟点只问钟点；清空时间后保留清除记录；明确选择 now 才解除相应障碍。切换保留起终点、截止与课程来源；替换明确时间先确认。
+3. 选择 u3-now 后查询，P03 显示固定模拟服务事件 U3-CLOCK-0（2026-11-02 17:50 上海）。重新查询使用事件1（17:51），再次查询使用事件2（17:52）；素材耗尽显示服务失败，不循环编造时刻。设备时间与事件无关。
+4. 从方案打开 P04、刷新攻略或返回 P03，均保留该次结果的实际取时、query/result、修订和版本；主动重查才生成新取时。scheduled 重新查询保留指定时刻。
+5. 任意地点或条件未匹配可信固定素材时，仅显示实际规范化条件和“尚无可信模拟结果”，不生成行程。自然语言使用固定 MOCK 解析，未连接模型；流程由程序组织，必要补问由用户回答。
+
+[20节实施报告](final/r4b2-u3/implementation-report.md) · [测试迁移](final/r4b2-u3/test-migration.md) · [正式来源与Git基线](final/r4b2-u3/baseline-and-decisions.json) · [完整回归](final/r4b2-u3/regression-summary.json) · [U3 50项](final/r4b2-u3/interaction-checks.json) · [15张截图](final/r4b2-u3/render-manifest.json) · [视觉记录](final/r4b2-u3/visual-audit.json) · [模型审计](final/r4b2-u3/model-render-audit.json) · [文件审计](final/r4b2-u3/static-audit.json)。
+
+本轮为 **INTERACTIVE SYNTHETIC WEB PROTOTYPE**。真实查询、课表授权、AI工具、地图、微信真机和真实用户测试均未据此获得通过状态。

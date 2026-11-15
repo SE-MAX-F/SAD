@@ -1,0 +1,58 @@
+{
+  "stage": "U3 I01/I02 model parse and render",
+  "timestamp": "2026-11-15T05:08:30.127Z",
+  "scope": "逻辑时序模型及图面；不代表真实服务、AI或真人任务验证",
+  "browser": "Chrome/157.0.8103.52",
+  "renderer": "12.1.0",
+  "models": [
+    {
+      "id": "I01_query_requery_sequence",
+      "source": "Assignment-2/Models/interaction/source/I01_query_requery_sequence.mmd",
+      "sourceSha256": "eba6869d3501b702f23fadfd4d3a6a51db6eb29856633df1988251287923435c",
+      "viewBox": [
+        -50,
+        -20,
+        1726,
+        3940
+      ],
+      "textViewportViolations": [],
+      "noteAdjustments": [],
+      "parse": "PASS",
+      "outputs": [
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.svg",
+          "sha256": "e9a59ce16ba49fa88682232097ef564c974c4cea4dec168a5eaed65e98cc97d6"
+        },
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.png",
+          "sha256": "f953574ef42f76b11a5f8ceb823256571ae7a7164662e895e2892871f7e67416"
+        }
+      ]
+    },
+    {
+      "id": "I02_ai_query_clarification_sequence",
+      "source": "Assignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd",
+      "sourceSha256": "d0c756906470204f7da5a861b3eb1bd50bd9475c7c90ddccf448cd22ec52a676",
+      "viewBox": [
+        -50,
+        -20,
+        1658.5,
+        3453
+      ],
+      "textViewportViolations": [],
+      "noteAdjustments": [],
+      "parse": "PASS",
+      "outputs": [
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.svg",
+          "sha256": "ba8316fcc9b4ad8e295040033611c26863bae32a2a57ef2b0c818c2bf0d1645e"
+        },
+        {
+          "file": "Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.png",
+          "sha256": "ab4c232ed1d09786073ed3a292e6fb87b6f4e0e320d4f2effb222091c053c458"
+        }
+      ]
+    }
+  ],
+  "passed": true
+}

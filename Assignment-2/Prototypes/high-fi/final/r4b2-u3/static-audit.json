@@ -1,0 +1,643 @@
+{
+  "stage": "U3 authorized file and current evidence audit",
+  "timestamp": "2026-11-15T05:30:07.041Z",
+  "checks": [
+    {
+      "name": "all changed paths authorized",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "expected branch and Git refs unchanged",
+      "pass": true
+    },
+    {
+      "name": "no staged files or unresolved conflicts",
+      "pass": true
+    },
+    {
+      "name": "Assignment-1 unchanged",
+      "pass": true
+    },
+    {
+      "name": "formal team sources unchanged",
+      "pass": true
+    },
+    {
+      "name": "I03 I04 unchanged",
+      "pass": true
+    },
+    {
+      "name": "P05 P06 P07 unchanged",
+      "pass": true
+    },
+    {
+      "name": "historical evidence and other main images unchanged",
+      "pass": true
+    },
+    {
+      "name": "maintainer business adapter text preserved",
+      "pass": true
+    },
+    {
+      "name": "queryInput canonical fixtures preserved",
+      "pass": true
+    },
+    {
+      "name": "maintainer canonical fixtures preserved",
+      "pass": true
+    },
+    {
+      "name": "all original U2 fixture bodies preserved",
+      "pass": true
+    },
+    {
+      "name": "only three explicit synthetic now result fixtures added",
+      "pass": true
+    },
+    {
+      "name": "p01-query.html embedded JSON matches canonical data",
+      "pass": true
+    },
+    {
+      "name": "p02-ai-confirm.html embedded JSON matches canonical data",
+      "pass": true
+    },
+    {
+      "name": "p03-comparison.html embedded JSON matches canonical data",
+      "pass": true
+    },
+    {
+      "name": "p03-comparison.html markup unchanged outside embedded data",
+      "pass": true
+    },
+    {
+      "name": "p04-guide.html embedded JSON matches canonical data",
+      "pass": true
+    },
+    {
+      "name": "p04-guide.html markup unchanged outside embedded data",
+      "pass": true
+    },
+    {
+      "name": "verify.cjs original assertions unchanged",
+      "pass": true
+    },
+    {
+      "name": "verify-r4b1.cjs original assertions unchanged",
+      "pass": true
+    },
+    {
+      "name": "verify-u1.cjs original assertions unchanged",
+      "pass": true
+    },
+    {
+      "name": "verify-u2.cjs original assertions unchanged",
+      "pass": true
+    },
+    {
+      "name": "regression-legacy/interaction-checks.json original named checks pass",
+      "pass": true
+    },
+    {
+      "name": "regression-legacy/interaction-checks.json current source hashes",
+      "pass": true
+    },
+    {
+      "name": "regression-maintainer/interaction-checks.json original named checks pass",
+      "pass": true
+    },
+    {
+      "name": "regression-maintainer/interaction-checks.json current source hashes",
+      "pass": true
+    },
+    {
+      "name": "regression-u1/interaction-checks.json original named checks pass",
+      "pass": true
+    },
+    {
+      "name": "regression-u1/interaction-checks.json current source hashes",
+      "pass": true
+    },
+    {
+      "name": "U2 retains 83 original named checks plus 3 now fixture checks",
+      "pass": true
+    },
+    {
+      "name": "historical-u1-default/interaction-checks.json migration failure explicitly retained",
+      "pass": true
+    },
+    {
+      "name": "historical-u2-default/interaction-checks.json migration failure explicitly retained",
+      "pass": true
+    },
+    {
+      "name": "six current suites pass and two historical failures recorded",
+      "pass": true
+    },
+    {
+      "name": "build 102 pass",
+      "pass": true
+    },
+    {
+      "name": "U3 50 pass no JavaScript HTTP or external errors",
+      "pass": true
+    },
+    {
+      "name": "U1 compatible source and tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "U2 compatible source and tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "U3 browser source and tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "U3 render source and tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "historical U1 source and tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "historical U2 source and tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "15 screenshot hashes main copies and no overflow",
+      "pass": true
+    },
+    {
+      "name": "all 15 screenshots visually reviewed at current hashes",
+      "pass": true
+    },
+    {
+      "name": "I01 I02 current parse and render hashes",
+      "pass": true
+    },
+    {
+      "name": "both model PNGs visually reviewed",
+      "pass": true
+    },
+    {
+      "name": "model canonical and U3 audit copies identical",
+      "pass": true
+    },
+    {
+      "name": "src/assets/hifi.js parses",
+      "pass": true
+    },
+    {
+      "name": "tools/audit-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/audit-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/audit-u2.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/audit-u3.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/build.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/check-markdown-links.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/check-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/check-u2.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/check-u3.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/r4b1-browser.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-u2.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-u3-models.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-u3.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/report-u2.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/server.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/sync-u2-data.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/sync-u3-data.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/u1-browser.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/u2-browser.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/u3-browser.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify-u1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify-u2.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify-u3.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "new query layers add no network persistence or credentials APIs",
+      "pass": true
+    },
+    {
+      "name": "U3 query service clock has no device Date access",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2\\Prototypes\\high-fi\\README.md local links resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2\\Prototypes\\high-fi\\design-notes.md local links resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2\\Prototypes\\high-fi\\final\\r4b2-u3\\implementation-report.md local links resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2\\Prototypes\\high-fi\\final\\r4b2-u3\\test-migration.md local links resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2\\交互与界面设计.md local links resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2\\Models\\README.md local links resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "git diff --check",
+      "pass": true
+    }
+  ],
+  "files": [
+    {
+      "path": "Assignment-2/Models/README.md",
+      "sha256": "6918586ff34dfe8793f5fbd7c4363411c48eb92949db8d9888d8f57552f1cd3f"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.png",
+      "sha256": "f953574ef42f76b11a5f8ceb823256571ae7a7164662e895e2892871f7e67416"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.svg",
+      "sha256": "e9a59ce16ba49fa88682232097ef564c974c4cea4dec168a5eaed65e98cc97d6"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.png",
+      "sha256": "ab4c232ed1d09786073ed3a292e6fb87b6f4e0e320d4f2effb222091c053c458"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.svg",
+      "sha256": "ba8316fcc9b4ad8e295040033611c26863bae32a2a57ef2b0c818c2bf0d1645e"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/rendered/U3_model_audit.json",
+      "sha256": "5c6ca91f5691e22b62e15547de1c41d74a06092ff1951a5d8a8ea4122105c2dc"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/source/I01_query_requery_sequence.mmd",
+      "sha256": "eba6869d3501b702f23fadfd4d3a6a51db6eb29856633df1988251287923435c"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd",
+      "sha256": "d0c756906470204f7da5a861b3eb1bd50bd9475c7c90ddccf448cd22ec52a676"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/README.md",
+      "sha256": "725e526a2a6f7574a8bb2add80781dd44e3d238553305b6bf133a7b7e629f075"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/design-notes.md",
+      "sha256": "e7ac2f1723c272848bfbd0bb247536e2e18efd66eca56c0e9674f262622285f5"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/mobile/P01_query_home.png",
+      "sha256": "61e8d9407864692b1f5145878fe8ba62a0e044bbe5e4a5a740a3ab46e3af0ffb"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/mobile/P02_ai_confirm.png",
+      "sha256": "9808946a99edc7fbe2d8ed666181bdef67174fc1b5ed699360b41eacc5379225"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/01-p01-default-now.png",
+      "sha256": "61e8d9407864692b1f5145878fe8ba62a0e044bbe5e4a5a740a3ab46e3af0ffb"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/02-scheduled-missing.png",
+      "sha256": "633879415fddff11f7d38485a6d363442b6aec94bfd32f0948d85c212f15f4e4"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/03-p02-future-clock.png",
+      "sha256": "9808946a99edc7fbe2d8ed666181bdef67174fc1b5ed699360b41eacc5379225"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/04-p02-cleared-clock.png",
+      "sha256": "7381af0d94bf6eb56b1b26790af379b41adad279fafab82bb9078bb9ab1211ca"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/05-clear-then-now.png",
+      "sha256": "6da6d6b403eafcb860d05a6ddf20b4d233a72963e777fa6054e443819bfbe931"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/06-incomplete-period.png",
+      "sha256": "244d9f4db0df95ecd257b72805bcc0baf8d5f507b65ff567253e1df0198eca03"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/07-arrival-now.png",
+      "sha256": "647569cbc618d8e7ff268f33d48c86c9f5912f3b571a48a062659361aab0890b"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/08-arrival-future.png",
+      "sha256": "84274bf614a2d372f12da5a994e8515f9d89108fb996952960d98e60e0812f70"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/09-course-priority.png",
+      "sha256": "379ff8aab24235b054ac5950abae0a188799ec7e90d483c36193682348dfcc21"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/10-p03-actual-clock.png",
+      "sha256": "5f20b75654472902752d8004dd9487dfeb62b713889d9475b847b10d1a86ba04"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/11-p04-original-clock.png",
+      "sha256": "5ea05b6f2ee0ea71e6381549456f3e11d5241bb524b062dbfaaeb53157e0e2c1"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/12-p03-requery-clock.png",
+      "sha256": "1758a5bb14a797f188fdffe5c21a1e7129a259c15c36d7122cfbadd808c41c93"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/13-scheduled-result.png",
+      "sha256": "0ccb29b37212c8e1a6f4d29627d7cf5ea92c7ba9025222298202ed2550e5877e"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/14-narrow-now.png",
+      "sha256": "7df53089b66b82183df8e10e3315b438624dd32cf8e23cc99c99ab7012e517e9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/15-narrow-actual-result.png",
+      "sha256": "b84d8095589dd3a1813b453b0e36f33eb2b74fc4d0b9b9f80b9a4dd7fc040c9c"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/baseline-and-decisions.json",
+      "sha256": "b3f0421f6634f1cdae074eba3df6ed42931397b65953f4fb93274ddd921181ea"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/build-manifest.json",
+      "sha256": "767868c00a501a5a44bef06ad80d11e95c1755cdbe7b56173d289205b2d80d8a"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/build.log",
+      "sha256": "b4172ea8214f788ebc0b7bc9876f0bc894a36ef926069850d0a4fe6a9fd3688f"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u1-default.log",
+      "sha256": "fb0ea1356bcdd0493a7fcb4e58fe1aab318e527ff73761081f067110f55eddf2"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u1-default/interaction-checks.json",
+      "sha256": "864b19761b6d241168b7f12c79834c6322fc711daffcd596349cda0c9d5c076d"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u2-default.log",
+      "sha256": "8d5f0712ff1ac147b5db77ef775baf173b3bb79a2ac75ea00e755717d5a6a8c2"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u2-default/interaction-checks.json",
+      "sha256": "f5d6c1060a787fa33f9152350666e2983013a67e8d463d5b29ff13dd4d99771a"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/implementation-report.md",
+      "sha256": "da381e6a46a4edb12bbdfd70379fbe9bc2682f88b81508e9e7c7fb54bffdd07d"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/interaction-checks.json",
+      "sha256": "1237f220dd577d70eda6fcf106bf7088b3aecfb30a45f0b97d97fca3cdcac6ed"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/legacy.log",
+      "sha256": "451970be80cf35eae57661f79b080afcdab5046b217580693fb842090999458f"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/maintainer.log",
+      "sha256": "86c6df6fbac23f5a3390a21e4c185729e7387e569ebf2b680c45550800d7ea1b"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/model-render-audit.json",
+      "sha256": "5c6ca91f5691e22b62e15547de1c41d74a06092ff1951a5d8a8ea4122105c2dc"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-1.png",
+      "sha256": "9b2b417bc16b5e64ec5fe12af825ca822cb1ff2c36d69b49b8895b0ba60272a4"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-2.png",
+      "sha256": "463c080751360137338a39627b46f21a83891f7722972e408ed53081418248c8"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-3.png",
+      "sha256": "58e1a8261bff508a1eb8be4ffc9290fb01af0fe7d4f996517e728ac21a5c8412"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-legacy/interaction-checks.json",
+      "sha256": "c4a1063b26783eea83cefff9357c19b778b9f9e64523eb2c57b4c1b8dd8913bc"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-maintainer/interaction-checks.json",
+      "sha256": "d6b399b2848b1b3bdf1de6fdc2afa42f2966f9441069a2be6d2e37776febafb7"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-summary.json",
+      "sha256": "0325202508158ef9d43104bb38b81aa002c46ef31fe6d54d96af82438794a5ba"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-u1/interaction-checks.json",
+      "sha256": "52454ca098ed5707dab55847ab4a7b599caf37f5a86b832c683816cdd6d72126"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-u2/interaction-checks.json",
+      "sha256": "8d4c30d691c670a3f59c7add65022f29569a2036f5012da80fbc8a95342662f5"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/render-manifest.json",
+      "sha256": "23d657c2ed51d05b3d91ce1a7b36dc1b6dad7facd35b3b9ad6871e805819e0dd"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/test-migration.md",
+      "sha256": "486cf971212e08bbe8afcae9088d9a12cf7fc9c69933695e67ad69e745818a81"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u1-scheduled-compatibility.log",
+      "sha256": "3bfeb8d815e6b63afdf2be3a6a2d6bcfd0ec538595194fcefa827ecafbca9247"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u2-scheduled-compatibility.log",
+      "sha256": "5bbd7de5570fa4de27cbd5f7dae35d1008d19e09aab6dbd49eabdca0c3003bb1"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u3.log",
+      "sha256": "1181b66daf8b224b8aaf1987c34e7f8ea3fe90f30e2aa6138d20a477672c2462"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/visual-audit.json",
+      "sha256": "16766ecbc0d1e789a3d5cc3221562650e410f29dc55ba82b2aa0582247a8b7f9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/demo-data.json",
+      "sha256": "88fb2a599cae094a7b6908aa48eb3f1e31dd2c312e180097cd038afec1640e1b"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/hifi.css",
+      "sha256": "953e6566be44fea63dd3e0817dbd858a27f67ca4af6e39c4de6eed6317be5cce"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/hifi.js",
+      "sha256": "f02725bae6410a19fc0baf1614b5a1928c6773548265b65c7b7425d0b863c978"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p01-query.html",
+      "sha256": "19b798e007b0fe1bcc8841931e96ae1b794f5764eede6f0dae8a4255efe46d8c"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p02-ai-confirm.html",
+      "sha256": "8cd7f6ff5e5eea29a8bfa83e13ccab17017de7eff8bf2baca548948f0a4a53a5"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p03-comparison.html",
+      "sha256": "e9f0c8123053470f5793b80d5bf48d00a8617cb049bc05b3677ff00b3a58f9df"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p04-guide.html",
+      "sha256": "cd4336e1ccd691a1e488f7649b651f5c034459edc51f51fcf71ae78b95752690"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/audit-u3.cjs",
+      "sha256": "c8bc749492839ed53b15192352b1bcadd4f5e9bfd8db249eba2d57454bd1d1a8"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/check-u3.cjs",
+      "sha256": "776d3c485668548a53e2c69f7968fbdae077dd5631f02023b79e6c31d770b5ba"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/render-u3-models.cjs",
+      "sha256": "8d578ba3d7c77541fa0c138704a6cdb6948c93c99eafdab57e7dbe79fb484ca4"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/render-u3.cjs",
+      "sha256": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/sync-u3-data.cjs",
+      "sha256": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/u1-browser.cjs",
+      "sha256": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/u2-browser.cjs",
+      "sha256": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/u3-browser.cjs",
+      "sha256": "e71fb16187d6c2780d3cf09fff41ef6feed05fd7075194475007f1c8d074f1a6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/verify-u3.cjs",
+      "sha256": "d6d82bdcf79877624ea45df3f8892e8afc68bc4171939d14857ec3f101f84014"
+    },
+    {
+      "path": "Assignment-2/交互与界面设计.md",
+      "sha256": "43bef168f2fcd8e55bfd77f8c8d81aae61e800589e6f91eb3f70a9d9763bad3e"
+    }
+  ],
+  "git": {
+    "branch": "codex/a2-r2-interaction-supplement",
+    "head": "f0a9ed61ee4d1ccd0cdb353ac032c3247720c8b3",
+    "originMain": "29c3ec727226122dd191827f6d403795203105ba",
+    "localMain": "6ec23b0acc3b0e27c692f38582a5dd05dc233979",
+    "aheadBehind": "9\t0",
+    "status": "M Assignment-2/Models/README.md\n M Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.png\n M Assignment-2/Models/interaction/rendered/I01_query_requery_sequence.svg\n M Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.png\n M Assignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.svg\n M Assignment-2/Models/interaction/source/I01_query_requery_sequence.mmd\n M Assignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd\n M Assignment-2/Prototypes/high-fi/README.md\n M Assignment-2/Prototypes/high-fi/design-notes.md\n M Assignment-2/Prototypes/high-fi/final/mobile/P01_query_home.png\n M Assignment-2/Prototypes/high-fi/final/mobile/P02_ai_confirm.png\n M Assignment-2/Prototypes/high-fi/src/assets/demo-data.json\n M Assignment-2/Prototypes/high-fi/src/assets/hifi.css\n M Assignment-2/Prototypes/high-fi/src/assets/hifi.js\n M Assignment-2/Prototypes/high-fi/src/p01-query.html\n M Assignment-2/Prototypes/high-fi/src/p02-ai-confirm.html\n M Assignment-2/Prototypes/high-fi/src/p03-comparison.html\n M Assignment-2/Prototypes/high-fi/src/p04-guide.html\n M Assignment-2/Prototypes/high-fi/tools/u1-browser.cjs\n M Assignment-2/Prototypes/high-fi/tools/u2-browser.cjs\n M Assignment-2/交互与界面设计.md\n?? Assignment-2/Models/interaction/rendered/U3_model_audit.json\n?? Assignment-2/Prototypes/high-fi/final/r4b2-u3/\n?? Assignment-2/Prototypes/high-fi/tools/audit-u3.cjs\n?? Assignment-2/Prototypes/high-fi/tools/check-u3.cjs\n?? Assignment-2/Prototypes/high-fi/tools/render-u3-models.cjs\n?? Assignment-2/Prototypes/high-fi/tools/render-u3.cjs\n?? Assignment-2/Prototypes/high-fi/tools/sync-u3-data.cjs\n?? Assignment-2/Prototypes/high-fi/tools/u3-browser.cjs\n?? Assignment-2/Prototypes/high-fi/tools/verify-u3.cjs",
+    "diffNames": "M\tAssignment-2/Models/README.md\nM\tAssignment-2/Models/interaction/rendered/I01_query_requery_sequence.png\nM\tAssignment-2/Models/interaction/rendered/I01_query_requery_sequence.svg\nM\tAssignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.png\nM\tAssignment-2/Models/interaction/rendered/I02_ai_query_clarification_sequence.svg\nM\tAssignment-2/Models/interaction/source/I01_query_requery_sequence.mmd\nM\tAssignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd\nM\tAssignment-2/Prototypes/high-fi/README.md\nM\tAssignment-2/Prototypes/high-fi/design-notes.md\nM\tAssignment-2/Prototypes/high-fi/final/mobile/P01_query_home.png\nM\tAssignment-2/Prototypes/high-fi/final/mobile/P02_ai_confirm.png\nM\tAssignment-2/Prototypes/high-fi/src/assets/demo-data.json\nM\tAssignment-2/Prototypes/high-fi/src/assets/hifi.css\nM\tAssignment-2/Prototypes/high-fi/src/assets/hifi.js\nM\tAssignment-2/Prototypes/high-fi/src/p01-query.html\nM\tAssignment-2/Prototypes/high-fi/src/p02-ai-confirm.html\nM\tAssignment-2/Prototypes/high-fi/src/p03-comparison.html\nM\tAssignment-2/Prototypes/high-fi/src/p04-guide.html\nM\tAssignment-2/Prototypes/high-fi/tools/u1-browser.cjs\nM\tAssignment-2/Prototypes/high-fi/tools/u2-browser.cjs\nM\tAssignment-2/交互与界面设计.md",
+    "diffStat": "Assignment-2/Models/README.md                      |   7 +\n .../rendered/I01_query_requery_sequence.png        | Bin 827838 -> 391822 bytes\n .../rendered/I01_query_requery_sequence.svg        |   2 +-\n .../I02_ai_query_clarification_sequence.png        | Bin 710026 -> 353849 bytes\n .../I02_ai_query_clarification_sequence.svg        |   2 +-\n .../source/I01_query_requery_sequence.mmd          | 133 ++-\n .../source/I02_ai_query_clarification_sequence.mmd | 125 ++-\n Assignment-2/Prototypes/high-fi/README.md          |  30 +-\n Assignment-2/Prototypes/high-fi/design-notes.md    |  12 +\n .../high-fi/final/mobile/P01_query_home.png        | Bin 196325 -> 222984 bytes\n .../high-fi/final/mobile/P02_ai_confirm.png        | Bin 153381 -> 181275 bytes\n .../Prototypes/high-fi/src/assets/demo-data.json   | 945 +++++++++++++++++++++\n .../Prototypes/high-fi/src/assets/hifi.css         |   5 +\n Assignment-2/Prototypes/high-fi/src/assets/hifi.js |  79 +-\n Assignment-2/Prototypes/high-fi/src/p01-query.html |   4 +-\n .../Prototypes/high-fi/src/p02-ai-confirm.html     |   4 +-\n .../Prototypes/high-fi/src/p03-comparison.html     |   2 +-\n Assignment-2/Prototypes/high-fi/src/p04-guide.html |   2 +-\n .../Prototypes/high-fi/tools/u1-browser.cjs        |   2 +-\n .../Prototypes/high-fi/tools/u2-browser.cjs        |   2 +-\n Assignment-2/交互与界面设计.md                     |  55 +-\n 21 files changed, 1194 insertions(+), 217 deletions(-)"
+  },
+  "passed": 84,
+  "failed": 0
+}

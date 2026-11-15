@@ -1,0 +1,2643 @@
+{
+  "stage": "U3 actual prototype render",
+  "timestamp": "2026-11-15T05:22:22.516Z",
+  "browser": "Chrome/157.0.8103.52",
+  "sourceHashes": {
+    "src/p01-query.html": "19b798e007b0fe1bcc8841931e96ae1b794f5764eede6f0dae8a4255efe46d8c",
+    "src/p02-ai-confirm.html": "8cd7f6ff5e5eea29a8bfa83e13ccab17017de7eff8bf2baca548948f0a4a53a5",
+    "src/p03-comparison.html": "e9f0c8123053470f5793b80d5bf48d00a8617cb049bc05b3677ff00b3a58f9df",
+    "src/p04-guide.html": "cd4336e1ccd691a1e488f7649b651f5c034459edc51f51fcf71ae78b95752690",
+    "src/assets/hifi.js": "f02725bae6410a19fc0baf1614b5a1928c6773548265b65c7b7425d0b863c978",
+    "src/assets/hifi.css": "953e6566be44fea63dd3e0817dbd858a27f67ca4af6e39c4de6eed6317be5cce",
+    "src/assets/demo-data.json": "88fb2a599cae094a7b6908aa48eb3f1e31dd2c312e180097cd038afec1640e1b",
+    "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+    "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+    "tools/u3-browser.cjs": "e71fb16187d6c2780d3cf09fff41ef6feed05fd7075194475007f1c8d074f1a6",
+    "tools/verify-u3.cjs": "d6d82bdcf79877624ea45df3f8892e8afc68bc4171939d14857ec3f101f84014",
+    "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+    "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+  },
+  "scope": "固定合成Web状态；非真人或微信验证",
+  "images": [
+    {
+      "file": "01-p01-default-now.png",
+      "detail": "初始now意图；客户端无固定钟点、身份不默认",
+      "main": "P01_query_home.png",
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "now",
+        "intentExplicit": false,
+        "origins": {
+          "origin": "default",
+          "destination": "default"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 0,
+        "entry": "manual",
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "61e8d9407864692b1f5145878fe8ba62a0e044bbe5e4a5a740a3ab46e3af0ffb"
+    },
+    {
+      "file": "02-scheduled-missing.png",
+      "detail": "明确选择scheduled后补必要日期钟点",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": true,
+        "origins": {
+          "origin": "default",
+          "destination": "default"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 1,
+        "entry": "manual",
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "",
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "633879415fddff11f7d38485a6d363442b6aec94bfd32f0948d85c212f15f4e4"
+    },
+    {
+      "file": "03-p02-future-clock.png",
+      "detail": "未来日期保留，仅补出发钟点",
+      "main": "P02_ai_confirm.png",
+      "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22date%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Afalse%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-1-1%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%222026-11-06%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-future%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-future%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=2026-11-06&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": false,
+        "origins": {
+          "date": "user"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "2026-11-06",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 2,
+        "entry": "manual",
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "U3固定合成素材 u3-future；非实际出行数据",
+        "issues": [
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "9808946a99edc7fbe2d8ed666181bdef67174fc1b5ed699360b41eacc5379225"
+    },
+    {
+      "file": "04-p02-cleared-clock.png",
+      "detail": "主动清空保留记录，不被默认now补回",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22default%22%2C%22date%22%3A%22user%22%2C%22time%22%3A%22user%22%2C%22departure_at%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Atrue%2C%22cleared_fields%22%3A%5B%22time%22%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-4-1%22%2C%22request_revision%22%3A4%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%222026-11-02%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=2026-11-02&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": true,
+        "origins": {
+          "origin": "default",
+          "destination": "default",
+          "date": "user",
+          "time": "user",
+          "departure_at": "user"
+        },
+        "cleared": [
+          "time"
+        ],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "2026-11-02",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 5,
+        "entry": "manual",
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "",
+        "issues": [
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "7381af0d94bf6eb56b1b26790af379b41adad279fafab82bb9078bb9ab1211ca"
+    },
+    {
+      "file": "05-clear-then-now.png",
+      "detail": "明确选择now解除清除障碍，其他条件保持",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22default%22%2C%22date%22%3A%22user%22%2C%22time%22%3A%22user%22%2C%22departure_at%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Atrue%2C%22cleared_fields%22%3A%5B%22time%22%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-4-1%22%2C%22request_revision%22%3A4%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%222026-11-02%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=2026-11-02&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "now",
+        "intentExplicit": true,
+        "origins": {
+          "origin": "default",
+          "destination": "default",
+          "departure_at": "default"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 6,
+        "entry": "manual",
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "6da6d6b403eafcb860d05a6ddf20b4d233a72963e777fa6054e443819bfbe931"
+    },
+    {
+      "file": "06-incomplete-period.png",
+      "detail": "明天下午保留日期和时段，不取默认now",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": false,
+        "origins": {
+          "date": "user"
+        },
+        "cleared": [],
+        "timeHint": "下午",
+        "material": "",
+        "c": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "2026-11-03",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 1,
+        "entry": "manual",
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "U3固定合成素材 u3-period；非实际出行数据",
+        "issues": [
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "244d9f4db0df95ecd257b72805bcc0baf8d5f507b65ff567253e1df0198eca03"
+    },
+    {
+      "file": "07-arrival-now.png",
+      "detail": "今天仅到达先整理为now，截止保持",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "now",
+        "intentExplicit": false,
+        "origins": {
+          "mode": "user",
+          "arrivalDate": "user",
+          "arrivalTime": "user"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "C",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "2026-11-02",
+          "arrivalTime": "19:30",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 1,
+        "entry": "manual",
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "U3固定合成素材 u3-arrival-now；非实际出行数据",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "647569cbc618d8e7ff268f33d48c86c9f5912f3b571a48a062659361aab0890b"
+    },
+    {
+      "file": "08-arrival-future.png",
+      "detail": "未来仅到达保留截止，补可执行出发条件",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22mode%22%3A%22user%22%2C%22arrivalDate%22%3A%22user%22%2C%22arrivalTime%22%3A%22user%22%2C%22latest_arrival_at%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Afalse%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-2-1%22%2C%22request_revision%22%3A2%2C%22ui%22%3A%7B%22mode%22%3A%22C%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%222026-11-06%22%2C%22arrivalTime%22%3A%2210%3A00%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-arrival-future%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22%22%2C%22departure_at%22%3Anull%2C%22latest_arrival_at%22%3A%222026-11-06T10%3A00%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-arrival-future%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=C&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=&time=&arrivalDate=2026-11-06&arrivalTime=10%3A00&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": false,
+        "origins": {
+          "mode": "user",
+          "arrivalDate": "user",
+          "arrivalTime": "user",
+          "latest_arrival_at": "user"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "C",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 3,
+        "entry": "manual",
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "U3固定合成素材 u3-arrival-future；非实际出行数据",
+        "issues": [
+          {
+            "field": "departureKind",
+            "code": "needs_input",
+            "message": "当前服务不支持仅到达反推，请补固定出发或最早可离开"
+          },
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "84274bf614a2d372f12da5a994e8515f9d89108fb996952960d98e60e0812f70"
+    },
+    {
+      "file": "09-course-priority.png",
+      "detail": "课程下界上界及course来源保持，时间意图控件可见",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": false,
+        "origins": {
+          "origin": "course",
+          "destination": "course",
+          "mode": "course",
+          "date": "course",
+          "time": "course",
+          "arrivalDate": "course",
+          "arrivalTime": "course"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00",
+          "departureKind": "earliest",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "campus",
+            "destination": "campus"
+          }
+        },
+        "revision": 3,
+        "entry": "timetable",
+        "phase": "Ready to Query",
+        "ttState": "Ready",
+        "sourceRevision": 1,
+        "selectionRevision": 3,
+        "authorized": true,
+        "authEpoch": 1,
+        "preview": null,
+        "courses": [
+          {
+            "teachingClassId": 1111111124870610,
+            "courseCode": "101019",
+            "courseName": "数据结构",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "星期五 3-4节 [1-17]",
+            "classRoom": "2515",
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+          },
+          {
+            "teachingClassId": 1111111124881628,
+            "courseCode": "100165",
+            "courseName": "数据结构课程设计",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+            "classRoom": null,
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+          },
+          {
+            "teachingClassId": 2222222200000001,
+            "courseCode": "200301",
+            "courseName": "嘉定校区示例课程",
+            "campus": "4",
+            "campusI18n": "嘉定校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "A101",
+            "teachingWay": null,
+            "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+          },
+          {
+            "teachingClassId": 3333333300000001,
+            "courseCode": "300401",
+            "courseName": "缺节次时刻示例课程",
+            "campus": "9",
+            "campusI18n": "示例无节次时刻校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "B201",
+            "teachingWay": null,
+            "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+          },
+          {
+            "teachingClassId": 4444444400000001,
+            "courseCode": "400501",
+            "courseName": "classTime 缺失示例课程",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": null,
+            "classRoom": "C301",
+            "teachingWay": null,
+            "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+          }
+        ],
+        "windows": {
+          "100165": [],
+          "101019": [
+            {
+              "id": "101019-0-2026-11-06",
+              "course": "101019",
+              "date": "2026-11-06",
+              "start": "2026-11-06T10:00:00+08:00",
+              "end": "2026-11-06T11:40:00+08:00",
+              "campus": "1",
+              "place": "四平路校区 · 示例地点 B",
+              "raw": "星期五 3-4节 [1-17]",
+              "room": "2515"
+            }
+          ],
+          "200301": [
+            {
+              "id": "200301-0-2026-11-06",
+              "course": "200301",
+              "date": "2026-11-06",
+              "start": "2026-11-06T08:00:00+08:00",
+              "end": "2026-11-06T09:40:00+08:00",
+              "campus": "4",
+              "place": "嘉定校区 · 示例地点 A",
+              "raw": "星期五 1-2节 [1-17]",
+              "room": "A101"
+            }
+          ],
+          "300401": [],
+          "400501": []
+        },
+        "mappingIssues": [
+          {
+            "course": "100165",
+            "message": "区间制不生成节次条件"
+          },
+          {
+            "course": "300401",
+            "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+          },
+          {
+            "course": "400501",
+            "message": "classTime 缺失或不是文本"
+          }
+        ],
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": {
+            "date": "",
+            "time": ""
+          },
+          "earliest": null
+        },
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "timetable-read",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 0,
+              "selectionRevision": 0,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 2,
+            "kind": "conversion",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          }
+        ],
+        "log": [
+          "#1 timetable-read：接纳 success",
+          "#2 conversion：接纳 success"
+        ]
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "379ff8aab24235b054ac5950abae0a188799ec7e90d483c36193682348dfcc21"
+    },
+    {
+      "file": "10-p03-actual-clock.png",
+      "detail": "P03实际采用固定模拟服务事件0，17:50",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22user%22%2C%22destination%22%3A%22user%22%2C%22qualification%22%3A%22user%22%2C%22luggage%22%3A%22user%22%2C%22preference%22%3A%22user%22%2C%22departure_at%22%3A%22default%22%7D%2C%22departure_intent%22%3A%22now%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Afalse%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22normal%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-1-2%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22destination%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preference%22%3A%22%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22place_id%22%3A%22O%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22longitude%22%3A121%2C%22latitude%22%3A31%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22place_id%22%3A%22D%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22longitude%22%3A121.01%2C%22latitude%22%3A31.01%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preferences%22%3A%5B%22duration_s%22%5D%7D%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O&destination=%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D&date=&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=student&luggage=%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E&preference=%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE&identityRequired=false&source=u1&state=u1-pending",
+      "state": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "测试起点O",
+          "destination": "测试终点D",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "student",
+          "luggage": "携带行李",
+          "preference": "更早到达",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": "U3固定合成素材 u3-now；非实际出行数据"
+          }
+        },
+        "source": "U3固定合成素材 u3-now；非实际出行数据",
+        "interaction": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "qualification": "user",
+            "luggage": "user",
+            "preference": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "clockIndex": 1,
+        "clockReceipt": {
+          "event_id": "U3-CLOCK-0",
+          "index": 0,
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "source": "本次模拟服务处理确定，固定合成时钟"
+        },
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": {
+          "query_id": "U3-Q2-1",
+          "request_revision": 2,
+          "result_id": "U3-R2-1-now_0",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "U3-Q2-1",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "U3-R2-1-now_0",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "state": "results",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": true
+          }
+        ],
+        "log": [
+          "接纳 #1 query"
+        ]
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "5f20b75654472902752d8004dd9487dfeb62b713889d9475b847b10d1a86ba04"
+    },
+    {
+      "file": "11-p04-original-clock.png",
+      "detail": "P04保持同次结果及17:50原取时，不重新取now",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p04-guide.html?u2=1&u3=1&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O&destination=%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D&date=&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=student&luggage=%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E&preference=%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE&identityRequired=false&source=u1&state=u1-pending&fixture=now_0&u2state=%7B%22id%22%3A%22now_0%22%2C%22c%22%3A%7B%22origin%22%3A%7B%22place_id%22%3A%22O%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22longitude%22%3A121%2C%22latitude%22%3A31%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22place_id%22%3A%22D%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22longitude%22%3A121.01%2C%22latitude%22%3A31.01%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preferences%22%3A%5B%22duration_s%22%5D%7D%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22destination%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preference%22%3A%22%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%7D%7D%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%2C%22interaction%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22user%22%2C%22destination%22%3A%22user%22%2C%22qualification%22%3A%22user%22%2C%22luggage%22%3A%22user%22%2C%22preference%22%3A%22user%22%2C%22departure_at%22%3A%22default%22%7D%2C%22departure_intent%22%3A%22now%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22revision%22%3A2%2C%22query%22%3A1%2C%22result%22%3A%7B%22query_id%22%3A%22U3-Q2-1%22%2C%22request_revision%22%3A2%2C%22result_id%22%3A%22U3-R2-1-now_0%22%2C%22overall_state%22%3A%22results%22%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22place_id%22%3A%22O%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22longitude%22%3A121%2C%22latitude%22%3A31%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22place_id%22%3A%22D%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22longitude%22%3A121.01%2C%22latitude%22%3A31.01%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preferences%22%3A%5B%22duration_s%22%5D%7D%2C%22coverage_complete%22%3Atrue%2C%22field_issues%22%3A%5B%5D%2C%22version_refs%22%3A%5B%7B%22plan_id%22%3A%22P-DEMO-A%22%2C%22version_id%22%3A%22V-DEMO-A1%22%7D%5D%2C%22candidate_outcomes%22%3A%5B%7B%22plan_id%22%3A%22P-DEMO-A%22%2C%22version_id%22%3A%22V-DEMO-A1%22%2C%22state%22%3A%22applicable%22%2C%22reasons%22%3A%5B%22%E9%80%82%E7%94%A8%22%5D%2C%22itinerary%22%3A%7B%22query_id%22%3A%22U3-Q2-1%22%2C%22plan_id%22%3A%22P-DEMO-A%22%2C%22version_id%22%3A%22V-DEMO-A1%22%2C%22steps%22%3A%5B%7B%22sequence%22%3A1%2C%22type%22%3A%22walk%22%2C%22start_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A02%3A00%2B08%3A00%22%2C%22duration_s%22%3A720%2C%22distance_m%22%3A800%2C%22from%22%3A%22O%22%2C%22to%22%3A%22S1%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3A%22WE-1%22%7D%2C%7B%22sequence%22%3A2%2C%22type%22%3A%22wait%22%2C%22start_at%22%3A%222026-11-02T18%3A02%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A10%3A00%2B08%3A00%22%2C%22duration_s%22%3A480%2C%22from%22%3A%22S1%22%2C%22to%22%3A%22S1%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A3%2C%22type%22%3A%22ride%22%2C%22start_at%22%3A%222026-11-02T18%3A10%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A40%3A00%2B08%3A00%22%2C%22duration_s%22%3A1800%2C%22leg_id%22%3A%22L1%22%2C%22trip_id%22%3A%22A1810%22%2C%22service_date%22%3A%222026-11-02%22%2C%22from%22%3A%22S1%22%2C%22to%22%3A%22S2%22%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A4%2C%22type%22%3A%22walk%22%2C%22start_at%22%3A%222026-11-02T18%3A40%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A48%3A00%2B08%3A00%22%2C%22duration_s%22%3A480%2C%22distance_m%22%3A500%2C%22from%22%3A%22S2%22%2C%22to%22%3A%22S3%22%2C%22leg_id%22%3A%22W-MIDDLE%22%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3A%22WE-4%22%7D%2C%7B%22sequence%22%3A5%2C%22type%22%3A%22wait%22%2C%22start_at%22%3A%222026-11-02T18%3A48%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A55%3A00%2B08%3A00%22%2C%22duration_s%22%3A420%2C%22from%22%3A%22S3%22%2C%22to%22%3A%22S3%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A6%2C%22type%22%3A%22ride%22%2C%22start_at%22%3A%222026-11-02T18%3A55%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T19%3A20%3A00%2B08%3A00%22%2C%22duration_s%22%3A1500%2C%22leg_id%22%3A%22L2%22%2C%22trip_id%22%3A%22B1855%22%2C%22service_date%22%3A%222026-11-02%22%2C%22from%22%3A%22S3%22%2C%22to%22%3A%22S4%22%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A7%2C%22type%22%3A%22walk%22%2C%22start_at%22%3A%222026-11-02T19%3A20%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T19%3A25%3A00%2B08%3A00%22%2C%22duration_s%22%3A300%2C%22distance_m%22%3A350%2C%22from%22%3A%22S4%22%2C%22to%22%3A%22D%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3A%22WE-7%22%7D%5D%2C%22selected_trips%22%3A%5B%22A1810%22%2C%22B1855%22%5D%2C%22arrive_at%22%3A%222026-11-02T19%3A25%3A00%2B08%3A00%22%2C%22duration_s%22%3A5700%2C%22walk_distance_m%22%3A1650%2C%22transfer_count%22%3A1%2C%22fare_components%22%3A%5B%7B%22fare_id%22%3A%22F1%22%2C%22covered_leg_ids%22%3A%5B%22L1%22%5D%2C%22state%22%3A%22known%22%2C%22amount_fen%22%3A600%7D%2C%7B%22fare_id%22%3A%22F2%22%2C%22covered_leg_ids%22%3A%5B%22L2%22%5D%2C%22state%22%3A%22known%22%2C%22amount_fen%22%3A400%7D%5D%2C%22known_fare_subtotal_fen%22%3A1000%2C%22total_fare_fen%22%3A1000%2C%22fare_complete%22%3Atrue%2C%22reservation_missing_fields%22%3A%5B%22reservation_channel%22%5D%2C%22itinerary_id%22%3A%22I-DEMO-A1%22%2C%22source_refs%22%3A%5B%22E-DEMO-01%22%5D%2C%22feedback_context%22%3A%7B%22plan_id%22%3A%22P-DEMO-A%22%2C%22viewed_version_id%22%3A%22V-DEMO-A1%22%7D%7D%2C%22candidate_id%22%3A%22C-DEMO-A%22%7D%5D%2C%22ranking%22%3A%7B%22preferences_used%22%3A%5B%22duration_s%22%5D%2C%22ranked%22%3A%5B%22I-DEMO-A1%22%5D%2C%22unranked%22%3A%5B%5D%7D%2C%22sources%22%3A%5B%7B%22evidence_id%22%3A%22E-DEMO-01%22%2C%22kind%22%3A%22synthetic%22%2C%22title%22%3A%22%E5%90%88%E6%88%90%E7%8F%AD%E6%AC%A1%E4%B8%8E%E8%B4%B9%E7%94%A8%22%2C%22reference%22%3A%22Assignment-3%2FImplementation%2Fquery-design%2Ffixtures.json%22%2C%22publisher%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%84%E6%96%99%E7%BC%96%E5%88%B6%E8%80%85%22%2C%22published_at%22%3A%222026-10-31T09%3A00%3A00%2B08%3A00%22%2C%22checked_at%22%3A%222026-10-31T10%3A00%3A00%2B08%3A00%22%2C%22valid_from%22%3A%222026-11-01%22%2C%22valid_to%22%3A%222026-11-30%22%7D%5D%2C%22explanation%22%3A%7B%22state%22%3A%22not_requested%22%2C%22result_id%22%3A%22U3-R2-1-now_0%22%2C%22text%22%3Anull%7D%2C%22recovery%22%3A%7B%22action%22%3A%22none%22%2C%22stage%22%3Anull%7D%7D%2C%22stale%22%3Afalse%2C%22clockIndex%22%3A1%2C%22clockReceipt%22%3A%7B%22event_id%22%3A%22U3-CLOCK-0%22%2C%22index%22%3A0%2C%22departure_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22source%22%3A%22%E6%9C%AC%E6%AC%A1%E6%A8%A1%E6%8B%9F%E6%9C%8D%E5%8A%A1%E5%A4%84%E7%90%86%E7%A1%AE%E5%AE%9A%EF%BC%8C%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E6%97%B6%E9%92%9F%22%7D%7D",
+      "state": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "测试起点O",
+          "destination": "测试终点D",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "student",
+          "luggage": "携带行李",
+          "preference": "更早到达",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": "U3固定合成素材 u3-now；非实际出行数据"
+          }
+        },
+        "source": "U3固定合成素材 u3-now；非实际出行数据",
+        "interaction": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "qualification": "user",
+            "luggage": "user",
+            "preference": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "clockIndex": 1,
+        "clockReceipt": {
+          "event_id": "U3-CLOCK-0",
+          "index": 0,
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "source": "本次模拟服务处理确定，固定合成时钟"
+        },
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": {
+          "query_id": "U3-Q2-1",
+          "request_revision": 2,
+          "result_id": "U3-R2-1-now_0",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "U3-Q2-1",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "U3-R2-1-now_0",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "state": "results",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "5ea05b6f2ee0ea71e6381549456f3e11d5241bb524b062dbfaaeb53157e0e2c1"
+    },
+    {
+      "file": "12-p03-requery-clock.png",
+      "detail": "重查事件1取17:51，新查询和新修订；班次和到达仍按固定素材",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O&destination=%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D&date=&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=student&luggage=%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E&preference=%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE&identityRequired=false&source=u1&state=u1-pending&fixture=now_0&u2state=%7B%22id%22%3A%22now_0%22%2C%22c%22%3A%7B%22origin%22%3A%7B%22place_id%22%3A%22O%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22longitude%22%3A121%2C%22latitude%22%3A31%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22place_id%22%3A%22D%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22longitude%22%3A121.01%2C%22latitude%22%3A31.01%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preferences%22%3A%5B%22duration_s%22%5D%7D%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22destination%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preference%22%3A%22%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%7D%7D%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%2C%22interaction%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22user%22%2C%22destination%22%3A%22user%22%2C%22qualification%22%3A%22user%22%2C%22luggage%22%3A%22user%22%2C%22preference%22%3A%22user%22%2C%22departure_at%22%3A%22default%22%7D%2C%22departure_intent%22%3A%22now%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22revision%22%3A2%2C%22query%22%3A1%2C%22result%22%3A%7B%22query_id%22%3A%22U3-Q2-1%22%2C%22request_revision%22%3A2%2C%22result_id%22%3A%22U3-R2-1-now_0%22%2C%22overall_state%22%3A%22results%22%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22place_id%22%3A%22O%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22longitude%22%3A121%2C%22latitude%22%3A31%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22place_id%22%3A%22D%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22longitude%22%3A121.01%2C%22latitude%22%3A31.01%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preferences%22%3A%5B%22duration_s%22%5D%7D%2C%22coverage_complete%22%3Atrue%2C%22field_issues%22%3A%5B%5D%2C%22version_refs%22%3A%5B%7B%22plan_id%22%3A%22P-DEMO-A%22%2C%22version_id%22%3A%22V-DEMO-A1%22%7D%5D%2C%22candidate_outcomes%22%3A%5B%7B%22plan_id%22%3A%22P-DEMO-A%22%2C%22version_id%22%3A%22V-DEMO-A1%22%2C%22state%22%3A%22applicable%22%2C%22reasons%22%3A%5B%22%E9%80%82%E7%94%A8%22%5D%2C%22itinerary%22%3A%7B%22query_id%22%3A%22U3-Q2-1%22%2C%22plan_id%22%3A%22P-DEMO-A%22%2C%22version_id%22%3A%22V-DEMO-A1%22%2C%22steps%22%3A%5B%7B%22sequence%22%3A1%2C%22type%22%3A%22walk%22%2C%22start_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A02%3A00%2B08%3A00%22%2C%22duration_s%22%3A720%2C%22distance_m%22%3A800%2C%22from%22%3A%22O%22%2C%22to%22%3A%22S1%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3A%22WE-1%22%7D%2C%7B%22sequence%22%3A2%2C%22type%22%3A%22wait%22%2C%22start_at%22%3A%222026-11-02T18%3A02%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A10%3A00%2B08%3A00%22%2C%22duration_s%22%3A480%2C%22from%22%3A%22S1%22%2C%22to%22%3A%22S1%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A3%2C%22type%22%3A%22ride%22%2C%22start_at%22%3A%222026-11-02T18%3A10%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A40%3A00%2B08%3A00%22%2C%22duration_s%22%3A1800%2C%22leg_id%22%3A%22L1%22%2C%22trip_id%22%3A%22A1810%22%2C%22service_date%22%3A%222026-11-02%22%2C%22from%22%3A%22S1%22%2C%22to%22%3A%22S2%22%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A4%2C%22type%22%3A%22walk%22%2C%22start_at%22%3A%222026-11-02T18%3A40%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A48%3A00%2B08%3A00%22%2C%22duration_s%22%3A480%2C%22distance_m%22%3A500%2C%22from%22%3A%22S2%22%2C%22to%22%3A%22S3%22%2C%22leg_id%22%3A%22W-MIDDLE%22%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3A%22WE-4%22%7D%2C%7B%22sequence%22%3A5%2C%22type%22%3A%22wait%22%2C%22start_at%22%3A%222026-11-02T18%3A48%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T18%3A55%3A00%2B08%3A00%22%2C%22duration_s%22%3A420%2C%22from%22%3A%22S3%22%2C%22to%22%3A%22S3%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A6%2C%22type%22%3A%22ride%22%2C%22start_at%22%3A%222026-11-02T18%3A55%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T19%3A20%3A00%2B08%3A00%22%2C%22duration_s%22%3A1500%2C%22leg_id%22%3A%22L2%22%2C%22trip_id%22%3A%22B1855%22%2C%22service_date%22%3A%222026-11-02%22%2C%22from%22%3A%22S3%22%2C%22to%22%3A%22S4%22%2C%22walk_estimate_id%22%3Anull%7D%2C%7B%22sequence%22%3A7%2C%22type%22%3A%22walk%22%2C%22start_at%22%3A%222026-11-02T19%3A20%3A00%2B08%3A00%22%2C%22end_at%22%3A%222026-11-02T19%3A25%3A00%2B08%3A00%22%2C%22duration_s%22%3A300%2C%22distance_m%22%3A350%2C%22from%22%3A%22S4%22%2C%22to%22%3A%22D%22%2C%22leg_id%22%3Anull%2C%22trip_id%22%3Anull%2C%22service_date%22%3Anull%2C%22walk_estimate_id%22%3A%22WE-7%22%7D%5D%2C%22selected_trips%22%3A%5B%22A1810%22%2C%22B1855%22%5D%2C%22arrive_at%22%3A%222026-11-02T19%3A25%3A00%2B08%3A00%22%2C%22duration_s%22%3A5700%2C%22walk_distance_m%22%3A1650%2C%22transfer_count%22%3A1%2C%22fare_components%22%3A%5B%7B%22fare_id%22%3A%22F1%22%2C%22covered_leg_ids%22%3A%5B%22L1%22%5D%2C%22state%22%3A%22known%22%2C%22amount_fen%22%3A600%7D%2C%7B%22fare_id%22%3A%22F2%22%2C%22covered_leg_ids%22%3A%5B%22L2%22%5D%2C%22state%22%3A%22known%22%2C%22amount_fen%22%3A400%7D%5D%2C%22known_fare_subtotal_fen%22%3A1000%2C%22total_fare_fen%22%3A1000%2C%22fare_complete%22%3Atrue%2C%22reservation_missing_fields%22%3A%5B%22reservation_channel%22%5D%2C%22itinerary_id%22%3A%22I-DEMO-A1%22%2C%22source_refs%22%3A%5B%22E-DEMO-01%22%5D%2C%22feedback_context%22%3A%7B%22plan_id%22%3A%22P-DEMO-A%22%2C%22viewed_version_id%22%3A%22V-DEMO-A1%22%7D%7D%2C%22candidate_id%22%3A%22C-DEMO-A%22%7D%5D%2C%22ranking%22%3A%7B%22preferences_used%22%3A%5B%22duration_s%22%5D%2C%22ranked%22%3A%5B%22I-DEMO-A1%22%5D%2C%22unranked%22%3A%5B%5D%7D%2C%22sources%22%3A%5B%7B%22evidence_id%22%3A%22E-DEMO-01%22%2C%22kind%22%3A%22synthetic%22%2C%22title%22%3A%22%E5%90%88%E6%88%90%E7%8F%AD%E6%AC%A1%E4%B8%8E%E8%B4%B9%E7%94%A8%22%2C%22reference%22%3A%22Assignment-3%2FImplementation%2Fquery-design%2Ffixtures.json%22%2C%22publisher%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%84%E6%96%99%E7%BC%96%E5%88%B6%E8%80%85%22%2C%22published_at%22%3A%222026-10-31T09%3A00%3A00%2B08%3A00%22%2C%22checked_at%22%3A%222026-10-31T10%3A00%3A00%2B08%3A00%22%2C%22valid_from%22%3A%222026-11-01%22%2C%22valid_to%22%3A%222026-11-30%22%7D%5D%2C%22explanation%22%3A%7B%22state%22%3A%22not_requested%22%2C%22result_id%22%3A%22U3-R2-1-now_0%22%2C%22text%22%3Anull%7D%2C%22recovery%22%3A%7B%22action%22%3A%22none%22%2C%22stage%22%3Anull%7D%7D%2C%22stale%22%3Afalse%2C%22clockIndex%22%3A1%2C%22clockReceipt%22%3A%7B%22event_id%22%3A%22U3-CLOCK-0%22%2C%22index%22%3A0%2C%22departure_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22source%22%3A%22%E6%9C%AC%E6%AC%A1%E6%A8%A1%E6%8B%9F%E6%9C%8D%E5%8A%A1%E5%A4%84%E7%90%86%E7%A1%AE%E5%AE%9A%EF%BC%8C%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E6%97%B6%E9%92%9F%22%7D%7D",
+      "state": {
+        "id": "now_1",
+        "c": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-02T17:51:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "测试起点O",
+          "destination": "测试终点D",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "student",
+          "luggage": "携带行李",
+          "preference": "更早到达",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": "U3固定合成素材 u3-now；非实际出行数据"
+          }
+        },
+        "source": "U3固定合成素材 u3-now；非实际出行数据",
+        "interaction": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "qualification": "user",
+            "luggage": "user",
+            "preference": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "clockIndex": 2,
+        "clockReceipt": {
+          "event_id": "U3-CLOCK-1",
+          "index": 1,
+          "departure_at": "2026-11-02T17:51:00+08:00",
+          "source": "本次模拟服务处理确定，固定合成时钟"
+        },
+        "explanation": "",
+        "notice": "",
+        "revision": 3,
+        "query": 2,
+        "result": {
+          "query_id": "U3-Q3-2",
+          "request_revision": 3,
+          "result_id": "U3-R3-2-now_1",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-02T17:51:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "U3-Q3-2",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:51:00+08:00",
+                    "end_at": "2026-11-02T18:03:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:03:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 420,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5640,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "U3-R3-2-now_1",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "state": "results",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": true
+          }
+        ],
+        "log": [
+          "接纳 #1 query"
+        ]
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "1758a5bb14a797f188fdffe5c21a1e7129a259c15c36d7122cfbadd808c41c93"
+    },
+    {
+      "file": "13-scheduled-result.png",
+      "detail": "指定时间保持17:50，未消费模拟服务时钟事件",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22user%22%2C%22destination%22%3A%22user%22%2C%22qualification%22%3A%22user%22%2C%22luggage%22%3A%22user%22%2C%22preference%22%3A%22user%22%2C%22date%22%3A%22user%22%2C%22time%22%3A%22user%22%2C%22departure_at%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Atrue%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22normal%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-4-2%22%2C%22request_revision%22%3A4%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22destination%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22date%22%3A%222026-11-02%22%2C%22time%22%3A%2217%3A50%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preference%22%3A%22%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE+%C2%B7+%E5%B7%B2%E6%89%8B%E5%8A%A8%E4%BF%AE%E6%94%B9%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22place_id%22%3A%22O%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22longitude%22%3A121%2C%22latitude%22%3A31%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22place_id%22%3A%22D%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22longitude%22%3A121.01%2C%22latitude%22%3A31.01%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-02T17%3A50%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preferences%22%3A%5B%22duration_s%22%5D%7D%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE+%C2%B7+%E5%B7%B2%E6%89%8B%E5%8A%A8%E4%BF%AE%E6%94%B9%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O&destination=%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D&date=2026-11-02&time=17%3A50&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=student&luggage=%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E&preference=%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE&identityRequired=false&source=u1&state=u1-pending",
+      "state": {
+        "id": "normal",
+        "c": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "测试起点O",
+          "destination": "测试终点D",
+          "date": "2026-11-02",
+          "time": "17:50",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "student",
+          "luggage": "携带行李",
+          "preference": "更早到达",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": "U3固定合成素材 u3-now；非实际出行数据 · 已手动修改"
+          }
+        },
+        "source": "U3固定合成素材 u3-now；非实际出行数据 · 已手动修改",
+        "interaction": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "qualification": "user",
+            "luggage": "user",
+            "preference": "user",
+            "date": "user",
+            "time": "user",
+            "departure_at": "user"
+          },
+          "departure_intent": "scheduled",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "clockIndex": 0,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 5,
+        "query": 1,
+        "result": {
+          "query_id": "U3-Q5-1",
+          "request_revision": 5,
+          "result_id": "U3-R5-1-normal",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "U3-Q5-1",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "U3-R5-1-normal",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "state": "results",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": true
+          }
+        ],
+        "log": [
+          "接纳 #1 query"
+        ]
+      },
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "sha256": "0ccb29b37212c8e1a6f4d29627d7cf5ea92c7ba9025222298202ed2550e5877e"
+    },
+    {
+      "file": "14-narrow-now.png",
+      "detail": "320px意图和必要信息可读",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p01-query.html",
+      "state": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "now",
+        "intentExplicit": false,
+        "origins": {
+          "origin": "default",
+          "destination": "default"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "revision": 0,
+        "entry": "manual",
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "sourceRevision": 0,
+        "selectionRevision": 0,
+        "authorized": false,
+        "authEpoch": 0,
+        "preview": null,
+        "courses": [],
+        "windows": {},
+        "mappingIssues": [],
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "sourceNote": "",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": null,
+          "earliest": null
+        },
+        "jobs": [],
+        "log": []
+      },
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "sha256": "7df53089b66b82183df8e10e3315b438624dd32cf8e23cc99c99ab7012e517e9"
+    },
+    {
+      "file": "15-narrow-actual-result.png",
+      "detail": "320px实际取时与长来源完整换行",
+      "main": null,
+      "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22user%22%2C%22destination%22%3A%22user%22%2C%22qualification%22%3A%22user%22%2C%22luggage%22%3A%22user%22%2C%22preference%22%3A%22user%22%2C%22departure_at%22%3A%22default%22%7D%2C%22departure_intent%22%3A%22now%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Afalse%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22normal%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-1-2%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22destination%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preference%22%3A%22%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22place_id%22%3A%22O%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O%22%2C%22longitude%22%3A121%2C%22latitude%22%3A31%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22place_id%22%3A%22D%22%2C%22name%22%3A%22%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D%22%2C%22longitude%22%3A121.01%2C%22latitude%22%3A31.01%2C%22coordinate_system%22%3A%22GCJ-02%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3A%22student%22%2C%22luggage%22%3A%22%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E%22%2C%22preferences%22%3A%5B%22duration_s%22%5D%7D%2C%22source%22%3A%22U3%E5%9B%BA%E5%AE%9A%E5%90%88%E6%88%90%E7%B4%A0%E6%9D%90+u3-now%EF%BC%9B%E9%9D%9E%E5%AE%9E%E9%99%85%E5%87%BA%E8%A1%8C%E6%95%B0%E6%8D%AE%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E5%91%A8%E4%BA%94%E5%8E%BB%E8%99%B9%E6%A1%A5%EF%BC%8C%E5%B8%A6%E7%AE%B1%E5%AD%90%EF%BC%8C%E6%83%B3%E5%B0%91%E8%B5%B0%E8%B7%AF%E3%80%82&mode=A&origin=%E6%B5%8B%E8%AF%95%E8%B5%B7%E7%82%B9O&destination=%E6%B5%8B%E8%AF%95%E7%BB%88%E7%82%B9D&date=&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=student&luggage=%E6%90%BA%E5%B8%A6%E8%A1%8C%E6%9D%8E&preference=%E6%9B%B4%E6%97%A9%E5%88%B0%E8%BE%BE&identityRequired=false&source=u1&state=u1-pending",
+      "state": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121,
+            "latitude": 31,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "测试起点O",
+          "destination": "测试终点D",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "student",
+          "luggage": "携带行李",
+          "preference": "更早到达",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": "U3固定合成素材 u3-now；非实际出行数据"
+          }
+        },
+        "source": "U3固定合成素材 u3-now；非实际出行数据",
+        "interaction": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "qualification": "user",
+            "luggage": "user",
+            "preference": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          }
+        },
+        "clockIndex": 1,
+        "clockReceipt": {
+          "event_id": "U3-CLOCK-0",
+          "index": 0,
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "source": "本次模拟服务处理确定，固定合成时钟"
+        },
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": {
+          "query_id": "U3-Q2-1",
+          "request_revision": 2,
+          "result_id": "U3-R2-1-now_0",
+          "overall_state": "results",
+          "conditions": {
+            "origin": {
+              "place_id": "O",
+              "name": "测试起点O",
+              "longitude": 121,
+              "latitude": 31,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "place_id": "D",
+              "name": "测试终点D",
+              "longitude": 121.01,
+              "latitude": 31.01,
+              "coordinate_system": "GCJ-02",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": "student",
+            "luggage": "携带行李",
+            "preferences": [
+              "duration_s"
+            ]
+          },
+          "coverage_complete": true,
+          "field_issues": [],
+          "version_refs": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1"
+            }
+          ],
+          "candidate_outcomes": [
+            {
+              "plan_id": "P-DEMO-A",
+              "version_id": "V-DEMO-A1",
+              "state": "applicable",
+              "reasons": [
+                "适用"
+              ],
+              "itinerary": {
+                "query_id": "U3-Q2-1",
+                "plan_id": "P-DEMO-A",
+                "version_id": "V-DEMO-A1",
+                "steps": [
+                  {
+                    "sequence": 1,
+                    "type": "walk",
+                    "start_at": "2026-11-02T17:50:00+08:00",
+                    "end_at": "2026-11-02T18:02:00+08:00",
+                    "duration_s": 720,
+                    "distance_m": 800,
+                    "from": "O",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-1"
+                  },
+                  {
+                    "sequence": 2,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:02:00+08:00",
+                    "end_at": "2026-11-02T18:10:00+08:00",
+                    "duration_s": 480,
+                    "from": "S1",
+                    "to": "S1",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 3,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:10:00+08:00",
+                    "end_at": "2026-11-02T18:40:00+08:00",
+                    "duration_s": 1800,
+                    "leg_id": "L1",
+                    "trip_id": "A1810",
+                    "service_date": "2026-11-02",
+                    "from": "S1",
+                    "to": "S2",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 4,
+                    "type": "walk",
+                    "start_at": "2026-11-02T18:40:00+08:00",
+                    "end_at": "2026-11-02T18:48:00+08:00",
+                    "duration_s": 480,
+                    "distance_m": 500,
+                    "from": "S2",
+                    "to": "S3",
+                    "leg_id": "W-MIDDLE",
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-4"
+                  },
+                  {
+                    "sequence": 5,
+                    "type": "wait",
+                    "start_at": "2026-11-02T18:48:00+08:00",
+                    "end_at": "2026-11-02T18:55:00+08:00",
+                    "duration_s": 420,
+                    "from": "S3",
+                    "to": "S3",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 6,
+                    "type": "ride",
+                    "start_at": "2026-11-02T18:55:00+08:00",
+                    "end_at": "2026-11-02T19:20:00+08:00",
+                    "duration_s": 1500,
+                    "leg_id": "L2",
+                    "trip_id": "B1855",
+                    "service_date": "2026-11-02",
+                    "from": "S3",
+                    "to": "S4",
+                    "walk_estimate_id": null
+                  },
+                  {
+                    "sequence": 7,
+                    "type": "walk",
+                    "start_at": "2026-11-02T19:20:00+08:00",
+                    "end_at": "2026-11-02T19:25:00+08:00",
+                    "duration_s": 300,
+                    "distance_m": 350,
+                    "from": "S4",
+                    "to": "D",
+                    "leg_id": null,
+                    "trip_id": null,
+                    "service_date": null,
+                    "walk_estimate_id": "WE-7"
+                  }
+                ],
+                "selected_trips": [
+                  "A1810",
+                  "B1855"
+                ],
+                "arrive_at": "2026-11-02T19:25:00+08:00",
+                "duration_s": 5700,
+                "walk_distance_m": 1650,
+                "transfer_count": 1,
+                "fare_components": [
+                  {
+                    "fare_id": "F1",
+                    "covered_leg_ids": [
+                      "L1"
+                    ],
+                    "state": "known",
+                    "amount_fen": 600
+                  },
+                  {
+                    "fare_id": "F2",
+                    "covered_leg_ids": [
+                      "L2"
+                    ],
+                    "state": "known",
+                    "amount_fen": 400
+                  }
+                ],
+                "known_fare_subtotal_fen": 1000,
+                "total_fare_fen": 1000,
+                "fare_complete": true,
+                "reservation_missing_fields": [
+                  "reservation_channel"
+                ],
+                "itinerary_id": "I-DEMO-A1",
+                "source_refs": [
+                  "E-DEMO-01"
+                ],
+                "feedback_context": {
+                  "plan_id": "P-DEMO-A",
+                  "viewed_version_id": "V-DEMO-A1"
+                }
+              },
+              "candidate_id": "C-DEMO-A"
+            }
+          ],
+          "ranking": {
+            "preferences_used": [
+              "duration_s"
+            ],
+            "ranked": [
+              "I-DEMO-A1"
+            ],
+            "unranked": []
+          },
+          "sources": [
+            {
+              "evidence_id": "E-DEMO-01",
+              "kind": "synthetic",
+              "title": "合成班次与费用",
+              "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+              "publisher": "测试资料编制者",
+              "published_at": "2026-10-31T09:00:00+08:00",
+              "checked_at": "2026-10-31T10:00:00+08:00",
+              "valid_from": "2026-11-01",
+              "valid_to": "2026-11-30"
+            }
+          ],
+          "explanation": {
+            "state": "not_requested",
+            "result_id": "U3-R2-1-now_0",
+            "text": null
+          },
+          "recovery": {
+            "action": "none",
+            "stage": null
+          }
+        },
+        "state": "results",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": true
+          }
+        ],
+        "log": [
+          "接纳 #1 query"
+        ]
+      },
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "documentWidth": 320,
+      "horizontalOverflow": false,
+      "sha256": "b84d8095589dd3a1813b453b0e36f33eb2b74fc4d0b9b9f80b9a4dd7fc040c9c"
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "passed": true
+}
