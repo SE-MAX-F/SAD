@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>济时出发 · 导入课表</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body>
+<main>
+  <header><span class="brand">济时出发</span><span class="badge">课表导入原型</span></header>
+  <section class="intro"><div class="eyebrow">让课程成为出行的起点</div><h1>登录学校，自动导入课表。</h1><p>在弹出的学校窗口完成登录，工具自动找到本学期课表，课程会直接出现在这里。</p></section>
+  <section class="connect card"><div><h2>导入我的学校课表</h2><p>密码只在学校页面填写。读取完成后，学校窗口自动关闭。</p><small id="client-label"></small></div><div class="actions"><button id="start-auto">登录1系统并导入</button><button id="disconnect" class="text-button" hidden>取消 / 清除本次课表</button></div></section>
+  <details class="backup-import"><summary>其他导入方式</summary><section class="card bookmark-setup"><h2>书签提取与文件导入</h2><p>把下面按钮拖到书签栏，在学校课表页面点击并下载 JSON，再选择文件导入。</p><a id="bookmarklet" class="bookmark-link" href="{{ bookmarklet_href }}" draggable="true">提取1系统课表</a><div class="actions"><input type="file" id="course-file" accept=".json,application/json" hidden><button id="choose-file" class="secondary">选择课表 JSON</button><button id="connect" class="secondary" hidden>学校授权登录</button><button id="refresh" class="secondary" hidden>刷新学校课表</button></div></section></details>
+  <div id="message" role="status" hidden></div>
+  <section id="result" hidden>
+    <div class="result-header"><div><div class="eyebrow" id="term"></div><h2>我的课程</h2></div><div class="actions"><span id="counts"></span><button class="secondary" id="evidence">保存验证摘要</button><button class="secondary" id="download">导出课程 JSON</button></div></div>
+    <div class="filters"><label>筛选课程<input id="filter" type="search" placeholder="课程名称、校区或教室"></label><p id="import-time"></p></div>
+    <div id="extraction-summary" class="inspection" hidden></div>
+    <div class="table-wrap"><table><thead><tr><th>课程</th><th>星期 / 节次</th><th>教学周</th><th>校区 / 教室</th><th>下一次日期</th></tr></thead><tbody id="courses"></tbody></table></div>
+    <details id="issues" hidden><summary>查看需要补充的信息</summary><ul id="issue-list"></ul></details>
+  </section>
+  <section id="empty" class="empty"><div class="empty-icon">课</div><h2>课表会出现在这里</h2><p>导入后逐项核对课程、教学周、节次和地点。</p></section>
+  <footer>本地验证页面 · 课程、校园密码和学校令牌不会发送给 AI。</footer>
+</main>
+</body></html>

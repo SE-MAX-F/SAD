@@ -39,10 +39,10 @@ except MappingError as e:
 else:
     check('区间制课程拒绝生成节次条件', False, True)
 
-# 跨校区课间出行：嘉定校区示例课程（4校区 1-2节）与四平路校区课程（101019，3-4节）
+# 跨校区课间出行：嘉定校区示例课程（3校区 1-2节）与四平路校区课程（101019，3-4节）
 # 嘉定课程星期五 1-2 节 [1-17]，起点为嘉定校区，终点为四平路校区。
 cond_between = to_between_courses_condition(courses['200301'], courses['101019'], calendar, clock, after)
-check('课间出行起终点', [cond_between['origin_campus'], cond_between['destination_campus']], ['4', '1'])
+check('课间出行起终点', [cond_between['origin_campus'], cond_between['destination_campus']], ['3', '1'])
 check('课间出行出发模式与时刻', [cond_between['departure_mode'], cond_between['departure_at']],
       ['earliest', '2026-11-06T09:40:00+08:00'])
 check('课间出行到课时刻', cond_between['latest_arrival_at'], '2026-11-06T10:00:00+08:00')
