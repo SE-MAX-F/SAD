@@ -2,9 +2,12 @@
 
 from pathlib import Path
 from contextlib import ExitStack
+from datetime import datetime, timedelta, timezone
+import json
 import time
 
 from playwright.sync_api import Error as BrowserError, sync_playwright
+from campus import DICTIONARY_PATH, dictionary_entries
 
 
 class BrowserImportError(Exception):
@@ -73,6 +76,19 @@ def collect_timetable(cancel, progress):
                 raise ImportCancelled()
             payload = page.evaluate('() => window.TongjiCourseExtractor.extract(window)')
             payload['source']['page_path'] = target.split('?')[0]
+            progress('reading', '课程已读取，正在核对学校校区字典…')
+            dictionary_script = Path(__file__).parent / 'static' / 'campus-dictionary.js'
+            campus = page.evaluate(dictionary_script.read_text(encoding='utf-8'))
+            if campus.get('ok'):
+                entries = dictionary_entries(campus['entries'])
+                if entries:
+                    payload['campus_dictionary'] = entries
+                    record = {'dictionary_key': 'X_XQ',
+                              'source_url': 'https://1.tongji.edu.cn/api/commonservice/dictionary/query',
+                              'request': {'lang': 'cn', 'type': 'allChild', 'keys': ['X_XQ']},
+                              'retrieved_at': datetime.now(timezone(timedelta(hours=8))).isoformat(),
+                              'entries': entries}
+                    DICTIONARY_PATH.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             # Closing this fresh context also removes its school login session.
             return payload
     except (BrowserImportError, ImportCancelled):

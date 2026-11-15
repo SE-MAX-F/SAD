@@ -26,7 +26,9 @@ function renderCourses() {
       const row = document.createElement('tr'); cell(row, course.name);
       cell(row, item?.kind === 'period' ? `星期${'一二三四五六日'[item.weekday - 1]} · 第 ${item.period_start}–${item.period_end} 节` : (course.schedule_text || '上课时间待补充'));
       cell(row, item?.weeks?.join('、') || '—');
-      cell(row, item?.campus || course.campus || '校区未提供', item?.room || course.room || '教室未提供');
+      const place = item || course;
+      const campusText = place.campus_name || place.campus || (place.campus_code ? `校区待核对（编号 ${place.campus_code}）` : '校区未提供');
+      cell(row, campusText, item?.room || course.room || '教室未提供');
       cell(row, item?.next_date || '—'); tbody.append(row);
     }
   }
@@ -44,6 +46,11 @@ function renderInspection() {
   ];
   if (check.courses_without_structured_sessions) details.push(`${check.courses_without_structured_sessions} 门课程没有结构化课次，已保留时间文本。`);
   if (!check.semester_start_available) details.push('页面未提供学期起始日：保留教学周和节次，暂不换算下一次上课日期。');
+  if (result.campus_audit) {
+    const audit = result.campus_audit;
+    details.push(`校区字典 ${audit.dictionary_entry_count} 项；${audit.verified_session_count} 个课次校区已与学校字典对应，${audit.unverified_session_count} 个课次待核对。`);
+    for (const item of audit.session_values) details.push(`校区编号 ${item.code || '未提供'} → ${item.name || '未匹配'}：${item.count} 个课次`);
+  }
   for (const text of details) {const p = document.createElement('p'); p.textContent = text; box.append(p);}
 }
 async function load() {

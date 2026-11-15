@@ -248,6 +248,8 @@ def evidence():
         record['elapsed_includes_user_login'] = result['source_mode'] == 'school_page_browser'
         if result.get('source_page_path'):
             record['school_page_path'] = result['source_page_path']
+    if result.get('campus_audit'):
+        record['campus_audit'] = result['campus_audit']
     else:
         record.update(oauth_identity_verified=True, timetable_read=True, calendar_read=True)
     path = HERE / "runs" / datetime.now().strftime("%Y%m%d-%H%M%S-%f") / "summary.json"

@@ -1,0 +1,55 @@
+{
+  "executed_at": "2026-11-15T16:54:23.772602+08:00",
+  "mode": "school_page_browser",
+  "course_count": 11,
+  "session_count": 12,
+  "conversion_issue_count": 0,
+  "elapsed_ms": 24032,
+  "extraction_check": {
+    "exported_course_count": 11,
+    "structured_session_count": 12,
+    "parsed_session_count": 12,
+    "courses_without_structured_sessions": 0,
+    "missing_course_names": 0,
+    "missing_weekday": 0,
+    "missing_period_start": 0,
+    "missing_period_end": 0,
+    "missing_weeks": 0,
+    "sessions_without_readable_room": 0,
+    "courses_without_campus": 0,
+    "sessions_without_campus": 0,
+    "sessions_with_unverified_campus": 0,
+    "semester_start_available": true
+  },
+  "school_api_called_by_local_server": false,
+  "elapsed_includes_user_login": true,
+  "school_page_path": "/GraduateStudentTimeTable",
+  "campus_audit": {
+    "dictionary_key": "X_XQ",
+    "dictionary_entry_count": 5,
+    "raw_values": [
+      {
+        "level": "course",
+        "code": "3",
+        "name": "嘉定校区",
+        "count": 11
+      },
+      {
+        "level": "session",
+        "code": "3",
+        "name": "嘉定校区",
+        "count": 12
+      }
+    ],
+    "session_values": [
+      {
+        "code": "3",
+        "name": "嘉定校区",
+        "state": "resolved",
+        "count": 12
+      }
+    ],
+    "verified_session_count": 12,
+    "unverified_session_count": 0
+  }
+}
