@@ -1,10 +1,10 @@
 {
-  "executed_at_utc": "2026-11-15T04:25:15.382809+00:00",
+  "executed_at_utc": "2026-11-15T08:56:18.059842+00:00",
   "scope": "离线合成课表字段转换；不含同济教务接口调用、授权流程或真实课表数据",
   "source_sha256": {
-    "fixtures.json": "8e01a1c173569749d95d8092835977f09aad21b9d1d0dfa09e90d46d2df63d93",
+    "fixtures.json": "95f2ebe9ad06938d1207bbf69c4e6b1f23a113f136193f20c90a8cf898ca3b29",
     "mapping.py": "e8d17bf8f291769e7e857f1c151be6991814cd611a3b399b25670e848747117a",
-    "check_mapping.py": "ce802dd596fd27a1a5f05faecca5257ab4552b38fa5e56cc363b9062b8b6d17d"
+    "check_mapping.py": "13d35f39957e42feb3ba132de1f46260ab1fbb9aeda2f0a3a455874e7ac115f6"
   },
   "passed": 34,
   "total": 34,
@@ -37,11 +37,11 @@
       "name": "课间出行起终点",
       "passed": true,
       "actual": [
-        "4",
+        "3",
         "1"
       ],
       "expected": [
-        "4",
+        "3",
         "1"
       ]
     },

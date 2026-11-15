@@ -1,6 +1,7 @@
 """Import the bookmarklet's course-only export, never the full school page state."""
 
 from normalizer import normalize
+from campus import dictionary_entries
 
 
 COURSE_KEYS = {'courseCode', 'newCourseCode', 'courseName', 'campus', 'campusI18n', 'classTime',
@@ -47,8 +48,12 @@ def import_page_export(payload):
     calendar = payload.get('calendar') or {}
     if not isinstance(calendar, dict):
         raise ValueError('学期信息格式错误。')
+    dictionary = payload.get('campus_dictionary')
+    if dictionary is not None:
+        dictionary = dictionary_entries(dictionary)
     result = normalize(courses, {'name': str(calendar.get('name') or '所选学期'),
-                                'schoolCalendar': scalar_fields(calendar, {'beginDay', 'endDay'})})
+                                'schoolCalendar': scalar_fields(calendar, {'beginDay', 'endDay'})},
+                       campus_dictionary=dictionary)
     entries = [entry for course in courses for entry in course.get('timeTableList', [])]
     result['source_mode'] = 'school_page_bookmarklet'
     result['source_calendar_id'] = str(calendar.get('id') or '')
@@ -67,6 +72,12 @@ def import_page_export(payload):
         'missing_weeks': sum(not e.get('weeks') for e in entries),
         'sessions_without_readable_room': sum(not s.get('room') for c in result['courses'] for s in c['sessions']),
         'courses_without_campus': sum(not c['campus'] and not any(s.get('campus') for s in c['sessions']) for c in result['courses']),
+        'sessions_without_campus': sum(not s.get('campus_name') for s in entries_of(result)),
+        'sessions_with_unverified_campus': result['campus_audit']['unverified_session_count'],
         'semester_start_available': bool(result['calendar']['begin_date']),
     }
     return result
+
+
+def entries_of(result):
+    return [session for course in result['courses'] for session in course['sessions']]

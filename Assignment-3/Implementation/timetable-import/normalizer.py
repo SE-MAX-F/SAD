@@ -3,6 +3,7 @@
 from datetime import date, datetime, timedelta, timezone
 import importlib.util
 from pathlib import Path
+from campus import audit, load_dictionary, resolve, session_campus
 
 
 ZONE = timezone(timedelta(hours=8))
@@ -34,10 +35,11 @@ def room_name(entry, course):
     return ""
 
 
-def normalize(raw_courses, raw_calendar, now=None):
+def normalize(raw_courses, raw_calendar, now=None, campus_dictionary=None):
     if not isinstance(raw_courses, list):
         raise ValueError("课表返回值不是课程列表。")
     now = now or datetime.now(ZONE)
+    dictionary = load_dictionary() if campus_dictionary is None else campus_dictionary
     current = raw_calendar if isinstance(raw_calendar, dict) else {}
     school = current.get("schoolCalendar") or {}
     try:
@@ -53,7 +55,7 @@ def normalize(raw_courses, raw_calendar, now=None):
             issues.append({"course_index": index, "message": "课程记录不是对象。"})
             continue
         item = {"id": str(index), "name": str(raw.get("courseName") or "未命名课程"),
-                "campus": str(raw.get("campusI18n") or raw.get("campus") or ""),
+                **resolve(raw, dictionary),
                 "room": room_name({}, raw), "schedule_text": str(raw.get("classTime") or ""),
                 "sessions": []}
         try:
@@ -66,13 +68,14 @@ def normalize(raw_courses, raw_calendar, now=None):
         for number, parsed in enumerate(sessions):
             if parsed["kind"] == "range":
                 item["sessions"].append({"kind": "range", "start": parsed["start"],
-                                         "end": parsed["end"], "room": item["room"]})
+                                         "end": parsed["end"], "room": item["room"],
+                                         **resolve(raw, dictionary)})
                 continue
             entry = entries[number] if number < len(entries) and isinstance(entries[number], dict) else {}
             session = {"kind": "period", "weekday": parsed["weekday"],
                        "period_start": parsed["period_start"], "period_end": parsed["period_end"],
                        "weeks": parsed["teaching_weeks"],
-                       "campus": str(entry.get("campusI18n") or item["campus"]),
+                       **session_campus(entry, raw, dictionary),
                        "room": room_name(entry, raw), "next_date": None}
             if begin and date.fromisoformat(begin).weekday() == 0:
                 day = mapping.next_occurrence_date(parsed, begin, now.date())
@@ -83,4 +86,4 @@ def normalize(raw_courses, raw_calendar, now=None):
     return {"calendar": calendar, "courses": courses, "issues": issues,
             "course_count": len(courses),
             "session_count": sum(len(c["sessions"]) for c in courses),
-            "imported_at": now.isoformat()}
+            "imported_at": now.isoformat(), 'campus_audit': audit(raw_courses, courses, dictionary)}

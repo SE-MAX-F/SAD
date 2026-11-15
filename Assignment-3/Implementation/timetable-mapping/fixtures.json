@@ -9,8 +9,8 @@
     {"campus_code": "1", "period": 4, "start_time": "10:55", "end_time": "11:40"},
     {"campus_code": "1", "period": 5, "start_time": "14:00", "end_time": "14:45"},
     {"campus_code": "1", "period": 6, "start_time": "14:55", "end_time": "15:40"},
-    {"campus_code": "4", "period": 1, "start_time": "08:00", "end_time": "08:45"},
-    {"campus_code": "4", "period": 2, "start_time": "08:55", "end_time": "09:40"}
+    {"campus_code": "3", "period": 1, "start_time": "08:00", "end_time": "08:45"},
+    {"campus_code": "3", "period": 2, "start_time": "08:55", "end_time": "09:40"}
   ],
   "courses": [
     {
@@ -39,7 +39,7 @@
       "teachingClassId": 2222222200000001,
       "courseCode": "200301",
       "courseName": "嘉定校区示例课程",
-      "campus": "4",
+      "campus": "3",
       "campusI18n": "嘉定校区",
       "classTime": "星期五 1-2节 [1-17]",
       "classRoom": "A101",

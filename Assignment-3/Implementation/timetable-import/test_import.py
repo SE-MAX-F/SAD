@@ -14,6 +14,7 @@ import app as server
 from normalizer import normalize, ZONE
 from school_client import ISSUER, SchoolClient, SchoolError
 from page_import import import_page_export
+from campus import load_dictionary
 
 
 SYNTHETIC = [{"courseName": "合成课程", "campus": "1", "campusI18n": "四平路校区",
@@ -148,6 +149,40 @@ class ImportChecks(unittest.TestCase):
         self.assertEqual(result['session_count'], 0)
         self.assertEqual(len(result['issues']), 1)
         self.assertEqual(result['extraction_check']['courses_without_structured_sessions'], 1)
+
+    def test_session_campus_code_overrides_course_campus(self):
+        raw = {'courseName': '合成跨校区课程', 'campus': 'A', 'campusI18n': '合成甲校区',
+               'timeTableList': [{'dayOfWeek': 1, 'timeStart': 1, 'timeEnd': 2, 'weeks': [1], 'campus': 'B'},
+                                 {'dayOfWeek': 2, 'timeStart': 1, 'timeEnd': 2, 'weeks': [1]}]}
+        result = normalize([raw], CALENDAR, campus_dictionary={'A': '合成甲校区', 'B': '合成乙校区'})
+        sessions = result['courses'][0]['sessions']
+        self.assertEqual([s['campus_name'] for s in sessions], ['合成乙校区', '合成甲校区'])
+        self.assertEqual([s['campus_code'] for s in sessions], ['B', 'A'])
+        self.assertEqual(result['campus_audit']['verified_session_count'], 2)
+
+    def test_unknown_session_code_is_not_replaced_by_course_campus(self):
+        raw = {'courseName': '合成课程', 'campus': 'A', 'campusI18n': '合成甲校区',
+               'timeTableList': [{'dayOfWeek': 1, 'timeStart': 1, 'timeEnd': 2, 'weeks': [1], 'campus': 'UNKNOWN'}]}
+        result = normalize([raw], CALENDAR, campus_dictionary={'A': '合成甲校区'})
+        session = result['courses'][0]['sessions'][0]
+        self.assertEqual(session['campus_code'], 'UNKNOWN')
+        self.assertEqual(session['campus_name'], '')
+        self.assertEqual(session['campus_state'], 'unmapped')
+        self.assertEqual(result['campus_audit']['unverified_session_count'], 1)
+
+    def test_conflicting_code_and_name_are_marked_for_review(self):
+        raw = {'courseName': '合成课程', 'campus': 'A', 'campusI18n': '合成乙校区', 'classTime': '星期一 1节 [1]'}
+        result = normalize([raw], CALENDAR, campus_dictionary={'A': '合成甲校区'})
+        self.assertEqual(result['courses'][0]['sessions'][0]['campus_state'], 'conflict')
+        self.assertEqual(result['courses'][0]['sessions'][0]['campus_name'], '')
+
+    def test_real_school_codes_distinguish_jiading_from_huxi(self):
+        dictionary = load_dictionary()
+        raw = [{'courseName': '合成编号课程', 'campus': code, 'classTime': '星期一 1节 [1]'}
+               for code in ('3', '4')]
+        result = normalize(raw, CALENDAR, campus_dictionary=dictionary)
+        self.assertEqual([c['campus_name'] for c in result['courses']], ['嘉定校区', '沪西校区'])
+        self.assertEqual(result['campus_audit']['verified_session_count'], 2)
 
 
 if __name__ == "__main__":

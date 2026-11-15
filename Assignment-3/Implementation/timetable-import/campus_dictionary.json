@@ -1,0 +1,19 @@
+{
+  "dictionary_key": "X_XQ",
+  "source_url": "https://1.tongji.edu.cn/api/commonservice/dictionary/query",
+  "request": {
+    "lang": "cn",
+    "type": "allChild",
+    "keys": [
+      "X_XQ"
+    ]
+  },
+  "retrieved_at": "2026-11-15T16:54:05.393177+08:00",
+  "entries": {
+    "1": "四平路校区",
+    "2": "沪北校区",
+    "3": "嘉定校区",
+    "4": "沪西校区",
+    "5": "其他"
+  }
+}
