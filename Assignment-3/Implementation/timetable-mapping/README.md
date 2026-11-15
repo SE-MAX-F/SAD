@@ -1,8 +1,8 @@
-# 课表接入字段转换设计试验
+# 课表字段转换组件与离线检查
 
 ## 结论与运行
 
-本目录核对[作业 2 数据与查询设计](../../../Assignment-2/数据与查询设计.md)第 9.8 节“课表接入的字段转换”：将同济学生学期课表接口返回的合成课程记录转换为第 9.6 节的出行条件（`latest_arrival_at`、`departure_mode`、`departure_at`），并核对缺项、区间制课程和资料不足的处理。仅使用 Python 标准库，不调用[同济开放平台接口](https://api.tongji.edu.cn/docs/interface/teaching_management_data/educational_administration_data/teach_timetable/v1_rt_onetongji_student_timetable)，不执行学生授权流程。
+本组件将课程的教学周、星期、节次和校区转换为日期及出行条件，规则见[数据与查询设计第 9.8 节](../../../Assignment-2/数据与查询设计.md#98-课表接入的字段转换)。真实课程由[登录后自动导入原型](../timetable-import/README.md)取得，本目录使用合成记录单独检查单课、课间出行、区间制课程和缺项处理。
 
 在仓库根目录执行：
 
@@ -29,8 +29,10 @@ python Assignment-3/Implementation/timetable-mapping/check_mapping.py
 
 `classTime` 按完整格式解析，节次及教学周须为正整数且区间正序。缺失、空白、非文本、截断、非法数字及非法区间日期统一返回 `MappingError`。
 
+教学周支持连续区间、逗号分隔列表及单双周，如 `[1,3,5-7]`、`[2-16双]`。只有教学周括号外的逗号或分号用于分隔多个课次；这些格式的检查记录在[真实导入原型](../timetable-import/README.md)中。
+
 ## 覆盖范围与边界
 
 当前已执行 34 项断言：节次制单课的终点与到课时刻、区间制课程不生成节次出行条件、跨校区课间出行的起终点与两段时刻、缺少校区节次时刻的资料不足处理、`classTime` 缺失的缺项处理；新增倒序、重叠、相等时间边界、上海时区、截断文本、非数字或倒序教学周、零节次、非文本、非法区间日期及单节单周解析；多课次部分覆盖官方示例“星期五 3-4节、星期三 5-6节”的逐课次展开、最近课次选择、按 classTime 拆分、课间出行选对，以及 classTime 与 timeTableList 不一致、课次倒序、空课次、区间制混用的报错。
 
-未覆盖：真实接口调用与鉴权（[学生申请指南](https://api.tongji.edu.cn/docs/intro/apply/student_apply)）、调课后的真实数据比对、教室到具体乘车点的精确映射、多门课程的完整日程编排、与第 9.6 节查询服务的端到端联调。这些内容随架构与服务分稿的接口适配及后续集成检查推进。
+本目录执行离线字段转换检查；真实学校登录、自动进入课表与课程提取由[导入原型](../timetable-import/README.md)完成。后续集成包含调课后的数据比对、教室到乘车点的映射，以及与第 9.6 节查询服务的衔接。

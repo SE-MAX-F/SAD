@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+
+# Keep superseded exploratory records local; submit the browser-import result.
+runs/20261115-122337-001472/
+runs/20261115-122818-139511/
