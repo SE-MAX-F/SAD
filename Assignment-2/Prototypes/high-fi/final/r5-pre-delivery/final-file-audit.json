@@ -1,0 +1,355 @@
+{
+  "stage": "R5 documentation closeout file gate",
+  "auditedAt": "2026-11-15T11:51:57.339Z",
+  "checks": [
+    {
+      "name": "only two authorized documentation directories added",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "branch HEAD main unchanged",
+      "pass": true
+    },
+    {
+      "name": "ahead 12 behind 0",
+      "pass": true
+    },
+    {
+      "name": "no staged files or conflicts",
+      "pass": true
+    },
+    {
+      "name": "zero tracked source or historical file modifications",
+      "pass": true
+    },
+    {
+      "name": "all 376 existing file hashes preserved",
+      "pass": true
+    },
+    {
+      "name": "Assignment-1 unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Interfaces unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Models unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/交互与界面设计.md unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/济时出发_系统设计.md unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/架构与服务设计.md unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/数据与查询设计.md unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/任务分工与交付.md unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/src unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/tools unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/final/r4b1 unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/final/r4b2-u1 unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/final/r4b2-u2 unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/final/r4b2-u3 unchanged",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/final/r4c-a unchanged",
+      "pass": true
+    },
+    {
+      "name": "24 original task IDs complete",
+      "pass": true
+    },
+    {
+      "name": "all manual results retain single overall user-report source",
+      "pass": true
+    },
+    {
+      "name": "manual evidence identity time duration logs answers never fabricated",
+      "pass": true
+    },
+    {
+      "name": "manual evidence grade explicitly recorded",
+      "pass": true
+    },
+    {
+      "name": "real-task-report.md explains overall self-report and no independent records",
+      "pass": true
+    },
+    {
+      "name": "task-results.md explains overall self-report and no independent records",
+      "pass": true
+    },
+    {
+      "name": "evidence-index.md explains overall self-report and no independent records",
+      "pass": true
+    },
+    {
+      "name": "coverage-summary.md explains overall self-report and no independent records",
+      "pass": true
+    },
+    {
+      "name": "734 original local links resolve",
+      "pass": true
+    },
+    {
+      "name": "85 historical automated screenshots match their own manifests",
+      "pass": true
+    },
+    {
+      "name": "17 current model sources parse with current hashes",
+      "pass": true
+    },
+    {
+      "name": "all 17 source models have SVG and PNG",
+      "pass": true
+    },
+    {
+      "name": "current I01 I02 U3 and I03 I04 R4A source render hashes agree",
+      "pass": true
+    },
+    {
+      "name": "R4C final evidence source hashes match c788df1 sources",
+      "pass": true
+    },
+    {
+      "name": "original Legacy abort and migrated 68 PASS remain distinct",
+      "pass": true
+    },
+    {
+      "name": "required latest automated categories including 85 file audit included",
+      "pass": true
+    },
+    {
+      "name": "separate rubric unverified stated",
+      "pass": true
+    },
+    {
+      "name": "class and component deployment scopes explicitly distinguished",
+      "pass": true
+    },
+    {
+      "name": "known formal conflicts retained",
+      "pass": true
+    },
+    {
+      "name": "no credential pattern findings in selected prior deliverables",
+      "pass": true
+    },
+    {
+      "name": "prior JavaScript syntax checks pass",
+      "pass": true
+    },
+    {
+      "name": "all new Markdown local file links resolve",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "new audit tools parse",
+      "pass": true,
+      "detail": [
+        {
+          "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-closeout.cjs",
+          "pass": true
+        },
+        {
+          "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/generate-closeout.cjs",
+          "pass": true
+        },
+        {
+          "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/verify-closeout.cjs",
+          "pass": true
+        },
+        {
+          "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/verify-models.cjs",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "name": "final report has all 16 required sections",
+      "pass": true
+    },
+    {
+      "name": "seven validation dimensions kept separate",
+      "pass": true
+    },
+    {
+      "name": "git diff --check",
+      "pass": true
+    }
+  ],
+  "files": [
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4c-b/coverage-summary.md",
+      "sha256": "f1f5ecea659f08bd31f8824a88abb86c10c4c6c56c0784dff267786775d1f134",
+      "bytes": 1519
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4c-b/evidence-index.md",
+      "sha256": "3c53ce2c2508e7af645aa46de6c91d3dedbfba9f978f843e7204f82d403d2e41",
+      "bytes": 2549
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4c-b/real-task-report.md",
+      "sha256": "10264ae968529379190e802a1db50168ab13721a6fe3b25c8a9367f019d90444",
+      "bytes": 1905
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4c-b/task-results.json",
+      "sha256": "03d9a9a8dd58f71c4ee70499598e2c2a7926de0d801c12568cfa066aec1b71f0",
+      "bytes": 16981
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r4c-b/task-results.md",
+      "sha256": "bd4a1bc21aec662b9abf30c34587a9624931fa2304f6377c0446bf5fb093cdc0",
+      "bytes": 4219
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-closeout.cjs",
+      "sha256": "aa94370a77093dbacb31cc35ee50065795a7dba87803a7970c2bdb50d7e3000c",
+      "bytes": 7172
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-facts.json",
+      "sha256": "a25a91baa252b431d49591dcc5feeb78954e5c914da1075c50c0ee258886271a",
+      "bytes": 516943
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-support/course-2.png",
+      "sha256": "54fd10496feaa56fb7e5412d3e7ef6027302886a550b4d5cf931e40ce98a6822",
+      "bytes": 167515
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-support/course-3.png",
+      "sha256": "896b73af51b8c12b6114638a7494bf7dbcb09f9605d789807a3abcb7dcf71c47",
+      "bytes": 114596
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/delivery-audit.md",
+      "sha256": "f37b1dc5a13c385c0b18d5d9362f2253fe7e855726be4e35de3b0f0f0759c829",
+      "bytes": 9727
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/generate-closeout.cjs",
+      "sha256": "cb845881fa4806e4d2082bbb8c9819514379a7f1c2b338f56df02c53c9f5ad94",
+      "bytes": 15614
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/main-screenshot-audit.json",
+      "sha256": "d2530f51825124ed67a1780d06379bdd28c04fc44ec8ee59f547f2e5cf880d74",
+      "bytes": 10684
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/model-parse-audit.json",
+      "sha256": "d5295c8ed69277b84e24248f1dba9bfd8d98b9eb4123ef91513ffcb0fee20135",
+      "bytes": 3612
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/personal-contributions.md",
+      "sha256": "3f378524bfd185f14ab930509d1404631eed3a25199d093e3fcd735e10271cfe",
+      "bytes": 2688
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/proposed-pr.md",
+      "sha256": "1a080d4ef63fa0ecacc8f25877782749ed35cec1d595c5bdd54464bd3d2b97af",
+      "bytes": 2053
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/screenshot-inventory.md",
+      "sha256": "1f761003c1d7c77d29896a06fb1b2642d8cbca9a560007b9705836e8306b332e",
+      "bytes": 17966
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/team-dependencies.md",
+      "sha256": "8a7ec6f8a9ddfa3be12e66269d13654bcada23693ebf511a704da9fcb725e718",
+      "bytes": 4422
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/test-evidence-summary.md",
+      "sha256": "7bfb36dce905fddb62572c0343ee411a1c66be3b687675cb4a75641b2957b465",
+      "bytes": 11374
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/uml-completeness.md",
+      "sha256": "a43e3c66b30c51df65f8c5bef4b24222875b78ac3b5698df68cec8000459e484",
+      "bytes": 6648
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/verify-closeout.cjs",
+      "sha256": "8c50513ca44178777a5452e2474e7047978db5910423250e949a0bab96e71d8c",
+      "bytes": 8630
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/verify-models.cjs",
+      "sha256": "89c243f25f3c8dd4ca8f0ab8802e4ce5c844ac3a5419c07c973fb8fcf6935dfe",
+      "bytes": 1746
+    }
+  ],
+  "git": {
+    "branch": "codex/a2-r2-interaction-supplement",
+    "head": "c788df1680ffe9d505dba8fb2bf77b803325057d",
+    "originMain": "bbd2a9339842884f227472fa9366c4a8a5de06c0",
+    "status": "?? Assignment-2/Prototypes/high-fi/final/r4c-b/\n?? Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/",
+    "diffNameStatus": "",
+    "diffCheck": "see check above",
+    "untrackedProposedFiles": [
+      "Assignment-2/Prototypes/high-fi/final/r4c-b/coverage-summary.md",
+      "Assignment-2/Prototypes/high-fi/final/r4c-b/evidence-index.md",
+      "Assignment-2/Prototypes/high-fi/final/r4c-b/real-task-report.md",
+      "Assignment-2/Prototypes/high-fi/final/r4c-b/task-results.json",
+      "Assignment-2/Prototypes/high-fi/final/r4c-b/task-results.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-closeout.cjs",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-facts.json",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-support/course-2.png",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/audit-support/course-3.png",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/delivery-audit.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/final-file-audit.json",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/generate-closeout.cjs",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/main-screenshot-audit.json",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/model-parse-audit.json",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/personal-contributions.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/proposed-pr.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/screenshot-inventory.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/team-dependencies.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/test-evidence-summary.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/uml-completeness.md",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/verify-closeout.cjs",
+      "Assignment-2/Prototypes/high-fi/final/r5-pre-delivery/verify-models.cjs"
+    ]
+  },
+  "passed": 47,
+  "failed": 0
+}

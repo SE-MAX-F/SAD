@@ -1,0 +1,95 @@
+{
+  "stage": "R5 current Mermaid parse only; no source or render changes",
+  "timestamp": "2026-11-15T11:50:50.952Z",
+  "browser": "Chrome/157.0.8103.52",
+  "renderer": "12.1.0",
+  "models": [
+    {
+      "source": "Assignment-2/Models/feedback-release/source/feedback_submission_sequence.mmd",
+      "sha256": "567b06c92dcfabcf4f6b1ec19199a0b0fca754bf6f5dc400412e18fc9291a7fc",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/feedback-release/source/publication_state.mmd",
+      "sha256": "8b8655e1b35c49d9cdff11f46f2200af16d56580bf9834572a6f2ee9bff5fe69",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/interaction/source/I01_query_requery_sequence.mmd",
+      "sha256": "eba6869d3501b702f23fadfd4d3a6a51db6eb29856633df1988251287923435c",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd",
+      "sha256": "d0c756906470204f7da5a861b3eb1bd50bd9475c7c90ddccf448cd22ec52a676",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/interaction/source/I03_feedback_maintenance_sequence.mmd",
+      "sha256": "053aea97cfef827030723100ed326b9542db16dcaa0629e156ce089521c0f243",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/interaction/source/I04_announcement_evidence_review_sequence.mmd",
+      "sha256": "459624b8c719410ccc09ca8d5667c9481fe32d334df7078dabaaa5d24c3e20e0",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R01_query_main.mmd",
+      "sha256": "8d58f01d9936240210bfd7ef88cc76ae3474301d655ee7183b7a552d2f9a38e4",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R02_query_requery.mmd",
+      "sha256": "15f7cd7c26fea5c0d7e76bb1d6faeeabdfc793e4be6f35d74b5c176c21522320",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R03_ai_parse_clarify.mmd",
+      "sha256": "ec2bbc4e191f35a9145bfe817bd72ec89c91a3b07ba77e75bf6f2cb7c5eba25f",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R04_ai_result_explanation.mmd",
+      "sha256": "be60ac5999ddfe322506e8e76867253344a067fc119589cb7cd3a9fcbdb291e1",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R05_maintenance_collaboration.mmd",
+      "sha256": "7950d03847d7b9fdf03be25b9dd4ae41301fb0ef2a6987a2db73574b6550e0b5",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R06_transport_schedule.mmd",
+      "sha256": "b05c5b505dbde02da5f7a95374297aa4f61a2b7e8390263a8859e1719e964bf2",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R07_version_evidence.mmd",
+      "sha256": "12f5cdf13b88153447cd20428eef12773ccd3f9c31eb189cc8e18dd28cbab20c",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R08_query_relationships.mmd",
+      "sha256": "31f554d48e06814d065869a1f3599bb8a6be62d53866188c85d91e4d0433265d",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/report/source/R09_deployment.mmd",
+      "sha256": "aed592c1b6f4da2a2fbe16807c083c3e24bc79ce2886fbce2ab7b2b0eb6af2b3",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/source/D01_transport_data.mmd",
+      "sha256": "da82ec533fc3dc122f4655adcb617b4f68ba2057190033bfa89fc905edb7f55a",
+      "pass": true
+    },
+    {
+      "source": "Assignment-2/Models/source/D02_query_context.mmd",
+      "sha256": "e8a4fb7dd543798607d1351bf5746a3d42f6868c033e6306312ce10c243477b2",
+      "pass": true
+    }
+  ],
+  "passed": 17,
+  "failed": 0
+}
