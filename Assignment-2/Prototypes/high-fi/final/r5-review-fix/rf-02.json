@@ -1,0 +1,589 @@
+{
+  "id": "RF-02",
+  "sourceHashes": {
+    "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+    "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+    "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+    "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+    "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+    "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+    "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+    "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+    "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+    "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+    "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+    "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+    "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+  },
+  "checks": [
+    {
+      "id": "RF-02",
+      "name": "我想少走路，也尽量少换乘。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路、少换乘",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路",
+            "少换乘"
+          ],
+          "preferencePriority": [],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m",
+            "transfer_count"
+          ],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "未排序按耗时交接",
+      "pass": true
+    },
+    {
+      "id": "RF-02",
+      "name": "少换乘，少走路。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路、少换乘",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路",
+            "少换乘"
+          ],
+          "preferencePriority": [],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m",
+            "transfer_count"
+          ],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "未排序按耗时交接",
+      "pass": true
+    },
+    {
+      "id": "RF-02",
+      "name": "少走路优先，也要尽量少换乘。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": [
+            "walk_distance_m",
+            "transfer_count"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路、少换乘",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路",
+            "少换乘"
+          ],
+          "preferencePriority": [
+            "少走路",
+            "少换乘"
+          ],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m",
+            "transfer_count"
+          ],
+          "preference_priority": [
+            "walk_distance_m",
+            "transfer_count"
+          ]
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "只想少走路。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": [
+            "walk_distance_m"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路"
+          ],
+          "preferencePriority": [],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m"
+          ],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "去虹桥火车站。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "P02保留两个偏好",
+      "pass": true,
+      "actual": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥枢纽",
+        "date": "2026-11-06",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "少走路、少换乘",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        },
+        "preferenceSet": [
+          "少走路",
+          "少换乘"
+        ],
+        "preferencePriority": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "编辑其他字段并从P02传P03仍保留偏好",
+      "pass": true
+    }
+  ],
+  "passed": 9,
+  "failed": 0
+}

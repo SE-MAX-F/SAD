@@ -1,0 +1,33 @@
+M Assignment-2/Prototypes/high-fi/src/assets/demo-data.json
+ M Assignment-2/Prototypes/high-fi/src/assets/hifi.js
+ M Assignment-2/Prototypes/high-fi/src/p01-query.html
+ M Assignment-2/Prototypes/high-fi/src/p02-ai-confirm.html
+ M Assignment-2/Prototypes/high-fi/src/p03-comparison.html
+ M Assignment-2/Prototypes/high-fi/src/p04-guide.html
+ M Assignment-2/Prototypes/high-fi/src/p05-feedback.html
+ M Assignment-2/Prototypes/high-fi/src/p06-maintainer-dashboard.html
+ M Assignment-2/Prototypes/high-fi/src/p07-maintainer-review.html
+ M Assignment-2/Prototypes/high-fi/tools/r4c-browser.cjs
+ M Assignment-2/Prototypes/high-fi/tools/verify-u3.cjs
+?? Assignment-2/Prototypes/high-fi/final/r5-review-fix/
+?? Assignment-2/Prototypes/high-fi/tools/report-r5.cjs
+?? Assignment-2/Prototypes/high-fi/tools/run-r5-regressions.cjs
+?? Assignment-2/Prototypes/high-fi/tools/verify-r5.cjs
+
+M	Assignment-2/Prototypes/high-fi/src/assets/demo-data.json
+M	Assignment-2/Prototypes/high-fi/src/assets/hifi.js
+M	Assignment-2/Prototypes/high-fi/src/p01-query.html
+M	Assignment-2/Prototypes/high-fi/src/p02-ai-confirm.html
+M	Assignment-2/Prototypes/high-fi/src/p03-comparison.html
+M	Assignment-2/Prototypes/high-fi/src/p04-guide.html
+M	Assignment-2/Prototypes/high-fi/src/p05-feedback.html
+M	Assignment-2/Prototypes/high-fi/src/p06-maintainer-dashboard.html
+M	Assignment-2/Prototypes/high-fi/src/p07-maintainer-review.html
+M	Assignment-2/Prototypes/high-fi/tools/r4c-browser.cjs
+M	Assignment-2/Prototypes/high-fi/tools/verify-u3.cjs
+
+git diff --check exit=0
+warning: in the working copy of 'Assignment-2/Prototypes/high-fi/src/assets/hifi.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Assignment-2/Prototypes/high-fi/src/p07-maintainer-review.html', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Assignment-2/Prototypes/high-fi/tools/r4c-browser.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Assignment-2/Prototypes/high-fi/tools/verify-u3.cjs', LF will be replaced by CRLF the next time Git touches it

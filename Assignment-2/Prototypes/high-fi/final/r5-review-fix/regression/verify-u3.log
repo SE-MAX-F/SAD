@@ -1,0 +1,52 @@
+PASS initial default intent is now
+PASS now leaves client clock and optional identity blank
+PASS now needs no date or clock clarification
+PASS default now does not auto submit
+PASS UI separates time intent from calculation mode
+PASS default complete conditions skip P02
+PASS unmatched route still exposes actual service time without fabricated itinerary
+PASS actual receipt identifies synthetic service event
+PASS today without clock permits default now
+PASS future date with no clock keeps date and asks only time
+PASS P02 future-date question contains only unresolved clock
+PASS P02 supplied clock preserves future date and uses scheduled
+PASS incomplete time period blocks default now
+PASS explicit clear is recorded and never refilled by default
+PASS explicit now clears departure-clear obstacle
+PASS replacing explicit scheduled time needs clear user choice
+PASS cancel now switch retains explicit time
+PASS confirmed now does not carry specified clock as fixed departure
+PASS scheduled switch restores explicit draft, never the service now clock
+PASS intent changes preserve endpoints
+PASS earliest hard constraint blocks incompatible now switch
+PASS today arrival-only can normalise with now
+PASS arrival-only now preserves deadline without reversing it into departure
+PASS future arrival-only asks executable departure info
+PASS explicit now with future deadline is retained
+PASS course pair uses scheduled and course provenance
+PASS now cannot overwrite course lower and upper constraints
+PASS course conflict opens explicit choice
+PASS manual override updates current field source only
+PASS future single course leaves departure date unanswered
+PASS single course reuses existing explicit departure before asking
+PASS now material produces exact bound itinerary
+PASS handoff preserves intent source precision and course selection
+PASS P04 uses original same-query result and actual time
+PASS reopening guide never takes another now clock
+PASS guide back preserves original clock and result
+PASS requery takes next synthetic service event
+PASS requery creates new query result and revision
+PASS new clock itinerary has coherent duration and waiting
+PASS explanation association matches current result
+PASS old now callback cannot replace current actual time
+PASS cancelled now callback never establishes actual result
+PASS scheduled query never consumes a service clock
+PASS scheduled requery preserves specified time
+PASS device clock is visibly isolated from simulated service time
+PASS fixed parsing flow keeps future date and only asks missing clock
+PASS optional identity is not defaulted or forced
+PASS intent change rejects old clarification validation
+PASS 320px time-intent UI has no horizontal overflow
+PASS no JavaScript or local HTTP errors
+PASS no real service or external network requests
+51 PASS / 0 FAIL

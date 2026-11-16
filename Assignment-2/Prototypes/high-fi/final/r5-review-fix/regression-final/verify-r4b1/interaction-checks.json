@@ -1,0 +1,391 @@
+{
+  "schemaVersion": 1,
+  "stage": "A2-R4B1 Prototype Interaction",
+  "scope": "本地 Chrome、版本化合成素材、内存 MOCK；EX-01—EX-04 Real Task Validation = PLANNED",
+  "runTimestamp": "2026-11-16T10:57:49.559Z",
+  "browser": "Chrome/157.0.8103.52",
+  "checks": [
+    {
+      "name": "P06 → P07 carries item, draft, original feedback and viewed version",
+      "pass": true
+    },
+    {
+      "name": "existing item reopens its saved mock fields and original evidence",
+      "pass": true
+    },
+    {
+      "name": "new material has no invented prior published version",
+      "pass": true
+    },
+    {
+      "name": "new material follows explicit confirmation and publishes mock v1",
+      "pass": true
+    },
+    {
+      "name": "P06 permission handler rejects unhidden anchor and student identity",
+      "pass": true
+    },
+    {
+      "name": "access-denied rejects forged restricted actions",
+      "pass": true
+    },
+    {
+      "name": "session-expired rejects forged restricted actions",
+      "pass": true
+    },
+    {
+      "name": "canonical fixture data and P07 embedded data agree",
+      "pass": true
+    },
+    {
+      "name": "normal all fixture quote ranges literally match source",
+      "pass": true
+    },
+    {
+      "name": "missing all fixture quote ranges literally match source",
+      "pass": true
+    },
+    {
+      "name": "fare all fixture quote ranges literally match source",
+      "pass": true
+    },
+    {
+      "name": "conflict all fixture quote ranges literally match source",
+      "pass": true
+    },
+    {
+      "name": "normal has a saved current revision",
+      "pass": true
+    },
+    {
+      "name": "normal manual review and current check unlock publish",
+      "pass": true
+    },
+    {
+      "name": "missing has a saved current revision",
+      "pass": true
+    },
+    {
+      "name": "missing eligibility saves but blocks publish; no reservation inference",
+      "pass": true
+    },
+    {
+      "name": "fare has a saved current revision",
+      "pass": true
+    },
+    {
+      "name": "unknown fare stays empty and is only a warning",
+      "pass": true
+    },
+    {
+      "name": "conflict has a saved current revision",
+      "pass": true
+    },
+    {
+      "name": "conflict preserves both sources and never chooses a side",
+      "pass": true
+    },
+    {
+      "name": "critical conflict cannot publish",
+      "pass": true
+    },
+    {
+      "name": "extraction alone never writes or saves draft",
+      "pass": true
+    },
+    {
+      "name": "one field can locate second of multiple excerpts",
+      "pass": true
+    },
+    {
+      "name": "one excerpt lists multiple related fields",
+      "pass": true
+    },
+    {
+      "name": "human edit is distinct from fact verification",
+      "pass": true
+    },
+    {
+      "name": "new candidates do not overwrite current human value",
+      "pass": true
+    },
+    {
+      "name": "source editing creates history and invalidates review",
+      "pass": true
+    },
+    {
+      "name": "old source revision never fabricates a highlight",
+      "pass": true
+    },
+    {
+      "name": "unmatched source uses manual fallback, no invented fixture fields",
+      "pass": true
+    },
+    {
+      "name": "empty source cannot enqueue extraction",
+      "pass": true
+    },
+    {
+      "name": "full manual workflow can save and check without an extraction job",
+      "pass": true
+    },
+    {
+      "name": "extract timeout retains original/manual value/saved revision",
+      "pass": true
+    },
+    {
+      "name": "timeout permits manual fallback",
+      "pass": true
+    },
+    {
+      "name": "timeout manual entry remains editable",
+      "pass": true
+    },
+    {
+      "name": "extract failed retains original/manual value/saved revision",
+      "pass": true
+    },
+    {
+      "name": "failed permits manual fallback",
+      "pass": true
+    },
+    {
+      "name": "failed manual entry remains editable",
+      "pass": true
+    },
+    {
+      "name": "extract empty retains original/manual value/saved revision",
+      "pass": true
+    },
+    {
+      "name": "empty permits manual fallback",
+      "pass": true
+    },
+    {
+      "name": "empty manual entry remains editable",
+      "pass": true
+    },
+    {
+      "name": "extract invalid retains original/manual value/saved revision",
+      "pass": true
+    },
+    {
+      "name": "invalid permits manual fallback",
+      "pass": true
+    },
+    {
+      "name": "invalid manual entry remains editable",
+      "pass": true
+    },
+    {
+      "name": "extract bad-evidence retains original/manual value/saved revision",
+      "pass": true
+    },
+    {
+      "name": "bad-evidence permits manual fallback",
+      "pass": true
+    },
+    {
+      "name": "bad-evidence manual entry remains editable",
+      "pass": true
+    },
+    {
+      "name": "extract partial retains original/manual value/saved revision",
+      "pass": true
+    },
+    {
+      "name": "partial result only shows available candidates",
+      "pass": true
+    },
+    {
+      "name": "extract expired retains original/manual value/saved revision",
+      "pass": true
+    },
+    {
+      "name": "expired extraction stops restricted work",
+      "pass": true
+    },
+    {
+      "name": "human supplemental source resolves missing critical field",
+      "pass": true
+    },
+    {
+      "name": "conflict still blocks without human resolution reason",
+      "pass": true
+    },
+    {
+      "name": "conflict resolves only with supplemental source, reason and review",
+      "pass": true
+    },
+    {
+      "name": "program check blocks arrive invalid value",
+      "pass": true
+    },
+    {
+      "name": "program check blocks fare invalid value",
+      "pass": true
+    },
+    {
+      "name": "program check blocks dates invalid value",
+      "pass": true
+    },
+    {
+      "name": "program check blocks origin invalid value",
+      "pass": true
+    },
+    {
+      "name": "program check blocks eligibility invalid value",
+      "pass": true
+    },
+    {
+      "name": "unidentifiable source blocks publication",
+      "pass": true
+    },
+    {
+      "name": "summary-only edit invalidates full check but keeps unaffected human review",
+      "pass": true
+    },
+    {
+      "name": "summary edit must save a new revision and rerun complete check",
+      "pass": true
+    },
+    {
+      "name": "opening confirmation does not publish",
+      "pass": true
+    },
+    {
+      "name": "confirmation presents object, revision, nodes, dates, source, change and warnings",
+      "pass": true
+    },
+    {
+      "name": "cancel confirmation leaves draft unpublished",
+      "pass": true
+    },
+    {
+      "name": "publish unknown rejects every same-draft bypass",
+      "pass": true
+    },
+    {
+      "name": "unknown result resolves original operation without a second publication",
+      "pass": true
+    },
+    {
+      "name": "relation failure preserves published version and blocks republish",
+      "pass": true
+    },
+    {
+      "name": "relation-only recovery never duplicates publication",
+      "pass": true
+    },
+    {
+      "name": "explicit publish failure keeps old public version and draft",
+      "pass": true
+    },
+    {
+      "name": "stale version blocks publish and retains draft",
+      "pass": true
+    },
+    {
+      "name": "reread shows new base and requires human re-review, save and check",
+      "pass": true
+    },
+    {
+      "name": "withdraw unknown retains public version and one operation",
+      "pass": true
+    },
+    {
+      "name": "unknown withdrawal locks same draft",
+      "pass": true
+    },
+    {
+      "name": "withdraw result check confirms original target without new version",
+      "pass": true
+    },
+    {
+      "name": "withdraw success retains public version and one operation",
+      "pass": true
+    },
+    {
+      "name": "withdraw failed retains public version and one operation",
+      "pass": true
+    },
+    {
+      "name": "save failed never reports saved success",
+      "pass": true
+    },
+    {
+      "name": "save unknown never reports saved success",
+      "pass": true
+    },
+    {
+      "name": "save result check records old saved revision without clearing new edits",
+      "pass": true
+    },
+    {
+      "name": "late extraction success after cancel/new result is ignored",
+      "pass": true
+    },
+    {
+      "name": "late extraction failed after cancel/new result is ignored",
+      "pass": true
+    },
+    {
+      "name": "old extraction success cannot replace a newer explicit failure",
+      "pass": true
+    },
+    {
+      "name": "late extraction after source cannot overwrite current context",
+      "pass": true
+    },
+    {
+      "name": "late extraction after human cannot overwrite current context",
+      "pass": true
+    },
+    {
+      "name": "late extraction after manual cannot overwrite current context",
+      "pass": true
+    },
+    {
+      "name": "late save success cannot overwrite newer saved draft",
+      "pass": true
+    },
+    {
+      "name": "late save failed cannot overwrite newer saved draft",
+      "pass": true
+    },
+    {
+      "name": "late check pass never unlocks an edited revision",
+      "pass": true
+    },
+    {
+      "name": "old publication-result failure cannot replace confirmed success",
+      "pass": true
+    },
+    {
+      "name": "refresh starts new in-memory demo and never invents recovery",
+      "pass": true
+    },
+    {
+      "name": "no JavaScript or HTTP page errors",
+      "pass": true
+    },
+    {
+      "name": "no external requests",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "sourceHashes": {
+    "src/p06-maintainer-dashboard.html": "57e53d42cf1f8304e3d937397c3e6f88efc0a5b8dd93fed3307f05cbb0b63ca5",
+    "src/p07-maintainer-review.html": "2e9a4f4103affc99ee8d166ef6d5f9755aed8115179f0bd4182d00be204a1a34",
+    "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+    "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+    "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+    "tools/r4b1-browser.cjs": "d2a6b4c012872d608d4bccad4bc33aae82ad5173b7f59cf173a65e21c66014f2",
+    "tools/verify-r4b1.cjs": "d9217e79d7d092ed99fb4cf857da3b1dd8df42de1f85bedf58d959afc875ce47",
+    "tools/render-r4b1.cjs": "2b6869af698f781e024f8c61872835f456b1b4da2687ad09e332f4c14022faf0"
+  },
+  "passed": 92,
+  "failed": 0
+}

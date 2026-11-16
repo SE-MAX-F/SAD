@@ -1,0 +1,191 @@
+[
+  {
+    "file": "01-campus-preview.png",
+    "sha256": "258478efa373a6764f2adffb0457d637916dbd4060d21204cae90e1d9fcfac7c",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "02-campus-applied.png",
+    "sha256": "333a7b154a786f09300dbe18c364add99b087eb17b37bf1db0c762395491447e",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "03-dual-preferences.png",
+    "sha256": "8867700ad97fc299482641fd5570bb61207e058af8cc17d0a9d16969b739eab9",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "04-button-conflict.png",
+    "sha256": "8ac08772f2298273ff252050ecd092dbda6b223d4e631e4765578a0874430c42",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "04-natural-conflict.png",
+    "sha256": "8ac08772f2298273ff252050ecd092dbda6b223d4e631e4765578a0874430c42",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "05-button-cancel.png",
+    "sha256": "333a7b154a786f09300dbe18c364add99b087eb17b37bf1db0c762395491447e",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "05-natural-cancel.png",
+    "sha256": "333a7b154a786f09300dbe18c364add99b087eb17b37bf1db0c762395491447e",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "06-button-confirmed-edit.png",
+    "sha256": "3c662e8be409b5fc99942a44692825ba8586f5c98f8737b30c6daa8a83bd033c",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  },
+  {
+    "file": "06-natural-confirmed-edit.png",
+    "sha256": "33515017696f0c092d9253047c6e94ed16f4838f47b0aca158bc2d5fca66cb1b",
+    "sourceHashes": {
+      "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+      "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+      "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+      "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+      "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+      "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+      "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+      "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+      "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+      "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+      "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+      "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+      "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+    },
+    "origin": "Puppeteer / 本地真实Chrome页面",
+    "review": "已检查课程预览、双偏好展开、冲突对话框、取消及保存修改状态"
+  }
+]

@@ -1,0 +1,1838 @@
+{
+  "stage": "R4C P05 recovery protocol",
+  "timestamp": "2026-11-16T11:01:05.558Z",
+  "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+  "sourceHashes": {
+    "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+    "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+    "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+    "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+    "src/p05-feedback.html": "7a42732d1b0b11e5d9f3dc32035f72b9036789228972f31b86e1eec2705f0134",
+    "src/p06-maintainer-dashboard.html": "57e53d42cf1f8304e3d937397c3e6f88efc0a5b8dd93fed3307f05cbb0b63ca5",
+    "src/p07-maintainer-review.html": "2e9a4f4103affc99ee8d166ef6d5f9755aed8115179f0bd4182d00be204a1a34",
+    "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+    "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+    "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+    "tools/audit-r4c-visual.cjs": "04296dbb4df765890ccb5d6afb2ba749ade023b49f87b0abf64969ec1af4a7c2",
+    "tools/audit-r4c.cjs": "bc8cc071c293502dba96bb0f3503ebd26b71546b62b91891571e365c18290c92",
+    "tools/check-r4c.cjs": "5a68832a96f8fdc6e59df3d884610c5dda195f10e88c447279c84f94a927b2f1",
+    "tools/preflight-r4c.cjs": "52001801efec5c2b4ba16f3419ea452e7830f580e83354702fb4c186af7f6aba",
+    "tools/r4c-browser.cjs": "bca292cf52897130bbc66b6a372ca3a54a25690074274d7364c93227680ec662",
+    "tools/r4c-u2-browser.cjs": "d668b188fd12c3311c5cf895a236d502e41c213817d0436e24194253ba6f1f1c",
+    "tools/render-r4c-feedback.cjs": "431fd2d420fde57e74b71b558bddbe6090b291f8e6b429afda7a902198a4184e",
+    "tools/report-r4c.cjs": "8194244340eaab85afd015bbfe31f24c256a31529fb18784909fa832b707b68b",
+    "tools/verify-r4c-feedback.cjs": "39129a2cad7734acc9cd71e83e0f673c3e89e970677c40ed79281cfead26f33e",
+    "tools/verify-r4c-journeys.cjs": "910e4a8f79b1e0a61fff24abe445ef95caed9e7fa95c9f35f200575963a35af3",
+    "tools/verify-r4c-legacy.cjs": "2695dccecf92664618719602632706c00852961eb3121d4c342fec426a8bf810",
+    "tools/verify-r4c-u1.cjs": "62e16240d45b1e444d7ba55a83534b612125b67f0d598999ed09c51df13d9689",
+    "tools/verify-r4c-u2.cjs": "31ca28f770e96e9f0189bfffe06b7c9c4e7338adabb214ac1afe7ae255bcfb03"
+  },
+  "simulation": "INTERACTIVE SYNTHETIC WEB PROTOTYPE / MOCK",
+  "checks": [
+    {
+      "id": "F-01",
+      "input": {},
+      "actions": [
+        "提交"
+      ],
+      "expected": "先建立上下文，正文尚未发送",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "context-pending",
+        "feedback": {
+          "state": "context-pending",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "context-pending"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "context-pending"
+            }
+          ],
+          "writes": 0,
+          "active": 1,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": false
+            }
+          ],
+          "log": [],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.685Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-02",
+      "input": {},
+      "actions": [
+        "再次触发提交"
+      ],
+      "expected": "上下文未决阻止重复提交",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "context-pending",
+        "feedback": {
+          "state": "context-pending",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "context-pending"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "context-pending"
+            }
+          ],
+          "writes": 0,
+          "active": 1,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": false
+            }
+          ],
+          "log": [],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.689Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-03",
+      "input": {},
+      "actions": [
+        "释放context"
+      ],
+      "expected": "上下文就绪后才发送同次正文",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "submitting",
+        "feedback": {
+          "state": "submitting",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "submitting"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "submitting"
+            }
+          ],
+          "writes": 0,
+          "active": 2,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.758Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-04",
+      "input": {},
+      "actions": [
+        "释放未知save"
+      ],
+      "expected": "保存结果不明保持原操作且无重试入口",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "unknown",
+        "feedback": {
+          "state": "unknown",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "unknown"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "unknown"
+            }
+          ],
+          "writes": 0,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.785Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-missing-pending",
+      "input": {
+        "result": "missing"
+      },
+      "actions": [
+        "核查"
+      ],
+      "expected": "核查未决不开放提交或重试",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "checking",
+        "feedback": {
+          "state": "checking",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "unknown"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "unknown"
+            }
+          ],
+          "writes": 0,
+          "active": 3,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.812Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-missing-guard",
+      "input": {
+        "result": "missing"
+      },
+      "actions": [
+        "伪造点击重试"
+      ],
+      "expected": "隐藏重试也不能绕过核查",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "checking",
+        "feedback": {
+          "state": "checking",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "unknown"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "unknown"
+            }
+          ],
+          "writes": 0,
+          "active": 3,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.820Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-missing-unknown",
+      "input": {
+        "result": "missing"
+      },
+      "actions": [
+        "释放核查结果"
+      ],
+      "expected": "非终态核查保持原操作和描述、不独立重提",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "not-found",
+        "feedback": {
+          "state": "not-found",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "not-found"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "not-found"
+            }
+          ],
+          "writes": 0,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.851Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-pending-pending",
+      "input": {
+        "result": "pending"
+      },
+      "actions": [
+        "核查"
+      ],
+      "expected": "核查未决不开放提交或重试",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "checking",
+        "feedback": {
+          "state": "checking",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "not-found"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "not-found"
+            }
+          ],
+          "writes": 0,
+          "active": 4,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.877Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-pending-guard",
+      "input": {
+        "result": "pending"
+      },
+      "actions": [
+        "伪造点击重试"
+      ],
+      "expected": "隐藏重试也不能绕过核查",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "checking",
+        "feedback": {
+          "state": "checking",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "not-found"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "not-found"
+            }
+          ],
+          "writes": 0,
+          "active": 4,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.885Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-pending-unknown",
+      "input": {
+        "result": "pending"
+      },
+      "actions": [
+        "释放核查结果"
+      ],
+      "expected": "非终态核查保持原操作和描述、不独立重提",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "still-unknown",
+        "feedback": {
+          "state": "still-unknown",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "still-unknown"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "still-unknown"
+            }
+          ],
+          "writes": 0,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup",
+            "接纳 #4 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.909Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-unknown-pending",
+      "input": {
+        "result": "unknown"
+      },
+      "actions": [
+        "核查"
+      ],
+      "expected": "核查未决不开放提交或重试",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "checking",
+        "feedback": {
+          "state": "checking",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "still-unknown"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "still-unknown"
+            }
+          ],
+          "writes": 0,
+          "active": 5,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": true
+            },
+            {
+              "id": 5,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "unknown",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup",
+            "接纳 #4 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.939Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-unknown-guard",
+      "input": {
+        "result": "unknown"
+      },
+      "actions": [
+        "伪造点击重试"
+      ],
+      "expected": "隐藏重试也不能绕过核查",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "checking",
+        "feedback": {
+          "state": "checking",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "still-unknown"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "still-unknown"
+            }
+          ],
+          "writes": 0,
+          "active": 5,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": true
+            },
+            {
+              "id": 5,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "unknown",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup",
+            "接纳 #4 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.949Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-unknown-unknown",
+      "input": {
+        "result": "unknown"
+      },
+      "actions": [
+        "释放核查结果"
+      ],
+      "expected": "非终态核查保持原操作和描述、不独立重提",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "still-unknown",
+        "feedback": {
+          "state": "still-unknown",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "still-unknown"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "still-unknown"
+            }
+          ],
+          "writes": 0,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": true
+            },
+            {
+              "id": 5,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "unknown",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup",
+            "接纳 #4 lookup",
+            "接纳 #5 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:06.972Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-05",
+      "input": {},
+      "actions": [
+        "核查saved"
+      ],
+      "expected": "核查已保存显示已收到且不重复写入",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "submitted",
+        "feedback": {
+          "state": "submitted",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "submitted"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "submitted"
+            }
+          ],
+          "writes": 1,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": true
+            },
+            {
+              "id": 5,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 6,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "saved",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup",
+            "接纳 #4 lookup",
+            "接纳 #5 lookup",
+            "接纳 #6 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:07.022Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-06",
+      "input": {},
+      "actions": [
+        "重复核查"
+      ],
+      "expected": "已收到后旧核查或重复按钮不建立新操作",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "submitted",
+        "feedback": {
+          "state": "submitted",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "合成反馈：乘车点说明需要核对"
+            },
+            "state": "submitted"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "合成反馈：乘车点说明需要核对"
+              },
+              "state": "submitted"
+            }
+          ],
+          "writes": 1,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "missing",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "pending",
+              "done": true
+            },
+            {
+              "id": 5,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 6,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "saved",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup",
+            "接纳 #4 lookup",
+            "接纳 #5 lookup",
+            "接纳 #6 lookup"
+          ],
+          "description": "合成反馈：乘车点说明需要核对"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:07.029Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-07",
+      "input": {},
+      "actions": [
+        "核查明确失败终态"
+      ],
+      "expected": "仅明确失败证明才开放新尝试",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "failed",
+        "feedback": {
+          "state": "failed",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-1",
+            "previous_failed_attempt": null,
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "明确失败后允许修订的合成描述"
+            },
+            "state": "failed"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "明确失败后允许修订的合成描述"
+              },
+              "state": "failed"
+            }
+          ],
+          "writes": 0,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "failed",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup"
+          ],
+          "description": "明确失败后允许修订的合成描述"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:07.765Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-08",
+      "input": {},
+      "actions": [
+        "修改并重试",
+        "提交"
+      ],
+      "expected": "新尝试关联前次失败且冻结新正文",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "context-pending",
+        "feedback": {
+          "state": "context-pending",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-2",
+            "previous_failed_attempt": "MOCK-FEEDBACK-1",
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "修改后的合成描述"
+            },
+            "state": "context-pending"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "明确失败后允许修订的合成描述"
+              },
+              "state": "failed"
+            },
+            {
+              "id": "MOCK-FEEDBACK-2",
+              "previous_failed_attempt": "MOCK-FEEDBACK-1",
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "修改后的合成描述"
+              },
+              "state": "context-pending"
+            }
+          ],
+          "writes": 0,
+          "active": 4,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "failed",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-2",
+              "kind": "context",
+              "outcome": "ready",
+              "done": false
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup"
+          ],
+          "description": "修改后的合成描述"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:07.805Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-09",
+      "input": {},
+      "actions": [
+        "旧回调再次释放"
+      ],
+      "expected": "前次失败记录不覆盖新成功，写入恰好一次",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "submitted",
+        "feedback": {
+          "state": "submitted",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": {
+            "id": "MOCK-FEEDBACK-2",
+            "previous_failed_attempt": "MOCK-FEEDBACK-1",
+            "context": {
+              "plan_id": "DEMO-A",
+              "viewed_version_id": "示例 v3"
+            },
+            "body": {
+              "issue_type": "班次",
+              "description": "修改后的合成描述"
+            },
+            "state": "submitted"
+          },
+          "attempts": [
+            {
+              "id": "MOCK-FEEDBACK-1",
+              "previous_failed_attempt": null,
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "明确失败后允许修订的合成描述"
+              },
+              "state": "failed"
+            },
+            {
+              "id": "MOCK-FEEDBACK-2",
+              "previous_failed_attempt": "MOCK-FEEDBACK-1",
+              "context": {
+                "plan_id": "DEMO-A",
+                "viewed_version_id": "示例 v3"
+              },
+              "body": {
+                "issue_type": "班次",
+                "description": "修改后的合成描述"
+              },
+              "state": "submitted"
+            }
+          ],
+          "writes": 1,
+          "active": 0,
+          "invalid": false,
+          "jobs": [
+            {
+              "id": 1,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 2,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "save",
+              "outcome": "unknown",
+              "done": true
+            },
+            {
+              "id": 3,
+              "attempt": "MOCK-FEEDBACK-1",
+              "kind": "lookup",
+              "outcome": "failed",
+              "done": true
+            },
+            {
+              "id": 4,
+              "attempt": "MOCK-FEEDBACK-2",
+              "kind": "context",
+              "outcome": "ready",
+              "done": true
+            },
+            {
+              "id": 5,
+              "attempt": "MOCK-FEEDBACK-2",
+              "kind": "save",
+              "outcome": "submitted",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 context",
+            "接纳 #2 save",
+            "接纳 #3 lookup",
+            "接纳 #4 context",
+            "接纳 #5 save",
+            "忽略已处理回调 #3"
+          ],
+          "description": "修改后的合成描述"
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:07.857Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-10",
+      "input": {},
+      "actions": [
+        "刷新"
+      ],
+      "expected": "刷新不伪造跨会话恢复或保留反馈正文",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html",
+        "page": "feedback",
+        "state": "normal",
+        "feedback": {
+          "state": "normal",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": null,
+          "attempts": [],
+          "writes": 0,
+          "active": 0,
+          "invalid": false,
+          "jobs": [],
+          "log": [],
+          "description": ""
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:08.645Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-11",
+      "input": {
+        "plan_id": "WRONG"
+      },
+      "actions": [
+        "打开不匹配模拟上下文"
+      ],
+      "expected": "无效跨结果关联拒绝提交且提示返回原攻略",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html#r4cctx=%7B%22plan_id%22%3A%22WRONG%22%2C%22result%22%3A%7B%7D%7D",
+        "page": "feedback",
+        "state": "normal",
+        "feedback": {
+          "state": "normal",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": null,
+          "attempts": [],
+          "writes": 0,
+          "active": 0,
+          "invalid": true,
+          "jobs": [],
+          "log": [],
+          "description": ""
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:09.679Z",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "F-ENV",
+      "input": {},
+      "actions": [],
+      "expected": "无脚本、HTTP错误或真实外部请求",
+      "actual": {
+        "url": "http://127.0.0.1:5173/p05-feedback.html#r4cctx=%7B%22plan_id%22%3A%22WRONG%22%2C%22result%22%3A%7B%7D%7D",
+        "page": "feedback",
+        "state": "normal",
+        "feedback": {
+          "state": "normal",
+          "context": {
+            "plan_id": "DEMO-A",
+            "viewed_version_id": "示例 v3",
+            "simulation": "MOCK"
+          },
+          "attempt": null,
+          "attempts": [],
+          "writes": 0,
+          "active": 0,
+          "invalid": true,
+          "jobs": [],
+          "log": [],
+          "description": ""
+        }
+      },
+      "pass": true,
+      "validation": "PASS",
+      "rule": "服务§5.1—5.2、§7；未找到不能证明未保存",
+      "sourceVersion": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+      "executedAt": "2026-11-16T11:01:09.680Z",
+      "simulation": "MOCK"
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "passed": 21,
+  "failed": 0
+}

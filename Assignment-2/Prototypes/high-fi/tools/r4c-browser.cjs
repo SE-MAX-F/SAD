@@ -1,6 +1,6 @@
 'use strict';
 const h=require('./u3-browser.cjs'),cp=require('node:child_process');
-const out=h.path.join(h.root,'final/r4c-a'),repo=h.path.resolve(h.root,'../../..');
+const out=process.env.JIGO_R4C_OUT||h.path.join(h.root,'final/r4c-a'),repo=h.path.resolve(h.root,'../../..');
 const head=cp.execFileSync('git',['rev-parse','HEAD'],{cwd:repo,encoding:'utf8'}).trim();
 const files=['src/p01-query.html','src/p02-ai-confirm.html','src/p03-comparison.html','src/p04-guide.html','src/p05-feedback.html','src/p06-maintainer-dashboard.html','src/p07-maintainer-review.html','src/assets/hifi.js','src/assets/hifi.css','src/assets/demo-data.json',...h.fs.readdirSync(h.path.join(h.root,'tools')).filter(x=>/r4c/.test(x)).map(x=>'tools/'+x)];
 const hashes=()=>Object.fromEntries(files.map(f=>[f,h.sha(h.path.join(h.root,f))]));
