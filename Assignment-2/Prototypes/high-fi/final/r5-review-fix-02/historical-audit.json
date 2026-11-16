@@ -1,0 +1,1046 @@
+[
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/01-campus-preview.png",
+    "gitHash": "7906ad00034ed522484470d858bb7d209f1cb2c7",
+    "baselineGitHash": "7906ad00034ed522484470d858bb7d209f1cb2c7",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/02-campus-applied.png",
+    "gitHash": "a469d2f628e659b677c2e0176a5234336f86a974",
+    "baselineGitHash": "a469d2f628e659b677c2e0176a5234336f86a974",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/03-dual-preferences.png",
+    "gitHash": "bf89143725df0be586020af8c3492749459d6bee",
+    "baselineGitHash": "bf89143725df0be586020af8c3492749459d6bee",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/04-button-conflict.png",
+    "gitHash": "44f741443fefbc5b926d8b0e747677b34abc65e3",
+    "baselineGitHash": "44f741443fefbc5b926d8b0e747677b34abc65e3",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/04-natural-conflict.png",
+    "gitHash": "44f741443fefbc5b926d8b0e747677b34abc65e3",
+    "baselineGitHash": "44f741443fefbc5b926d8b0e747677b34abc65e3",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/05-button-cancel.png",
+    "gitHash": "a469d2f628e659b677c2e0176a5234336f86a974",
+    "baselineGitHash": "a469d2f628e659b677c2e0176a5234336f86a974",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/05-natural-cancel.png",
+    "gitHash": "a469d2f628e659b677c2e0176a5234336f86a974",
+    "baselineGitHash": "a469d2f628e659b677c2e0176a5234336f86a974",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/06-button-confirmed-edit.png",
+    "gitHash": "83199fa0fd319e284f936dc9ecbce27bfae8060f",
+    "baselineGitHash": "83199fa0fd319e284f936dc9ecbce27bfae8060f",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/06-natural-confirmed-edit.png",
+    "gitHash": "00034391e2aed06ae0985444658c679cafe95ee8",
+    "baselineGitHash": "00034391e2aed06ae0985444658c679cafe95ee8",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/baseline.json",
+    "gitHash": "10288a686c9ecb71fc8b5ee83114ea197c29ff78",
+    "baselineGitHash": "10288a686c9ecb71fc8b5ee83114ea197c29ff78",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/campus-fixture.json",
+    "gitHash": "94c2d90945ee0414bb731813538995180fa1c562",
+    "baselineGitHash": "94c2d90945ee0414bb731813538995180fa1c562",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/file-audit.json",
+    "gitHash": "17a7699e6bed4635493c276fa31e037b7d1a73c4",
+    "baselineGitHash": "17a7699e6bed4635493c276fa31e037b7d1a73c4",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/git-audit.log",
+    "gitHash": "c5e571a9866a708cc91e669368d48cdade3cc2ac",
+    "baselineGitHash": "c5e571a9866a708cc91e669368d48cdade3cc2ac",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/old-behavior.json",
+    "gitHash": "468ff5ddb9740537e0787fab476eb71666242654",
+    "baselineGitHash": "468ff5ddb9740537e0787fab476eb71666242654",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/build.log",
+    "gitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "baselineGitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/build/build-manifest.json",
+    "gitHash": "5a643ff33d1d2ee2aef4aa67b11d0f0a110569fd",
+    "baselineGitHash": "5a643ff33d1d2ee2aef4aa67b11d0f0a110569fd",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/results.json",
+    "gitHash": "01704fde5b2376db35af12555180f5b8e59d462b",
+    "baselineGitHash": "01704fde5b2376db35af12555180f5b8e59d462b",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4b1.log",
+    "gitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "baselineGitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4b1/interaction-checks.json",
+    "gitHash": "124ea974091a49298767e973d63508baad562d09",
+    "baselineGitHash": "124ea974091a49298767e973d63508baad562d09",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-feedback.log",
+    "gitHash": "93e879344605c062a47cf7fed5ed6641406a7790",
+    "baselineGitHash": "93e879344605c062a47cf7fed5ed6641406a7790",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-feedback/before-output-isolation-feedback-checks.json",
+    "gitHash": "5d5bef94ec46e4180d41fac7ad1acaf97bb53a4e",
+    "baselineGitHash": "5d5bef94ec46e4180d41fac7ad1acaf97bb53a4e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-feedback/feedback-checks.json",
+    "gitHash": "dab3a1a0683456c86a3453e9e038e9eef2089960",
+    "baselineGitHash": "dab3a1a0683456c86a3453e9e038e9eef2089960",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-journeys.log",
+    "gitHash": "051a9097115e63799102364ccc2af60a743a3d15",
+    "baselineGitHash": "051a9097115e63799102364ccc2af60a743a3d15",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-journeys/before-output-isolation-journey-checks.json",
+    "gitHash": "8702eef0c351440a6cac26133fe717418a1f92ae",
+    "baselineGitHash": "8702eef0c351440a6cac26133fe717418a1f92ae",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-journeys/journey-checks.json",
+    "gitHash": "3798fd5ba51505cd07fe1ce848a784ea0d4544ce",
+    "baselineGitHash": "3798fd5ba51505cd07fe1ce848a784ea0d4544ce",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-legacy.log",
+    "gitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "baselineGitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-legacy/interaction-checks.json",
+    "gitHash": "3c9933dfac994596b5c137966da89dd3d3ecc80f",
+    "baselineGitHash": "3c9933dfac994596b5c137966da89dd3d3ecc80f",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-u1.log",
+    "gitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "baselineGitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-u1/interaction-checks.json",
+    "gitHash": "b37ec7a5906490ea4c3079c170483a3adf5e3d49",
+    "baselineGitHash": "b37ec7a5906490ea4c3079c170483a3adf5e3d49",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-u2.log",
+    "gitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "baselineGitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-u2/default-u2/interaction-checks.json",
+    "gitHash": "87ad424f6df681cec87eb87ce7254ea3a6dae19d",
+    "baselineGitHash": "87ad424f6df681cec87eb87ce7254ea3a6dae19d",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-r4c-u2/interaction-checks.json",
+    "gitHash": "87ad424f6df681cec87eb87ce7254ea3a6dae19d",
+    "baselineGitHash": "87ad424f6df681cec87eb87ce7254ea3a6dae19d",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-u1.log",
+    "gitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "baselineGitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-u1/interaction-checks.json",
+    "gitHash": "b374c6c2e8421b34aef138b7171ab3a27a81e19b",
+    "baselineGitHash": "b374c6c2e8421b34aef138b7171ab3a27a81e19b",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-u2.log",
+    "gitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "baselineGitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-u2/interaction-checks.json",
+    "gitHash": "fa08b8ebc1c8e42384fb2a503d8e23569d6b58e6",
+    "baselineGitHash": "fa08b8ebc1c8e42384fb2a503d8e23569d6b58e6",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-u3.log",
+    "gitHash": "5419681b810a10e0a8d83da79cba93775700747b",
+    "baselineGitHash": "5419681b810a10e0a8d83da79cba93775700747b",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-final/verify-u3/interaction-checks.json",
+    "gitHash": "3d35cd542f7858bf75db6d17e0fa9cc0f3c97049",
+    "baselineGitHash": "3d35cd542f7858bf75db6d17e0fa9cc0f3c97049",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression-summary.json",
+    "gitHash": "eb2eb25e55c8dc3b0c00baa0748634c32a1fb839",
+    "baselineGitHash": "eb2eb25e55c8dc3b0c00baa0748634c32a1fb839",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/build.log",
+    "gitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "baselineGitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/build/build-manifest.json",
+    "gitHash": "f25501e689ef1689c59c9c7cac0e4e3f5ad05b64",
+    "baselineGitHash": "f25501e689ef1689c59c9c7cac0e4e3f5ad05b64",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/results.json",
+    "gitHash": "d990e41e3e4ee60ebde94d44d18e44b7fb8c6866",
+    "baselineGitHash": "d990e41e3e4ee60ebde94d44d18e44b7fb8c6866",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4b1.log",
+    "gitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "baselineGitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4b1/interaction-checks.json",
+    "gitHash": "c91349e52bec5c91a4daf3ac39bc2b614d72d401",
+    "baselineGitHash": "c91349e52bec5c91a4daf3ac39bc2b614d72d401",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-feedback.log",
+    "gitHash": "93e879344605c062a47cf7fed5ed6641406a7790",
+    "baselineGitHash": "93e879344605c062a47cf7fed5ed6641406a7790",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-journeys.log",
+    "gitHash": "051a9097115e63799102364ccc2af60a743a3d15",
+    "baselineGitHash": "051a9097115e63799102364ccc2af60a743a3d15",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-legacy.log",
+    "gitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "baselineGitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-legacy/interaction-checks.json",
+    "gitHash": "45baf118ac0238d418537f36e38e8b17f48ca4c9",
+    "baselineGitHash": "45baf118ac0238d418537f36e38e8b17f48ca4c9",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-u1.log",
+    "gitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "baselineGitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-u1/interaction-checks.json",
+    "gitHash": "b1b14822e2e7e4e67712cf24c1ccdf439da0064c",
+    "baselineGitHash": "b1b14822e2e7e4e67712cf24c1ccdf439da0064c",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-u2.log",
+    "gitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "baselineGitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-r4c-u2/default-u2/interaction-checks.json",
+    "gitHash": "1aff34526685acf6c7b06cb7cbe36e43c06b9199",
+    "baselineGitHash": "1aff34526685acf6c7b06cb7cbe36e43c06b9199",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-u1.log",
+    "gitHash": "c1e43a3755c7b4b03e50c4c6b0809bf8cc42ada0",
+    "baselineGitHash": "c1e43a3755c7b4b03e50c4c6b0809bf8cc42ada0",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-u1/interaction-checks.json",
+    "gitHash": "18463d8a221e19098c781360e72c34b6d895c4e9",
+    "baselineGitHash": "18463d8a221e19098c781360e72c34b6d895c4e9",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-u2.log",
+    "gitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "baselineGitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-u2/interaction-checks.json",
+    "gitHash": "be9005be3fbfa96e5faa079d1aad7e2f27b8f212",
+    "baselineGitHash": "be9005be3fbfa96e5faa079d1aad7e2f27b8f212",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-u3.log",
+    "gitHash": "5419681b810a10e0a8d83da79cba93775700747b",
+    "baselineGitHash": "5419681b810a10e0a8d83da79cba93775700747b",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/regression/verify-u3/interaction-checks.json",
+    "gitHash": "0d0d35d88e5a953efc537be476d4794f5c66eda8",
+    "baselineGitHash": "0d0d35d88e5a953efc537be476d4794f5c66eda8",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/review-fix-report.md",
+    "gitHash": "caa5cc455fa4aaf4cc6c2a22e356cfe2366ff17a",
+    "baselineGitHash": "caa5cc455fa4aaf4cc6c2a22e356cfe2366ff17a",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/rf-01.json",
+    "gitHash": "c508250d7a2c256f2471a984c3627fae2098edd8",
+    "baselineGitHash": "c508250d7a2c256f2471a984c3627fae2098edd8",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/rf-02.json",
+    "gitHash": "708a0b7c01133d85789460ddc0283e51e7379787",
+    "baselineGitHash": "708a0b7c01133d85789460ddc0283e51e7379787",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/rf-03.json",
+    "gitHash": "d38d55761a77d284da73c58f01d31f683c06d527",
+    "baselineGitHash": "d38d55761a77d284da73c58f01d31f683c06d527",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/screenshot-index.md",
+    "gitHash": "22ef1f00acc4943ae1a93543caa36042b3a29e82",
+    "baselineGitHash": "22ef1f00acc4943ae1a93543caa36042b3a29e82",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/screenshot-manifest.json",
+    "gitHash": "2d6ad54ffea8b41fa92f4ad96462e45b1c12bc51",
+    "baselineGitHash": "2d6ad54ffea8b41fa92f4ad96462e45b1c12bc51",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/special-checks.json",
+    "gitHash": "6447432d5d7066ae15ae107405aa610bca32801f",
+    "baselineGitHash": "6447432d5d7066ae15ae107405aa610bca32801f",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix/special.log",
+    "gitHash": "2d9bf59ad3fda74d831aff8b4a5c4ec77c582c9e",
+    "baselineGitHash": "2d9bf59ad3fda74d831aff8b4a5c4ec77c582c9e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P01-1440.png",
+    "gitHash": "8e70c653927c1b88f120ba649c3db9066b381e33",
+    "baselineGitHash": "8e70c653927c1b88f120ba649c3db9066b381e33",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P01-320.png",
+    "gitHash": "575938056e84923c24990f17f24619e652d80c8f",
+    "baselineGitHash": "575938056e84923c24990f17f24619e652d80c8f",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P01-390.png",
+    "gitHash": "4ef6a76660ed2a451339f946c6b8c722c3885503",
+    "baselineGitHash": "4ef6a76660ed2a451339f946c6b8c722c3885503",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P02-1440.png",
+    "gitHash": "3c06275c4d0768246a53fd7a9a73480db85ecda6",
+    "baselineGitHash": "3c06275c4d0768246a53fd7a9a73480db85ecda6",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P02-320.png",
+    "gitHash": "b1d6d6d5f737fee31ac3b7514a7c1585d43ea64c",
+    "baselineGitHash": "b1d6d6d5f737fee31ac3b7514a7c1585d43ea64c",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P02-390.png",
+    "gitHash": "5c654990639aeeec908736a636e0c3b4105bb827",
+    "baselineGitHash": "5c654990639aeeec908736a636e0c3b4105bb827",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P03-1440.png",
+    "gitHash": "c656bd61e9980525001a82a414136af3e8d3167a",
+    "baselineGitHash": "c656bd61e9980525001a82a414136af3e8d3167a",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P03-320.png",
+    "gitHash": "4fa3ebae491ea0bd97e454cfb92277a8cd885747",
+    "baselineGitHash": "4fa3ebae491ea0bd97e454cfb92277a8cd885747",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P03-390.png",
+    "gitHash": "7acee70a3c36347f6a13c13b638687cb674abc14",
+    "baselineGitHash": "7acee70a3c36347f6a13c13b638687cb674abc14",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P04-1440.png",
+    "gitHash": "0119c18b4ac65b7c2b56c959631efe5ef61b297d",
+    "baselineGitHash": "0119c18b4ac65b7c2b56c959631efe5ef61b297d",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P04-320.png",
+    "gitHash": "e94423446132824777683bcc8829947e43f02b37",
+    "baselineGitHash": "e94423446132824777683bcc8829947e43f02b37",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P04-390.png",
+    "gitHash": "d21fc12d3a83cb93e08d940c355e567a4ead542d",
+    "baselineGitHash": "d21fc12d3a83cb93e08d940c355e567a4ead542d",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P05-1440.png",
+    "gitHash": "fb14b6fc77e0d1cf9234fe4f82dde4b8ed436bca",
+    "baselineGitHash": "fb14b6fc77e0d1cf9234fe4f82dde4b8ed436bca",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P05-320.png",
+    "gitHash": "e9a99d772d9b9bb173b4f772c1f585b55fc428b5",
+    "baselineGitHash": "e9a99d772d9b9bb173b4f772c1f585b55fc428b5",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P05-390.png",
+    "gitHash": "719b87d05d787d092a6b7aa68b05fbad69180d84",
+    "baselineGitHash": "719b87d05d787d092a6b7aa68b05fbad69180d84",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P05-explicit-failed.png",
+    "gitHash": "6e3068253b89956425ede38f09c5720dff7a2444",
+    "baselineGitHash": "6e3068253b89956425ede38f09c5720dff7a2444",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P05-lookup-pending.png",
+    "gitHash": "34ab5eeb662826f0bf0933b11933dba618338973",
+    "baselineGitHash": "34ab5eeb662826f0bf0933b11933dba618338973",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P05-not-found.png",
+    "gitHash": "0b330a5bd82e6362484157356286cd3ec4f1c274",
+    "baselineGitHash": "0b330a5bd82e6362484157356286cd3ec4f1c274",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P06-1440.png",
+    "gitHash": "e5142de4c83686762e36780edfba7e13c096f310",
+    "baselineGitHash": "e5142de4c83686762e36780edfba7e13c096f310",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P06-320.png",
+    "gitHash": "ff5fd727f6933654be61e19502a1883fcd034a03",
+    "baselineGitHash": "ff5fd727f6933654be61e19502a1883fcd034a03",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P06-390.png",
+    "gitHash": "32c652d92a6b635ce1fb2f0ad6ff1d0f5f3e1346",
+    "baselineGitHash": "32c652d92a6b635ce1fb2f0ad6ff1d0f5f3e1346",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P07-1440.png",
+    "gitHash": "cf69549ffb210e74acde0a7115fafe63a34b7d23",
+    "baselineGitHash": "cf69549ffb210e74acde0a7115fafe63a34b7d23",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P07-320.png",
+    "gitHash": "025b8e2a9923df2e4360abe7e10ded8183a73145",
+    "baselineGitHash": "025b8e2a9923df2e4360abe7e10ded8183a73145",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/P07-390.png",
+    "gitHash": "a7abfa0c6b87146a031e5c0873b9162ed66a3730",
+    "baselineGitHash": "a7abfa0c6b87146a031e5c0873b9162ed66a3730",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/baseline-inventory.json",
+    "gitHash": "2fdc11135dd0fd8164f9da7a7705e0fc273d4d7e",
+    "baselineGitHash": "2fdc11135dd0fd8164f9da7a7705e0fc273d4d7e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/build-manifest.json",
+    "gitHash": "e131de06c26e0de2caffa54dcc12f1f59303dce1",
+    "baselineGitHash": "e131de06c26e0de2caffa54dcc12f1f59303dce1",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/build.log",
+    "gitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "baselineGitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/contrast-fix-map.json",
+    "gitHash": "81809e95bfe3759d62ac94655c24df9df2a1dbc7",
+    "baselineGitHash": "81809e95bfe3759d62ac94655c24df9df2a1dbc7",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/default-u1.log",
+    "gitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "baselineGitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/default-u1/interaction-checks.json",
+    "gitHash": "df4332ca11838abd5921b6b5e995cbc04a4e048a",
+    "baselineGitHash": "df4332ca11838abd5921b6b5e995cbc04a4e048a",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/default-u2.log",
+    "gitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "baselineGitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/default-u2/interaction-checks.json",
+    "gitHash": "5ba6d8b3f45fe8323b61cd2c3838824f10d64e6f",
+    "baselineGitHash": "5ba6d8b3f45fe8323b61cd2c3838824f10d64e6f",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/defect-log.md",
+    "gitHash": "9e0077259d8f03269b5a53ffea7bf8fc3ef2f502",
+    "baselineGitHash": "9e0077259d8f03269b5a53ffea7bf8fc3ef2f502",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/feedback-checks.json",
+    "gitHash": "f6006c4f67bd9051846e027e080bdad642769f2a",
+    "baselineGitHash": "f6006c4f67bd9051846e027e080bdad642769f2a",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/feedback-render.json",
+    "gitHash": "e5d7baedfe93eb44d730c957a668ef1959578ed1",
+    "baselineGitHash": "e5d7baedfe93eb44d730c957a668ef1959578ed1",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/feedback.log",
+    "gitHash": "93e879344605c062a47cf7fed5ed6641406a7790",
+    "baselineGitHash": "93e879344605c062a47cf7fed5ed6641406a7790",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/journey-checks.json",
+    "gitHash": "18453526f159c934df57977b69d7482897e016da",
+    "baselineGitHash": "18453526f159c934df57977b69d7482897e016da",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/journeys.log",
+    "gitHash": "051a9097115e63799102364ccc2af60a743a3d15",
+    "baselineGitHash": "051a9097115e63799102364ccc2af60a743a3d15",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/legacy-migrated.log",
+    "gitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "baselineGitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/legacy-migrated/interaction-checks.json",
+    "gitHash": "679c7a74f9ea9bc385081de2b4c41c543f00bd9e",
+    "baselineGitHash": "679c7a74f9ea9bc385081de2b4c41c543f00bd9e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/legacy-original.log",
+    "gitHash": "3313c40e3e27b76c3656204aa0b3d6c84b863a12",
+    "baselineGitHash": "3313c40e3e27b76c3656204aa0b3d6c84b863a12",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/legacy-original/aborted-checks.json",
+    "gitHash": "bbe1976889a7091d99df64343f20c9afa30ed44e",
+    "baselineGitHash": "bbe1976889a7091d99df64343f20c9afa30ed44e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/legacy-test-mapping.json",
+    "gitHash": "79975541d28111ddfd6590fab389f31027e9f73f",
+    "baselineGitHash": "79975541d28111ddfd6590fab389f31027e9f73f",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/legacy-test-mapping.md",
+    "gitHash": "54cc7969cdb5bb127dd20cb0146694f9cd605b04",
+    "baselineGitHash": "54cc7969cdb5bb127dd20cb0146694f9cd605b04",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/maintainer.log",
+    "gitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "baselineGitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/maintainer/interaction-checks.json",
+    "gitHash": "974b767e65cee456ad430bb9b9888b225f81c4ce",
+    "baselineGitHash": "974b767e65cee456ad430bb9b9888b225f81c4ce",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/pre-fix-defects.json",
+    "gitHash": "ab551b8385bd53bb317c1a60dffb2c58b5f31a61",
+    "baselineGitHash": "ab551b8385bd53bb317c1a60dffb2c58b5f31a61",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/pre-fix-layout.json",
+    "gitHash": "a7f19280553cc363198bd5a6983ace5a90a48c58",
+    "baselineGitHash": "a7f19280553cc363198bd5a6983ace5a90a48c58",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/pre-fix-legacy/interaction-checks.json",
+    "gitHash": "bfcce64bfd1bf95dacb0b3483ca3347a03ad45e7",
+    "baselineGitHash": "bfcce64bfd1bf95dacb0b3483ca3347a03ad45e7",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/qa-1440.png",
+    "gitHash": "5a566c5577782bb1a8df7b2bc5a3a39f2eafb83d",
+    "baselineGitHash": "5a566c5577782bb1a8df7b2bc5a3a39f2eafb83d",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/qa-320.png",
+    "gitHash": "cecc1869c7035ef0aa95b9c7b9198574294e0ceb",
+    "baselineGitHash": "cecc1869c7035ef0aa95b9c7b9198574294e0ceb",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/qa-390.png",
+    "gitHash": "195175c18f108668cd352a64e1cf583855af2af3",
+    "baselineGitHash": "195175c18f108668cd352a64e1cf583855af2af3",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/quality-gate-report.md",
+    "gitHash": "1ae10d83c8ff6537aa27e450165337be0da694b5",
+    "baselineGitHash": "1ae10d83c8ff6537aa27e450165337be0da694b5",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/r4c-b-real-task-plan.md",
+    "gitHash": "89237d5baff68e62a910b5fbefd89939e3937d85",
+    "baselineGitHash": "89237d5baff68e62a910b5fbefd89939e3937d85",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/run-summary.json",
+    "gitHash": "9d671352c6249767b2b75e234ea3e19d6aa21bb2",
+    "baselineGitHash": "9d671352c6249767b2b75e234ea3e19d6aa21bb2",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/static-audit.json",
+    "gitHash": "28c00adb23b1ec0c06a7593e97204eb7362b7722",
+    "baselineGitHash": "28c00adb23b1ec0c06a7593e97204eb7362b7722",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/u1-compatibility.log",
+    "gitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "baselineGitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/u1-compatibility/interaction-checks.json",
+    "gitHash": "0aa78f5304d3a909c1dfe6464f7a9453ff59087e",
+    "baselineGitHash": "0aa78f5304d3a909c1dfe6464f7a9453ff59087e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/u2-compatibility.log",
+    "gitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "baselineGitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/u2-compatibility/interaction-checks.json",
+    "gitHash": "e283c45db3fd245456b963c6ff4ac2159aa121d8",
+    "baselineGitHash": "e283c45db3fd245456b963c6ff4ac2159aa121d8",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/u3.log",
+    "gitHash": "23dce3e6e28941019a927cb4620aaddfde2249e1",
+    "baselineGitHash": "23dce3e6e28941019a927cb4620aaddfde2249e1",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/u3/interaction-checks.json",
+    "gitHash": "e9e8bdc2ada8c6f28e00e753d691850ea4128aa9",
+    "baselineGitHash": "e9e8bdc2ada8c6f28e00e753d691850ea4128aa9",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/visual-checks.json",
+    "gitHash": "c61a224d497f3b4cb9ce6829aaaa5a5baa687f0d",
+    "baselineGitHash": "c61a224d497f3b4cb9ce6829aaaa5a5baa687f0d",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/visual-probe.json",
+    "gitHash": "9d9b6a61b6f96efdebf00ce3fbf7790e43768885",
+    "baselineGitHash": "9d9b6a61b6f96efdebf00ce3fbf7790e43768885",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/visual-review.json",
+    "gitHash": "ca12bb0f12a5c132151ed8c3bd31f72b084c5433",
+    "baselineGitHash": "ca12bb0f12a5c132151ed8c3bd31f72b084c5433",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4c-a/visual.log",
+    "gitHash": "cc5c19aa7f54e9c74c3d88bb05fc98d30edbef9e",
+    "baselineGitHash": "cc5c19aa7f54e9c74c3d88bb05fc98d30edbef9e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/01-p01-default-now.png",
+    "gitHash": "1ca2b845e9315590d03d15dbb5db715d802fbbe9",
+    "baselineGitHash": "1ca2b845e9315590d03d15dbb5db715d802fbbe9",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/02-scheduled-missing.png",
+    "gitHash": "e958c787db4abad95f27198b4b2d7e8fab874249",
+    "baselineGitHash": "e958c787db4abad95f27198b4b2d7e8fab874249",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/03-p02-future-clock.png",
+    "gitHash": "75d5be68aeb5d5af554215526a235c566ea512ed",
+    "baselineGitHash": "75d5be68aeb5d5af554215526a235c566ea512ed",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/04-p02-cleared-clock.png",
+    "gitHash": "9d4bc02776095a60a44a86ed50fa024c43f992ef",
+    "baselineGitHash": "9d4bc02776095a60a44a86ed50fa024c43f992ef",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/05-clear-then-now.png",
+    "gitHash": "5b6675a2bec0638ab69add0522292d889b26eefe",
+    "baselineGitHash": "5b6675a2bec0638ab69add0522292d889b26eefe",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/06-incomplete-period.png",
+    "gitHash": "f463d2c92aa772e86cdbb82d86a10e93766cf17e",
+    "baselineGitHash": "f463d2c92aa772e86cdbb82d86a10e93766cf17e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/07-arrival-now.png",
+    "gitHash": "e3643dce80a61cfbb2ea05d9393cefd8f48cc991",
+    "baselineGitHash": "e3643dce80a61cfbb2ea05d9393cefd8f48cc991",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/08-arrival-future.png",
+    "gitHash": "7b0e55aebe71b8d66034abc2b04f85f292332a1c",
+    "baselineGitHash": "7b0e55aebe71b8d66034abc2b04f85f292332a1c",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/09-course-priority.png",
+    "gitHash": "c176b981fb5f8bc73c921e12bb56d9e42ace6493",
+    "baselineGitHash": "c176b981fb5f8bc73c921e12bb56d9e42ace6493",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/10-p03-actual-clock.png",
+    "gitHash": "3c117d72869a4bd001e58d9aca5f94b7f72c483b",
+    "baselineGitHash": "3c117d72869a4bd001e58d9aca5f94b7f72c483b",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/11-p04-original-clock.png",
+    "gitHash": "8cfda67e6a841fd0833821a57a6b67962fa3d214",
+    "baselineGitHash": "8cfda67e6a841fd0833821a57a6b67962fa3d214",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/12-p03-requery-clock.png",
+    "gitHash": "aaf7099228a5c6d438c13d70c6fa2644a8cdea24",
+    "baselineGitHash": "aaf7099228a5c6d438c13d70c6fa2644a8cdea24",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/13-scheduled-result.png",
+    "gitHash": "5649a8e0a6750233f24ed2d06c6f7e503cf99ad8",
+    "baselineGitHash": "5649a8e0a6750233f24ed2d06c6f7e503cf99ad8",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/14-narrow-now.png",
+    "gitHash": "b001111d6414fa4ba78023e5bde351ad56c26be2",
+    "baselineGitHash": "b001111d6414fa4ba78023e5bde351ad56c26be2",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/15-narrow-actual-result.png",
+    "gitHash": "6f17755ea7bda1875555e8d146bd6eaea7c5d675",
+    "baselineGitHash": "6f17755ea7bda1875555e8d146bd6eaea7c5d675",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/baseline-and-decisions.json",
+    "gitHash": "ee181a6d96cf1af01556dc0c4807734a04032b2e",
+    "baselineGitHash": "ee181a6d96cf1af01556dc0c4807734a04032b2e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/build-manifest.json",
+    "gitHash": "062a1031009e17af1286cae81279d6ba4401d1d6",
+    "baselineGitHash": "062a1031009e17af1286cae81279d6ba4401d1d6",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/build.log",
+    "gitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "baselineGitHash": "22b2d7b0cde6aafdaadd0119f8e48a0a91bb7cef",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u1-default.log",
+    "gitHash": "eba3b3fca3f7ce91328afd18dac6e32b152e6135",
+    "baselineGitHash": "eba3b3fca3f7ce91328afd18dac6e32b152e6135",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u1-default/interaction-checks.json",
+    "gitHash": "f66d7a9f1b505c18d9edd9c3ad66a0d83b7c73c9",
+    "baselineGitHash": "f66d7a9f1b505c18d9edd9c3ad66a0d83b7c73c9",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u2-default.log",
+    "gitHash": "8ebcfb8044788132df764e6a518c26cbefb465f8",
+    "baselineGitHash": "8ebcfb8044788132df764e6a518c26cbefb465f8",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/historical-u2-default/interaction-checks.json",
+    "gitHash": "93c84019a3ec0432062947db387a73078827bb20",
+    "baselineGitHash": "93c84019a3ec0432062947db387a73078827bb20",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/implementation-report.md",
+    "gitHash": "8349f2a23e211754bd2775f5831bb15000695da3",
+    "baselineGitHash": "8349f2a23e211754bd2775f5831bb15000695da3",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/interaction-checks.json",
+    "gitHash": "69b4467d89ef1e6bffa9433a0805ad7fe0315e96",
+    "baselineGitHash": "69b4467d89ef1e6bffa9433a0805ad7fe0315e96",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/legacy.log",
+    "gitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "baselineGitHash": "8ff01e6fccae0f3c5f2790327b8a3ec5f4bbf132",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/maintainer.log",
+    "gitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "baselineGitHash": "8a0aa5c0eb5f7b8f4b84323f1eb743ccfea6f890",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/model-render-audit.json",
+    "gitHash": "854371b23493d65a27907cd64f379740750fe61c",
+    "baselineGitHash": "854371b23493d65a27907cd64f379740750fe61c",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-1.png",
+    "gitHash": "d5b5ef2111639d9c057a2f9994335fd911af78be",
+    "baselineGitHash": "d5b5ef2111639d9c057a2f9994335fd911af78be",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-2.png",
+    "gitHash": "8bb129e2ab158d133583064bef72b893240e2d79",
+    "baselineGitHash": "8bb129e2ab158d133583064bef72b893240e2d79",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/qa-contact-3.png",
+    "gitHash": "3ec251878e71247be64b9bf26b0f33296fd6bbfb",
+    "baselineGitHash": "3ec251878e71247be64b9bf26b0f33296fd6bbfb",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-legacy/interaction-checks.json",
+    "gitHash": "a3d7811136e58542e5915810b1b140c73b96891f",
+    "baselineGitHash": "a3d7811136e58542e5915810b1b140c73b96891f",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-maintainer/interaction-checks.json",
+    "gitHash": "e832e48f6ab8bfda54d66776a8ab1f259af70b55",
+    "baselineGitHash": "e832e48f6ab8bfda54d66776a8ab1f259af70b55",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-summary.json",
+    "gitHash": "45695cefd09e35d345de41a932d985fac75dfb88",
+    "baselineGitHash": "45695cefd09e35d345de41a932d985fac75dfb88",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-u1/interaction-checks.json",
+    "gitHash": "fe9654fcfbaa9deb4b3e83d02be96b7e7079b5a1",
+    "baselineGitHash": "fe9654fcfbaa9deb4b3e83d02be96b7e7079b5a1",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/regression-u2/interaction-checks.json",
+    "gitHash": "c2ce4f34433dbaa64a15f6fe6737073faecaf166",
+    "baselineGitHash": "c2ce4f34433dbaa64a15f6fe6737073faecaf166",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/render-manifest.json",
+    "gitHash": "5df43e5f70a6323afab5ecc1a1b8047637746c38",
+    "baselineGitHash": "5df43e5f70a6323afab5ecc1a1b8047637746c38",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/static-audit.json",
+    "gitHash": "c112ddb53aab1ab2d74c692c9275db232cd29a7e",
+    "baselineGitHash": "c112ddb53aab1ab2d74c692c9275db232cd29a7e",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/test-migration.md",
+    "gitHash": "457f2e2d45a98efc848c097fa435fc5ed712bc33",
+    "baselineGitHash": "457f2e2d45a98efc848c097fa435fc5ed712bc33",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u1-scheduled-compatibility.log",
+    "gitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "baselineGitHash": "4f8e54e535b6cd816de12fccedc2da92a4cd1ebd",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u2-scheduled-compatibility.log",
+    "gitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "baselineGitHash": "6955d3474b4b10d07c323ceb62b2eac9dc004b90",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/u3.log",
+    "gitHash": "23dce3e6e28941019a927cb4620aaddfde2249e1",
+    "baselineGitHash": "23dce3e6e28941019a927cb4620aaddfde2249e1",
+    "unchanged": true
+  },
+  {
+    "file": "Assignment-2/Prototypes/high-fi/final/r4b2-u3/visual-audit.json",
+    "gitHash": "aa309cfde397fd6b36e04175851ea3dd7c224b2b",
+    "baselineGitHash": "aa309cfde397fd6b36e04175851ea3dd7c224b2b",
+    "unchanged": true
+  }
+]

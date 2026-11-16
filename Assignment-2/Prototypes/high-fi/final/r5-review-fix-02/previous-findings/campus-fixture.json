@@ -1,0 +1,414 @@
+{
+  "version": "R4B2-U1-v1",
+  "referenceDate": "2026-11-01",
+  "timezone": "Asia/Shanghai",
+  "source": {
+    "documents": {
+      "Assignment-2/数据与查询设计.md": "ab1ceb26277965aa4d2400762fb3d4d105127d8444c48380f4f7b6f30d07aabd",
+      "Assignment-2/Interfaces/查询输入与结果约定.md": "70aaf71887cb8260e34682da42d1ba6368679234798d7056f1b4e1cf599b6af8",
+      "Assignment-3/Implementation/timetable-mapping/fixtures.json": "8e01a1c173569749d95d8092835977f09aad21b9d1d0dfa09e90d46d2df63d93",
+      "Assignment-2/架构与服务设计.md": "ce7810502e3933ea7904b0545957780c584f05d35b853b7e5d07b5ad3a1f93d1"
+    },
+    "domainCommit": "111e445",
+    "zeroWindowCommit": "7456ca8",
+    "scope": "合成课程与节次时刻；真实课表授权 NOT VERIFIED"
+  },
+  "timetable": {
+    "notice": "合成测试数据，仅用于作业2课表接入字段转换设计核对；课程、校区节次时刻与学期起始日均为本轮编制的示例值，非真实教务资料或调用结果。",
+    "academic_calendar": {
+      "calendar_id": "CAL-2026-AUTUMN",
+      "week1_monday": "2026-09-07"
+    },
+    "campus_period_clock": [
+      {
+        "campus_code": "1",
+        "period": 3,
+        "start_time": "10:00",
+        "end_time": "10:45"
+      },
+      {
+        "campus_code": "1",
+        "period": 4,
+        "start_time": "10:55",
+        "end_time": "11:40"
+      },
+      {
+        "campus_code": "1",
+        "period": 5,
+        "start_time": "14:00",
+        "end_time": "14:45"
+      },
+      {
+        "campus_code": "1",
+        "period": 6,
+        "start_time": "14:55",
+        "end_time": "15:40"
+      },
+      {
+        "campus_code": "3",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:45"
+      },
+      {
+        "campus_code": "3",
+        "period": 2,
+        "start_time": "08:55",
+        "end_time": "09:40"
+      },
+      {
+        "campus_code": "4",
+        "period": 1,
+        "start_time": "08:00",
+        "end_time": "08:45"
+      },
+      {
+        "campus_code": "4",
+        "period": 2,
+        "start_time": "08:55",
+        "end_time": "09:40"
+      }
+    ],
+    "courses": [
+      {
+        "teachingClassId": 1111111124870610,
+        "courseCode": "101019",
+        "courseName": "数据结构",
+        "campus": "1",
+        "campusI18n": "四平路校区",
+        "classTime": "星期五 3-4节 [1-17]",
+        "classRoom": "2515",
+        "teachingWay": null,
+        "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+      },
+      {
+        "teachingClassId": 1111111124881628,
+        "courseCode": "100165",
+        "courseName": "数据结构课程设计",
+        "campus": "1",
+        "campusI18n": "四平路校区",
+        "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+        "classRoom": null,
+        "teachingWay": null,
+        "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+      },
+      {
+        "teachingClassId": 2222222200000001,
+        "courseCode": "200301",
+        "courseName": "嘉定校区示例课程",
+        "campus": "3",
+        "campusI18n": "嘉定校区",
+        "classTime": "星期五 1-2节 [1-17],星期三 1-2节 [1-17]",
+        "classRoom": "A101",
+        "teachingWay": null,
+        "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。",
+        "timeTableList": [
+          {
+            "dayOfWeek": 5,
+            "timeStart": 1,
+            "timeEnd": 2,
+            "weeks": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "campus": "3",
+            "campusI18n": "嘉定校区"
+          },
+          {
+            "dayOfWeek": 3,
+            "timeStart": 1,
+            "timeEnd": 2,
+            "weeks": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            "campus": "4",
+            "campusI18n": "沪西校区"
+          }
+        ]
+      },
+      {
+        "teachingClassId": 3333333300000001,
+        "courseCode": "300401",
+        "courseName": "缺节次时刻示例课程",
+        "campus": "9",
+        "campusI18n": "示例无节次时刻校区",
+        "classTime": "星期五 1-2节 [1-17]",
+        "classRoom": "B201",
+        "teachingWay": null,
+        "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+      },
+      {
+        "teachingClassId": 4444444400000001,
+        "courseCode": "400501",
+        "courseName": "classTime 缺失示例课程",
+        "campus": "1",
+        "campusI18n": "四平路校区",
+        "classTime": null,
+        "classRoom": "C301",
+        "teachingWay": null,
+        "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+      },
+      {
+        "teachingClassId": 2222222200000001,
+        "courseCode": "RF-HUXI",
+        "courseName": "沪西专项合成课程",
+        "campus": "4",
+        "campusI18n": "沪西校区",
+        "classTime": "星期五 1-2节 [1-17]",
+        "classRoom": "A101",
+        "teachingWay": null,
+        "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+      }
+    ],
+    "multi_session_courses": [
+      {
+        "teachingClassId": 1111111124870610,
+        "courseCode": "101019",
+        "courseName": "数据结构",
+        "campus": "1",
+        "campusI18n": "四平路校区",
+        "classTime": "星期五 3-4节 [1-17],星期三 5-6节 [1-17]",
+        "classRoom": "2515",
+        "timeTableList": [
+          {
+            "dayOfWeek": 5,
+            "timeStart": 3,
+            "timeEnd": 4,
+            "weekNum": "[1-17]",
+            "weekstr": "星期五",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "weeks": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ]
+          },
+          {
+            "dayOfWeek": 3,
+            "timeStart": 5,
+            "timeEnd": 6,
+            "weekNum": "[1-17]",
+            "weekstr": "星期三",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "weeks": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ]
+          }
+        ],
+        "notice": "按官方返回示例的多课次结构编制（星期五 3-4 节与星期三 5-6 节）；其余字段为合成值。"
+      }
+    ]
+  },
+  "campusPlaces": {
+    "1": "四平路校区 · 示例地点 B",
+    "3": "嘉定校区 · 示例地点 A",
+    "4": "沪西校区 · 示例校区点"
+  },
+  "cases": [
+    {
+      "id": "U1-A",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00"
+      },
+      "expected": {
+        "state": "ready",
+        "departure_mode": "fixed",
+        "departure_at": "2026-10-23T16:00:00+08:00"
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    },
+    {
+      "id": "U1-B",
+      "input": {
+        "mode": "B",
+        "date": "2026-11-15",
+        "time": "16:00"
+      },
+      "expected": {
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-15T16:00:00+08:00"
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    },
+    {
+      "id": "U1-C",
+      "input": {
+        "mode": "C",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00"
+      },
+      "expected": {
+        "state": "needs_input",
+        "fields": [
+          "departureKind",
+          "date",
+          "time"
+        ]
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    },
+    {
+      "id": "U1-ZERO",
+      "input": {
+        "mode": "D",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "16:00"
+      },
+      "expected": {
+        "state": "ready",
+        "feasibility": "未计算；零窗口不等于存在行程"
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    },
+    {
+      "id": "U1-CROSSDAY",
+      "input": {
+        "mode": "D",
+        "date": "2026-11-15",
+        "time": "23:30",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30"
+      },
+      "expected": {
+        "state": "ready",
+        "departure_at": "2026-11-15T23:30:00+08:00",
+        "latest_arrival_at": "2026-11-16T01:30:00+08:00"
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    },
+    {
+      "id": "U1-COURSE-PAIR",
+      "input": {
+        "before": "200301",
+        "after": "101019",
+        "reference": "2026-11-01"
+      },
+      "expected": {
+        "mode": "D",
+        "date": "2026-11-06",
+        "time": "09:40",
+        "arrivalDate": "2026-11-06",
+        "arrivalTime": "10:00",
+        "precision": "campus"
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    },
+    {
+      "id": "U1-MULTI",
+      "input": {
+        "course": "101019",
+        "variant": "multi"
+      },
+      "expected": {
+        "sessions": [
+          "2026-11-04T14:00:00+08:00",
+          "2026-11-06T10:00:00+08:00"
+        ],
+        "pairDate": "2026-11-06"
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    },
+    {
+      "id": "U1-MISSING-PLACE",
+      "input": {
+        "variant": "missing-place",
+        "before": "200301",
+        "after": "101019"
+      },
+      "expected": {
+        "state": "needs_input",
+        "fields": [
+          "destination"
+        ],
+        "time": "09:40",
+        "arrivalTime": "10:00"
+      },
+      "sourceVersion": "111e445 / 7456ca8 / fixtures.json SHA-256 in source.documents",
+      "simulation": "MOCK",
+      "validation": "由 verify-u1.cjs 实际记录"
+    }
+  ]
+}

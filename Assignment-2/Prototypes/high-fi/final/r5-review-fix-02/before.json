@@ -1,0 +1,90 @@
+{
+  "timestamp": "2026-11-16T11:53:03.990Z",
+  "checks": [
+    {
+      "id": "RF04-01",
+      "pass": false,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p01-query.html",
+        "query": {
+          "fixtureVersion": "R4B2-U1-v1",
+          "intent": "now",
+          "intentExplicit": true,
+          "origins": {
+            "origin": "default",
+            "destination": "default",
+            "departure_at": "default"
+          },
+          "cleared": [],
+          "timeHint": "",
+          "material": "",
+          "c": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "",
+            "time": "",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "revision": 2,
+          "entry": "ai",
+          "phase": "Ready to Query",
+          "ttState": "Timetable Idle",
+          "sourceRevision": 0,
+          "selectionRevision": 0,
+          "authorized": false,
+          "authEpoch": 0,
+          "preview": null,
+          "courses": [],
+          "windows": {},
+          "mappingIssues": [],
+          "selection": {
+            "kind": "pair",
+            "before": "",
+            "after": "",
+            "beforeSession": "",
+            "afterSession": ""
+          },
+          "queries": 0,
+          "lastHandoff": null,
+          "sourceNote": "",
+          "issues": [],
+          "clockDrafts": {
+            "fixed": null,
+            "earliest": null
+          },
+          "jobs": [],
+          "log": []
+        }
+      }
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "sourceHashes": {
+    "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+    "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+    "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+    "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+    "src/assets/hifi.js": "1f61e6837ccde0a6aecbc5fb92ac3464acb2374386f8f0116edbc0342f7f8ced",
+    "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+    "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+    "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+    "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+    "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+    "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+    "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+    "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+  }
+}

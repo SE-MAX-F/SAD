@@ -1,0 +1,420 @@
+{
+  "baseline": {
+    "branch": "codex/a2-r2-interaction-supplement",
+    "head": "60b928c73e5010116c95e2cb48019b15fc4e6fe5",
+    "main": "bbd2a9339842884f227472fa9366c4a8a5de06c0",
+    "log": "60b928c fix(a2): resolve three PR review findings\n7902933 docs: 完成A2人工测试归档与最终交付审计\nc788df1 test: 完成A2七页原型质量门与反馈恢复修复",
+    "initialStatus": "干净",
+    "priorReviewFixCommit": "60b928c73e5010116c95e2cb48019b15fc4e6fe5",
+    "mainFetch": "fetch后仍为bbd2a9339842884f227472fa9366c4a8a5de06c0"
+  },
+  "diffCheckExit": 0,
+  "historicalChanged": [],
+  "files": [
+    {
+      "file": "Assignment-2/Prototypes/high-fi/src/assets/hifi.js",
+      "sha256": "cd88d0ca70911a47744075522e7b3253fe54efd672977fe2b02bf65f77563a9a",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/run-r5-regressions.cjs",
+      "sha256": "11957e0c1ae0f95d9c32cb00639497f651e9128482b77dcfb7e5fcd85a71d212",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/01-complete-send.png",
+      "sha256": "db5e1ae89bc8909dd2df5e2accecff321062feaa5fd77f82c0a99b8d44b689c6",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/02-auto-p03.png",
+      "sha256": "78d77d02f0e2f03f2b7d6765ee1e2b2df5c8dd55b246685c0f8876db813e2cd4",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/03-necessary-p02.png",
+      "sha256": "bf1426f029734c508bb3f19759da82a7bd93181f461ba362b9b0f4b26faa06b3",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/04-p02-continued.png",
+      "sha256": "901de95362e09a1c5be3d06f18ffcede32f3b9ace6f5d68b2c8e289723a5cd2c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/05-course-conflict.png",
+      "sha256": "68a2535e3774d5cefffe3ae0caf568396c21b0e5c7e594910fbd8ed8dad8a437",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/attempt-01-special-checks.json",
+      "sha256": "d82ca8b8965c4356990ce7ffe4ac7cc172c770e9c9454b12850868affa170c0a",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/attempt-01-special.log",
+      "sha256": "050cd80ecf891d744a46f737479d72f324bccba77cf833afbfafb8a674c384b8",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/attempt-02-previous-checks.json",
+      "sha256": "705b2323f71dc51e23390227ec38a381d863d7acb2f8ec2ddd5f7e09ace1357e",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/attempt-02-previous-findings.log",
+      "sha256": "5f7ed51fb91ed655e17bd77ff2a49f476f854c9147d7183bcbef06c3a370ba23",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/attempt-02-special-checks.json",
+      "sha256": "af8c654d8594a2e2b6700161950a5e567fe7651bdbf46c7fdb3c9b2fa4b43528",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/attempt-02-special.log",
+      "sha256": "6835bc366df79891eedf5d75eeb43e5f925d4375f6717b805e0dc79bcd0c4372",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/auto-query-report.md",
+      "sha256": "14e95bda713fb86551b75dbfa63a769405334cdb828b8f300dc04b56f6e41781",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/baseline-repro.cjs",
+      "sha256": "f9de8396ae5f72cfa5487e0f360be14a1713e867eea27f5889a231e4edca40ff",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/baseline.json",
+      "sha256": "449e471ce5f36ce5350c9760c2e1984b9ad3640c8a44e1449d80c87f7af8dcdb",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/before.json",
+      "sha256": "4270fbb3a07e3d614b0b4f42f9ab48cd036d7ebdd9e7fed1d4b5c9beebb8ecd9",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/git-audit.log",
+      "sha256": "0eff6172b354fb95303692b4fd364f8284c36d7d16ff54ccb329080d6c7c3487",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/historical-audit.json",
+      "sha256": "88a49b29517aa3066dd9ea1ce5b963d2aa243a713ec10623989f07f2b53ca27b",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings.log",
+      "sha256": "1dc1eb335fe4f76ea9c453cf2320df7f37ef9bb806ddedc40dfb5caec91beb28",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/01-campus-preview.png",
+      "sha256": "258478efa373a6764f2adffb0457d637916dbd4060d21204cae90e1d9fcfac7c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/02-campus-applied.png",
+      "sha256": "0fecb0b0251976f0a5799141dff44d9c90dda99270a5266979d34aa565fe580a",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/03-dual-preferences.png",
+      "sha256": "8867700ad97fc299482641fd5570bb61207e058af8cc17d0a9d16969b739eab9",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/04-button-conflict.png",
+      "sha256": "8ac08772f2298273ff252050ecd092dbda6b223d4e631e4765578a0874430c42",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/04-natural-conflict.png",
+      "sha256": "68a2535e3774d5cefffe3ae0caf568396c21b0e5c7e594910fbd8ed8dad8a437",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/05-button-cancel.png",
+      "sha256": "0fecb0b0251976f0a5799141dff44d9c90dda99270a5266979d34aa565fe580a",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/05-natural-cancel.png",
+      "sha256": "da1f5b31981a9cf52f0d81967468b4d7351871701cd8d05d67236e79a868d54d",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/06-button-confirmed-edit.png",
+      "sha256": "3c662e8be409b5fc99942a44692825ba8586f5c98f8737b30c6daa8a83bd033c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/06-natural-confirmed-edit.png",
+      "sha256": "a0fc9992610bb121c6b801f6719ada220b906ccfae928e359c525f304b85a4be",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/campus-fixture.json",
+      "sha256": "78a67899e84e17a2ec6b7a3bed116e2083c1f32bcd934edf690276252973d0c8",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/previous-findings/special-checks.json",
+      "sha256": "c7157e05796d99f6cf26974af146cf389d98b6e2031ea64b3c772a22d82b210d",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/build.log",
+      "sha256": "b4172ea8214f788ebc0b7bc9876f0bc894a36ef926069850d0a4fe6a9fd3688f",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/build/build-manifest.json",
+      "sha256": "939832178653ea9d159deafefde40c6581cef75765ec0d814b3c97b54e1d4715",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/results.json",
+      "sha256": "ab5585b1d4155a4a3942db8785c99ec1ddc331676c2726773c2361afdad1044b",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4b1.log",
+      "sha256": "86c6df6fbac23f5a3390a21e4c185729e7387e569ebf2b680c45550800d7ea1b",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4b1/interaction-checks.json",
+      "sha256": "c3511cb4cc44900a6d768906b584b74899556127e4f4b06989f582d29c3871b9",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-feedback.log",
+      "sha256": "45cd85821a1c2c2d322bb8250c8511bfc36a7d0394f6e7c2cc707331811c650c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-feedback/feedback-checks.json",
+      "sha256": "6d2d39c3e369279d5bed0d9f7e539a2b2adc04842b062664635e7c1080c810a4",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-journeys.log",
+      "sha256": "7e82ae0ff59ae2d526de4b2ec10f9f2216c84315e6b067bc279b2737e52eea45",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-journeys/journey-checks.json",
+      "sha256": "48f850100a97d97485372addb5f64da9136bb2dbdff108a28813cfe834f9b8e4",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-legacy.log",
+      "sha256": "451970be80cf35eae57661f79b080afcdab5046b217580693fb842090999458f",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-legacy/interaction-checks.json",
+      "sha256": "898326739e30b50bfe367f0f006870676e7a3eb804736fdab4c7fad02f4bb6b3",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-u1.log",
+      "sha256": "3bfeb8d815e6b63afdf2be3a6a2d6bcfd0ec538595194fcefa827ecafbca9247",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-u1/interaction-checks.json",
+      "sha256": "55bc455b275c5fef671752a7a2d0f635a0d39cb1cff579e5b179b66192ffb5cd",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-u2.log",
+      "sha256": "5bbd7de5570fa4de27cbd5f7dae35d1008d19e09aab6dbd49eabdca0c3003bb1",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-r4c-u2/interaction-checks.json",
+      "sha256": "6db2f20dfb3ea97ba613459657499e650d124841e805057dd9d0be2f4af1741a",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-u1.log",
+      "sha256": "3bfeb8d815e6b63afdf2be3a6a2d6bcfd0ec538595194fcefa827ecafbca9247",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-u1/interaction-checks.json",
+      "sha256": "e00376a218ebf0afbc8e8d7a58cdde69dc95cb050457c720185d18eb89bfcccc",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-u2.log",
+      "sha256": "5bbd7de5570fa4de27cbd5f7dae35d1008d19e09aab6dbd49eabdca0c3003bb1",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-u2/interaction-checks.json",
+      "sha256": "c5bef231302d1faaac4c4e9ef4369ef659ade585c30a0c94fb3fa66b85ca9694",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-u3.log",
+      "sha256": "ee2429b1ff8c82e8f66ac87a407a30eca09ae36452b326da32fbba8d4c0478ad",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-final/verify-u3/interaction-checks.json",
+      "sha256": "bd87a187f6d67663535e5646b2ae9376018082ce1b04f6368351e6f7508db186",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression-results.json",
+      "sha256": "1bf9386b1d3e9cae5e270929d4e8d11dbc34d026ea08123e5808bda5d539e75e",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/build.log",
+      "sha256": "b4172ea8214f788ebc0b7bc9876f0bc894a36ef926069850d0a4fe6a9fd3688f",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/build/build-manifest.json",
+      "sha256": "8eabdb099de3ecf9297c35a5df1c2de0d6270ed992f900ab9b2381ca3f6bab8f",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/results.json",
+      "sha256": "514ebe078f464c31f543d8d1f2882e3f6d6a503cad1e715128ccce2c86fe34b0",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4b1.log",
+      "sha256": "86c6df6fbac23f5a3390a21e4c185729e7387e569ebf2b680c45550800d7ea1b",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4b1/interaction-checks.json",
+      "sha256": "7af1d12527eac15eba8b48d36acb9428714d583f280f303ab69867a4105d306c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-feedback.log",
+      "sha256": "45cd85821a1c2c2d322bb8250c8511bfc36a7d0394f6e7c2cc707331811c650c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-feedback/feedback-checks.json",
+      "sha256": "c12f7285a90820e00609c34c673e56b968900e1fc0da4780909a0ffdab51aad8",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-journeys.log",
+      "sha256": "7e82ae0ff59ae2d526de4b2ec10f9f2216c84315e6b067bc279b2737e52eea45",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-journeys/journey-checks.json",
+      "sha256": "c0ff9728c36714635fc76dd3107728b3f2ea75c732810b4770568b5bdcdc676c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-legacy.log",
+      "sha256": "451970be80cf35eae57661f79b080afcdab5046b217580693fb842090999458f",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-legacy/interaction-checks.json",
+      "sha256": "8964955f4f49b8886279701aa7266f831d56644446cacb5f7841bdeb1c1a4724",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-u1.log",
+      "sha256": "3bfeb8d815e6b63afdf2be3a6a2d6bcfd0ec538595194fcefa827ecafbca9247",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-u1/interaction-checks.json",
+      "sha256": "efb97fddd27926f841e6f18536b90e5381ae620979a154d156eb6166b31e7e35",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-u2.log",
+      "sha256": "5bbd7de5570fa4de27cbd5f7dae35d1008d19e09aab6dbd49eabdca0c3003bb1",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-r4c-u2/interaction-checks.json",
+      "sha256": "68746938ce469f0e524d4abcbb0f69cc1b89bd178a157eb4b95f332fef1994d0",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-u1.log",
+      "sha256": "3bfeb8d815e6b63afdf2be3a6a2d6bcfd0ec538595194fcefa827ecafbca9247",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-u1/interaction-checks.json",
+      "sha256": "2f6b8a5ec271b8e1441dab6e453e50638c374f8e4dff3a3b63f6275e6363eef0",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-u2.log",
+      "sha256": "5bbd7de5570fa4de27cbd5f7dae35d1008d19e09aab6dbd49eabdca0c3003bb1",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-u2/interaction-checks.json",
+      "sha256": "4ebdf2d44afae3d49f66e9af78433d8b4caf733f9a19430ad8adce91aab25d9c",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-u3.log",
+      "sha256": "ee2429b1ff8c82e8f66ac87a407a30eca09ae36452b326da32fbba8d4c0478ad",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/regression/verify-u3/interaction-checks.json",
+      "sha256": "cf3f0fb3056e3b7168999e73212a81ba880d29e3a3628c2a6553b2bfcee30f91",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/report.log",
+      "sha256": "82d5aa17e26c020fa08f56709c2d14b481bd486a583eb3ca35888be6e9a9d2d3",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/screenshot-manifest.json",
+      "sha256": "8ef43f3f2771b780cff0aa055dd4e5c8df40ac0014d02ea5970be84cabdf80a6",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/special-checks.json",
+      "sha256": "963b585af04667391b991e3602c6706fe7283d28500feeab608940f2928582c5",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/special.log",
+      "sha256": "543987a133a0aac0bc8ec480fb348109221a7fb80eeb18eac3a8f33d0106d627",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/report-r5-02.cjs",
+      "sha256": "35f86739834426bf8850e107328d26ff7be424a50a64649c05dc74a68aae0017",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/verify-r5-02-previous.cjs",
+      "sha256": "81a7f086abf55f763033a977d430dc9ceabf64283c503524cf0cdfbe05b191b8",
+      "allowed": true
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/tools/verify-r5-02.cjs",
+      "sha256": "16a97288c58c0d4c8ee67d6493b43ef3d4d2547a247c7d8c807c10f5c12fb03d",
+      "allowed": true
+    }
+  ]
+}

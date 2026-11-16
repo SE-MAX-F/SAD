@@ -1,0 +1,1870 @@
+{
+  "timestamp": "2026-11-16T11:57:18.950Z",
+  "checks": [
+    {
+      "id": "RF04-01",
+      "name": "完整now发送后自动进入P03并执行一次查询",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22default%22%2C%22departure_at%22%3A%22default%22%7D%2C%22departure_intent%22%3A%22now%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22preference_set%22%3A%5B%5D%2C%22preference_priority%22%3A%5B%5D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Atrue%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3A%7B%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22hint%22%3A%22%22%2C%22origins%22%3A%7B%7D%7D%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22ai%22%2C%22query_id%22%3A%22DEMO-U1-2-1%22%2C%22request_revision%22%3A2%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E4%BB%8E%E5%98%89%E5%AE%9A%E5%8E%BB%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%EF%BC%8C%E7%8E%B0%E5%9C%A8%E5%87%BA%E5%8F%91%E3%80%82&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false&source=u1&state=u1-pending",
+        "body": "9:41\n方案比较\n原型演示\n方案与到达判断\n\nSynthetic Demo Data · U2-v1 · 无真实服务\n\n嘉定校区 · 示例地点 A → 虹桥火车站\n\n现在出发 · 实际时刻\n2026-11-02 17:50（上海）\n\n最晚到达上界\n未设置\n\n地点精度\n合成测试点\n\n身份与行李\n未指定 · 未指定\n\n完整条件、来源与关联信息\n合成场景 / 回调控制\n重新查询当前条件取消当前任务\n尚无可信模拟结果\n\n现在出发 · 由本次模拟服务处理确定：2026-11-02T17:50:00+08:00 · 取时事件 U3-CLOCK-0\n\n当前条件不匹配固定素材；未拼接旧行程。可在素材控制中明确载入示例条件。\n\n修改出行条件\n原因与调整\n查看原因提出提前出发调整\n说明与恢复\n解释当前结果",
+        "result": {
+          "id": "now_0",
+          "c": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "",
+            "time": "",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "timetable_context": {
+              "selection": {
+                "kind": "pair",
+                "before": "",
+                "after": "",
+                "beforeSession": "",
+                "afterSession": ""
+              },
+              "source_revision": 0,
+              "selection_revision": 0,
+              "source": ""
+            }
+          },
+          "source": "固定领域合成素材",
+          "interaction": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "departure_at": "default"
+            },
+            "departure_intent": "now",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "clockIndex": 1,
+          "clockReceipt": {
+            "event_id": "U3-CLOCK-0",
+            "index": 0,
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "source": "本次模拟服务处理确定，固定合成时钟"
+          },
+          "explanation": "",
+          "notice": "",
+          "revision": 3,
+          "query": 1,
+          "result": null,
+          "state": "untrusted",
+          "diagnosis": "",
+          "proposal": null,
+          "trial": "Idle",
+          "stale": false,
+          "cancelled": false,
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "query",
+              "outcome": "results",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 query"
+          ]
+        },
+        "handoff": {
+          "compatibility": null,
+          "schema": "R4B2-U3 synthetic form handoff (not a complete HTTP request)",
+          "interaction_context": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "departure_at": "default"
+            },
+            "departure_intent": "now",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "time_state": {
+            "intent_explicit": true,
+            "cleared_fields": [],
+            "time_hint": "",
+            "scheduled_draft": {
+              "date": "",
+              "time": "",
+              "hint": "",
+              "origins": {}
+            }
+          },
+          "mock_material": "",
+          "inputSource": "ai",
+          "query_id": "DEMO-U1-2-1",
+          "request_revision": 2,
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "",
+            "time": "",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          },
+          "conditions": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": null,
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "source": "",
+          "feasibility": "NOT CALCULATED",
+          "timetableAuthorization": "NOT VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "RF04-12",
+      "name": "已执行查询，无可信素材如实显示",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22default%22%2C%22departure_at%22%3A%22default%22%7D%2C%22departure_intent%22%3A%22now%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22preference_set%22%3A%5B%5D%2C%22preference_priority%22%3A%5B%5D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Atrue%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3A%7B%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22hint%22%3A%22%22%2C%22origins%22%3A%7B%7D%7D%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22ai%22%2C%22query_id%22%3A%22DEMO-U1-2-1%22%2C%22request_revision%22%3A2%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%22%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=%E4%BB%8E%E5%98%89%E5%AE%9A%E5%8E%BB%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%EF%BC%8C%E7%8E%B0%E5%9C%A8%E5%87%BA%E5%8F%91%E3%80%82&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false&source=u1&state=u1-pending",
+        "body": "9:41\n方案比较\n原型演示\n方案与到达判断\n\nSynthetic Demo Data · U2-v1 · 无真实服务\n\n嘉定校区 · 示例地点 A → 虹桥火车站\n\n现在出发 · 实际时刻\n2026-11-02 17:50（上海）\n\n最晚到达上界\n未设置\n\n地点精度\n合成测试点\n\n身份与行李\n未指定 · 未指定\n\n完整条件、来源与关联信息\n合成场景 / 回调控制\n重新查询当前条件取消当前任务\n尚无可信模拟结果\n\n现在出发 · 由本次模拟服务处理确定：2026-11-02T17:50:00+08:00 · 取时事件 U3-CLOCK-0\n\n当前条件不匹配固定素材；未拼接旧行程。可在素材控制中明确载入示例条件。\n\n修改出行条件\n原因与调整\n查看原因提出提前出发调整\n说明与恢复\n解释当前结果",
+        "result": {
+          "id": "now_0",
+          "c": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "",
+            "time": "",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "timetable_context": {
+              "selection": {
+                "kind": "pair",
+                "before": "",
+                "after": "",
+                "beforeSession": "",
+                "afterSession": ""
+              },
+              "source_revision": 0,
+              "selection_revision": 0,
+              "source": ""
+            }
+          },
+          "source": "固定领域合成素材",
+          "interaction": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "departure_at": "default"
+            },
+            "departure_intent": "now",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "clockIndex": 1,
+          "clockReceipt": {
+            "event_id": "U3-CLOCK-0",
+            "index": 0,
+            "departure_at": "2026-11-02T17:50:00+08:00",
+            "source": "本次模拟服务处理确定，固定合成时钟"
+          },
+          "explanation": "",
+          "notice": "",
+          "revision": 3,
+          "query": 1,
+          "result": null,
+          "state": "untrusted",
+          "diagnosis": "",
+          "proposal": null,
+          "trial": "Idle",
+          "stale": false,
+          "cancelled": false,
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "query",
+              "outcome": "results",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 query"
+          ]
+        },
+        "handoff": {
+          "compatibility": null,
+          "schema": "R4B2-U3 synthetic form handoff (not a complete HTTP request)",
+          "interaction_context": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "departure_at": "default"
+            },
+            "departure_intent": "now",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "time_state": {
+            "intent_explicit": true,
+            "cleared_fields": [],
+            "time_hint": "",
+            "scheduled_draft": {
+              "date": "",
+              "time": "",
+              "hint": "",
+              "origins": {}
+            }
+          },
+          "mock_material": "",
+          "inputSource": "ai",
+          "query_id": "DEMO-U1-2-1",
+          "request_revision": 2,
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "",
+            "time": "",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          },
+          "conditions": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": null,
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "source": "",
+          "feasibility": "NOT CALCULATED",
+          "timetableAuthorization": "NOT VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "RF04-02",
+      "name": "完整时间自动查询，保持计算含义",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22default%22%2C%22date%22%3A%22user%22%2C%22time%22%3A%22user%22%2C%22departure_at%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22preference_set%22%3A%5B%5D%2C%22preference_priority%22%3A%5B%5D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Afalse%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22ai%22%2C%22query_id%22%3A%22DEMO-U1-1-1%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%222026-11-06%22%2C%22time%22%3A%2216%3A00%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-06T16%3A00%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=2026-11-06+%E4%BB%8E%E5%98%89%E5%AE%9A%E5%8E%BB%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%EF%BC%8C16%3A00+%E5%87%BA%E5%8F%91&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=2026-11-06&time=16%3A00&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false&source=u1&state=u1-pending",
+        "body": "9:41\n方案比较\n原型演示\n方案与到达判断\n\nSynthetic Demo Data · U2-v1 · 无真实服务\n\n嘉定校区 · 示例地点 A → 虹桥火车站\n\n固定出发\n2026-11-06 16:00（上海）\n\n最晚到达上界\n未设置\n\n地点精度\n合成测试点\n\n身份与行李\n未指定 · 未指定\n\n完整条件、来源与关联信息\n合成场景 / 回调控制\n重新查询当前条件取消当前任务\n尚无可信模拟结果\n\n当前条件不匹配固定素材；未拼接旧行程。可在素材控制中明确载入示例条件。\n\n修改出行条件\n原因与调整\n查看原因提出提前出发调整\n说明与恢复\n解释当前结果",
+        "result": {
+          "id": "normal",
+          "c": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-06T16:00:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "2026-11-06",
+            "time": "16:00",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "timetable_context": {
+              "selection": {
+                "kind": "pair",
+                "before": "",
+                "after": "",
+                "beforeSession": "",
+                "afterSession": ""
+              },
+              "source_revision": 0,
+              "selection_revision": 0,
+              "source": ""
+            }
+          },
+          "source": "固定领域合成素材",
+          "interaction": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "date": "user",
+              "time": "user",
+              "departure_at": "user"
+            },
+            "departure_intent": "scheduled",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "clockIndex": 0,
+          "clockReceipt": null,
+          "explanation": "",
+          "notice": "",
+          "revision": 2,
+          "query": 1,
+          "result": null,
+          "state": "untrusted",
+          "diagnosis": "",
+          "proposal": null,
+          "trial": "Idle",
+          "stale": false,
+          "cancelled": false,
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "query",
+              "outcome": "results",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 query"
+          ]
+        },
+        "handoff": {
+          "compatibility": null,
+          "schema": "R4B2-U3 synthetic form handoff (not a complete HTTP request)",
+          "interaction_context": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "date": "user",
+              "time": "user",
+              "departure_at": "user"
+            },
+            "departure_intent": "scheduled",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "time_state": {
+            "intent_explicit": false,
+            "cleared_fields": [],
+            "time_hint": "",
+            "scheduled_draft": null
+          },
+          "mock_material": "",
+          "inputSource": "ai",
+          "query_id": "DEMO-U1-1-1",
+          "request_revision": 1,
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "2026-11-06",
+            "time": "16:00",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          },
+          "conditions": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-06T16:00:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "source": "",
+          "feasibility": "NOT CALCULATED",
+          "timetableAuthorization": "NOT VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "RF04-03",
+      "name": "完整时间自动查询，保持计算含义",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22default%22%2C%22mode%22%3A%22user%22%2C%22date%22%3A%22user%22%2C%22time%22%3A%22user%22%2C%22arrivalDate%22%3A%22user%22%2C%22arrivalTime%22%3A%22user%22%2C%22departure_at%22%3A%22user%22%2C%22latest_arrival_at%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22preference_set%22%3A%5B%5D%2C%22preference_priority%22%3A%5B%5D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Afalse%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22ai%22%2C%22query_id%22%3A%22DEMO-U1-1-1%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22D%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%222026-11-06%22%2C%22time%22%3A%2209%3A40%22%2C%22arrivalDate%22%3A%222026-11-06%22%2C%22arrivalTime%22%3A%2210%3A00%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22earliest%22%2C%22departure_at%22%3A%222026-11-06T09%3A40%3A00%2B08%3A00%22%2C%22latest_arrival_at%22%3A%222026-11-06T10%3A00%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=2026-11-06+%E4%BB%8E%E5%98%89%E5%AE%9A%E5%8E%BB%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%EF%BC%8C%E6%9C%80%E6%97%A909%3A40%E7%A6%BB%E5%BC%80%EF%BC%8C%E6%9C%80%E6%99%9A10%3A00%E5%88%B0%E8%BE%BE&mode=D&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=2026-11-06&time=09%3A40&arrivalDate=2026-11-06&arrivalTime=10%3A00&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false&source=u1&state=u1-pending",
+        "body": "9:41\n方案比较\n原型演示\n方案与到达判断\n\nSynthetic Demo Data · U2-v1 · 无真实服务\n\n嘉定校区 · 示例地点 A → 虹桥火车站\n\n最早离开下界\n2026-11-06 09:40（上海）\n\n最晚到达上界\n2026-11-06 10:00（上海）\n\n地点精度\n合成测试点\n\n身份与行李\n未指定 · 未指定\n\n完整条件、来源与关联信息\n合成场景 / 回调控制\n重新查询当前条件取消当前任务\n尚无可信模拟结果\n\n当前条件不匹配固定素材；未拼接旧行程。可在素材控制中明确载入示例条件。\n\n修改出行条件\n原因与调整\n查看原因提出提前出发调整另建硬约束修改提案\n说明与恢复\n解释当前结果",
+        "result": {
+          "id": "normal",
+          "c": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "earliest",
+            "departure_at": "2026-11-06T09:40:00+08:00",
+            "latest_arrival_at": "2026-11-06T10:00:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "ui": {
+            "mode": "D",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "2026-11-06",
+            "time": "09:40",
+            "arrivalDate": "2026-11-06",
+            "arrivalTime": "10:00",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "timetable_context": {
+              "selection": {
+                "kind": "pair",
+                "before": "",
+                "after": "",
+                "beforeSession": "",
+                "afterSession": ""
+              },
+              "source_revision": 0,
+              "selection_revision": 0,
+              "source": ""
+            }
+          },
+          "source": "固定领域合成素材",
+          "interaction": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "mode": "user",
+              "date": "user",
+              "time": "user",
+              "arrivalDate": "user",
+              "arrivalTime": "user",
+              "departure_at": "user",
+              "latest_arrival_at": "user"
+            },
+            "departure_intent": "scheduled",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "clockIndex": 0,
+          "clockReceipt": null,
+          "explanation": "",
+          "notice": "",
+          "revision": 2,
+          "query": 1,
+          "result": null,
+          "state": "untrusted",
+          "diagnosis": "",
+          "proposal": null,
+          "trial": "Idle",
+          "stale": false,
+          "cancelled": false,
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "query",
+              "outcome": "results",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 query"
+          ]
+        },
+        "handoff": {
+          "compatibility": null,
+          "schema": "R4B2-U3 synthetic form handoff (not a complete HTTP request)",
+          "interaction_context": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "default",
+              "mode": "user",
+              "date": "user",
+              "time": "user",
+              "arrivalDate": "user",
+              "arrivalTime": "user",
+              "departure_at": "user",
+              "latest_arrival_at": "user"
+            },
+            "departure_intent": "scheduled",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "time_state": {
+            "intent_explicit": false,
+            "cleared_fields": [],
+            "time_hint": "",
+            "scheduled_draft": null
+          },
+          "mock_material": "",
+          "inputSource": "ai",
+          "query_id": "DEMO-U1-1-1",
+          "request_revision": 1,
+          "ui": {
+            "mode": "D",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "2026-11-06",
+            "time": "09:40",
+            "arrivalDate": "2026-11-06",
+            "arrivalTime": "10:00",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          },
+          "conditions": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "earliest",
+            "departure_at": "2026-11-06T09:40:00+08:00",
+            "latest_arrival_at": "2026-11-06T10:00:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "source": "",
+          "feasibility": "NOT CALCULATED",
+          "timetableAuthorization": "NOT VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "RF04-04",
+      "name": "缺项只进入必要补问",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p02-ai-confirm.html?u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22user%22%2C%22date%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22preference_set%22%3A%5B%5D%2C%22preference_priority%22%3A%5B%5D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Afalse%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22ai%22%2C%22query_id%22%3A%22DEMO-U1-1-1%22%2C%22request_revision%22%3A1%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E6%9E%A2%E7%BA%BD%22%2C%22date%22%3A%222026-11-06%22%2C%22time%22%3A%22%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E6%9E%A2%E7%BA%BD%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3Anull%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=2026-11-06+%E4%BB%8E%E5%98%89%E5%AE%9A%E5%8E%BB%E8%99%B9%E6%A1%A5&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E6%9E%A2%E7%BA%BD&date=2026-11-06&time=&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false",
+        "body": "9:41\n补充出行条件\n原型演示\n什么时候出行\nAsia/Shanghai\n现在出发\n指定时间\n\n指定时间：保留明确日期、钟点和课程限制；缺项只补必要项。\n\n普通出发\n最早离开\n最晚到达\n两端约束\n\n指定从起点开始移动的时刻。\n\n 增加最晚到达要求\n\n固定模拟服务参照：2026-11-02T17:50:00+08:00；非设备时间、非真实服务。\n\n2026-11-06 从嘉定去虹桥\n只补充影响查询的信息\n已有出行日期\n2026-11-06\n已保留需求\n其他有效条件已保留\n请补充本轮 2 项必要信息\n\n具体目的地 / 课程地点缺失或地点不明确，请选择具体点；出发时间未填写\n\n已保留的完整条件\n\n时间意图\n指定时间\n\n模式\n固定出发\n\n起点 → 终点\n嘉定校区 · 示例地点 A → 虹桥枢纽\n\n出发含义\n固定时刻\n\n从起点出发\n2026-11-06 时间缺失\n\n最晚到达\n未设置此约束\n\n身份 / 软偏好\n未提供；按资格需要补问 / 不指定\n\n来源\n手动输入 · DEMO\n\n具体目的地 / 课程地点缺失或地点不明确，请选择具体点；出发时间未填写\n\n具体目的地 / 课程地点\n请选择\n虹桥火车站\n虹桥机场 T1\n虹桥机场 T2\n四平路校区 · 示例地点 B\n嘉定校区 · 示例地点 A\n虹桥枢纽\n出发时间\n补充并继续\n\n日期、时间缺失时补问；条件完整后直接查询。\n\n改用普通查询\n模拟场景与回调 · MOCK\n\nAI 只整理条件；交通事实来自核实资料及实际查询返回。当前仅演示页面状态。",
+        "query": {
+          "fixtureVersion": "R4B2-U1-v1",
+          "intent": "scheduled",
+          "intentExplicit": false,
+          "origins": {
+            "origin": "default",
+            "destination": "user",
+            "date": "user"
+          },
+          "cleared": [],
+          "timeHint": "",
+          "material": "",
+          "c": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥枢纽",
+            "date": "2026-11-06",
+            "time": "",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "revision": 2,
+          "entry": "manual",
+          "phase": "Editing",
+          "ttState": "Timetable Idle",
+          "sourceRevision": 0,
+          "selectionRevision": 0,
+          "authorized": false,
+          "authEpoch": 0,
+          "preview": null,
+          "courses": [],
+          "windows": {},
+          "mappingIssues": [],
+          "selection": {
+            "kind": "pair",
+            "before": "",
+            "after": "",
+            "beforeSession": "",
+            "afterSession": ""
+          },
+          "queries": 0,
+          "lastHandoff": null,
+          "autoQuery": null,
+          "submissionCommitted": false,
+          "sourceNote": "",
+          "issues": [
+            {
+              "field": "destination",
+              "code": "needs_input",
+              "message": "具体目的地 / 课程地点缺失或地点不明确，请选择具体点"
+            },
+            {
+              "field": "time",
+              "code": "needs_input",
+              "message": "出发时间未填写"
+            }
+          ],
+          "clockDrafts": {
+            "fixed": null,
+            "earliest": null
+          },
+          "jobs": [],
+          "log": []
+        },
+        "handoff": {
+          "compatibility": null,
+          "schema": "R4B2-U3 synthetic form handoff (not a complete HTTP request)",
+          "interaction_context": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "user",
+              "date": "user"
+            },
+            "departure_intent": "scheduled",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "time_state": {
+            "intent_explicit": false,
+            "cleared_fields": [],
+            "time_hint": "",
+            "scheduled_draft": null
+          },
+          "mock_material": "",
+          "inputSource": "ai",
+          "query_id": "DEMO-U1-1-1",
+          "request_revision": 1,
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥枢纽",
+            "date": "2026-11-06",
+            "time": "",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          },
+          "conditions": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥枢纽",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": null,
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "source": "",
+          "feasibility": "NOT CALCULATED",
+          "timetableAuthorization": "NOT VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "RF04-05",
+      "name": "P02补全后继续查询一次",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p03-comparison.html?u2=1&u3=1&u1ctx=%7B%22compatibility%22%3Anull%2C%22schema%22%3A%22R4B2-U3+synthetic+form+handoff+%28not+a+complete+HTTP+request%29%22%2C%22interaction_context%22%3A%7B%22condition_origins%22%3A%7B%22origin%22%3A%22default%22%2C%22destination%22%3A%22user%22%2C%22date%22%3A%22user%22%2C%22time%22%3A%22user%22%2C%22departure_at%22%3A%22user%22%7D%2C%22departure_intent%22%3A%22scheduled%22%2C%22place_precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%2C%22preference_set%22%3A%5B%5D%2C%22preference_priority%22%3A%5B%5D%7D%2C%22time_state%22%3A%7B%22intent_explicit%22%3Atrue%2C%22cleared_fields%22%3A%5B%5D%2C%22time_hint%22%3A%22%22%2C%22scheduled_draft%22%3Anull%7D%2C%22mock_material%22%3A%22%22%2C%22inputSource%22%3A%22manual%22%2C%22query_id%22%3A%22DEMO-U1-5-1%22%2C%22request_revision%22%3A5%2C%22ui%22%3A%7B%22mode%22%3A%22A%22%2C%22origin%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22destination%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22date%22%3A%222026-11-06%22%2C%22time%22%3A%2216%3A00%22%2C%22arrivalDate%22%3A%22%22%2C%22arrivalTime%22%3A%22%22%2C%22departureKind%22%3A%22%22%2C%22extraArrival%22%3Afalse%2C%22qualification%22%3A%22%22%2C%22luggage%22%3A%22%22%2C%22preference%22%3A%22%22%2C%22identityRequired%22%3Afalse%2C%22precision%22%3A%7B%22origin%22%3A%22manual%22%2C%22destination%22%3A%22manual%22%7D%7D%2C%22timetable_context%22%3A%7B%22selection%22%3A%7B%22kind%22%3A%22pair%22%2C%22before%22%3A%22%22%2C%22after%22%3A%22%22%2C%22beforeSession%22%3A%22%22%2C%22afterSession%22%3A%22%22%7D%2C%22source_revision%22%3A0%2C%22selection_revision%22%3A0%2C%22source%22%3A%22%22%7D%2C%22conditions%22%3A%7B%22origin%22%3A%7B%22name%22%3A%22%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22destination%22%3A%7B%22name%22%3A%22%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99%22%2C%22precision%22%3A%22manual%22%2C%22selection_source%22%3A%22manual%22%7D%2C%22departure_mode%22%3A%22fixed%22%2C%22departure_at%22%3A%222026-11-06T16%3A00%3A00%2B08%3A00%22%2C%22timezone%22%3A%22Asia%2FShanghai%22%2C%22identity_category%22%3Anull%2C%22luggage%22%3Anull%2C%22preferences%22%3A%5B%5D%7D%2C%22source%22%3A%22%22%2C%22feasibility%22%3A%22NOT+CALCULATED%22%2C%22timetableAuthorization%22%3A%22NOT+VERIFIED%22%7D&raw=2026-11-06+%E4%BB%8E%E5%98%89%E5%AE%9A%E5%8E%BB%E8%99%B9%E6%A1%A5&mode=A&origin=%E5%98%89%E5%AE%9A%E6%A0%A1%E5%8C%BA+%C2%B7+%E7%A4%BA%E4%BE%8B%E5%9C%B0%E7%82%B9+A&destination=%E8%99%B9%E6%A1%A5%E7%81%AB%E8%BD%A6%E7%AB%99&date=2026-11-06&time=16%3A00&arrivalDate=&arrivalTime=&departureKind=&extraArrival=false&qualification=&luggage=&preference=&identityRequired=false&source=u1&state=u1-pending",
+        "body": "9:41\n方案比较\n原型演示\n方案与到达判断\n\nSynthetic Demo Data · U2-v1 · 无真实服务\n\n嘉定校区 · 示例地点 A → 虹桥火车站\n\n固定出发\n2026-11-06 16:00（上海）\n\n最晚到达上界\n未设置\n\n地点精度\n合成测试点\n\n身份与行李\n未指定 · 未指定\n\n完整条件、来源与关联信息\n合成场景 / 回调控制\n重新查询当前条件取消当前任务\n尚无可信模拟结果\n\n当前条件不匹配固定素材；未拼接旧行程。可在素材控制中明确载入示例条件。\n\n修改出行条件\n原因与调整\n查看原因提出提前出发调整\n说明与恢复\n解释当前结果",
+        "result": {
+          "id": "normal",
+          "c": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-06T16:00:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "2026-11-06",
+            "time": "16:00",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "timetable_context": {
+              "selection": {
+                "kind": "pair",
+                "before": "",
+                "after": "",
+                "beforeSession": "",
+                "afterSession": ""
+              },
+              "source_revision": 0,
+              "selection_revision": 0,
+              "source": ""
+            }
+          },
+          "source": "固定领域合成素材",
+          "interaction": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "user",
+              "date": "user",
+              "time": "user",
+              "departure_at": "user"
+            },
+            "departure_intent": "scheduled",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "clockIndex": 0,
+          "clockReceipt": null,
+          "explanation": "",
+          "notice": "",
+          "revision": 6,
+          "query": 1,
+          "result": null,
+          "state": "untrusted",
+          "diagnosis": "",
+          "proposal": null,
+          "trial": "Idle",
+          "stale": false,
+          "cancelled": false,
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "query",
+              "outcome": "results",
+              "done": true
+            }
+          ],
+          "log": [
+            "接纳 #1 query"
+          ]
+        },
+        "handoff": {
+          "compatibility": null,
+          "schema": "R4B2-U3 synthetic form handoff (not a complete HTTP request)",
+          "interaction_context": {
+            "condition_origins": {
+              "origin": "default",
+              "destination": "user",
+              "date": "user",
+              "time": "user",
+              "departure_at": "user"
+            },
+            "departure_intent": "scheduled",
+            "place_precision": {
+              "origin": "manual",
+              "destination": "manual"
+            },
+            "preference_set": [],
+            "preference_priority": []
+          },
+          "time_state": {
+            "intent_explicit": true,
+            "cleared_fields": [],
+            "time_hint": "",
+            "scheduled_draft": null
+          },
+          "mock_material": "",
+          "inputSource": "manual",
+          "query_id": "DEMO-U1-5-1",
+          "request_revision": 5,
+          "ui": {
+            "mode": "A",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "虹桥火车站",
+            "date": "2026-11-06",
+            "time": "16:00",
+            "arrivalDate": "",
+            "arrivalTime": "",
+            "departureKind": "",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "manual",
+              "destination": "manual"
+            }
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          },
+          "conditions": {
+            "origin": {
+              "name": "嘉定校区 · 示例地点 A",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "destination": {
+              "name": "虹桥火车站",
+              "precision": "manual",
+              "selection_source": "manual"
+            },
+            "departure_mode": "fixed",
+            "departure_at": "2026-11-06T16:00:00+08:00",
+            "timezone": "Asia/Shanghai",
+            "identity_category": null,
+            "luggage": null,
+            "preferences": []
+          },
+          "source": "",
+          "feasibility": "NOT CALCULATED",
+          "timetableAuthorization": "NOT VERIFIED"
+        }
+      }
+    },
+    {
+      "id": "RF04-06",
+      "name": "课程冲突保留原有效条件，未确认不查询",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p01-query.html",
+        "body": "9:41\nJiGo\n原型演示\n手动输入\n从课表导入 · MOCK\n正在整理本次需求 · MOCK\n什么时候出行\nAsia/Shanghai\n现在出发\n指定时间\n\n指定时间：保留明确日期、钟点和课程限制；缺项只补必要项。\n\n普通出发\n最早离开\n最晚到达\n两端约束\n\n同时保留离开下界与到达上界；两端都填写完整日期。\n\n出发日期\n出发时间\n最晚到达日期\n最晚到达时间\n\n固定模拟服务参照：2026-11-02T17:50:00+08:00；非设备时间、非真实服务。\n\n课程带入条件\n真实授权 NOT VERIFIED\n\nReady · MOCK\n\n只演示授权与读取，不连接教务接口。读取时间与来源更新时间分别展示。\n\n允许本次模拟读取\n拒绝 / 撤销模拟授权\n继续手动输入\n取消读取 / 转换\n课表结果与课程素材 · DEMO\n读取结果\n读取成功\n授权拒绝\n授权失效\n读取失败\n课表过期\n课表为空\n课程素材\n正式单课样例\n多课次：周三与周五\n课程地点映射缺项\n排课来源不一致\n课程边界相等\n课程重叠\n校历缺失\n数据结构 · 101019\n\n星期五 3-4节 [1-17]\n\n2026-11-06 10:00—11:40 · 四平路校区 · 示例地点 B · 教室原码 2515（未取得教室定位）\n\n数据结构课程设计 · 100165\n\n2026-11-09 00:00:00-2026-11-20 00:00:00\n\n区间制不生成节次条件\n\n嘉定校区示例课程 · 200301\n\n星期五 1-2节 [1-17]\n\n2026-11-06 08:00—09:40 · 嘉定校区 · 示例地点 A · 教室原码 A101（未取得教室定位）\n\n缺节次时刻示例课程 · 300401\n\n星期五 1-2节 [1-17]\n\n资料不足：缺少该校区节次时刻，不套标准课时\n\nclassTime 缺失示例课程 · 400501\n\nclassTime 缺失\n\nclassTime 缺失或不是文本\n\n生成方式\n前后课程之间\n前往单门课程\n前课\n请选择课程\n数据结构 · 101019\n数据结构课程设计 · 100165\n嘉定校区示例课程 · 200301\n缺节次时刻示例课程 · 300401\nclassTime 缺失示例课程 · 400501\n后课 / 目标课程\n请选择课程\n数据结构 · 101019\n数据结构课程设计 · 100165\n嘉定校区示例课程 · 200301\n缺节次时刻示例课程 · 300401\nclassTime 缺失示例课程 · 400501\n前课具体课次\n按最近同日可衔接课次匹配\n2026-11-06 08:00—09:40\n后课具体课次\n按最近同日可衔接课次匹配\n2026-11-06 10:00—11:40\n预览转换条件 · MOCK\n\nMOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点\n\n本次条件\n\n时间意图\n指定时间\n\n模式\n最早离开＋最晚到达\n\n起点 → 终点\n嘉定校区 · 示例地点 A → 四平路校区 · 示例地点 B\n\n出发含义\n最早下界\n\n从起点出发\n2026-11-06 09:40\n\n最晚到达\n2026-11-06 10:00\n\n身份 / 软偏好\n未提供；按资格需要补问 / 不指定\n\n来源\nMOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点\n\n地点精度\n校区指定点；未取得教室级定位\n\n输入语义完整；尚未执行路线计算。\n\n查询方案\nAI 出行助手\n\n已有页面条件直接复用，只补必要信息。\n\n用自然语言查询\n模拟场景与回调 · MOCK\n\nSynthetic Demo Data · 时间完整不代表交通可行\n当前位置可拒绝并手选；本页定位仅演示状态；身份为查询条件\n交通数值均为演示 · 嘉定 ↔ 四平 / 虹桥\n\n切换为现在出发？\n\n现在意图与现有最早离开限制冲突：2026-11-06 09:40；最晚到达 2026-11-06 10:00。课程日期、地点、来源及修订保持。保留限制或取消不建立新有效条件；修改条件后再选择现在出发。\n\n保留课程限制\n修改条件\n取消本次切换",
+        "query": {
+          "fixtureVersion": "R4B2-U1-v1",
+          "intent": "scheduled",
+          "intentExplicit": false,
+          "origins": {
+            "origin": "course",
+            "destination": "course",
+            "mode": "course",
+            "date": "course",
+            "time": "course",
+            "arrivalDate": "course",
+            "arrivalTime": "course"
+          },
+          "cleared": [],
+          "timeHint": "",
+          "material": "",
+          "c": {
+            "mode": "D",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "四平路校区 · 示例地点 B",
+            "date": "2026-11-06",
+            "time": "09:40",
+            "arrivalDate": "2026-11-06",
+            "arrivalTime": "10:00",
+            "departureKind": "earliest",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "campus",
+              "destination": "campus"
+            }
+          },
+          "revision": 3,
+          "entry": "timetable",
+          "phase": "Parsing",
+          "ttState": "Ready",
+          "sourceRevision": 1,
+          "selectionRevision": 3,
+          "authorized": true,
+          "authEpoch": 1,
+          "preview": null,
+          "courses": [
+            {
+              "teachingClassId": 1111111124870610,
+              "courseCode": "101019",
+              "courseName": "数据结构",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": "星期五 3-4节 [1-17]",
+              "classRoom": "2515",
+              "teachingWay": null,
+              "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+            },
+            {
+              "teachingClassId": 1111111124881628,
+              "courseCode": "100165",
+              "courseName": "数据结构课程设计",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+              "classRoom": null,
+              "teachingWay": null,
+              "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+            },
+            {
+              "teachingClassId": 2222222200000001,
+              "courseCode": "200301",
+              "courseName": "嘉定校区示例课程",
+              "campus": "3",
+              "campusI18n": "嘉定校区",
+              "classTime": "星期五 1-2节 [1-17]",
+              "classRoom": "A101",
+              "teachingWay": null,
+              "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+            },
+            {
+              "teachingClassId": 3333333300000001,
+              "courseCode": "300401",
+              "courseName": "缺节次时刻示例课程",
+              "campus": "9",
+              "campusI18n": "示例无节次时刻校区",
+              "classTime": "星期五 1-2节 [1-17]",
+              "classRoom": "B201",
+              "teachingWay": null,
+              "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+            },
+            {
+              "teachingClassId": 4444444400000001,
+              "courseCode": "400501",
+              "courseName": "classTime 缺失示例课程",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": null,
+              "classRoom": "C301",
+              "teachingWay": null,
+              "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+            }
+          ],
+          "windows": {
+            "100165": [],
+            "101019": [
+              {
+                "id": "101019-0-2026-11-06",
+                "course": "101019",
+                "date": "2026-11-06",
+                "start": "2026-11-06T10:00:00+08:00",
+                "end": "2026-11-06T11:40:00+08:00",
+                "campus": "1",
+                "place": "四平路校区 · 示例地点 B",
+                "raw": "星期五 3-4节 [1-17]",
+                "room": "2515"
+              }
+            ],
+            "200301": [
+              {
+                "id": "200301-0-2026-11-06",
+                "course": "200301",
+                "date": "2026-11-06",
+                "start": "2026-11-06T08:00:00+08:00",
+                "end": "2026-11-06T09:40:00+08:00",
+                "campus": "3",
+                "place": "嘉定校区 · 示例地点 A",
+                "raw": "星期五 1-2节 [1-17]",
+                "room": "A101"
+              }
+            ],
+            "300401": [],
+            "400501": []
+          },
+          "mappingIssues": [
+            {
+              "course": "100165",
+              "message": "区间制不生成节次条件"
+            },
+            {
+              "course": "300401",
+              "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+            },
+            {
+              "course": "400501",
+              "message": "classTime 缺失或不是文本"
+            }
+          ],
+          "selection": {
+            "kind": "pair",
+            "before": "200301",
+            "after": "101019",
+            "beforeSession": "",
+            "afterSession": ""
+          },
+          "queries": 0,
+          "lastHandoff": null,
+          "autoQuery": {
+            "id": 1,
+            "text": "现在出发",
+            "stage": "choice"
+          },
+          "submissionCommitted": false,
+          "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点",
+          "issues": [],
+          "clockDrafts": {
+            "fixed": {
+              "date": "",
+              "time": ""
+            },
+            "earliest": null
+          },
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "timetable-read",
+              "result": "success",
+              "context": {
+                "revision": 2,
+                "entry": "timetable",
+                "sourceRevision": 0,
+                "selectionRevision": 0,
+                "authEpoch": 1,
+                "mode": "A",
+                "intent": "now",
+                "cleared": "",
+                "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+                "timeHint": ""
+              },
+              "done": true
+            },
+            {
+              "id": 2,
+              "kind": "conversion",
+              "result": "success",
+              "context": {
+                "revision": 2,
+                "entry": "timetable",
+                "sourceRevision": 1,
+                "selectionRevision": 3,
+                "authEpoch": 1,
+                "mode": "A",
+                "intent": "now",
+                "cleared": "",
+                "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+                "timeHint": ""
+              },
+              "done": true
+            },
+            {
+              "id": 3,
+              "kind": "parse",
+              "result": "success",
+              "context": {
+                "revision": 3,
+                "entry": "timetable",
+                "sourceRevision": 1,
+                "selectionRevision": 3,
+                "authEpoch": 1,
+                "mode": "D",
+                "intent": "scheduled",
+                "cleared": "",
+                "origins": "{\"origin\":\"course\",\"destination\":\"course\",\"mode\":\"course\",\"date\":\"course\",\"time\":\"course\",\"arrivalDate\":\"course\",\"arrivalTime\":\"course\"}",
+                "timeHint": ""
+              },
+              "done": true
+            }
+          ],
+          "log": [
+            "#1 timetable-read：接纳 success",
+            "#2 conversion：接纳 success",
+            "#3 parse：接纳 success"
+          ]
+        },
+        "handoff": null
+      }
+    },
+    {
+      "id": "RF04-07",
+      "name": "取消后不查询、不改条件",
+      "pass": true,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p01-query.html",
+        "body": "9:41\nJiGo\n原型演示\n手动输入\n从课表导入 · MOCK\n正在整理本次需求 · MOCK\n什么时候出行\nAsia/Shanghai\n现在出发\n指定时间\n\n指定时间：保留明确日期、钟点和课程限制；缺项只补必要项。\n\n普通出发\n最早离开\n最晚到达\n两端约束\n\n同时保留离开下界与到达上界；两端都填写完整日期。\n\n出发日期\n出发时间\n最晚到达日期\n最晚到达时间\n\n固定模拟服务参照：2026-11-02T17:50:00+08:00；非设备时间、非真实服务。\n\n课程带入条件\n真实授权 NOT VERIFIED\n\nReady · MOCK\n\n只演示授权与读取，不连接教务接口。读取时间与来源更新时间分别展示。\n\n允许本次模拟读取\n拒绝 / 撤销模拟授权\n继续手动输入\n取消读取 / 转换\n课表结果与课程素材 · DEMO\n读取结果\n读取成功\n授权拒绝\n授权失效\n读取失败\n课表过期\n课表为空\n课程素材\n正式单课样例\n多课次：周三与周五\n课程地点映射缺项\n排课来源不一致\n课程边界相等\n课程重叠\n校历缺失\n数据结构 · 101019\n\n星期五 3-4节 [1-17]\n\n2026-11-06 10:00—11:40 · 四平路校区 · 示例地点 B · 教室原码 2515（未取得教室定位）\n\n数据结构课程设计 · 100165\n\n2026-11-09 00:00:00-2026-11-20 00:00:00\n\n区间制不生成节次条件\n\n嘉定校区示例课程 · 200301\n\n星期五 1-2节 [1-17]\n\n2026-11-06 08:00—09:40 · 嘉定校区 · 示例地点 A · 教室原码 A101（未取得教室定位）\n\n缺节次时刻示例课程 · 300401\n\n星期五 1-2节 [1-17]\n\n资料不足：缺少该校区节次时刻，不套标准课时\n\nclassTime 缺失示例课程 · 400501\n\nclassTime 缺失\n\nclassTime 缺失或不是文本\n\n生成方式\n前后课程之间\n前往单门课程\n前课\n请选择课程\n数据结构 · 101019\n数据结构课程设计 · 100165\n嘉定校区示例课程 · 200301\n缺节次时刻示例课程 · 300401\nclassTime 缺失示例课程 · 400501\n后课 / 目标课程\n请选择课程\n数据结构 · 101019\n数据结构课程设计 · 100165\n嘉定校区示例课程 · 200301\n缺节次时刻示例课程 · 300401\nclassTime 缺失示例课程 · 400501\n前课具体课次\n按最近同日可衔接课次匹配\n2026-11-06 08:00—09:40\n后课具体课次\n按最近同日可衔接课次匹配\n2026-11-06 10:00—11:40\n预览转换条件 · MOCK\n\nMOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点\n\n本次条件\n\n时间意图\n指定时间\n\n模式\n最早离开＋最晚到达\n\n起点 → 终点\n嘉定校区 · 示例地点 A → 四平路校区 · 示例地点 B\n\n出发含义\n最早下界\n\n从起点出发\n2026-11-06 09:40\n\n最晚到达\n2026-11-06 10:00\n\n身份 / 软偏好\n未提供；按资格需要补问 / 不指定\n\n来源\nMOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点\n\n地点精度\n校区指定点；未取得教室级定位\n\n输入语义完整；尚未执行路线计算。\n\n查询方案\nAI 出行助手\n\n已有页面条件直接复用，只补必要信息。\n\n用自然语言查询\n模拟场景与回调 · MOCK\n\nSynthetic Demo Data · 时间完整不代表交通可行\n当前位置可拒绝并手选；本页定位仅演示状态；身份为查询条件\n交通数值均为演示 · 嘉定 ↔ 四平 / 虹桥",
+        "query": {
+          "fixtureVersion": "R4B2-U1-v1",
+          "intent": "scheduled",
+          "intentExplicit": false,
+          "origins": {
+            "origin": "course",
+            "destination": "course",
+            "mode": "course",
+            "date": "course",
+            "time": "course",
+            "arrivalDate": "course",
+            "arrivalTime": "course"
+          },
+          "cleared": [],
+          "timeHint": "",
+          "material": "",
+          "c": {
+            "mode": "D",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "四平路校区 · 示例地点 B",
+            "date": "2026-11-06",
+            "time": "09:40",
+            "arrivalDate": "2026-11-06",
+            "arrivalTime": "10:00",
+            "departureKind": "earliest",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "campus",
+              "destination": "campus"
+            }
+          },
+          "revision": 3,
+          "entry": "timetable",
+          "phase": "Parsing",
+          "ttState": "Ready",
+          "sourceRevision": 1,
+          "selectionRevision": 3,
+          "authorized": true,
+          "authEpoch": 1,
+          "preview": null,
+          "courses": [
+            {
+              "teachingClassId": 1111111124870610,
+              "courseCode": "101019",
+              "courseName": "数据结构",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": "星期五 3-4节 [1-17]",
+              "classRoom": "2515",
+              "teachingWay": null,
+              "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+            },
+            {
+              "teachingClassId": 1111111124881628,
+              "courseCode": "100165",
+              "courseName": "数据结构课程设计",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+              "classRoom": null,
+              "teachingWay": null,
+              "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+            },
+            {
+              "teachingClassId": 2222222200000001,
+              "courseCode": "200301",
+              "courseName": "嘉定校区示例课程",
+              "campus": "3",
+              "campusI18n": "嘉定校区",
+              "classTime": "星期五 1-2节 [1-17]",
+              "classRoom": "A101",
+              "teachingWay": null,
+              "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+            },
+            {
+              "teachingClassId": 3333333300000001,
+              "courseCode": "300401",
+              "courseName": "缺节次时刻示例课程",
+              "campus": "9",
+              "campusI18n": "示例无节次时刻校区",
+              "classTime": "星期五 1-2节 [1-17]",
+              "classRoom": "B201",
+              "teachingWay": null,
+              "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+            },
+            {
+              "teachingClassId": 4444444400000001,
+              "courseCode": "400501",
+              "courseName": "classTime 缺失示例课程",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": null,
+              "classRoom": "C301",
+              "teachingWay": null,
+              "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+            }
+          ],
+          "windows": {
+            "100165": [],
+            "101019": [
+              {
+                "id": "101019-0-2026-11-06",
+                "course": "101019",
+                "date": "2026-11-06",
+                "start": "2026-11-06T10:00:00+08:00",
+                "end": "2026-11-06T11:40:00+08:00",
+                "campus": "1",
+                "place": "四平路校区 · 示例地点 B",
+                "raw": "星期五 3-4节 [1-17]",
+                "room": "2515"
+              }
+            ],
+            "200301": [
+              {
+                "id": "200301-0-2026-11-06",
+                "course": "200301",
+                "date": "2026-11-06",
+                "start": "2026-11-06T08:00:00+08:00",
+                "end": "2026-11-06T09:40:00+08:00",
+                "campus": "3",
+                "place": "嘉定校区 · 示例地点 A",
+                "raw": "星期五 1-2节 [1-17]",
+                "room": "A101"
+              }
+            ],
+            "300401": [],
+            "400501": []
+          },
+          "mappingIssues": [
+            {
+              "course": "100165",
+              "message": "区间制不生成节次条件"
+            },
+            {
+              "course": "300401",
+              "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+            },
+            {
+              "course": "400501",
+              "message": "classTime 缺失或不是文本"
+            }
+          ],
+          "selection": {
+            "kind": "pair",
+            "before": "200301",
+            "after": "101019",
+            "beforeSession": "",
+            "afterSession": ""
+          },
+          "queries": 0,
+          "lastHandoff": null,
+          "autoQuery": null,
+          "submissionCommitted": false,
+          "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点",
+          "issues": [],
+          "clockDrafts": {
+            "fixed": {
+              "date": "",
+              "time": ""
+            },
+            "earliest": null
+          },
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "timetable-read",
+              "result": "success",
+              "context": {
+                "revision": 2,
+                "entry": "timetable",
+                "sourceRevision": 0,
+                "selectionRevision": 0,
+                "authEpoch": 1,
+                "mode": "A",
+                "intent": "now",
+                "cleared": "",
+                "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+                "timeHint": ""
+              },
+              "done": true
+            },
+            {
+              "id": 2,
+              "kind": "conversion",
+              "result": "success",
+              "context": {
+                "revision": 2,
+                "entry": "timetable",
+                "sourceRevision": 1,
+                "selectionRevision": 3,
+                "authEpoch": 1,
+                "mode": "A",
+                "intent": "now",
+                "cleared": "",
+                "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+                "timeHint": ""
+              },
+              "done": true
+            },
+            {
+              "id": 3,
+              "kind": "parse",
+              "result": "success",
+              "context": {
+                "revision": 3,
+                "entry": "timetable",
+                "sourceRevision": 1,
+                "selectionRevision": 3,
+                "authEpoch": 1,
+                "mode": "D",
+                "intent": "scheduled",
+                "cleared": "",
+                "origins": "{\"origin\":\"course\",\"destination\":\"course\",\"mode\":\"course\",\"date\":\"course\",\"time\":\"course\",\"arrivalDate\":\"course\",\"arrivalTime\":\"course\"}",
+                "timeHint": ""
+              },
+              "done": true
+            }
+          ],
+          "log": [
+            "#1 timetable-read：接纳 success",
+            "#2 conversion：接纳 success",
+            "#3 parse：接纳 success"
+          ]
+        },
+        "handoff": null
+      }
+    },
+    {
+      "id": "SUITE",
+      "name": "Node is either not clickable or not an Element",
+      "pass": false,
+      "actual": {
+        "url": "http://127.0.0.1:5173/p01-query.html",
+        "body": "9:41\nJiGo\n原型演示\n手动输入\n从课表导入 · MOCK\n正在整理本次需求 · MOCK\n什么时候出行\nAsia/Shanghai\n现在出发\n指定时间\n\n指定时间：保留明确日期、钟点和课程限制；缺项只补必要项。\n\n普通出发\n最早离开\n最晚到达\n两端约束\n\n同时保留离开下界与到达上界；两端都填写完整日期。\n\n出发日期\n出发时间\n最晚到达日期\n最晚到达时间\n\n固定模拟服务参照：2026-11-02T17:50:00+08:00；非设备时间、非真实服务。\n\n课程带入条件\n真实授权 NOT VERIFIED\n\nReady · MOCK\n\n只演示授权与读取，不连接教务接口。读取时间与来源更新时间分别展示。\n\n允许本次模拟读取\n拒绝 / 撤销模拟授权\n继续手动输入\n取消读取 / 转换\n课表结果与课程素材 · DEMO\n读取结果\n读取成功\n授权拒绝\n授权失效\n读取失败\n课表过期\n课表为空\n课程素材\n正式单课样例\n多课次：周三与周五\n课程地点映射缺项\n排课来源不一致\n课程边界相等\n课程重叠\n校历缺失\n数据结构 · 101019\n\n星期五 3-4节 [1-17]\n\n2026-11-06 10:00—11:40 · 四平路校区 · 示例地点 B · 教室原码 2515（未取得教室定位）\n\n数据结构课程设计 · 100165\n\n2026-11-09 00:00:00-2026-11-20 00:00:00\n\n区间制不生成节次条件\n\n嘉定校区示例课程 · 200301\n\n星期五 1-2节 [1-17]\n\n2026-11-06 08:00—09:40 · 嘉定校区 · 示例地点 A · 教室原码 A101（未取得教室定位）\n\n缺节次时刻示例课程 · 300401\n\n星期五 1-2节 [1-17]\n\n资料不足：缺少该校区节次时刻，不套标准课时\n\nclassTime 缺失示例课程 · 400501\n\nclassTime 缺失\n\nclassTime 缺失或不是文本\n\n生成方式\n前后课程之间\n前往单门课程\n前课\n请选择课程\n数据结构 · 101019\n数据结构课程设计 · 100165\n嘉定校区示例课程 · 200301\n缺节次时刻示例课程 · 300401\nclassTime 缺失示例课程 · 400501\n后课 / 目标课程\n请选择课程\n数据结构 · 101019\n数据结构课程设计 · 100165\n嘉定校区示例课程 · 200301\n缺节次时刻示例课程 · 300401\nclassTime 缺失示例课程 · 400501\n前课具体课次\n按最近同日可衔接课次匹配\n2026-11-06 08:00—09:40\n后课具体课次\n按最近同日可衔接课次匹配\n2026-11-06 10:00—11:40\n预览转换条件 · MOCK\n\nMOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点\n\n本次条件\n\n时间意图\n指定时间\n\n模式\n最早离开＋最晚到达\n\n起点 → 终点\n嘉定校区 · 示例地点 A → 四平路校区 · 示例地点 B\n\n出发含义\n最早下界\n\n从起点出发\n2026-11-06 09:40\n\n最晚到达\n2026-11-06 10:00\n\n身份 / 软偏好\n未提供；按资格需要补问 / 不指定\n\n来源\nMOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点\n\n地点精度\n校区指定点；未取得教室级定位\n\n输入语义完整；尚未执行路线计算。\n\n查询方案\nAI 出行助手\n\n已有页面条件直接复用，只补必要信息。\n\n用自然语言查询\n模拟场景与回调 · MOCK\n\nSynthetic Demo Data · 时间完整不代表交通可行\n当前位置可拒绝并手选；本页定位仅演示状态；身份为查询条件\n交通数值均为演示 · 嘉定 ↔ 四平 / 虹桥",
+        "query": {
+          "fixtureVersion": "R4B2-U1-v1",
+          "intent": "scheduled",
+          "intentExplicit": false,
+          "origins": {
+            "origin": "course",
+            "destination": "course",
+            "mode": "course",
+            "date": "course",
+            "time": "course",
+            "arrivalDate": "course",
+            "arrivalTime": "course"
+          },
+          "cleared": [],
+          "timeHint": "",
+          "material": "",
+          "c": {
+            "mode": "D",
+            "origin": "嘉定校区 · 示例地点 A",
+            "destination": "四平路校区 · 示例地点 B",
+            "date": "2026-11-06",
+            "time": "09:40",
+            "arrivalDate": "2026-11-06",
+            "arrivalTime": "10:00",
+            "departureKind": "earliest",
+            "extraArrival": false,
+            "qualification": "",
+            "luggage": "",
+            "preference": "",
+            "identityRequired": false,
+            "precision": {
+              "origin": "campus",
+              "destination": "campus"
+            }
+          },
+          "revision": 3,
+          "entry": "timetable",
+          "phase": "Parsing",
+          "ttState": "Ready",
+          "sourceRevision": 1,
+          "selectionRevision": 3,
+          "authorized": true,
+          "authEpoch": 1,
+          "preview": null,
+          "courses": [
+            {
+              "teachingClassId": 1111111124870610,
+              "courseCode": "101019",
+              "courseName": "数据结构",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": "星期五 3-4节 [1-17]",
+              "classRoom": "2515",
+              "teachingWay": null,
+              "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+            },
+            {
+              "teachingClassId": 1111111124881628,
+              "courseCode": "100165",
+              "courseName": "数据结构课程设计",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+              "classRoom": null,
+              "teachingWay": null,
+              "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+            },
+            {
+              "teachingClassId": 2222222200000001,
+              "courseCode": "200301",
+              "courseName": "嘉定校区示例课程",
+              "campus": "3",
+              "campusI18n": "嘉定校区",
+              "classTime": "星期五 1-2节 [1-17]",
+              "classRoom": "A101",
+              "teachingWay": null,
+              "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+            },
+            {
+              "teachingClassId": 3333333300000001,
+              "courseCode": "300401",
+              "courseName": "缺节次时刻示例课程",
+              "campus": "9",
+              "campusI18n": "示例无节次时刻校区",
+              "classTime": "星期五 1-2节 [1-17]",
+              "classRoom": "B201",
+              "teachingWay": null,
+              "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+            },
+            {
+              "teachingClassId": 4444444400000001,
+              "courseCode": "400501",
+              "courseName": "classTime 缺失示例课程",
+              "campus": "1",
+              "campusI18n": "四平路校区",
+              "classTime": null,
+              "classRoom": "C301",
+              "teachingWay": null,
+              "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+            }
+          ],
+          "windows": {
+            "100165": [],
+            "101019": [
+              {
+                "id": "101019-0-2026-11-06",
+                "course": "101019",
+                "date": "2026-11-06",
+                "start": "2026-11-06T10:00:00+08:00",
+                "end": "2026-11-06T11:40:00+08:00",
+                "campus": "1",
+                "place": "四平路校区 · 示例地点 B",
+                "raw": "星期五 3-4节 [1-17]",
+                "room": "2515"
+              }
+            ],
+            "200301": [
+              {
+                "id": "200301-0-2026-11-06",
+                "course": "200301",
+                "date": "2026-11-06",
+                "start": "2026-11-06T08:00:00+08:00",
+                "end": "2026-11-06T09:40:00+08:00",
+                "campus": "3",
+                "place": "嘉定校区 · 示例地点 A",
+                "raw": "星期五 1-2节 [1-17]",
+                "room": "A101"
+              }
+            ],
+            "300401": [],
+            "400501": []
+          },
+          "mappingIssues": [
+            {
+              "course": "100165",
+              "message": "区间制不生成节次条件"
+            },
+            {
+              "course": "300401",
+              "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+            },
+            {
+              "course": "400501",
+              "message": "classTime 缺失或不是文本"
+            }
+          ],
+          "selection": {
+            "kind": "pair",
+            "before": "200301",
+            "after": "101019",
+            "beforeSession": "",
+            "afterSession": ""
+          },
+          "queries": 0,
+          "lastHandoff": null,
+          "autoQuery": {
+            "id": 2,
+            "text": "现在出发",
+            "stage": "parsing"
+          },
+          "submissionCommitted": false,
+          "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点",
+          "issues": [],
+          "clockDrafts": {
+            "fixed": {
+              "date": "",
+              "time": ""
+            },
+            "earliest": null
+          },
+          "jobs": [
+            {
+              "id": 1,
+              "kind": "timetable-read",
+              "result": "success",
+              "context": {
+                "revision": 2,
+                "entry": "timetable",
+                "sourceRevision": 0,
+                "selectionRevision": 0,
+                "authEpoch": 1,
+                "mode": "A",
+                "intent": "now",
+                "cleared": "",
+                "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+                "timeHint": ""
+              },
+              "done": true
+            },
+            {
+              "id": 2,
+              "kind": "conversion",
+              "result": "success",
+              "context": {
+                "revision": 2,
+                "entry": "timetable",
+                "sourceRevision": 1,
+                "selectionRevision": 3,
+                "authEpoch": 1,
+                "mode": "A",
+                "intent": "now",
+                "cleared": "",
+                "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+                "timeHint": ""
+              },
+              "done": true
+            },
+            {
+              "id": 3,
+              "kind": "parse",
+              "result": "success",
+              "context": {
+                "revision": 3,
+                "entry": "timetable",
+                "sourceRevision": 1,
+                "selectionRevision": 3,
+                "authEpoch": 1,
+                "mode": "D",
+                "intent": "scheduled",
+                "cleared": "",
+                "origins": "{\"origin\":\"course\",\"destination\":\"course\",\"mode\":\"course\",\"date\":\"course\",\"time\":\"course\",\"arrivalDate\":\"course\",\"arrivalTime\":\"course\"}",
+                "timeHint": ""
+              },
+              "done": true
+            },
+            {
+              "id": 4,
+              "kind": "parse",
+              "result": "success",
+              "context": {
+                "revision": 3,
+                "entry": "timetable",
+                "sourceRevision": 1,
+                "selectionRevision": 3,
+                "authEpoch": 1,
+                "mode": "D",
+                "intent": "scheduled",
+                "cleared": "",
+                "origins": "{\"origin\":\"course\",\"destination\":\"course\",\"mode\":\"course\",\"date\":\"course\",\"time\":\"course\",\"arrivalDate\":\"course\",\"arrivalTime\":\"course\"}",
+                "timeHint": ""
+              },
+              "done": false
+            }
+          ],
+          "log": [
+            "#1 timetable-read：接纳 success",
+            "#2 conversion：接纳 success",
+            "#3 parse：接纳 success"
+          ]
+        },
+        "handoff": null
+      }
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "sourceHashes": {
+    "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+    "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+    "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+    "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+    "src/assets/hifi.js": "fb12814d8f0e41b22a909919e7d2efb653ac41b666f541944c130cf809a0cfc2",
+    "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+    "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+    "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+    "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+    "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+    "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+    "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+    "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+  },
+  "fatal": "Error: Node is either not clickable or not an Element\n    at CdpElementHandle.clickablePoint (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/ElementHandle.js:693:23)\n    at async CdpElementHandle.<anonymous> (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/ElementHandle.js:119:20)\n    at async CdpElementHandle.click (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/ElementHandle.js:723:30)\n    at async CdpElementHandle.<anonymous> (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/ElementHandle.js:130:24)\n    at async CdpFrame.click (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:754:17)\n    at async D:\\SAD\\Assignment-2\\Prototypes\\high-fi\\tools\\verify-r5-02.cjs:10:38",
+  "passed": 8,
+  "failed": 1
+}

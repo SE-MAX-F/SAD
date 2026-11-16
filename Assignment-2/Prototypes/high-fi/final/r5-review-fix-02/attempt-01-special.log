@@ -1,0 +1,10 @@
+PASS RF04-01 完整now发送后自动进入P03并执行一次查询
+PASS RF04-12 已执行查询，无可信素材如实显示
+PASS RF04-02 完整时间自动查询，保持计算含义
+PASS RF04-03 完整时间自动查询，保持计算含义
+PASS RF04-04 缺项只进入必要补问
+PASS RF04-05 P02补全后继续查询一次
+PASS RF04-06 课程冲突保留原有效条件，未确认不查询
+PASS RF04-07 取消后不查询、不改条件
+FAIL SUITE Node is either not clickable or not an Element
+8 PASS / 1 FAIL
