@@ -1,0 +1,153 @@
+{
+  "stage": "R4C final PNG visual review",
+  "timestamp": "2026-11-15T09:47:34.530Z",
+  "method": "读取最终三视口联系表；另读P07桌面原图、P06窄屏原图及三种P05恢复原图。每张图对应实际PNG哈希；联系表不计作新场景。",
+  "images": [
+    {
+      "file": "P01-390.png",
+      "sha256": "d4e2850534c166bde8ae596ba2d45751cea16e6c65aeebc61795c771adafdd7b",
+      "result": "PASS",
+      "observations": "意图、四入口、身份和摘要分区完整；长地点及钟点说明折行，主按钮可见。"
+    },
+    {
+      "file": "P02-390.png",
+      "sha256": "d1cf7c145cfac390dffc1ef35efbb1acbb715906581cff0460a3458099ebebff",
+      "result": "PASS",
+      "observations": "未来日期保留，单个必要钟点输入与错误提示明确，摘要和继续按钮未遮挡。"
+    },
+    {
+      "file": "P03-390.png",
+      "sha256": "b9fe5aa983fa4b69803594dcaa448ea872df4b8214a70d213f4326ea27b59125",
+      "result": "PASS",
+      "observations": "实际取时、同次方案和版本来源完整；修改条件链接位于结果之后，未遮挡攻略入口。"
+    },
+    {
+      "file": "P04-390.png",
+      "sha256": "5c635627e7bc7619f5723c96f974c40e873ff0571177d8e5017c96d7776a5e05",
+      "result": "PASS",
+      "observations": "七步、完整日期及来源分卡；反馈、地图和返回入口完整，实际17:50保持。"
+    },
+    {
+      "file": "P05-390.png",
+      "sha256": "27d6a858513af1d0d4e387c5bddce6a5243f8bebad1cf07f8f027f86bbbce430",
+      "result": "PASS",
+      "observations": "原方案查看版与地点显示正确；问题类型、描述框、提交及MOCK控制完整。"
+    },
+    {
+      "file": "P06-390.png",
+      "sha256": "3fbc62937601fb5558ee3bea222ba21f95897d108bf3f2953f88fcbc079dc51d",
+      "result": "PASS",
+      "observations": "窄屏操作记录纵向排列，四个事项操作均可见；宽屏保持表格，标题和统计不重叠。"
+    },
+    {
+      "file": "P07-390.png",
+      "sha256": "8aaa99f2a39813338b3cc917335228ea1dd0cde093b31b832d6d66dc6019a4a6",
+      "result": "PASS",
+      "observations": "宽屏原文／字段／操作三栏，窄屏单列；字段区保留独立滚动，保存检查发布阶段和原查看版提示完整。"
+    },
+    {
+      "file": "P01-320.png",
+      "sha256": "4d73417ddc725e082de1d1409a07705b6a3266596e2be82d8e8956ecac7e57b0",
+      "result": "PASS",
+      "observations": "意图、四入口、身份和摘要分区完整；长地点及钟点说明折行，主按钮可见。"
+    },
+    {
+      "file": "P02-320.png",
+      "sha256": "dcac8b2d9723d592eabbf1dd7d4fa721508eee63745d7b5642ab2fd017fdbcb3",
+      "result": "PASS",
+      "observations": "未来日期保留，单个必要钟点输入与错误提示明确，摘要和继续按钮未遮挡。"
+    },
+    {
+      "file": "P03-320.png",
+      "sha256": "01ab81c192ef2ad3e4736c1f521345aafb846a2d31a29cc99ccfd33865e13dcf",
+      "result": "PASS",
+      "observations": "实际取时、同次方案和版本来源完整；修改条件链接位于结果之后，未遮挡攻略入口。"
+    },
+    {
+      "file": "P04-320.png",
+      "sha256": "4871f6239cf1c4c8044d3d047b270aaab4c9442a6c37daade35cea2f73f9806c",
+      "result": "PASS",
+      "observations": "七步、完整日期及来源分卡；反馈、地图和返回入口完整，实际17:50保持。"
+    },
+    {
+      "file": "P05-320.png",
+      "sha256": "023bbfacdf0d29e04b3a716844766f2871b176e7fea61693e593f66b08566792",
+      "result": "PASS",
+      "observations": "原方案查看版与地点显示正确；问题类型、描述框、提交及MOCK控制完整。"
+    },
+    {
+      "file": "P06-320.png",
+      "sha256": "48b5fde2c8a7bf076b21f2a11a76bd3badf6cef1a30c671314a6abf5a72cc326",
+      "result": "PASS",
+      "observations": "窄屏操作记录纵向排列，四个事项操作均可见；宽屏保持表格，标题和统计不重叠。"
+    },
+    {
+      "file": "P07-320.png",
+      "sha256": "0b729590674ae6b8a335232ac82181a6dfd3c9558aa57404e15f1c961671449d",
+      "result": "PASS",
+      "observations": "宽屏原文／字段／操作三栏，窄屏单列；字段区保留独立滚动，保存检查发布阶段和原查看版提示完整。"
+    },
+    {
+      "file": "P01-1440.png",
+      "sha256": "049d284995c3a54d712450e83271ae1484db8802a84298a0fc44e9a0aa411d5c",
+      "result": "PASS",
+      "observations": "意图、四入口、身份和摘要分区完整；长地点及钟点说明折行，主按钮可见。"
+    },
+    {
+      "file": "P02-1440.png",
+      "sha256": "c74facf4d954f507ee339753e7eaaba0c25c559c9dfdabcf7c46b76594835cfc",
+      "result": "PASS",
+      "observations": "未来日期保留，单个必要钟点输入与错误提示明确，摘要和继续按钮未遮挡。"
+    },
+    {
+      "file": "P03-1440.png",
+      "sha256": "61e86a27d8e6a37cfd94e4123fbd6690edf5a165f807a346041c7ba86b27d20b",
+      "result": "PASS",
+      "observations": "实际取时、同次方案和版本来源完整；修改条件链接位于结果之后，未遮挡攻略入口。"
+    },
+    {
+      "file": "P04-1440.png",
+      "sha256": "a8a42827bc989fc95e15c6b6ae8c8a1cff1a4877eeaf23362148cdd4bcba810b",
+      "result": "PASS",
+      "observations": "七步、完整日期及来源分卡；反馈、地图和返回入口完整，实际17:50保持。"
+    },
+    {
+      "file": "P05-1440.png",
+      "sha256": "63ee8be9fdd0726e23c4a1fad77ba79997dc23529fad55d9bf6a2fc96323d84a",
+      "result": "PASS",
+      "observations": "原方案查看版与地点显示正确；问题类型、描述框、提交及MOCK控制完整。"
+    },
+    {
+      "file": "P06-1440.png",
+      "sha256": "a35fe5f77fc42dadfcf1e41e42cdd3786ee72d6b5cdaaf7819d99739c7d58153",
+      "result": "PASS",
+      "observations": "窄屏操作记录纵向排列，四个事项操作均可见；宽屏保持表格，标题和统计不重叠。"
+    },
+    {
+      "file": "P07-1440.png",
+      "sha256": "137a616899280954482f4be736544deeb6b6b45ca473b3c957cbffbd0be5940c",
+      "result": "PASS",
+      "observations": "宽屏原文／字段／操作三栏，窄屏单列；字段区保留独立滚动，保存检查发布阶段和原查看版提示完整。"
+    }
+  ],
+  "feedbackImages": [
+    {
+      "file": "P05-lookup-pending.png",
+      "sha256": "5ed8acf9ec85f5a01a256de1d14d686cf4faa1e3c45bffc7c1b96e32b326be39",
+      "result": "PASS",
+      "observations": "核查未决说明和禁用等待按钮完整；原方案版本保持。"
+    },
+    {
+      "file": "P05-not-found.png",
+      "sha256": "12f3550d443bf6755202a4142e07b190b9d4ef321368d4c92454ddd6436ff4bb",
+      "result": "PASS",
+      "observations": "未找到仍无法确认的文字完整；只提供继续核查和返回攻略，无修改重试。"
+    },
+    {
+      "file": "P05-explicit-failed.png",
+      "sha256": "e7abb4b248dc120fa68492a43123920fb362f8ef3d9f1de5ba667351515692b1",
+      "result": "PASS",
+      "observations": "仅明确失败显示修改并重试；与未找到界面明显区分，原方案版本保持。"
+    }
+  ]
+}

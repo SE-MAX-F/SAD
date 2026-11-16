@@ -1,0 +1,1563 @@
+{
+  "stage": "A2-R4B2-U2",
+  "timestamp": "2026-11-15T05:22:32.449Z",
+  "browser": "Chrome/157.0.8103.52",
+  "sourceHashes": {
+    "src/p03-comparison.html": "e9f0c8123053470f5793b80d5bf48d00a8617cb049bc05b3677ff00b3a58f9df",
+    "src/p04-guide.html": "cd4336e1ccd691a1e488f7649b651f5c034459edc51f51fcf71ae78b95752690",
+    "src/assets/hifi.js": "f02725bae6410a19fc0baf1614b5a1928c6773548265b65c7b7425d0b863c978",
+    "src/assets/hifi.css": "953e6566be44fea63dd3e0817dbd858a27f67ca4af6e39c4de6eed6317be5cce",
+    "src/assets/demo-data.json": "88fb2a599cae094a7b6908aa48eb3f1e31dd2c312e180097cd038afec1640e1b",
+    "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+    "tools/verify-u2.cjs": "20cfd75484c0f152178476643984c8435138a33a06c7bd9852b0c1b5c3a0e0f8",
+    "tools/render-u2.cjs": "f4697a3e6b36eba987545052d1c6d23338935c16d049dec3b6cf6e42303365a1",
+    "tools/sync-u2-data.cjs": "7acb573ec93ce5d4a7010d55500dc7711c6b02f5f1aedd9ca8a7e394a208d569"
+  },
+  "scope": "ACTUALLY INTERACTIVE SYNTHETIC WEB PROTOTYPE; real services and human tasks NOT EXECUTED",
+  "checks": [
+    {
+      "id": "U2-001",
+      "name": "Loading is an actual pending operation",
+      "expected": "Loading is an actual pending operation",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "normal",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "Loading",
+        "query": 1,
+        "revision": 1,
+        "trial": "Idle",
+        "log": []
+      }
+    },
+    {
+      "id": "U2-002",
+      "name": "normal result has seven complete steps",
+      "expected": "normal result has seven complete steps",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "normal",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-normal",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-003",
+      "name": "actual condition summary has timezone identity preferences and full date",
+      "expected": "actual condition summary has timezone identity preferences and full date",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "normal",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-normal",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-004",
+      "name": "result binds actual input and current revision",
+      "expected": "result binds actual input and current revision",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "normal",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-normal",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-005",
+      "name": "normal deterministic expected state",
+      "expected": "normal deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "normal",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-normal",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-006",
+      "name": "no_match deterministic expected state",
+      "expected": "no_match deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "no_match",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-no_match",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-007",
+      "name": "data_insufficient deterministic expected state",
+      "expected": "data_insufficient deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "data_insufficient",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "data_insufficient",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-data_insufficient",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-008",
+      "name": "data_service_failed deterministic expected state",
+      "expected": "data_service_failed deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "data_service_failed",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "service_failed",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-data_service_failed",
+        "versions": [],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-009",
+      "name": "partial_map_failed deterministic expected state",
+      "expected": "partial_map_failed deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "partial_map_failed",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-partial_map_failed",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          },
+          {
+            "plan_id": "P-DEMO-B",
+            "version_id": "V-DEMO-B1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-010",
+      "name": "unknown_fare deterministic expected state",
+      "expected": "unknown_fare deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "unknown_fare",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "total_fare_fen"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-unknown_fare",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-011",
+      "name": "explanation_failed deterministic expected state",
+      "expected": "explanation_failed deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "explanation_failed",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-explanation_failed",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-012",
+      "name": "deadline_blocked deterministic expected state",
+      "expected": "deadline_blocked deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "deadline_blocked",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-deadline_blocked",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-013",
+      "name": "arrival_only deterministic expected state",
+      "expected": "arrival_only deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "arrival_only",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+      },
+      "actual": {
+        "state": "needs_input",
+        "query": 1,
+        "revision": 1,
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-014",
+      "name": "zero deterministic expected state",
+      "expected": "zero deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "zero",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T17:50:00+08:00"
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-zero",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-015",
+      "name": "crossday deterministic expected state",
+      "expected": "crossday deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "crossday",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-15T23:30:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-crossday",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-016",
+      "name": "diagnosis_failed deterministic expected state",
+      "expected": "diagnosis_failed deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "diagnosis_failed",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-diagnosis_failed",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-017",
+      "name": "trial_failed deterministic expected state",
+      "expected": "trial_failed deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "trial_failed",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-trial_failed",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-018",
+      "name": "hard_bound deterministic expected state",
+      "expected": "hard_bound deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "hard_bound",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00",
+        "departure_mode": "earliest"
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-hard_bound",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-019",
+      "name": "version_changed deterministic expected state",
+      "expected": "version_changed deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "version_changed",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-version_changed",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-020",
+      "name": "old_trial deterministic expected state",
+      "expected": "old_trial deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "old_trial",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-old_trial",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-021",
+      "name": "past_adjustment deterministic expected state",
+      "expected": "past_adjustment deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "past_adjustment",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-past_adjustment",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-022",
+      "name": "partial_insufficient deterministic expected state",
+      "expected": "partial_insufficient deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "partial_insufficient",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-partial_insufficient",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          },
+          {
+            "plan_id": "P-DEMO-B",
+            "version_id": "V-DEMO-B1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-023",
+      "name": "now_0 deterministic expected state",
+      "expected": "now_0 deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "now_0",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-now_0",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-024",
+      "name": "now_1 deterministic expected state",
+      "expected": "now_1 deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "now_1",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:51:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-now_1",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-025",
+      "name": "now_2 deterministic expected state",
+      "expected": "now_2 deterministic expected state",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "now_2",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:52:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-now_2",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-026",
+      "name": "partial coverage retains applicable itinerary",
+      "expected": "partial coverage retains applicable itinerary",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "partial_map_failed",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-partial_map_failed",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          },
+          {
+            "plan_id": "P-DEMO-B",
+            "version_id": "V-DEMO-B1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-027",
+      "name": "partial missing facts retain another usable scheme",
+      "expected": "partial missing facts retain another usable scheme",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "partial_insufficient",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-partial_insufficient",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          },
+          {
+            "plan_id": "P-DEMO-B",
+            "version_id": "V-DEMO-B1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-028",
+      "name": "unknown total fare never presented as zero",
+      "expected": "unknown total fare never presented as zero",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "unknown_fare",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "total_fare_fen"
+        ]
+      },
+      "actual": {
+        "state": "results",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-unknown_fare",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-029",
+      "name": "legal zero window has no fabricated feasible route",
+      "expected": "legal zero window has no fabricated feasible route",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "zero",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_at": "2026-11-02T17:50:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T17:50:00+08:00"
+      },
+      "actual": {
+        "state": "no_match",
+        "query": 1,
+        "revision": 1,
+        "result": "U2-R1-zero",
+        "versions": [
+          {
+            "plan_id": "P-DEMO-A",
+            "version_id": "V-DEMO-A1"
+          }
+        ],
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-030",
+      "name": "arrival only keeps upper bound and asks departure",
+      "expected": "arrival only keeps upper bound and asks departure",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "arrival_only",
+      "input": {
+        "origin": {
+          "place_id": "O",
+          "name": "测试起点O",
+          "longitude": 121,
+          "latitude": 31,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "D",
+          "name": "测试终点D",
+          "longitude": 121.01,
+          "latitude": 31.01,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "luggage": "携带行李",
+        "preferences": [
+          "duration_s"
+        ],
+        "latest_arrival_at": "2026-11-02T19:15:00+08:00"
+      },
+      "actual": {
+        "state": "needs_input",
+        "query": 1,
+        "revision": 1,
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-031",
+      "name": "U1 handoff includes selected course IDs",
+      "expected": "U1 handoff includes selected course IDs",
+      "pass": true,
+      "validation": "PASS",
+      "fixture": "normal",
+      "input": {
+        "origin": {
+          "name": "嘉定校区 · 示例地点 A",
+          "precision": "campus",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "name": "四平路校区 · 示例地点 B",
+          "precision": "campus",
+          "selection_source": "manual"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T10:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": null,
+        "luggage": null,
+        "preferences": []
+      },
+      "actual": {
+        "state": "untrusted",
+        "query": 1,
+        "revision": 4,
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      }
+    },
+    {
+      "id": "U2-032",
+      "name": "suite completed",
+      "expected": "suite completed",
+      "pass": false,
+      "validation": "FAIL",
+      "fixture": "normal",
+      "input": {
+        "origin": {
+          "name": "嘉定校区 · 示例地点 A",
+          "precision": "campus",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "name": "四平路校区 · 示例地点 B",
+          "precision": "campus",
+          "selection_source": "manual"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T10:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": null,
+        "luggage": null,
+        "preferences": []
+      },
+      "actual": {
+        "state": "untrusted",
+        "query": 1,
+        "revision": 4,
+        "trial": "Idle",
+        "log": [
+          "接纳 #1 query"
+        ]
+      },
+      "detail": "No element found for selector: #u1-handoff a"
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "fatal": "Error: No element found for selector: #u1-handoff a\n    at assert (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/util/assert.js:15:15)\n    at CdpFrame.click (file:///C:/Users/wuche/AppData/Local/npm-cache/_npx/668c188756b835f3/node_modules/puppeteer-core/lib/puppeteer/api/Frame.js:753:17)\n    at async Promise.all (index 1)\n    at async D:\\SAD\\Assignment-2\\Prototypes\\high-fi\\tools\\verify-u2.cjs:18:1",
+  "passed": 31,
+  "failed": 1
+}

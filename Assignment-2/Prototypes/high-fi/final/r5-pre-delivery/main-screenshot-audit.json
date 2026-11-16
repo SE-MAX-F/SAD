@@ -1,0 +1,211 @@
+{
+  "originalManifest": "Assignment-2/Prototypes/high-fi/final/render-manifest.json",
+  "rows": [
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P01_query_home.png",
+      "currentHash": "61e8d9407864692b1f5145878fe8ba62a0e044bbe5e4a5a740a3ab46e3af0ffb",
+      "originalManifestHash": "e8644fe695f8cd1c202b58392fb2507ba18e678ff8c2b60ca186b3ebca7b2dc6",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b2-u3/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P02_ai_confirm.png",
+      "currentHash": "9808946a99edc7fbe2d8ed666181bdef67174fc1b5ed699360b41eacc5379225",
+      "originalManifestHash": "d27d73ffd3906177a94fd922cb562454efc2aab319dd5047d5f49aa403a1e178",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b2-u3/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P03_scheme_comparison.png",
+      "currentHash": "0ccb29b37212c8e1a6f4d29627d7cf5ea92c7ba9025222298202ed2550e5877e",
+      "originalManifestHash": "87284b4045e730af1dd350cea9ea1ece25d226d93495d4fade0c346e4f5755a9",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b2-u2/render-manifest.json",
+        "Assignment-2/Prototypes/high-fi/final/r4b2-u3/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P04_travel_guide.png",
+      "currentHash": "af2d0fc8df83376f1da4a5b4fb2e7f6ce8d770131f95c1374676872e35c93d8b",
+      "originalManifestHash": "2a7beab662e69595aae6e256b556abc09e6fa0e027915c47b72489a18c148806",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b2-u2/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P05_feedback.png",
+      "currentHash": "c41e4622b6ea7e9bcf6f394af8bc7a19e63552efc500deb904faa6c52b31da3a",
+      "originalManifestHash": "c41e4622b6ea7e9bcf6f394af8bc7a19e63552efc500deb904faa6c52b31da3a",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P06_maintainer_dashboard.png",
+      "currentHash": "3726491c879f32e739bca277eb67968f4a78ec35c7d19bb72fb50b670f6abee9",
+      "originalManifestHash": "3192e1b59c933ee4a14c2e6e710bac2af2eac4d0df809ef129b7973c6755cc3e",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P07_maintainer_review.png",
+      "currentHash": "3f69bb8307150d6e6430a83d89c0dfe37e5a77541217d236f5ed2fc74afc95a6",
+      "originalManifestHash": "c639fcf4ec56fb81a888bc6be586c89177278cdfe77fe00b0bee672d4b03b098",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P01_location_failed.png",
+      "currentHash": "6477b18ece8ab3f761ae80a148099522e1a88012146317ac4e8f30df93c65951",
+      "originalManifestHash": "6477b18ece8ab3f761ae80a148099522e1a88012146317ac4e8f30df93c65951",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P03_no_applicable.png",
+      "currentHash": "8ffc96abb1ae67232b26888c77874e5d1cfb055bc0dc95b498ff231ad37286b7",
+      "originalManifestHash": "8ffc96abb1ae67232b26888c77874e5d1cfb055bc0dc95b498ff231ad37286b7",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P03_data_insufficient.png",
+      "currentHash": "4c4fcfd8e1a0673c19bf42a42fe3dd7660bffe0258855d675aa26c894a8e7780",
+      "originalManifestHash": "4c4fcfd8e1a0673c19bf42a42fe3dd7660bffe0258855d675aa26c894a8e7780",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P03_query_failed.png",
+      "currentHash": "04c75c6d2d5ef32ecb33a039deebc173d87f11f5284c502136da54d8a3fd6cb7",
+      "originalManifestHash": "04c75c6d2d5ef32ecb33a039deebc173d87f11f5284c502136da54d8a3fd6cb7",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P03_explanation_failed.png",
+      "currentHash": "8f28baa3b907f32b2fa63451a25f6655d57e6282cbff1428c4c942189a54634d",
+      "originalManifestHash": "8f28baa3b907f32b2fa63451a25f6655d57e6282cbff1428c4c942189a54634d",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P04_map_failed.png",
+      "currentHash": "a162c872fac6922b95ee91dfaa646f63f71b1be4b2017b29a86da298bff700c2",
+      "originalManifestHash": "a162c872fac6922b95ee91dfaa646f63f71b1be4b2017b29a86da298bff700c2",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P05_feedback_submitted.png",
+      "currentHash": "747a4e3f48f6929ca5f5255bb91a4ed85c89a5613d9f9881f587bcab5e89fdbd",
+      "originalManifestHash": "747a4e3f48f6929ca5f5255bb91a4ed85c89a5613d9f9881f587bcab5e89fdbd",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P05_feedback_failed.png",
+      "currentHash": "6bd4b625fbf1a570dcd67777aecc3a98c81de10879c4c3b7edd05248c40974d6",
+      "originalManifestHash": "6bd4b625fbf1a570dcd67777aecc3a98c81de10879c4c3b7edd05248c40974d6",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/mobile/P05_feedback_unknown.png",
+      "currentHash": "9fce2aa6447785a8a29ded33d3359a4dc09599164cfa47b0a44c423883c7f3cd",
+      "originalManifestHash": "9fce2aa6447785a8a29ded33d3359a4dc09599164cfa47b0a44c423883c7f3cd",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P06_empty.png",
+      "currentHash": "c8a939e641531d82651228db21af1dd666ef51b79a00827c8b24924c17f85f76",
+      "originalManifestHash": "c8a939e641531d82651228db21af1dd666ef51b79a00827c8b24924c17f85f76",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P06_permission_failure.png",
+      "currentHash": "22a5233d6e05444238e2d489dd9e039c7ffe6a9999ae3e41a4c3c760e938d3e4",
+      "originalManifestHash": "22a5233d6e05444238e2d489dd9e039c7ffe6a9999ae3e41a4c3c760e938d3e4",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P07_check_invalidated.png",
+      "currentHash": "d9d84d36f3f556a7baa64145ffd85cf46cbba3c12bc3f3c3cfd0f5a42b8cdf3d",
+      "originalManifestHash": "929c2beb36d1f032a549ed73dd0802207f1babd7791ed2fefe34073c2a2d0a28",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P07_publish_failed.png",
+      "currentHash": "701602a7cc40cfb0e37dfb1cb9b0cf3a5161022f3643cf5759fe89bf5e55ce8c",
+      "originalManifestHash": "12332ff64d98ce6ada39b4e0877df8489eb165bfa6de430b2b2d92d28bf8b5c1",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P07_publish_unknown.png",
+      "currentHash": "8eef8fd9cd04b096c16e66c74f2370029cbf625e09062ecc3f345a02a29b84d6",
+      "originalManifestHash": "2ac669afa5f6d7e37270321d0896e4adde5f59b4384a95dc08ebbaeb5d362405",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/admin/P07_feedback_record_failed.png",
+      "currentHash": "70bab9036285935ea5e2bc8d4719ec7d8105892083829eb57325d8693d649db9",
+      "originalManifestHash": "7ced80c996baf10d1f45e536e8261af9a29f48bbcc4b1d4f972c5a82ed9ba390",
+      "matchesOriginalManifest": false,
+      "matchedStage": [
+        "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json"
+      ],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    },
+    {
+      "file": "Assignment-2/Prototypes/high-fi/final/showcase/traveller_showcase.png",
+      "currentHash": "c9e7c47c988539f63702d6cc4ca5a3194355a93768f1062c3eec41f99655dc37",
+      "originalManifestHash": "c9e7c47c988539f63702d6cc4ca5a3194355a93768f1062c3eec41f99655dc37",
+      "matchesOriginalManifest": true,
+      "matchedStage": [],
+      "status": "ARCHIVAL MAIN IMAGE / AUTOMATED BROWSER EVIDENCE"
+    }
+  ],
+  "currentStage": "r4c-a/visual-checks.json + r4c-a/feedback-render.json"
+}

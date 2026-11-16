@@ -1,0 +1,19 @@
+{
+  "stage": "R4B2-U1 baseline",
+  "timestamp": "2026-11-14T13:41:36.678Z",
+  "head": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9",
+  "main": "7456ca8a7772698fbee6a114e7f00cbf29f9ab11",
+  "preexisting": [
+    {
+      "path": "Assignment-2/Prototypes/README.md",
+      "sha256": "48adf54f9b178a7c3dd28906d42054e92f5f13d9f12ca0163f877e22e017c8e9",
+      "origin": "本聊天 R4B1 已交付而未纳入 d8ef9d7 的索引段落；本轮不修改"
+    }
+  ],
+  "sourceHashes": {
+    "Assignment-2/数据与查询设计.md": "ab1ceb26277965aa4d2400762fb3d4d105127d8444c48380f4f7b6f30d07aabd",
+    "Assignment-2/Interfaces/查询输入与结果约定.md": "70aaf71887cb8260e34682da42d1ba6368679234798d7056f1b4e1cf599b6af8",
+    "Assignment-3/Implementation/timetable-mapping/fixtures.json": "8e01a1c173569749d95d8092835977f09aad21b9d1d0dfa09e90d46d2df63d93",
+    "Assignment-2/架构与服务设计.md": "ce7810502e3933ea7904b0545957780c584f05d35b853b7e5d07b5ad3a1f93d1"
+  }
+}

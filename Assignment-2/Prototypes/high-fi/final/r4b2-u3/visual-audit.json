@@ -1,0 +1,112 @@
+{
+  "stage": "U3 actual PNG visual review",
+  "timestamp": "2026-11-15T05:28:43.555Z",
+  "method": "读取实际浏览器PNG及三张等比联系表；P01/P02、清除恢复、仅到达和320px结果另读原图；模型读取最终PNG。联系表仅供核对，不代替实际截图。",
+  "images": [
+    {
+      "file": "01-p01-default-now.png",
+      "sha256": "61e8d9407864692b1f5145878fe8ba62a0e044bbe5e4a5a740a3ab46e3af0ffb",
+      "result": "PASS",
+      "observations": "默认now与四种计算条件入口分开；日期钟点未填入，身份显示未填写；卡片及按钮完整。"
+    },
+    {
+      "file": "02-scheduled-missing.png",
+      "sha256": "633879415fddff11f7d38485a6d363442b6aec94bfd32f0948d85c212f15f4e4",
+      "result": "PASS",
+      "observations": "明确scheduled后日期钟点字段显示；保留地点、其他有效条件和查询入口。"
+    },
+    {
+      "file": "03-p02-future-clock.png",
+      "sha256": "9808946a99edc7fbe2d8ed666181bdef67174fc1b5ed699360b41eacc5379225",
+      "result": "PASS",
+      "observations": "未来日期2026-11-06保留；仅显示一个出发钟点补问，摘要未改成今天。"
+    },
+    {
+      "file": "04-p02-cleared-clock.png",
+      "sha256": "7381af0d94bf6eb56b1b26790af379b41adad279fafab82bb9078bb9ab1211ca",
+      "result": "PASS",
+      "observations": "主动清空后保留2026-11-02日期；钟点补问及指定意图清晰。"
+    },
+    {
+      "file": "05-clear-then-now.png",
+      "sha256": "6da6d6b403eafcb860d05a6ddf20b4d233a72963e777fa6054e443819bfbe931",
+      "result": "PASS",
+      "observations": "切为now后标题显示条件已完整；不再显示补充0项，摘要保留起终点。"
+    },
+    {
+      "file": "06-incomplete-period.png",
+      "sha256": "244d9f4db0df95ecd257b72805bcc0baf8d5f507b65ff567253e1df0198eca03",
+      "result": "PASS",
+      "observations": "明天下午保留11-03；钟点缺项不自动填now，控件未遮挡。"
+    },
+    {
+      "file": "07-arrival-now.png",
+      "sha256": "647569cbc618d8e7ff268f33d48c86c9f5912f3b571a48a062659361aab0890b",
+      "result": "PASS",
+      "observations": "今天仅到达保留19:30截止；now说明已改为服务执行取时，无必补出发的冲突提示。"
+    },
+    {
+      "file": "08-arrival-future.png",
+      "sha256": "84274bf614a2d372f12da5a994e8515f9d89108fb996952960d98e60e0812f70",
+      "result": "PASS",
+      "observations": "未来到达11-06 10:00保留；出发模式、日期和钟点分别补问，未偷用截止日期。"
+    },
+    {
+      "file": "09-course-priority.png",
+      "sha256": "379ff8aab24235b054ac5950abae0a188799ec7e90d483c36193682348dfcc21",
+      "result": "PASS",
+      "observations": "双课应用后意图控件可见；09:40下界和10:00上界、来源及校区精度完整。长页按正常文档滚动。"
+    },
+    {
+      "file": "10-p03-actual-clock.png",
+      "sha256": "5f20b75654472902752d8004dd9487dfeb62b713889d9475b847b10d1a86ba04",
+      "result": "PASS",
+      "observations": "P03标明本次模拟服务处理确定及U3-CLOCK-0；摘要与方案均17:50，来源版本分卡呈现。"
+    },
+    {
+      "file": "11-p04-original-clock.png",
+      "sha256": "5ea05b6f2ee0ea71e6381549456f3e11d5241bb524b062dbfaaeb53157e0e2c1",
+      "result": "PASS",
+      "observations": "P04仍显示17:50与原事件；七步、服务日期、资格行李缺项及版本均完整，无重叠裁切。"
+    },
+    {
+      "file": "12-p03-requery-clock.png",
+      "sha256": "1758a5bb14a797f188fdffe5c21a1e7129a259c15c36d7122cfbadd808c41c93",
+      "result": "PASS",
+      "observations": "重新查询显示17:51及事件1，总耗时94分钟，来源版本与固定班次保持。"
+    },
+    {
+      "file": "13-scheduled-result.png",
+      "sha256": "0ccb29b37212c8e1a6f4d29627d7cf5ea92c7ba9025222298202ed2550e5877e",
+      "result": "PASS",
+      "observations": "scheduled显示固定17:50；未显示now取时提示，方案及来源卡完整。"
+    },
+    {
+      "file": "14-narrow-now.png",
+      "sha256": "7df53089b66b82183df8e10e3315b438624dd32cf8e23cc99c99ab7012e517e9",
+      "result": "PASS",
+      "observations": "320px首页时间意图、四入口、摘要和主按钮纵向排列，无横向溢出。"
+    },
+    {
+      "file": "15-narrow-actual-result.png",
+      "sha256": "b84d8095589dd3a1813b453b0e36f33eb2b74fc4d0b9b9f80b9a4dd7fc040c9c",
+      "result": "PASS",
+      "observations": "320px结果页长时间戳、上海时区及取时说明换行；方案卡、来源与操作按钮完整。"
+    }
+  ],
+  "models": [
+    {
+      "id": "I01_query_requery_sequence",
+      "sha256": "f953574ef42f76b11a5f8ceb823256571ae7a7164662e895e2892871f7e67416",
+      "result": "PASS",
+      "observations": "条件整理、now取时、同次攻略、诊断试算及重查守卫分支完整；黄色备注文字在边界内，箭头及参与者未裁切。"
+    },
+    {
+      "id": "I02_ai_query_clarification_sequence",
+      "sha256": "ab4c232ed1d09786073ed3a292e6fb87b6f4e0e320d4f2effb222091c053c458",
+      "result": "PASS",
+      "observations": "固定协调、可选解析、用户补问循环、结果先展示、解释恢复及取消分支完整；末尾调用次数和15秒说明完整，无备注溢出。"
+    }
+  ],
+  "horizontalOverflowCount": 0
+}

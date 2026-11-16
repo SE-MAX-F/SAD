@@ -1,0 +1,69 @@
+PASS home page opens
+PASS ai page opens
+PASS comparison page opens
+PASS guide page opens
+PASS feedback page opens
+PASS dashboard page opens
+PASS review page opens
+PASS P01 location asks for user action
+PASS P01 failed location retains manual place
+PASS P01 manual place wins over delayed location
+PASS P02 skipped for complete valid conditions
+PASS P02 only lists missing fields
+PASS P03 none distinct
+PASS P03 mixed distinct
+PASS P03 failed distinct
+PASS P03 loading visible
+PASS P03 explanation failure retains scheme and retry
+PASS P03 requery opens condition editing
+PASS P04 map failure retains guide, source and version
+PASS P04 changed version prompts requery
+PASS P05 submitted visible
+PASS P05 failed visible
+PASS P05 unknown visible
+PASS P05 unknown has no direct retry
+PASS P05 retry only after confirmed not saved
+PASS P06 loading visible
+PASS P06 ready visible
+PASS P06 empty visible
+PASS P06 load-failed visible
+PASS P06 access-denied visible
+PASS P06 session-expired visible
+PASS P06 no restricted actions without permission
+PASS P07 edit invalidates prior check
+PASS P07 invalid check cannot publish
+PASS P07 verification change invalidates prior check
+PASS P07 publishing blocks repeated publish
+PASS P07 published version visible
+PASS P07 publish failure preserves draft
+PASS P07 publish unknown blocks repeated publish
+PASS P07 check result can confirm published
+PASS P07 feedback recovery does not offer republish
+PASS P07 feedback record recovery preserves version
+PASS P07 withdrawn state visible
+PASS P07 restricted workspace hidden
+PASS P01 manual place ignores delayed failed
+PASS P01 manual place ignores delayed denied
+PASS P01 manual place ignores delayed timeout
+PASS P03 single explanation excludes absent candidate
+PASS P03 mixed explanation excludes absent candidate
+PASS P03 unknown fare has no unsupported price ranking
+PASS P03 explanation still describes both applicable schemes
+PASS P05 whitespace description is rejected and retained
+PASS P05 valid description can submit after correction
+PASS P07 publishing locks edit and check controls
+PASS P07 publishing rejects edit/check state bypass
+PASS P07 publishing preserves pending state across other actions
+PASS P07 publish-checking locks edit and check controls
+PASS P07 publish-checking rejects edit/check state bypass
+PASS P07 publish-checking preserves pending state across other actions
+PASS P07 publish-unknown locks edit and check controls
+PASS P07 publish-unknown rejects edit/check state bypass
+PASS P07 publish-unknown preserves pending state across other actions
+PASS P07 feedback-record-failed locks edit and check controls
+PASS P07 feedback-record-failed rejects edit/check state bypass
+PASS P07 feedback-record-failed preserves pending state across other actions
+PASS P07 new draft check retains the actual published version
+PASS no JavaScript page errors
+PASS no external requests
+interaction checks: 68 PASS, 0 FAIL

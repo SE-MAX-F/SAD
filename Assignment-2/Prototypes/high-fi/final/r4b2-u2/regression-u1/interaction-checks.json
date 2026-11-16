@@ -1,0 +1,3533 @@
+{
+  "stage": "R4B2-U1 Prototype Interaction",
+  "runTimestamp": "2026-11-15T03:57:22.167Z",
+  "scope": "合成 Web 条件输入、课表 MOCK；TC/SCH Real Task Validation = PLANNED；真实课表授权 NOT VERIFIED",
+  "browser": "Chrome/157.0.8103.52",
+  "sourceHashes": {
+    "src/p01-query.html": "15dffa02036f82b7127c1403c9d4ac3e5841c23aa0fbb06642ca73339896baf8",
+    "src/p02-ai-confirm.html": "fdf5e4937c4ce4a8516c581ebbdfe295d31c8ce74f0800ca3393c2de1ac68d90",
+    "src/p03-comparison.html": "ab660629c74f8c1861750577dcd1d8e93ece2f83066f34bf4f3281bd156b2f72",
+    "src/p04-guide.html": "1152b226b186fd4e251ab04ed163fbe784ac20ea8dd23e166663f62bf397df0e",
+    "src/p05-feedback.html": "315304298d6a37d6569f749756b0b55517ecf3f4445624328c5c44627b9640ca",
+    "src/p06-maintainer-dashboard.html": "43ec8c5034ff8416feea3e789b33d86ff18a2dabb2143281a65d51325225ee0e",
+    "src/p07-maintainer-review.html": "1c28a54e936711b9a88ca417ff2229bebba545c372a9c63f2e6863f0d6679469",
+    "src/assets/hifi.js": "9251bfefadcc9cba049b5b2cf491ace8dd68b774839cd4d576f90c9fbaa013d0",
+    "src/assets/hifi.css": "68e79f5b3d921f85c4cc53815c3f3a027f1ed0b855cb0b6b96a2a6c8b9bb0c75",
+    "src/assets/demo-data.json": "29bc0bd4bac6873651756c51c7b921b3941424090999800f6a3b7bed6539f489",
+    "tools/u1-browser.cjs": "0833b1b9968cdd8529bb18e45d3daca3b6e4efa0f72e0cbd1eb5695b750e18b2",
+    "tools/verify-u1.cjs": "d6455eaa50c7f0ed1431b2b43fe751308c2cea98b2cfaddf03a3f4a6a5da4651",
+    "tools/render-u1.cjs": "44b3956302576562affbd4eae281e3051c3559075d3e675b8113d0ac68a74ffe"
+  },
+  "checks": [
+    {
+      "fixtureId": "U1-CHECK-001",
+      "name": "no implicit departure date, time or student identity",
+      "expected": "no implicit departure date, time or student identity",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-002",
+      "name": "A complete input skips P02 and preserves departure semantics",
+      "expected": "A complete input skips P02 and preserves departure semantics",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-003",
+      "name": "A U2 boundary hides legacy route result",
+      "expected": "A U2 boundary hides legacy route result",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-004",
+      "name": "B complete input skips P02 and preserves departure semantics",
+      "expected": "B complete input skips P02 and preserves departure semantics",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "B",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-005",
+      "name": "B U2 boundary hides legacy route result",
+      "expected": "B U2 boundary hides legacy route result",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "B",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-006",
+      "name": "D complete input skips P02 and preserves departure semantics",
+      "expected": "D complete input skips P02 and preserves departure semantics",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "latest_arrival_at": "2026-11-15T18:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-007",
+      "name": "D U2 boundary hides legacy route result",
+      "expected": "D U2 boundary hides legacy route result",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "latest_arrival_at": "2026-11-15T18:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-008",
+      "name": "C arrival-only follows current needs_input rule",
+      "expected": "C arrival-only follows current needs_input rule",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "C",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "departureKind",
+            "code": "needs_input",
+            "message": "当前服务不支持仅到达反推，请补固定出发或最早可离开"
+          },
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-009",
+      "name": "C clarification retains exact arrival date and time",
+      "expected": "C clarification retains exact arrival date and time",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "C",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "departureKind",
+            "code": "needs_input",
+            "message": "当前服务不支持仅到达反推，请补固定出发或最早可离开"
+          },
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-010",
+      "name": "C explicitly supplemented earliest condition preserves deadline",
+      "expected": "C explicitly supplemented earliest condition preserves deadline",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "C",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "earliest",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "latest_arrival_at": "2026-11-15T18:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-011",
+      "name": "zero input has no incompatibility blocker",
+      "expected": "zero input has no incompatibility blocker",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "16:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-012",
+      "name": "zero reaches handoff without claiming feasibility",
+      "expected": "zero reaches handoff without claiming feasibility",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "16:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T16:00:00+08:00",
+          "latest_arrival_at": "2026-11-15T16:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-013",
+      "name": "crossday input has no incompatibility blocker",
+      "expected": "crossday input has no incompatibility blocker",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:30",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-014",
+      "name": "crossday reaches handoff without claiming feasibility",
+      "expected": "crossday reaches handoff without claiming feasibility",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:30",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T23:30:00+08:00",
+          "latest_arrival_at": "2026-11-16T01:30:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-015",
+      "name": "same-date backwards window is incompatible, not silently next day",
+      "expected": "same-date backwards window is incompatible, not silently next day",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:30",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "arrivalTime",
+            "code": "invalid_input",
+            "message": "最晚到达完整时刻早于出发，请修正其中一端；不会自动改成次日"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-016",
+      "name": "invalid calendar date reported explicitly",
+      "expected": "invalid calendar date reported explicitly",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:30",
+        "arrivalDate": "2026-11-32",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "arrivalDate",
+            "code": "invalid_input",
+            "message": "最晚到达日期无效，请填写YYYY-MM-DD"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-017",
+      "name": "invalid clock time reported explicitly",
+      "expected": "invalid clock time reported explicitly",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "25:10",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "time",
+            "code": "invalid_input",
+            "message": "出发时间无效，请填写HH:mm"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-018",
+      "name": "arrival date missing is a separate necessary question",
+      "expected": "arrival date missing is a separate necessary question",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "16:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "arrivalDate",
+            "code": "needs_input",
+            "message": "最晚到达日期未填写；跨午夜请填写到达当天完整日期"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-019",
+      "name": "fixed-to-earliest requires explicit semantic choice",
+      "expected": "fixed-to-earliest requires explicit semantic choice",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-020",
+      "name": "cancel mode change preserves original time",
+      "expected": "cancel mode change preserves original time",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-021",
+      "name": "mode switch without adoption keeps old value only in fixed draft",
+      "expected": "mode switch without adoption keeps old value only in fixed draft",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "B",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-022",
+      "name": "removing deadline waits for explicit confirmation",
+      "expected": "removing deadline waits for explicit confirmation",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "15:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-023",
+      "name": "explicit conversion preserves endpoints and archives inactive deadline",
+      "expected": "explicit conversion preserves endpoints and archives inactive deadline",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "15:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-024",
+      "name": "inactive deadline is absent from active handoff",
+      "expected": "inactive deadline is absent from active handoff",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "15:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-15T15:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-025",
+      "name": "fixed departure can keep an explicit arrival deadline",
+      "expected": "fixed departure can keep an explicit arrival deadline",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "2026-10-23",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": true,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-10-23T16:00:00+08:00",
+          "latest_arrival_at": "2026-10-23T18:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-026",
+      "name": "P02 only requests the unresolved time",
+      "expected": "P02 only requests the unresolved time",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-027",
+      "name": "P02 does not repeat known clocks in a second form",
+      "expected": "P02 does not repeat known clocks in a second form",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-028",
+      "name": "P02 correction preserves date and endpoints",
+      "expected": "P02 correction preserves date and endpoints",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:10",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-11-15T16:10:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-029",
+      "name": "soft preference and absent optional identity never block input",
+      "expected": "soft preference and absent optional identity never block input",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "少花钱",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-10-23T16:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": [
+            "total_fare_fen"
+          ]
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-030",
+      "name": "identity is asked only for explicit qualification need",
+      "expected": "identity is asked only for explicit qualification need",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": true,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "qualification",
+            "code": "needs_input",
+            "message": "本 DEMO 资格匹配需要身份类别；不读取姓名、学号或证件"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-031",
+      "name": "course read does not overwrite manual conditions or query",
+      "expected": "course read does not overwrite manual conditions or query",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Selection Pending",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-032",
+      "name": "official courses retain raw schedule and classroom precision warning",
+      "expected": "official courses retain raw schedule and classroom precision warning",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Selection Pending",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-033",
+      "name": "official pair previews exact 09:40→10:00 on Nov 6",
+      "expected": "official pair previews exact 09:40→10:00 on Nov 6",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Conversion Ready",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "preview": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00"
+        },
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-034",
+      "name": "conversion preview is not active query input",
+      "expected": "conversion preview is not active query input",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Conversion Ready",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "preview": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00"
+        },
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-035",
+      "name": "explicit course application changes conditions but never queries",
+      "expected": "explicit course application changes conditions but never queries",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "四平路校区 · 示例地点 B",
+        "date": "2026-11-06",
+        "time": "09:40",
+        "arrivalDate": "2026-11-06",
+        "arrivalTime": "10:00",
+        "departureKind": "earliest",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "campus",
+          "destination": "campus"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Ready",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-036",
+      "name": "multi-session source expands Wednesday and Friday in sorted order",
+      "expected": "multi-session source expands Wednesday and Friday in sorted order",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Selection Pending",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-037",
+      "name": "multi-course pair chooses earliest same-day compatible sessions",
+      "expected": "multi-course pair chooses earliest same-day compatible sessions",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Conversion Ready",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "preview": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00"
+        },
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-038",
+      "name": "single multi-course selection chooses nearest Wednesday",
+      "expected": "single multi-course selection chooses nearest Wednesday",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Conversion Ready",
+        "selection": {
+          "kind": "single",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "preview": {
+          "mode": "C",
+          "destination": "四平路校区 · 示例地点 B",
+          "arrivalDate": "2026-11-04",
+          "arrivalTime": "14:00",
+          "departureKind": ""
+        },
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-039",
+      "name": "single course applies only deadline and requires departure supplement",
+      "expected": "single course applies only deadline and requires departure supplement",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "C",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "四平路校区 · 示例地点 B",
+        "date": "",
+        "time": "",
+        "arrivalDate": "2026-11-04",
+        "arrivalTime": "14:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "campus"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Ready",
+        "selection": {
+          "kind": "single",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "departureKind",
+            "code": "needs_input",
+            "message": "当前服务不支持仅到达反推，请补固定出发或最早可离开"
+          },
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-040",
+      "name": "explicit different-day sessions never form a fake pair",
+      "expected": "explicit different-day sessions never form a fake pair",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Failed",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": "101019-1-2026-11-04"
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-041",
+      "name": "timetable denied keeps manual input and blocks old application",
+      "expected": "timetable denied keeps manual input and blocks old application",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Denied",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-042",
+      "name": "denied manual fallback remains editable",
+      "expected": "denied manual fallback remains editable",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:20",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-043",
+      "name": "timetable expired keeps manual input and blocks old application",
+      "expected": "timetable expired keeps manual input and blocks old application",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Expired",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-044",
+      "name": "expired manual fallback remains editable",
+      "expected": "expired manual fallback remains editable",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:20",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-045",
+      "name": "timetable failed keeps manual input and blocks old application",
+      "expected": "timetable failed keeps manual input and blocks old application",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Failed",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-046",
+      "name": "failed manual fallback remains editable",
+      "expected": "failed manual fallback remains editable",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:20",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-047",
+      "name": "timetable outdated keeps manual input and blocks old application",
+      "expected": "timetable outdated keeps manual input and blocks old application",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Outdated",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-048",
+      "name": "outdated manual fallback remains editable",
+      "expected": "outdated manual fallback remains editable",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:20",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-049",
+      "name": "timetable empty keeps manual input and blocks old application",
+      "expected": "timetable empty keeps manual input and blocks old application",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Ready：没有可用课程",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-050",
+      "name": "empty manual fallback remains editable",
+      "expected": "empty manual fallback remains editable",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-10-23",
+        "time": "16:20",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-051",
+      "name": "missing course place preserves exact clocks in preview",
+      "expected": "missing course place preserves exact clocks in preview",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Conversion Ready",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "preview": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00"
+        },
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-052",
+      "name": "missing course place only asks destination",
+      "expected": "missing course place only asks destination",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "",
+        "date": "2026-11-06",
+        "time": "09:40",
+        "arrivalDate": "2026-11-06",
+        "arrivalTime": "10:00",
+        "departureKind": "earliest",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "campus",
+          "destination": "campus"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "destination",
+            "code": "needs_input",
+            "message": "具体目的地 / 课程地点缺失或地点不明确，请选择具体点"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-053",
+      "name": "mismatch does not generate conversion conditions",
+      "expected": "mismatch does not generate conversion conditions",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Failed",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-054",
+      "name": "calendar-missing does not generate conversion conditions",
+      "expected": "calendar-missing does not generate conversion conditions",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Failed",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-055",
+      "name": "equal course boundary produces legal zero window",
+      "expected": "equal course boundary produces legal zero window",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "四平路校区 · 示例地点 B",
+        "date": "2026-11-06",
+        "time": "09:40",
+        "arrivalDate": "2026-11-06",
+        "arrivalTime": "09:40",
+        "departureKind": "earliest",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "campus",
+          "destination": "campus"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Ready",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-056",
+      "name": "overlapping courses return MappingError without mutation",
+      "expected": "overlapping courses return MappingError without mutation",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Failed",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-057",
+      "name": "reversed course order never auto-swaps courses",
+      "expected": "reversed course order never auto-swaps courses",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Failed",
+        "selection": {
+          "kind": "pair",
+          "before": "101019",
+          "after": "200301",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-058",
+      "name": "old timetable success after manual entry is ignored",
+      "expected": "old timetable success after manual entry is ignored",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-18",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-059",
+      "name": "old timetable failed after manual entry is ignored",
+      "expected": "old timetable failed after manual entry is ignored",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-18",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-060",
+      "name": "authorization denial rejects old successful read",
+      "expected": "authorization denial rejects old successful read",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Denied",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-061",
+      "name": "changed course choice rejects old conversion",
+      "expected": "changed course choice rejects old conversion",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Selection Pending",
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "200301",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "date",
+            "code": "needs_input",
+            "message": "出发日期未填写"
+          },
+          {
+            "field": "time",
+            "code": "needs_input",
+            "message": "出发时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-062",
+      "name": "mode change rejects old clarification success",
+      "expected": "mode change rejects old clarification success",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "arrivalDate",
+            "code": "needs_input",
+            "message": "最晚到达日期未填写；跨午夜请填写到达当天完整日期"
+          },
+          {
+            "field": "arrivalTime",
+            "code": "needs_input",
+            "message": "最晚到达时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-063",
+      "name": "old clarification failure does not replace new mode state",
+      "expected": "old clarification failure does not replace new mode state",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "C",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Editing",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [
+          {
+            "field": "departureKind",
+            "code": "needs_input",
+            "message": "当前服务不支持仅到达反推，请补固定出发或最早可离开"
+          },
+          {
+            "field": "arrivalDate",
+            "code": "needs_input",
+            "message": "最晚到达日期未填写；跨午夜请填写到达当天完整日期"
+          },
+          {
+            "field": "arrivalTime",
+            "code": "needs_input",
+            "message": "最晚到达时间未填写"
+          }
+        ],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-064",
+      "name": "natural-language MOCK keeps both explicit cross-day constraints",
+      "expected": "natural-language MOCK keeps both explicit cross-day constraints",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:30",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T23:30:00+08:00",
+          "latest_arrival_at": "2026-11-16T01:30:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-065",
+      "name": "return from P03 retains deadline while editing invalidates old context",
+      "expected": "return from P03 retains deadline while editing invalidates old context",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:40",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "phase": "Ready to Query",
+        "ttState": "Timetable Idle",
+        "selection": {
+          "kind": "pair",
+          "before": "",
+          "after": "",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "issues": [],
+        "queries": 0
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-066",
+      "name": "direct legacy guide keeps U1 deadline and masks unsupported route display",
+      "expected": "direct legacy guide keeps U1 deadline and masks unsupported route display",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:40",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-15T23:40:00+08:00",
+          "latest_arrival_at": "2026-11-16T01:30:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-067",
+      "name": "manual course-place correction retains both mapped clocks",
+      "expected": "manual course-place correction retains both mapped clocks",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "四平路校区 · 示例地点 B",
+        "date": "2026-11-06",
+        "time": "09:40",
+        "arrivalDate": "2026-11-06",
+        "arrivalTime": "10:00",
+        "departureKind": "earliest",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "campus",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "campus",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "四平路校区 · 示例地点 B",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-06T09:40:00+08:00",
+          "latest_arrival_at": "2026-11-06T10:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      }
+    },
+    {
+      "fixtureId": "U1-CHECK-068",
+      "name": "no JavaScript/HTTP errors",
+      "expected": "no JavaScript/HTTP errors",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "四平路校区 · 示例地点 B",
+        "date": "2026-11-06",
+        "time": "09:40",
+        "arrivalDate": "2026-11-06",
+        "arrivalTime": "10:00",
+        "departureKind": "earliest",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "campus",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "campus",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "四平路校区 · 示例地点 B",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-06T09:40:00+08:00",
+          "latest_arrival_at": "2026-11-06T10:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      },
+      "detail": []
+    },
+    {
+      "fixtureId": "U1-CHECK-069",
+      "name": "no external service requests",
+      "expected": "no external service requests",
+      "pass": true,
+      "validation": "PASS",
+      "simulation": "MOCK",
+      "sourceVersion": "R4B2-U1-v1 / 111e445 / 7456ca8",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "四平路校区 · 示例地点 B",
+        "date": "2026-11-06",
+        "time": "09:40",
+        "arrivalDate": "2026-11-06",
+        "arrivalTime": "10:00",
+        "departureKind": "earliest",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "campus",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "conditions": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "campus",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "四平路校区 · 示例地点 B",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-06T09:40:00+08:00",
+          "latest_arrival_at": "2026-11-06T10:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        }
+      },
+      "detail": []
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "fixtures": [
+    {
+      "id": "U1-A",
+      "input": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "origin": {
+          "name": "嘉定校区 · 示例地点 A",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "name": "虹桥火车站",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "departure_mode": "fixed",
+        "departure_at": "2026-11-15T16:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": null,
+        "luggage": null,
+        "preferences": []
+      },
+      "validation": "PASS",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "U1-B",
+      "input": {
+        "mode": "B",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "origin": {
+          "name": "嘉定校区 · 示例地点 A",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "name": "虹桥火车站",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-15T16:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": null,
+        "luggage": null,
+        "preferences": []
+      },
+      "validation": "PASS",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "U1-D",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "18:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "origin": {
+          "name": "嘉定校区 · 示例地点 A",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "name": "虹桥火车站",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-15T16:00:00+08:00",
+        "latest_arrival_at": "2026-11-15T18:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": null,
+        "luggage": null,
+        "preferences": []
+      },
+      "validation": "PASS",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "U1-ZERO",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "16:00",
+        "arrivalDate": "2026-11-15",
+        "arrivalTime": "16:00",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "origin": {
+          "name": "嘉定校区 · 示例地点 A",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "name": "虹桥火车站",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-15T16:00:00+08:00",
+        "latest_arrival_at": "2026-11-15T16:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": null,
+        "luggage": null,
+        "preferences": []
+      },
+      "validation": "PASS",
+      "simulation": "MOCK"
+    },
+    {
+      "id": "U1-CROSSDAY",
+      "input": {
+        "mode": "D",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥火车站",
+        "date": "2026-11-15",
+        "time": "23:30",
+        "arrivalDate": "2026-11-16",
+        "arrivalTime": "01:30",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        }
+      },
+      "actual": {
+        "origin": {
+          "name": "嘉定校区 · 示例地点 A",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "name": "虹桥火车站",
+          "precision": "manual",
+          "selection_source": "manual"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-15T23:30:00+08:00",
+        "latest_arrival_at": "2026-11-16T01:30:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": null,
+        "luggage": null,
+        "preferences": []
+      },
+      "validation": "PASS",
+      "simulation": "MOCK"
+    }
+  ],
+  "passed": 69,
+  "failed": 0
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "suite": "build",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 248,
+    "passed": 102,
+    "failed": 0,
+    "evidence": "regression-final/build/build-manifest.json"
+  },
+  {
+    "suite": "verify-r4c-legacy",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 61821,
+    "passed": 68,
+    "failed": 0,
+    "evidence": "regression-final/verify-r4c-legacy/interaction-checks.json"
+  },
+  {
+    "suite": "verify-u1",
+    "compat": true,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 62147,
+    "passed": 69,
+    "failed": 0,
+    "evidence": "regression-final/verify-u1/interaction-checks.json"
+  },
+  {
+    "suite": "verify-u2",
+    "compat": true,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 66167,
+    "passed": 86,
+    "failed": 0,
+    "evidence": "regression-final/verify-u2/interaction-checks.json"
+  },
+  {
+    "suite": "verify-u3",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 34347,
+    "passed": 51,
+    "failed": 0,
+    "evidence": "regression-final/verify-u3/interaction-checks.json"
+  },
+  {
+    "suite": "verify-r4c-u1",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 62039,
+    "passed": 69,
+    "failed": 0,
+    "evidence": "regression-final/verify-r4c-u1/interaction-checks.json"
+  },
+  {
+    "suite": "verify-r4c-journeys",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 31651,
+    "passed": 34,
+    "failed": 0,
+    "evidence": "regression-final/verify-r4c-journeys/journey-checks.json"
+  },
+  {
+    "suite": "verify-r4c-feedback",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 7351,
+    "passed": 21,
+    "failed": 0,
+    "evidence": "regression-final/verify-r4c-feedback/feedback-checks.json"
+  },
+  {
+    "suite": "verify-r4c-u2",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 136727,
+    "passed": 86,
+    "failed": 0,
+    "evidence": "regression-final/verify-r4c-u2/interaction-checks.json"
+  },
+  {
+    "suite": "verify-r4b1",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 78471,
+    "passed": 92,
+    "failed": 0,
+    "evidence": "regression-final/verify-r4b1/interaction-checks.json"
+  }
+]

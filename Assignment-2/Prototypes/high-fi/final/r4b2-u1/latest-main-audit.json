@@ -1,0 +1,78 @@
+{
+  "stage": "U1 repeated request / latest main read-only audit",
+  "timestamp": "2026-11-14T15:52:07.001Z",
+  "taskAttachmentsIdentical": true,
+  "workspaceHead": "d8ef9d7e333cea1459d6c61a8988fb348ebb5ba9",
+  "localOriginMain": "7456ca8a7772698fbee6a114e7f00cbf29f9ab11",
+  "remoteMain": "a29d8ce3e38668715e86047b68c9d48eaea09084",
+  "method": "SSH读取临时bare仓库；未更新工作仓库refs，未合并",
+  "changedPaths": [
+    "Assignment-2/Interfaces/服务接口与恢复约定.md",
+    "Assignment-2/Models/README.md",
+    "Assignment-2/Models/architecture/prompts/四个用例_绘图提示词.txt",
+    "Assignment-2/Models/architecture/prompts/用户出行流程与分层架构.txt",
+    "Assignment-2/Models/architecture/use-cases/到课判断_时间约束.png",
+    "Assignment-2/Models/architecture/use-cases/地点消歧_修改重查.png",
+    "Assignment-2/Models/architecture/use-cases/攻略追问_地图入口.png",
+    "Assignment-2/Models/architecture/use-cases/明确目的地_查询方案.png",
+    "Assignment-2/Models/architecture/用户出行流程与分层架构.png",
+    "Assignment-2/README.md",
+    "Assignment-2/架构_设计决策与交付记录.md",
+    "Assignment-2/架构与服务设计.md",
+    "Assignment-2/查询接口与输出校验设计.md",
+    "Assignment-2/用户出行流程与分层架构.md",
+    "Assignment-2/课表适配设计.md",
+    "Assignment-3/Implementation/timetable-service-trial/README.md"
+  ],
+  "unchangedCoreRules": true,
+  "sources": [
+    {
+      "path": "Assignment-2/课表适配设计.md",
+      "commit": "a29d8ce3e38668715e86047b68c9d48eaea09084",
+      "blob": "193acd70c74ff97accb0af3bf6cf11a25fa3da43"
+    },
+    {
+      "path": "Assignment-2/查询接口与输出校验设计.md",
+      "commit": "a29d8ce3e38668715e86047b68c9d48eaea09084",
+      "blob": "2559ce7a2de928b85bef2ff989a3a78409fd30ba"
+    },
+    {
+      "path": "Assignment-2/Interfaces/服务接口与恢复约定.md",
+      "commit": "a29d8ce3e38668715e86047b68c9d48eaea09084",
+      "blob": "25f40b53ba4a86fc446042bdfa1faaf38aa6b43a"
+    },
+    {
+      "path": "Assignment-2/架构与服务设计.md",
+      "commit": "a29d8ce3e38668715e86047b68c9d48eaea09084",
+      "blob": "47bfe875b5f0e2720b79830f201ade925c26e3f0"
+    }
+  ],
+  "decisions": [
+    {
+      "rule": "未指定日期时默认现在出发",
+      "source": "最新架构3.1、查询接口设计2.1、课表适配3",
+      "handling": "本轮用户明确要求不默认未填写日期；按用户要求保留显式输入补问，不宣称覆盖默认now"
+    },
+    {
+      "rule": "课表通过1系统登录后导入，新增课表接口及15分钟上下文",
+      "handling": "仅MOCK，真实接入NOT VERIFIED；当前UI投影不冒充正式HTTP请求、凭据或跨会话恢复"
+    },
+    {
+      "rule": "condition_origins、departure_intent、place_precision",
+      "handling": "新增正式接口元数据记入后续适配依赖；现有模拟仍保留来源、模式和精度语义"
+    },
+    {
+      "rule": "候选调整不得越过最早下界，攻略与解释接口新增",
+      "handling": "交接R4B2-U2，不在P01/P02宣称实现"
+    }
+  ],
+  "programSourceChanged": false,
+  "browserTestsRerunThisAudit": false,
+  "priorExecution": {
+    "build": 102,
+    "user": 69,
+    "legacy": 68,
+    "maintainer": 92
+  },
+  "evidence": "现有源码与全部已记录文件哈希核对无差异；不把历史浏览器记录冒称本次新增执行"
+}

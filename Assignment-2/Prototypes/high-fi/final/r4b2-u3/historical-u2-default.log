@@ -1,0 +1,33 @@
+PASS Loading is an actual pending operation
+PASS normal result has seven complete steps
+PASS actual condition summary has timezone identity preferences and full date
+PASS result binds actual input and current revision
+PASS normal deterministic expected state
+PASS no_match deterministic expected state
+PASS data_insufficient deterministic expected state
+PASS data_service_failed deterministic expected state
+PASS partial_map_failed deterministic expected state
+PASS unknown_fare deterministic expected state
+PASS explanation_failed deterministic expected state
+PASS deadline_blocked deterministic expected state
+PASS arrival_only deterministic expected state
+PASS zero deterministic expected state
+PASS crossday deterministic expected state
+PASS diagnosis_failed deterministic expected state
+PASS trial_failed deterministic expected state
+PASS hard_bound deterministic expected state
+PASS version_changed deterministic expected state
+PASS old_trial deterministic expected state
+PASS past_adjustment deterministic expected state
+PASS partial_insufficient deterministic expected state
+PASS now_0 deterministic expected state
+PASS now_1 deterministic expected state
+PASS now_2 deterministic expected state
+PASS partial coverage retains applicable itinerary
+PASS partial missing facts retain another usable scheme
+PASS unknown total fare never presented as zero
+PASS legal zero window has no fabricated feasible route
+PASS arrival only keeps upper bound and asks departure
+PASS U1 handoff includes selected course IDs
+FAIL suite completed
+31 PASS / 1 FAIL

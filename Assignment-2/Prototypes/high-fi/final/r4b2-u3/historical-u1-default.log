@@ -1,0 +1,4 @@
+PASS no implicit departure date, time or student identity
+PASS A complete input skips P02 and preserves departure semantics
+FAIL suite completed
+2 PASS / 1 FAIL

@@ -1,0 +1,2938 @@
+{
+  "checks": [
+    {
+      "id": "RF-01",
+      "name": "嘉定3、沪西4独立映射",
+      "pass": true,
+      "actual": {
+        "1": "四平路校区 · 示例地点 B",
+        "3": "嘉定校区 · 示例地点 A",
+        "4": "沪西校区 · 示例校区点"
+      }
+    },
+    {
+      "id": "RF-01",
+      "name": "学校字典双向一致",
+      "pass": true,
+      "actual": []
+    },
+    {
+      "id": "RF-01",
+      "name": "内嵌副本一致 p01-query.html",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "内嵌副本一致 p02-ai-confirm.html",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "内嵌副本一致 p03-comparison.html",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "内嵌副本一致 p04-guide.html",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "内嵌副本一致 p05-feedback.html",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "内嵌副本一致 p06-maintainer-dashboard.html",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "内嵌副本一致 p07-maintainer-review.html",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "转换地点与09:40—10:00正确",
+      "pass": true,
+      "actual": {
+        "values": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00"
+        },
+        "note": "同日前后课已转换，只生成输入草稿，不计算交通可行性。",
+        "context": {
+          "revision": 2,
+          "entry": "timetable",
+          "sourceRevision": 1,
+          "selectionRevision": 3,
+          "authEpoch": 1,
+          "mode": "A",
+          "intent": "now",
+          "cleared": "",
+          "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+          "timeHint": ""
+        }
+      }
+    },
+    {
+      "id": "RF-01",
+      "name": "预览应用一致，保持校区精度",
+      "pass": true,
+      "actual": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": false,
+        "origins": {
+          "origin": "course",
+          "destination": "course",
+          "mode": "course",
+          "date": "course",
+          "time": "course",
+          "arrivalDate": "course",
+          "arrivalTime": "course"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00",
+          "departureKind": "earliest",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "campus",
+            "destination": "campus"
+          }
+        },
+        "revision": 3,
+        "entry": "timetable",
+        "phase": "Ready to Query",
+        "ttState": "Ready",
+        "sourceRevision": 1,
+        "selectionRevision": 3,
+        "authorized": true,
+        "authEpoch": 1,
+        "preview": null,
+        "courses": [
+          {
+            "teachingClassId": 1111111124870610,
+            "courseCode": "101019",
+            "courseName": "数据结构",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "星期五 3-4节 [1-17]",
+            "classRoom": "2515",
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+          },
+          {
+            "teachingClassId": 1111111124881628,
+            "courseCode": "100165",
+            "courseName": "数据结构课程设计",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+            "classRoom": null,
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+          },
+          {
+            "teachingClassId": 2222222200000001,
+            "courseCode": "200301",
+            "courseName": "嘉定校区示例课程",
+            "campus": "3",
+            "campusI18n": "嘉定校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "A101",
+            "teachingWay": null,
+            "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+          },
+          {
+            "teachingClassId": 3333333300000001,
+            "courseCode": "300401",
+            "courseName": "缺节次时刻示例课程",
+            "campus": "9",
+            "campusI18n": "示例无节次时刻校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "B201",
+            "teachingWay": null,
+            "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+          },
+          {
+            "teachingClassId": 4444444400000001,
+            "courseCode": "400501",
+            "courseName": "classTime 缺失示例课程",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": null,
+            "classRoom": "C301",
+            "teachingWay": null,
+            "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+          }
+        ],
+        "windows": {
+          "100165": [],
+          "101019": [
+            {
+              "id": "101019-0-2026-11-06",
+              "course": "101019",
+              "date": "2026-11-06",
+              "start": "2026-11-06T10:00:00+08:00",
+              "end": "2026-11-06T11:40:00+08:00",
+              "campus": "1",
+              "place": "四平路校区 · 示例地点 B",
+              "raw": "星期五 3-4节 [1-17]",
+              "room": "2515"
+            }
+          ],
+          "200301": [
+            {
+              "id": "200301-0-2026-11-06",
+              "course": "200301",
+              "date": "2026-11-06",
+              "start": "2026-11-06T08:00:00+08:00",
+              "end": "2026-11-06T09:40:00+08:00",
+              "campus": "3",
+              "place": "嘉定校区 · 示例地点 A",
+              "raw": "星期五 1-2节 [1-17]",
+              "room": "A101"
+            }
+          ],
+          "300401": [],
+          "400501": []
+        },
+        "mappingIssues": [
+          {
+            "course": "100165",
+            "message": "区间制不生成节次条件"
+          },
+          {
+            "course": "300401",
+            "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+          },
+          {
+            "course": "400501",
+            "message": "classTime 缺失或不是文本"
+          }
+        ],
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "autoQuery": null,
+        "submissionCommitted": false,
+        "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": {
+            "date": "",
+            "time": ""
+          },
+          "earliest": null
+        },
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "timetable-read",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 0,
+              "selectionRevision": 0,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 2,
+            "kind": "conversion",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          }
+        ],
+        "log": [
+          "#1 timetable-read：接纳 success",
+          "#2 conversion：接纳 success"
+        ]
+      }
+    },
+    {
+      "id": "RF-01",
+      "name": "多课次保留校区",
+      "pass": true,
+      "actual": {
+        "100165": [],
+        "101019": [
+          {
+            "id": "101019-1-2026-11-04",
+            "course": "101019",
+            "date": "2026-11-04",
+            "start": "2026-11-04T14:00:00+08:00",
+            "end": "2026-11-04T15:40:00+08:00",
+            "campus": "1",
+            "place": "四平路校区 · 示例地点 B",
+            "raw": "星期五 3-4节 [1-17],星期三 5-6节 [1-17]",
+            "room": "2515"
+          },
+          {
+            "id": "101019-0-2026-11-06",
+            "course": "101019",
+            "date": "2026-11-06",
+            "start": "2026-11-06T10:00:00+08:00",
+            "end": "2026-11-06T11:40:00+08:00",
+            "campus": "1",
+            "place": "四平路校区 · 示例地点 B",
+            "raw": "星期五 3-4节 [1-17],星期三 5-6节 [1-17]",
+            "room": "2515"
+          }
+        ],
+        "200301": [
+          {
+            "id": "200301-0-2026-11-06",
+            "course": "200301",
+            "date": "2026-11-06",
+            "start": "2026-11-06T08:00:00+08:00",
+            "end": "2026-11-06T09:40:00+08:00",
+            "campus": "3",
+            "place": "嘉定校区 · 示例地点 A",
+            "raw": "星期五 1-2节 [1-17]",
+            "room": "A101"
+          }
+        ],
+        "300401": [],
+        "400501": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "我想少走路，也尽量少换乘。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路、少换乘",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路",
+            "少换乘"
+          ],
+          "preferencePriority": [],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m",
+            "transfer_count"
+          ],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "未排序按耗时交接",
+      "pass": true
+    },
+    {
+      "id": "RF-02",
+      "name": "少换乘，少走路。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路、少换乘",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路",
+            "少换乘"
+          ],
+          "preferencePriority": [],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m",
+            "transfer_count"
+          ],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "未排序按耗时交接",
+      "pass": true
+    },
+    {
+      "id": "RF-02",
+      "name": "少走路优先，也要尽量少换乘。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": [
+            "walk_distance_m",
+            "transfer_count"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路、少换乘",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路",
+            "少换乘"
+          ],
+          "preferencePriority": [
+            "少走路",
+            "少换乘"
+          ],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m",
+            "transfer_count"
+          ],
+          "preference_priority": [
+            "walk_distance_m",
+            "transfer_count"
+          ]
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "只想少走路。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": [
+            "walk_distance_m"
+          ]
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "少走路",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preferenceSet": [
+            "少走路"
+          ],
+          "preferencePriority": [],
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "preference": "user",
+            "preferenceSet": "user",
+            "preferencePriority": "user",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [
+            "walk_distance_m"
+          ],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "去虹桥火车站。",
+      "pass": true,
+      "actual": {
+        "id": "now_0",
+        "c": {
+          "origin": {
+            "name": "嘉定校区 · 示例地点 A",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "name": "虹桥火车站",
+            "precision": "manual",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": null,
+          "luggage": null,
+          "preferences": []
+        },
+        "ui": {
+          "mode": "A",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "虹桥火车站",
+          "date": "",
+          "time": "",
+          "arrivalDate": "",
+          "arrivalTime": "",
+          "departureKind": "",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "timetable_context": {
+            "selection": {
+              "kind": "pair",
+              "before": "",
+              "after": "",
+              "beforeSession": "",
+              "afterSession": ""
+            },
+            "source_revision": 0,
+            "selection_revision": 0,
+            "source": ""
+          }
+        },
+        "source": "固定领域合成素材",
+        "interaction": {
+          "condition_origins": {
+            "origin": "default",
+            "destination": "default",
+            "departure_at": "default"
+          },
+          "departure_intent": "now",
+          "place_precision": {
+            "origin": "manual",
+            "destination": "manual"
+          },
+          "preference_set": [],
+          "preference_priority": []
+        },
+        "clockIndex": 1,
+        "clockReceipt": null,
+        "explanation": "",
+        "notice": "",
+        "revision": 2,
+        "query": 1,
+        "result": null,
+        "state": "Loading",
+        "diagnosis": "",
+        "proposal": null,
+        "trial": "Idle",
+        "stale": false,
+        "cancelled": false,
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "query",
+            "outcome": "results",
+            "done": false
+          }
+        ],
+        "log": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "P02保留两个偏好",
+      "pass": true,
+      "actual": {
+        "mode": "A",
+        "origin": "嘉定校区 · 示例地点 A",
+        "destination": "虹桥枢纽",
+        "date": "2026-11-06",
+        "time": "",
+        "arrivalDate": "",
+        "arrivalTime": "",
+        "departureKind": "",
+        "extraArrival": false,
+        "qualification": "",
+        "luggage": "",
+        "preference": "少走路、少换乘",
+        "identityRequired": false,
+        "precision": {
+          "origin": "manual",
+          "destination": "manual"
+        },
+        "preferenceSet": [
+          "少走路",
+          "少换乘"
+        ],
+        "preferencePriority": []
+      }
+    },
+    {
+      "id": "RF-02",
+      "name": "编辑其他字段并从P02传P03仍保留偏好",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "button冲突不清空、不查询、不建修订",
+      "pass": true,
+      "actual": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": false,
+        "origins": {
+          "origin": "course",
+          "destination": "course",
+          "mode": "course",
+          "date": "course",
+          "time": "course",
+          "arrivalDate": "course",
+          "arrivalTime": "course"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00",
+          "departureKind": "earliest",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "campus",
+            "destination": "campus"
+          }
+        },
+        "revision": 3,
+        "entry": "timetable",
+        "phase": "Ready to Query",
+        "ttState": "Ready",
+        "sourceRevision": 1,
+        "selectionRevision": 3,
+        "authorized": true,
+        "authEpoch": 1,
+        "preview": null,
+        "courses": [
+          {
+            "teachingClassId": 1111111124870610,
+            "courseCode": "101019",
+            "courseName": "数据结构",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "星期五 3-4节 [1-17]",
+            "classRoom": "2515",
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+          },
+          {
+            "teachingClassId": 1111111124881628,
+            "courseCode": "100165",
+            "courseName": "数据结构课程设计",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+            "classRoom": null,
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+          },
+          {
+            "teachingClassId": 2222222200000001,
+            "courseCode": "200301",
+            "courseName": "嘉定校区示例课程",
+            "campus": "3",
+            "campusI18n": "嘉定校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "A101",
+            "teachingWay": null,
+            "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+          },
+          {
+            "teachingClassId": 3333333300000001,
+            "courseCode": "300401",
+            "courseName": "缺节次时刻示例课程",
+            "campus": "9",
+            "campusI18n": "示例无节次时刻校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "B201",
+            "teachingWay": null,
+            "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+          },
+          {
+            "teachingClassId": 4444444400000001,
+            "courseCode": "400501",
+            "courseName": "classTime 缺失示例课程",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": null,
+            "classRoom": "C301",
+            "teachingWay": null,
+            "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+          }
+        ],
+        "windows": {
+          "100165": [],
+          "101019": [
+            {
+              "id": "101019-0-2026-11-06",
+              "course": "101019",
+              "date": "2026-11-06",
+              "start": "2026-11-06T10:00:00+08:00",
+              "end": "2026-11-06T11:40:00+08:00",
+              "campus": "1",
+              "place": "四平路校区 · 示例地点 B",
+              "raw": "星期五 3-4节 [1-17]",
+              "room": "2515"
+            }
+          ],
+          "200301": [
+            {
+              "id": "200301-0-2026-11-06",
+              "course": "200301",
+              "date": "2026-11-06",
+              "start": "2026-11-06T08:00:00+08:00",
+              "end": "2026-11-06T09:40:00+08:00",
+              "campus": "3",
+              "place": "嘉定校区 · 示例地点 A",
+              "raw": "星期五 1-2节 [1-17]",
+              "room": "A101"
+            }
+          ],
+          "300401": [],
+          "400501": []
+        },
+        "mappingIssues": [
+          {
+            "course": "100165",
+            "message": "区间制不生成节次条件"
+          },
+          {
+            "course": "300401",
+            "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+          },
+          {
+            "course": "400501",
+            "message": "classTime 缺失或不是文本"
+          }
+        ],
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "autoQuery": null,
+        "submissionCommitted": false,
+        "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": {
+            "date": "",
+            "time": ""
+          },
+          "earliest": null
+        },
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "timetable-read",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 0,
+              "selectionRevision": 0,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 2,
+            "kind": "conversion",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          }
+        ],
+        "log": [
+          "#1 timetable-read：接纳 success",
+          "#2 conversion：接纳 success"
+        ]
+      }
+    },
+    {
+      "id": "RF-03",
+      "name": "button取消不变",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "button保留课程不变",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "未保存修改不生效",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "明确保存才建修订，截止、日期、课次、精度受保护",
+      "pass": true,
+      "actual": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": true,
+        "origins": {
+          "origin": "course",
+          "destination": "course",
+          "mode": "course",
+          "date": "user",
+          "time": "user",
+          "arrivalDate": "course",
+          "arrivalTime": "course"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:45",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00",
+          "departureKind": "earliest",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "campus",
+            "destination": "campus"
+          }
+        },
+        "revision": 5,
+        "entry": "timetable",
+        "phase": "Ready to Query",
+        "ttState": "Ready",
+        "sourceRevision": 1,
+        "selectionRevision": 3,
+        "authorized": true,
+        "authEpoch": 1,
+        "preview": null,
+        "courses": [
+          {
+            "teachingClassId": 1111111124870610,
+            "courseCode": "101019",
+            "courseName": "数据结构",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "星期五 3-4节 [1-17]",
+            "classRoom": "2515",
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+          },
+          {
+            "teachingClassId": 1111111124881628,
+            "courseCode": "100165",
+            "courseName": "数据结构课程设计",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+            "classRoom": null,
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+          },
+          {
+            "teachingClassId": 2222222200000001,
+            "courseCode": "200301",
+            "courseName": "嘉定校区示例课程",
+            "campus": "3",
+            "campusI18n": "嘉定校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "A101",
+            "teachingWay": null,
+            "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+          },
+          {
+            "teachingClassId": 3333333300000001,
+            "courseCode": "300401",
+            "courseName": "缺节次时刻示例课程",
+            "campus": "9",
+            "campusI18n": "示例无节次时刻校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "B201",
+            "teachingWay": null,
+            "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+          },
+          {
+            "teachingClassId": 4444444400000001,
+            "courseCode": "400501",
+            "courseName": "classTime 缺失示例课程",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": null,
+            "classRoom": "C301",
+            "teachingWay": null,
+            "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+          }
+        ],
+        "windows": {
+          "100165": [],
+          "101019": [
+            {
+              "id": "101019-0-2026-11-06",
+              "course": "101019",
+              "date": "2026-11-06",
+              "start": "2026-11-06T10:00:00+08:00",
+              "end": "2026-11-06T11:40:00+08:00",
+              "campus": "1",
+              "place": "四平路校区 · 示例地点 B",
+              "raw": "星期五 3-4节 [1-17]",
+              "room": "2515"
+            }
+          ],
+          "200301": [
+            {
+              "id": "200301-0-2026-11-06",
+              "course": "200301",
+              "date": "2026-11-06",
+              "start": "2026-11-06T08:00:00+08:00",
+              "end": "2026-11-06T09:40:00+08:00",
+              "campus": "3",
+              "place": "嘉定校区 · 示例地点 A",
+              "raw": "星期五 1-2节 [1-17]",
+              "room": "A101"
+            }
+          ],
+          "300401": [],
+          "400501": []
+        },
+        "mappingIssues": [
+          {
+            "course": "100165",
+            "message": "区间制不生成节次条件"
+          },
+          {
+            "course": "300401",
+            "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+          },
+          {
+            "course": "400501",
+            "message": "classTime 缺失或不是文本"
+          }
+        ],
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "autoQuery": null,
+        "submissionCommitted": false,
+        "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点 · 已手动修改",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": {
+            "date": "",
+            "time": ""
+          },
+          "earliest": null
+        },
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "timetable-read",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 0,
+              "selectionRevision": 0,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 2,
+            "kind": "conversion",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          }
+        ],
+        "log": [
+          "#1 timetable-read：接纳 success",
+          "#2 conversion：接纳 success"
+        ]
+      }
+    },
+    {
+      "id": "RF-03",
+      "name": "natural冲突不清空、不查询、不建修订",
+      "pass": true,
+      "actual": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": false,
+        "origins": {
+          "origin": "course",
+          "destination": "course",
+          "mode": "course",
+          "date": "course",
+          "time": "course",
+          "arrivalDate": "course",
+          "arrivalTime": "course"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:40",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00",
+          "departureKind": "earliest",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "campus",
+            "destination": "campus"
+          }
+        },
+        "revision": 3,
+        "entry": "timetable",
+        "phase": "Parsing",
+        "ttState": "Ready",
+        "sourceRevision": 1,
+        "selectionRevision": 3,
+        "authorized": true,
+        "authEpoch": 1,
+        "preview": null,
+        "courses": [
+          {
+            "teachingClassId": 1111111124870610,
+            "courseCode": "101019",
+            "courseName": "数据结构",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "星期五 3-4节 [1-17]",
+            "classRoom": "2515",
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+          },
+          {
+            "teachingClassId": 1111111124881628,
+            "courseCode": "100165",
+            "courseName": "数据结构课程设计",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+            "classRoom": null,
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+          },
+          {
+            "teachingClassId": 2222222200000001,
+            "courseCode": "200301",
+            "courseName": "嘉定校区示例课程",
+            "campus": "3",
+            "campusI18n": "嘉定校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "A101",
+            "teachingWay": null,
+            "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+          },
+          {
+            "teachingClassId": 3333333300000001,
+            "courseCode": "300401",
+            "courseName": "缺节次时刻示例课程",
+            "campus": "9",
+            "campusI18n": "示例无节次时刻校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "B201",
+            "teachingWay": null,
+            "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+          },
+          {
+            "teachingClassId": 4444444400000001,
+            "courseCode": "400501",
+            "courseName": "classTime 缺失示例课程",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": null,
+            "classRoom": "C301",
+            "teachingWay": null,
+            "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+          }
+        ],
+        "windows": {
+          "100165": [],
+          "101019": [
+            {
+              "id": "101019-0-2026-11-06",
+              "course": "101019",
+              "date": "2026-11-06",
+              "start": "2026-11-06T10:00:00+08:00",
+              "end": "2026-11-06T11:40:00+08:00",
+              "campus": "1",
+              "place": "四平路校区 · 示例地点 B",
+              "raw": "星期五 3-4节 [1-17]",
+              "room": "2515"
+            }
+          ],
+          "200301": [
+            {
+              "id": "200301-0-2026-11-06",
+              "course": "200301",
+              "date": "2026-11-06",
+              "start": "2026-11-06T08:00:00+08:00",
+              "end": "2026-11-06T09:40:00+08:00",
+              "campus": "3",
+              "place": "嘉定校区 · 示例地点 A",
+              "raw": "星期五 1-2节 [1-17]",
+              "room": "A101"
+            }
+          ],
+          "300401": [],
+          "400501": []
+        },
+        "mappingIssues": [
+          {
+            "course": "100165",
+            "message": "区间制不生成节次条件"
+          },
+          {
+            "course": "300401",
+            "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+          },
+          {
+            "course": "400501",
+            "message": "classTime 缺失或不是文本"
+          }
+        ],
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "autoQuery": {
+          "id": 1,
+          "text": "现在出发。",
+          "stage": "choice"
+        },
+        "submissionCommitted": false,
+        "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": {
+            "date": "",
+            "time": ""
+          },
+          "earliest": null
+        },
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "timetable-read",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 0,
+              "selectionRevision": 0,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 2,
+            "kind": "conversion",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 3,
+            "kind": "parse",
+            "result": "success",
+            "context": {
+              "revision": 3,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "D",
+              "intent": "scheduled",
+              "cleared": "",
+              "origins": "{\"origin\":\"course\",\"destination\":\"course\",\"mode\":\"course\",\"date\":\"course\",\"time\":\"course\",\"arrivalDate\":\"course\",\"arrivalTime\":\"course\"}",
+              "timeHint": ""
+            },
+            "done": true
+          }
+        ],
+        "log": [
+          "#1 timetable-read：接纳 success",
+          "#2 conversion：接纳 success",
+          "#3 parse：接纳 success"
+        ]
+      }
+    },
+    {
+      "id": "RF-03",
+      "name": "natural取消不变",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "natural保留课程不变",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "未保存修改不生效",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "明确保存才建修订，截止、日期、课次、精度受保护",
+      "pass": true,
+      "actual": {
+        "fixtureVersion": "R4B2-U1-v1",
+        "intent": "scheduled",
+        "intentExplicit": true,
+        "origins": {
+          "origin": "course",
+          "destination": "course",
+          "mode": "course",
+          "date": "user",
+          "time": "user",
+          "arrivalDate": "course",
+          "arrivalTime": "course"
+        },
+        "cleared": [],
+        "timeHint": "",
+        "material": "",
+        "c": {
+          "mode": "D",
+          "origin": "嘉定校区 · 示例地点 A",
+          "destination": "四平路校区 · 示例地点 B",
+          "date": "2026-11-06",
+          "time": "09:45",
+          "arrivalDate": "2026-11-06",
+          "arrivalTime": "10:00",
+          "departureKind": "earliest",
+          "extraArrival": false,
+          "qualification": "",
+          "luggage": "",
+          "preference": "",
+          "identityRequired": false,
+          "precision": {
+            "origin": "campus",
+            "destination": "campus"
+          }
+        },
+        "revision": 5,
+        "entry": "timetable",
+        "phase": "Validating",
+        "ttState": "Ready",
+        "sourceRevision": 1,
+        "selectionRevision": 3,
+        "authorized": true,
+        "authEpoch": 1,
+        "preview": null,
+        "courses": [
+          {
+            "teachingClassId": 1111111124870610,
+            "courseCode": "101019",
+            "courseName": "数据结构",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "星期五 3-4节 [1-17]",
+            "classRoom": "2515",
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对节次制解析。"
+          },
+          {
+            "teachingClassId": 1111111124881628,
+            "courseCode": "100165",
+            "courseName": "数据结构课程设计",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": "2026-11-09 00:00:00-2026-11-20 00:00:00",
+            "classRoom": null,
+            "teachingWay": null,
+            "notice": "官方返回示例字段，classTime 为本轮合成取值，用于核对区间制解析；区间制不生成具体节次出行条件。"
+          },
+          {
+            "teachingClassId": 2222222200000001,
+            "courseCode": "200301",
+            "courseName": "嘉定校区示例课程",
+            "campus": "3",
+            "campusI18n": "嘉定校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "A101",
+            "teachingWay": null,
+            "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+          },
+          {
+            "teachingClassId": 3333333300000001,
+            "courseCode": "300401",
+            "courseName": "缺节次时刻示例课程",
+            "campus": "9",
+            "campusI18n": "示例无节次时刻校区",
+            "classTime": "星期五 1-2节 [1-17]",
+            "classRoom": "B201",
+            "teachingWay": null,
+            "notice": "合成示例：campus_period_clock 中无此校区节次记录，用于核对资料不足处理。"
+          },
+          {
+            "teachingClassId": 4444444400000001,
+            "courseCode": "400501",
+            "courseName": "classTime 缺失示例课程",
+            "campus": "1",
+            "campusI18n": "四平路校区",
+            "classTime": null,
+            "classRoom": "C301",
+            "teachingWay": null,
+            "notice": "合成示例：classTime 为空，用于核对缺项处理。"
+          }
+        ],
+        "windows": {
+          "100165": [],
+          "101019": [
+            {
+              "id": "101019-0-2026-11-06",
+              "course": "101019",
+              "date": "2026-11-06",
+              "start": "2026-11-06T10:00:00+08:00",
+              "end": "2026-11-06T11:40:00+08:00",
+              "campus": "1",
+              "place": "四平路校区 · 示例地点 B",
+              "raw": "星期五 3-4节 [1-17]",
+              "room": "2515"
+            }
+          ],
+          "200301": [
+            {
+              "id": "200301-0-2026-11-06",
+              "course": "200301",
+              "date": "2026-11-06",
+              "start": "2026-11-06T08:00:00+08:00",
+              "end": "2026-11-06T09:40:00+08:00",
+              "campus": "3",
+              "place": "嘉定校区 · 示例地点 A",
+              "raw": "星期五 1-2节 [1-17]",
+              "room": "A101"
+            }
+          ],
+          "300401": [],
+          "400501": []
+        },
+        "mappingIssues": [
+          {
+            "course": "100165",
+            "message": "区间制不生成节次条件"
+          },
+          {
+            "course": "300401",
+            "message": "资料不足：缺少该校区节次时刻，不套标准课时"
+          },
+          {
+            "course": "400501",
+            "message": "classTime 缺失或不是文本"
+          }
+        ],
+        "selection": {
+          "kind": "pair",
+          "before": "200301",
+          "after": "101019",
+          "beforeSession": "",
+          "afterSession": ""
+        },
+        "queries": 0,
+        "lastHandoff": null,
+        "autoQuery": {
+          "id": 1,
+          "text": "现在出发",
+          "stage": "validation"
+        },
+        "submissionCommitted": false,
+        "sourceNote": "MOCK 读取 #1；读取于固定演示参照日 2026-11-01，来源更新时间未提供；校区级地点。 · 已应用当前课程转换，校区级地点 · 已手动修改",
+        "issues": [],
+        "clockDrafts": {
+          "fixed": {
+            "date": "",
+            "time": ""
+          },
+          "earliest": null
+        },
+        "jobs": [
+          {
+            "id": 1,
+            "kind": "timetable-read",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 0,
+              "selectionRevision": 0,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 2,
+            "kind": "conversion",
+            "result": "success",
+            "context": {
+              "revision": 2,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "A",
+              "intent": "now",
+              "cleared": "",
+              "origins": "{\"origin\":\"default\",\"destination\":\"default\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 3,
+            "kind": "parse",
+            "result": "success",
+            "context": {
+              "revision": 3,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "D",
+              "intent": "scheduled",
+              "cleared": "",
+              "origins": "{\"origin\":\"course\",\"destination\":\"course\",\"mode\":\"course\",\"date\":\"course\",\"time\":\"course\",\"arrivalDate\":\"course\",\"arrivalTime\":\"course\"}",
+              "timeHint": ""
+            },
+            "done": true
+          },
+          {
+            "id": 4,
+            "kind": "validation",
+            "result": "success",
+            "context": {
+              "revision": 5,
+              "entry": "timetable",
+              "sourceRevision": 1,
+              "selectionRevision": 3,
+              "authEpoch": 1,
+              "mode": "D",
+              "intent": "scheduled",
+              "cleared": "",
+              "origins": "{\"origin\":\"course\",\"destination\":\"course\",\"mode\":\"course\",\"date\":\"user\",\"time\":\"user\",\"arrivalDate\":\"course\",\"arrivalTime\":\"course\"}",
+              "timeHint": ""
+            },
+            "done": false
+          }
+        ],
+        "log": [
+          "#1 timetable-read：接纳 success",
+          "#2 conversion：接纳 success",
+          "#3 parse：接纳 success"
+        ]
+      }
+    },
+    {
+      "id": "RF-03",
+      "name": "双入口归一化业务状态等价",
+      "pass": true,
+      "actual": [
+        {
+          "departure_intent": "scheduled",
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-06T09:40",
+          "earliest_departure_at": "2026-11-06T09:40",
+          "latest_arrival_at": "2026-11-06T10:00",
+          "timezone": "Asia/Shanghai",
+          "condition_origins": {
+            "origin": "course",
+            "destination": "course",
+            "mode": "course",
+            "date": "course",
+            "time": "course",
+            "arrivalDate": "course",
+            "arrivalTime": "course"
+          },
+          "timetable_context": [
+            1,
+            3,
+            {
+              "kind": "pair",
+              "before": "200301",
+              "after": "101019",
+              "beforeSession": "",
+              "afterSession": ""
+            }
+          ],
+          "cleared_fields": [],
+          "place_precision": {
+            "origin": "campus",
+            "destination": "campus"
+          },
+          "revision": 3
+        },
+        {
+          "departure_intent": "scheduled",
+          "departure_mode": "earliest",
+          "departure_at": "2026-11-06T09:40",
+          "earliest_departure_at": "2026-11-06T09:40",
+          "latest_arrival_at": "2026-11-06T10:00",
+          "timezone": "Asia/Shanghai",
+          "condition_origins": {
+            "origin": "course",
+            "destination": "course",
+            "mode": "course",
+            "date": "course",
+            "time": "course",
+            "arrivalDate": "course",
+            "arrivalTime": "course"
+          },
+          "timetable_context": [
+            1,
+            3,
+            {
+              "kind": "pair",
+              "before": "200301",
+              "after": "101019",
+              "beforeSession": "",
+              "afterSession": ""
+            }
+          ],
+          "cleared_fields": [],
+          "place_precision": {
+            "origin": "campus",
+            "destination": "campus"
+          },
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "id": "RF-03",
+      "name": "button无课表now无需补日期钟点",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "重复now不丢条件",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "natural无课表now无需补日期钟点",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "重复now不丢条件",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "仅下界也保护",
+      "pass": true
+    },
+    {
+      "id": "RF-03",
+      "name": "旧解析校验回调不覆盖新条件",
+      "pass": true
+    },
+    {
+      "id": "RF-01",
+      "name": "合法沪西课程编号4且地点不串嘉定",
+      "pass": true,
+      "actual": [
+        {
+          "id": "RF-HUXI-0-2026-11-06",
+          "course": "RF-HUXI",
+          "date": "2026-11-06",
+          "start": "2026-11-06T08:00:00+08:00",
+          "end": "2026-11-06T09:40:00+08:00",
+          "campus": "4",
+          "place": "沪西校区 · 示例校区点",
+          "raw": "星期五 1-2节 [1-17]",
+          "room": "A101"
+        }
+      ]
+    },
+    {
+      "id": "RF-01",
+      "name": "跨校区多课次分别保留3与4",
+      "pass": true,
+      "actual": [
+        {
+          "id": "200301-1-2026-11-04",
+          "course": "200301",
+          "date": "2026-11-04",
+          "start": "2026-11-04T08:00:00+08:00",
+          "end": "2026-11-04T09:40:00+08:00",
+          "campus": "4",
+          "place": "沪西校区 · 示例校区点",
+          "raw": "星期五 1-2节 [1-17],星期三 1-2节 [1-17]",
+          "room": "A101"
+        },
+        {
+          "id": "200301-0-2026-11-06",
+          "course": "200301",
+          "date": "2026-11-06",
+          "start": "2026-11-06T08:00:00+08:00",
+          "end": "2026-11-06T09:40:00+08:00",
+          "campus": "3",
+          "place": "嘉定校区 · 示例地点 A",
+          "raw": "星期五 1-2节 [1-17],星期三 1-2节 [1-17]",
+          "room": "A101"
+        }
+      ]
+    },
+    {
+      "id": "RF-01",
+      "name": "既有合成坐标保持，未补造教室坐标",
+      "pass": true,
+      "actual": [
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ],
+        [
+          "测试起点O",
+          121,
+          31,
+          "GCJ-02"
+        ],
+        [
+          "测试终点D",
+          121.01,
+          31.01,
+          "GCJ-02"
+        ]
+      ]
+    },
+    {
+      "id": "ENV",
+      "name": "无脚本异常或额外外部请求",
+      "pass": true,
+      "actual": {
+        "errors": [],
+        "requests": []
+      }
+    }
+  ],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "sourceHashes": {
+    "src/p01-query.html": "5c72dcbff096d4d8f148fa5f98db5493afcca142847439d609de62cc6cc2fcb5",
+    "src/p02-ai-confirm.html": "2ff7bf9356e3fbbb3261674c413fce13435335bb4b702a099478116009c050dc",
+    "src/p03-comparison.html": "08068639c04d337b35388100ff806b3453e6708faf3b5c50b9daad8b0b7a0e27",
+    "src/p04-guide.html": "75bcf80866f7db28dd877fd56ea4fbf3770c23c8dc41a491dd791c06bb60eb74",
+    "src/assets/hifi.js": "cd88d0ca70911a47744075522e7b3253fe54efd672977fe2b02bf65f77563a9a",
+    "src/assets/hifi.css": "d9db469e49894a8f18cfe7f1bbfd947edf52ce25f707cc2238bcc0c0a42f69f5",
+    "src/assets/demo-data.json": "add430af5e63f90abcc0fe496442e4a5ab8dfe52091e94bacb17ffe70663c05c",
+    "tools/u1-browser.cjs": "b79af98e7666e9398d6f8674e357ba758d4e61ef208a3646c88c21ab5529a099",
+    "tools/u2-browser.cjs": "6b2e078a8a33aaf1bfcfbba958ae8d0939d4870ef023b0bcc80fe022c3aa26c0",
+    "tools/u3-browser.cjs": "c089525af8834530a574cdc047be9e3ceed8ef6e19c01a08bb4aa458a981e142",
+    "tools/verify-u3.cjs": "555b7b8cbe7839222daac5f9c792d6008c1148e4e1f27a45515c308f4d0466b1",
+    "tools/render-u3.cjs": "2e9abd53fa46c24012b24eb55db6a724d8abb385ba6afa81cb8d8300b26f19eb",
+    "tools/sync-u3-data.cjs": "2632f87ff43405043a185bd80409eb0af23a9747399dfd8b6694dc4ce84ced2d"
+  },
+  "scope": "本地合成Web原型，固定服务时钟",
+  "passed": 42,
+  "failed": 0
+}

@@ -1,0 +1,21 @@
+{
+  "head": "790293307b3ee6808821ff1ebbcd57fbe20162c4",
+  "campus": {
+    "teachingClassId": 2222222200000001,
+    "courseCode": "200301",
+    "courseName": "嘉定校区示例课程",
+    "campus": "4",
+    "campusI18n": "嘉定校区",
+    "classTime": "星期五 1-2节 [1-17]",
+    "classRoom": "A101",
+    "teachingWay": null,
+    "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
+  },
+  "places": {
+    "1": "四平路校区 · 示例地点 B",
+    "4": "嘉定校区 · 示例地点 A"
+  },
+  "preference": "  if(/嘉定/.test(text))c.origin=choices.origin[0];if(/虹桥火车站/.test(text))c.destination='虹桥火车站';else if(/虹桥/.test(text))c.destination='虹桥枢纽';if(/学生/.test(text))c.qualification='学生';if(/带行李/.test(text))c.luggage='携带行李';if(/少走路/.test(text))c.preference='少走路';if(!legacy){const ref=rules.referenceDate;const day=Number(new Date(ref+'T00:00:00Z').getUTCDay())||7;if(!dates.length){if(/明天/.test(text))c.date=new Date(Date.parse(ref+'T00:00:00Z')+86400000).toISOString().slice(0,10);else if(/今天/.test(text))c.date=ref;else{const w=text.match(/(?:周|星期)([一二三四五六日天])/);if(w){const target=w[1]==='天'?7:'一二三四五六日'.indexOf(w[1])+1;c.date=new Date(Date.parse(ref+'T00:00:00Z')+((target-day+7)%7)*86400000).toISOString().slice(0,10);}}}timeHint=/下午|上午|晚上|下课后/.test(text)&&!times.length&&!validTime(c.time)?text.match(/下午|上午|晚上|下课后/)[0]:'';for(const k of Object.keys(c))if(JSON.stringify(c[k])!==JSON.stringify(previous[k]))origins[k]='user';if(times.length||earliest||dates.length||timeHint){intent='scheduled';intentExplicit=false;}if(/现在出发/.test(text)&&!earliest){intent='now';intentExplicit=true;cleared.delete('date');cleared.delete('time');c.date='';c.time='';timeHint='';}}invalidate();submit();}",
+  "nowButton": " function chooseIntent(value,confirmed=false){if(value==='scheduled'){intent='scheduled';intentExplicit=true;if(scheduledDraft){c.date=scheduledDraft.date;c.time=scheduledDraft.time;timeHint=scheduledDraft.hint;Object.assign(origins,scheduledDraft.origins);}invalidate('已选择指定时间，其他条件保留。');renderTime();if(page==='ai')renderClarification();render();return;}if(['B','D'].includes(c.mode)||c.departureKind==='earliest'){message('当前最早离开硬约束保持有效；先明确修改该限制，再选择现在出发。');return;}if(!confirmed&&(c.date&&c.date!==rules.referenceDate||c.time||timeHint)){$('u3-now-confirm').showModal();return;}scheduledDraft={date:c.date,time:c.time,hint:timeHint,origins:{date:origins.date,time:origins.time}};delete origins.date;delete origins.time;c.date='';c.time='';timeHint='';cleared.delete('date');cleared.delete('time');cleared.delete('departureKind');intent='now';intentExplicit=true;origins.departure_at='default';invalidate('已明确选择现在出发；查询执行时由模拟服务取时，其他条件保持。');renderTime();if(page==='ai')renderClarification();render();}",
+  "nowNatural": "  if(/嘉定/.test(text))c.origin=choices.origin[0];if(/虹桥火车站/.test(text))c.destination='虹桥火车站';else if(/虹桥/.test(text))c.destination='虹桥枢纽';if(/学生/.test(text))c.qualification='学生';if(/带行李/.test(text))c.luggage='携带行李';if(/少走路/.test(text))c.preference='少走路';if(!legacy){const ref=rules.referenceDate;const day=Number(new Date(ref+'T00:00:00Z').getUTCDay())||7;if(!dates.length){if(/明天/.test(text))c.date=new Date(Date.parse(ref+'T00:00:00Z')+86400000).toISOString().slice(0,10);else if(/今天/.test(text))c.date=ref;else{const w=text.match(/(?:周|星期)([一二三四五六日天])/);if(w){const target=w[1]==='天'?7:'一二三四五六日'.indexOf(w[1])+1;c.date=new Date(Date.parse(ref+'T00:00:00Z')+((target-day+7)%7)*86400000).toISOString().slice(0,10);}}}timeHint=/下午|上午|晚上|下课后/.test(text)&&!times.length&&!validTime(c.time)?text.match(/下午|上午|晚上|下课后/)[0]:'';for(const k of Object.keys(c))if(JSON.stringify(c[k])!==JSON.stringify(previous[k]))origins[k]='user';if(times.length||earliest||dates.length||timeHint){intent='scheduled';intentExplicit=false;}if(/现在出发/.test(text)&&!earliest){intent='now';intentExplicit=true;cleared.delete('date');cleared.delete('time');c.date='';c.time='';timeHint='';}}invalidate();submit();}"
+}

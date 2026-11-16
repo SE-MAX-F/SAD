@@ -1,0 +1,13 @@
+M Assignment-2/Prototypes/high-fi/src/assets/hifi.js
+ M Assignment-2/Prototypes/high-fi/tools/run-r5-regressions.cjs
+?? Assignment-2/Prototypes/high-fi/final/r5-review-fix-02/
+?? Assignment-2/Prototypes/high-fi/tools/report-r5-02.cjs
+?? Assignment-2/Prototypes/high-fi/tools/verify-r5-02-previous.cjs
+?? Assignment-2/Prototypes/high-fi/tools/verify-r5-02.cjs
+
+M	Assignment-2/Prototypes/high-fi/src/assets/hifi.js
+M	Assignment-2/Prototypes/high-fi/tools/run-r5-regressions.cjs
+
+git diff --check exit=0
+warning: in the working copy of 'Assignment-2/Prototypes/high-fi/src/assets/hifi.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Assignment-2/Prototypes/high-fi/tools/run-r5-regressions.cjs', LF will be replaced by CRLF the next time Git touches it

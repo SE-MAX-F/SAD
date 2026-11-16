@@ -1,0 +1,165 @@
+{
+  "stage": "R4B2-U1 visual audit",
+  "timestamp": "2026-11-14T14:10:10.694Z",
+  "method": "实际打开14张PNG逐图目视检查，并核对渲染工具记录的视口与文档宽度；课程容器为可滚动区域，截图保留其当前视图。",
+  "scope": "合成Web图面，不计作TC/SCH真实任务或微信测试",
+  "renderTimestamp": "2026-11-14T14:05:48.867Z",
+  "images": [
+    {
+      "file": "01-p01-manual.png",
+      "sha256": "de808016e33a853649b42e81f1eda6e7bd897d93a93ec5af3f7e7053310e8dc6",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "P01 主图的日期和时刻为空，身份未默认学生；时间模式、手动路径与查询入口完整。",
+      "result": "PASS"
+    },
+    {
+      "file": "02-mode-a.png",
+      "sha256": "ea1b978968a49038b5d1c0599a5d8936d7069c3f56ae01154548d3f0570652d1",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "A 模式固定出发及完整日期时间可读；未设置截止明确显示。",
+      "result": "PASS"
+    },
+    {
+      "file": "03-mode-b.png",
+      "sha256": "65c3f04978aa24def57a31fbe33629d81565b06be5ff85a91d1687c2335228b1",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "B 模式下界说明、切换后的时间与生效摘要对应，未声称已算出实际出发。",
+      "result": "PASS"
+    },
+    {
+      "file": "04-mode-c.png",
+      "sha256": "72c61ec39bbbb79d1d173fe22b8cae9250f2c159d8a534306819c3b1a78a2e20",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "C 模式保留截止，出发模式选择未默认；说明当前服务仍需补出发条件。",
+      "result": "PASS"
+    },
+    {
+      "file": "05-mode-d.png",
+      "sha256": "6803d8e0a5bcee5866319d603e7133519da56137034861fe7a62767a865f5e1c",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "D 模式两端日期时刻并列，摘要保留离开下界和到达上界。",
+      "result": "PASS"
+    },
+    {
+      "file": "06-zero-window.png",
+      "sha256": "09d258fe6d7e8e313210057e68ccadedad6dcceb9d60cdbfb817038e7ce6b0ff",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "零窗口两端时刻相等且提示输入合法；未标交通可行。",
+      "result": "PASS"
+    },
+    {
+      "file": "07-cross-midnight.png",
+      "sha256": "8f6353cfdfbc05db2c521aabea9065e92cd253f2aa88dc9397794a24812d1452",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "跨午夜两端分别为11月15日与16日，无隐式改日，日期和时分均可见。",
+      "result": "PASS"
+    },
+    {
+      "file": "08-course-selection.png",
+      "sha256": "73257d1a145b50566e7cc2a5a172c315a01bf43fb38e3a55c02b0b361c8f3cea",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "导入区单独呈现，课程列表独立滚动；前后课、转换差异及应用按钮可读，生效摘要未被预览覆盖。",
+      "result": "PASS"
+    },
+    {
+      "file": "09-multi-session.png",
+      "sha256": "fa7adbcc75c64f43807fb7c309000af3232cfc45b6051a990543f9fd86456a51",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "周三与周五两课次均可见，目标同日组合为11月6日；原始排课与教室精度说明保留。",
+      "result": "PASS"
+    },
+    {
+      "file": "10-denied-manual.png",
+      "sha256": "db00648e4ef9039ec0f98d1510d5b391a18563c4b7c30d6618bda83ac6210b35",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "拒绝后的手动输入和16:00原值可见；来源摘要保留Denied，未显示真实授权成功。",
+      "result": "PASS"
+    },
+    {
+      "file": "11-p02-time-missing.png",
+      "sha256": "430b7c42303633d2562fdfd900969704b6734ecd40eb98a0274a0af129156f3d",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "P02只出现缺失时间输入，其他条件在摘要保留；手动输入不显示无关AI原文。",
+      "result": "PASS"
+    },
+    {
+      "file": "12-p02-course-place.png",
+      "sha256": "c6034583e7f6b3f0b56b192a82b6288d73af2053b87e11d836918f90eb9ebc60",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "P02仅补目的地，保留11月6日09:40和10:00；校区精度及来源可读。",
+      "result": "PASS"
+    },
+    {
+      "file": "13-p02-arrival-only.png",
+      "sha256": "40878ed531769329099fd9dcf0ef89a193aed660c75434235d4db4db363cfc55",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "observation": "仅到达补问列出出发模式、日期和时刻，截止18:00完整保留。",
+      "result": "PASS"
+    },
+    {
+      "file": "14-narrow-crossday.png",
+      "sha256": "449ef6db9162630ac929e7ad58c4e1ba10d07cf2cd87a7fe4c5a06bbe8035a8c",
+      "viewport": {
+        "width": 320,
+        "height": 800
+      },
+      "horizontalOverflow": false,
+      "observation": "320px页面宽度受控，两端完整日期、模式与按钮均可读，无横向溢出。",
+      "result": "PASS"
+    }
+  ],
+  "passed": 14,
+  "failed": 0
+}

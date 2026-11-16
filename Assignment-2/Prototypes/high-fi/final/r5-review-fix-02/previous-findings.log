@@ -1,0 +1,43 @@
+PASS RF-01 嘉定3、沪西4独立映射
+PASS RF-01 学校字典双向一致
+PASS RF-01 内嵌副本一致 p01-query.html
+PASS RF-01 内嵌副本一致 p02-ai-confirm.html
+PASS RF-01 内嵌副本一致 p03-comparison.html
+PASS RF-01 内嵌副本一致 p04-guide.html
+PASS RF-01 内嵌副本一致 p05-feedback.html
+PASS RF-01 内嵌副本一致 p06-maintainer-dashboard.html
+PASS RF-01 内嵌副本一致 p07-maintainer-review.html
+PASS RF-01 转换地点与09:40—10:00正确
+PASS RF-01 预览应用一致，保持校区精度
+PASS RF-01 多课次保留校区
+PASS RF-02 我想少走路，也尽量少换乘。
+PASS RF-02 未排序按耗时交接
+PASS RF-02 少换乘，少走路。
+PASS RF-02 未排序按耗时交接
+PASS RF-02 少走路优先，也要尽量少换乘。
+PASS RF-02 只想少走路。
+PASS RF-02 去虹桥火车站。
+PASS RF-02 P02保留两个偏好
+PASS RF-02 编辑其他字段并从P02传P03仍保留偏好
+PASS RF-03 button冲突不清空、不查询、不建修订
+PASS RF-03 button取消不变
+PASS RF-03 button保留课程不变
+PASS RF-03 未保存修改不生效
+PASS RF-03 明确保存才建修订，截止、日期、课次、精度受保护
+PASS RF-03 natural冲突不清空、不查询、不建修订
+PASS RF-03 natural取消不变
+PASS RF-03 natural保留课程不变
+PASS RF-03 未保存修改不生效
+PASS RF-03 明确保存才建修订，截止、日期、课次、精度受保护
+PASS RF-03 双入口归一化业务状态等价
+PASS RF-03 button无课表now无需补日期钟点
+PASS RF-03 重复now不丢条件
+PASS RF-03 natural无课表now无需补日期钟点
+PASS RF-03 重复now不丢条件
+PASS RF-03 仅下界也保护
+PASS RF-03 旧解析校验回调不覆盖新条件
+PASS RF-01 合法沪西课程编号4且地点不串嘉定
+PASS RF-01 跨校区多课次分别保留3与4
+PASS RF-01 既有合成坐标保持，未补造教室坐标
+PASS ENV 无脚本异常或额外外部请求
+42 PASS / 0 FAIL

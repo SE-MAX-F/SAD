@@ -1,0 +1,87 @@
+PASS Loading is an actual pending operation
+PASS normal result has seven complete steps
+PASS actual condition summary has timezone identity preferences and full date
+PASS result binds actual input and current revision
+PASS normal deterministic expected state
+PASS no_match deterministic expected state
+PASS data_insufficient deterministic expected state
+PASS data_service_failed deterministic expected state
+PASS partial_map_failed deterministic expected state
+PASS unknown_fare deterministic expected state
+PASS explanation_failed deterministic expected state
+PASS deadline_blocked deterministic expected state
+PASS arrival_only deterministic expected state
+PASS zero deterministic expected state
+PASS crossday deterministic expected state
+PASS diagnosis_failed deterministic expected state
+PASS trial_failed deterministic expected state
+PASS hard_bound deterministic expected state
+PASS version_changed deterministic expected state
+PASS old_trial deterministic expected state
+PASS past_adjustment deterministic expected state
+PASS partial_insufficient deterministic expected state
+PASS now_0 deterministic expected state
+PASS now_1 deterministic expected state
+PASS now_2 deterministic expected state
+PASS partial coverage retains applicable itinerary
+PASS partial missing facts retain another usable scheme
+PASS unknown total fare never presented as zero
+PASS legal zero window has no fabricated feasible route
+PASS arrival only keeps upper bound and asks departure
+PASS U1 handoff includes selected course IDs
+PASS U1 context is preserved exactly in U2
+PASS U1 course precision stays campus, no classroom invented
+PASS U1 unmatched context yields no trusted synthetic result
+PASS U1 source revision and selection survive
+PASS interaction metadata passes through unchanged
+PASS source cannot overwrite confirmed conditions
+PASS diagnosis exposes blocked leg, shortfall, source and version
+PASS diagnosis does not expose unfiltered trial suggestion
+PASS diagnosis failure preserves usable result
+PASS missing detailed evidence says no reliable basis
+PASS Proposed Adjustment does not mutate active conditions
+PASS Trial Calculation is visible
+PASS trial proof has same version and zero arrival margin
+PASS successful trial does not auto apply or query
+PASS acceptance opens explicit original versus proposed confirmation
+PASS closing confirmation leaves original active condition
+PASS confirmed acceptance creates revision and new query
+PASS accepted proof not reused as old-query result
+PASS reject leaves original condition result and query untouched
+PASS ordinary adjustment below earliest bound is filtered
+PASS hard-bound proposal explicitly changes hard constraint
+PASS hard-bound confirmation shows old and new bounds
+PASS confirmed new lower bound preserves deadline and mode
+PASS past departure suggestion is filtered at synthetic reference clock
+PASS failed trial cannot unlock acceptance
+PASS manual edit invalidates old suggestion and result
+PASS edited unmatched condition never receives old route
+PASS old query normal cannot replace current state
+PASS old query data_service_failed cannot replace current state
+PASS old diagnose after edit is ignored
+PASS old diagnose-fail after edit is ignored
+PASS old trial after edit is ignored
+PASS old trial-fail after edit is ignored
+PASS old explain after edit is ignored
+PASS old explain-fail after edit is ignored
+PASS rejected late trial cannot revive proposal
+PASS cancelled task rejects delayed success
+PASS cancelled task rejects delayed failure
+PASS old result after acceptance cannot replace new revision
+PASS P04 keeps selected result revision query and version
+PASS P04 shows service date nodes walking and waiting
+PASS P04 keeps missing reservation conditions explicit
+PASS map failure retains complete guide
+PASS explanation failure does not trigger query
+PASS P04 back returns same result association
+PASS cross-midnight guide has both complete dates
+PASS next-day ride uses its own service date
+PASS version change keeps complete old guide and source
+PASS requery cannot pretend that old material is a new version
+PASS guide rejects mixed version snapshot
+PASS direct P04 never fabricates a selected P03 result
+PASS 390px page has no horizontal overflow
+PASS 320px long-date guide has no horizontal overflow
+PASS no JavaScript or local HTTP errors
+PASS no external service requests
+86 PASS / 0 FAIL

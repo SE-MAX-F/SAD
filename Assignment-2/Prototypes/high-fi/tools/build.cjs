@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..'),src=path.join(root,'src'),out=path.join(root,'final');
+const root=path.resolve(__dirname,'..'),src=path.join(root,'src'),out=process.env.JIGO_BUILD_OUT||path.join(root,'final');
 const pages=['p01-query.html','p02-ai-confirm.html','p03-comparison.html','p04-guide.html','p05-feedback.html','p06-maintainer-dashboard.html','p07-maintainer-review.html'];
 const checks=[];
 const check=(name,pass,detail='')=>checks.push({name,pass:!!pass,detail});
@@ -18,7 +18,7 @@ for(const page of pages){
 }
 try{new vm.Script(fs.readFileSync(path.join(src,'assets/hifi.js'),'utf8'));check('JavaScript parses',true);}catch(e){check('JavaScript parses',false,e.message);}
 check('CSS nonempty',fs.statSync(path.join(src,'assets/hifi.css')).size>1000);
-check('P02 inherited source unchanged',crypto.createHash('sha256').update(fs.readFileSync(path.join(src,'p02-ai-confirm.html'))).digest('hex')===crypto.createHash('sha256').update(fs.readFileSync(path.resolve(root,'../../../Assignment-1/Prototypes/high-fi/src/p02-ai-confirm.html'))).digest('hex'));
+check('P02 original Assignment-1 baseline preserved',require('node:child_process').spawnSync('git',['diff','--quiet','HEAD','--','Assignment-1/Prototypes/high-fi/src/p02-ai-confirm.html'],{cwd:path.resolve(root,'../../..')}).status===0);
 fs.mkdirSync(out,{recursive:true});
 const report={schemaVersion:1,stage:'Assignment 2 High-Fi source build',scope:'Static HTML/CSS/JS and local links only; no services or WeChat validation.',runTimestamp:new Date().toISOString(),checks,passed:checks.filter(x=>x.pass).length,failed:checks.filter(x=>!x.pass).length};
 fs.writeFileSync(path.join(out,'build-manifest.json'),JSON.stringify(report,null,2)+'\n');

@@ -1,0 +1,62 @@
+{
+  "timestamp": "2026-11-15T03:53:50.745Z",
+  "head": "a97fb08c8f3f16940459fa98fc7ef90ed162009b",
+  "localOriginMain": "a29d8ce3e38668715e86047b68c9d48eaea09084",
+  "remoteMain": "a29d8ce3e38668715e86047b68c9d48eaea09084",
+  "remoteCheck": "git ls-remote origin refs/heads/main; 未修改refs",
+  "containsMain": true,
+  "sources": [
+    {
+      "path": "Assignment-2/数据与查询设计.md",
+      "sha256": "ab1ceb26277965aa4d2400762fb3d4d105127d8444c48380f4f7b6f30d07aabd",
+      "blob": "953735169e0daae0a73f2d277bfcfb674e652c62"
+    },
+    {
+      "path": "Assignment-2/数据与查询_设计决策与交付记录.md",
+      "sha256": "9047c79059661737df25c0ed6fb25e3f6b2036f873f88c7512a79382bf42decf",
+      "blob": "5cf477a26a0ca2c0d530370a9dde0983fb3322c1"
+    },
+    {
+      "path": "Assignment-2/查询接口与输出校验设计.md",
+      "sha256": "ec5bf4857b64c498d4e943c0539f212c06a442841a32e53f9ff226aefa8b50fe",
+      "blob": "2559ce7a2de928b85bef2ff989a3a78409fd30ba"
+    },
+    {
+      "path": "Assignment-2/架构与服务设计.md",
+      "sha256": "0ba72579087822b9b4ab676db4da7391ff0f6d8a3b4ae2db35465b7e840944b7",
+      "blob": "47bfe875b5f0e2720b79830f201ade925c26e3f0"
+    },
+    {
+      "path": "Assignment-2/课表适配设计.md",
+      "sha256": "8b6f8a22f066aff709c21ba9fe711c7233779202c8dad9407518d70e49ee1665",
+      "blob": "193acd70c74ff97accb0af3bf6cf11a25fa3da43"
+    },
+    {
+      "path": "Assignment-2/Interfaces/查询输入与结果约定.md",
+      "sha256": "70aaf71887cb8260e34682da42d1ba6368679234798d7056f1b4e1cf599b6af8",
+      "blob": "356e8bf08947a82103735fd131886dbc21c86f42"
+    },
+    {
+      "path": "Assignment-2/Interfaces/服务接口与恢复约定.md",
+      "sha256": "c3d31252760c4b623f3b7351207f302ff87cd2b51039c41e65b7a30ce0f17103",
+      "blob": "25f40b53ba4a86fc446042bdfa1faaf38aa6b43a"
+    },
+    {
+      "path": "Assignment-2/交互与界面设计.md",
+      "sha256": "cf633d04024262a3ff7d45ec4ba080535e9bff81110f700704db219cae54f7a8",
+      "blob": "0935c7b9ad4991c60efc33fd6cd78056f69878fc"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/source/I01_query_requery_sequence.mmd",
+      "sha256": "352fe6d57051e515effd9d6ca91b7817fb3676585838a2007dd9eb120314598d",
+      "blob": "bf770957e593fcefd0de97a111e4ae1fd97e8fb4"
+    },
+    {
+      "path": "Assignment-2/Models/interaction/source/I02_ai_query_clarification_sequence.mmd",
+      "sha256": "52a6c60cc3ad1faa94bcd9fec1f177611c80c24a28026b8254a0060d146c640f",
+      "blob": "98326586ddebe49a0f29959fe189f06151eab10b"
+    }
+  ],
+  "reconciliation": "TEAM RECONCILIATION REQUIRED：服务入口now默认与旧交互/U1显式日期回归不同；完整离线样例按原输入继续。详见compatibility.md",
+  "implementation": "诊断试算仅读取固定候选；最早下界与合成参照时钟过滤；未建立独立HTTP服务"
+}

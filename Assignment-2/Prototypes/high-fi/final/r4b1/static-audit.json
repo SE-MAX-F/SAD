@@ -1,0 +1,336 @@
+{
+  "stage": "R4B1 static and file-scope audit",
+  "runTimestamp": "2026-11-14T13:33:48.429Z",
+  "branch": "codex/a2-r2-interaction-supplement",
+  "head": "0c68e5c5a5ecf78b138d56e4f583e3321143e201",
+  "originMain": "7456ca8a7772698fbee6a114e7f00cbf29f9ab11",
+  "aheadBehind": "4\t0",
+  "checks": [
+    {
+      "name": "all changed and untracked files are inside authorization",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-1 untouched",
+      "pass": true
+    },
+    {
+      "name": "other authors and interfaces untouched",
+      "pass": true
+    },
+    {
+      "name": "all Models untouched",
+      "pass": true
+    },
+    {
+      "name": "P01—P05 source untouched",
+      "pass": true
+    },
+    {
+      "name": "no staged changes",
+      "pass": true
+    },
+    {
+      "name": "no unresolved conflict",
+      "pass": true
+    },
+    {
+      "name": "git diff --check",
+      "pass": true
+    },
+    {
+      "name": "src/assets/hifi.js parses",
+      "pass": true
+    },
+    {
+      "name": "tools/audit-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/build.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/check-markdown-links.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/r4b1-browser.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/render.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/server.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify-r4b1.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "tools/verify.cjs parses",
+      "pass": true
+    },
+    {
+      "name": "all 68 original assertion names and results retained",
+      "pass": true
+    },
+    {
+      "name": "final/interaction-checks.json recorded source/tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "final/r4b1/interaction-checks.json recorded source/tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "final/r4b1/render-manifest.json recorded source/tool hashes match current files",
+      "pass": true
+    },
+    {
+      "name": "all screenshots match recorded hashes",
+      "pass": true
+    },
+    {
+      "name": "maintainer adapter has no network or persistent storage calls",
+      "pass": true
+    },
+    {
+      "name": "Assignment-2/Prototypes/README.md local links exist",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/README.md local links exist",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/design-notes.md local links exist",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "Assignment-2/Prototypes/high-fi/final/r4b1/maintainer-report.md local links exist",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "files": [
+    {
+      "path": "Assignment-2/Prototypes/README.md",
+      "tracked": true,
+      "sha256": "48adf54f9b178a7c3dd28906d42054e92f5f13d9f12ca0163f877e22e017c8e9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/README.md",
+      "tracked": true,
+      "sha256": "cb2de6cf7239c3a0e10e406bcfc58e9a1989ac5e8f0a2f2db97e23d992672c8c"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/design-notes.md",
+      "tracked": true,
+      "sha256": "f11873df3f9dd2dfeaf1ba5a2392979dd6facdc82fd6558cd8600b64f19cba42"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/admin/P06_maintainer_dashboard.png",
+      "tracked": true,
+      "sha256": "3726491c879f32e739bca277eb67968f4a78ec35c7d19bb72fb50b670f6abee9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/admin/P07_check_invalidated.png",
+      "tracked": true,
+      "sha256": "d9d84d36f3f556a7baa64145ffd85cf46cbba3c12bc3f3c3cfd0f5a42b8cdf3d"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/admin/P07_feedback_record_failed.png",
+      "tracked": true,
+      "sha256": "70bab9036285935ea5e2bc8d4719ec7d8105892083829eb57325d8693d649db9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/admin/P07_maintainer_review.png",
+      "tracked": true,
+      "sha256": "3f69bb8307150d6e6430a83d89c0dfe37e5a77541217d236f5ed2fc74afc95a6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/admin/P07_publish_failed.png",
+      "tracked": true,
+      "sha256": "701602a7cc40cfb0e37dfb1cb9b0cf3a5161022f3643cf5759fe89bf5e55ce8c"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/admin/P07_publish_unknown.png",
+      "tracked": true,
+      "sha256": "8eef8fd9cd04b096c16e66c74f2370029cbf625e09062ecc3f345a02a29b84d6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/build-manifest.json",
+      "tracked": true,
+      "sha256": "bcacedd4662fb1d03a6e37c60414cea90a4343f591d2029f06460dccbd9bdd33"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/interaction-checks.json",
+      "tracked": true,
+      "sha256": "553baff62fbaa597c226695611ccc2891d070a726ea1c1b1e4de8f847a0e6047"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/01-dashboard.png",
+      "tracked": false,
+      "sha256": "3726491c879f32e739bca277eb67968f4a78ec35c7d19bb72fb50b670f6abee9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/02-announcement-input.png",
+      "tracked": false,
+      "sha256": "77acc77a5da7423d51300f04e825555e2353cac3bb6bdacd6656f71145bbdc93"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/03-normal-review.png",
+      "tracked": false,
+      "sha256": "3f69bb8307150d6e6430a83d89c0dfe37e5a77541217d236f5ed2fc74afc95a6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/04-critical-missing.png",
+      "tracked": false,
+      "sha256": "30f0f5eef01e0342870c28df1b92816ec83b4a51bf987fefcbf0741baa682c7e"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/05-unknown-fare.png",
+      "tracked": false,
+      "sha256": "256da4b7082875ea0aa977f5025187f9757cc8eb252c530c093fd495ce552b32"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/06-source-conflict.png",
+      "tracked": false,
+      "sha256": "fd30b0bcbc72e2df3cb1f9021ee420707048beb319bbc80235e9dcd58721d295"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/07-human-correction.png",
+      "tracked": false,
+      "sha256": "4b7139d6df515604f687e365c633b1bc1bf3b1c5ad3a9864d7cff421ce1abb58"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/08-check-invalidated.png",
+      "tracked": false,
+      "sha256": "d9d84d36f3f556a7baa64145ffd85cf46cbba3c12bc3f3c3cfd0f5a42b8cdf3d"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/09-publish-confirmation.png",
+      "tracked": false,
+      "sha256": "0257ec43c97cdc0df8ed092e40d1e99cb6185d003a7d7cb5c8ab44ca15265442"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/10-publish-unknown.png",
+      "tracked": false,
+      "sha256": "8eef8fd9cd04b096c16e66c74f2370029cbf625e09062ecc3f345a02a29b84d6"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/11-relation-failed.png",
+      "tracked": false,
+      "sha256": "70bab9036285935ea5e2bc8d4719ec7d8105892083829eb57325d8693d649db9"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/12-publish-failed.png",
+      "tracked": false,
+      "sha256": "701602a7cc40cfb0e37dfb1cb9b0cf3a5161022f3643cf5759fe89bf5e55ce8c"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/13-narrow-long-text.png",
+      "tracked": false,
+      "sha256": "65379268921c9e2afd5e01d898eff120e364b74984e5451b4160019229147bf7"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/14-desktop-long-source.png",
+      "tracked": false,
+      "sha256": "95deab012ca8e43a4304d8d069f68e48766da99dc0347853e79e6b94126bdcbd"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/15-dashboard-narrow.png",
+      "tracked": false,
+      "sha256": "c68456112a17f6a2a62a2ca953db40568dd985542bbdfee74e8237dd75652644"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/interaction-checks.json",
+      "tracked": false,
+      "sha256": "678149fa0f21f352deb2615a068fb7923ccb10dc7ce259922413ecf497e76a6b"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/maintainer-report.md",
+      "tracked": false,
+      "sha256": "e93324564a2a392c924993101e00708dfe1069ca96eec8ef20da58c686d8cd3b"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/render-manifest.json",
+      "tracked": false,
+      "sha256": "e6453a79f4d8e9b82c0e4164079e6a41ce1e36f1fbc2577701fa5f70b6d45f32"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/final/r4b1/visual-audit.json",
+      "tracked": false,
+      "sha256": "0256278f736e0b319658eb0119fbf774b6495df6dd0d03bcbbf9d874d1f6ba64"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/demo-data.json",
+      "tracked": true,
+      "sha256": "e82eb9879dc3d51700fb0b22fe72cca56b8826459f97263cefe41f6fda11f7b3"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/hifi.css",
+      "tracked": true,
+      "sha256": "ec319977a2e0cfaf3c26d9436c44c023fb3e08d8a4f4dea0f23d1afca9ce3b96"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/assets/hifi.js",
+      "tracked": true,
+      "sha256": "8b7ddaeeafb2f3d42e7f159e939263bc5b5121efa2fc75e24c66de24ed6016e1"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p06-maintainer-dashboard.html",
+      "tracked": true,
+      "sha256": "43ec8c5034ff8416feea3e789b33d86ff18a2dabb2143281a65d51325225ee0e"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/src/p07-maintainer-review.html",
+      "tracked": true,
+      "sha256": "1c28a54e936711b9a88ca417ff2229bebba545c372a9c63f2e6863f0d6679469"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/audit-r4b1.cjs",
+      "tracked": false,
+      "sha256": "8cae3e748c6ec49f33c2f1b7fc04a4039673417cffc101cec31477523c827136"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/r4b1-browser.cjs",
+      "tracked": false,
+      "sha256": "d2a6b4c012872d608d4bccad4bc33aae82ad5173b7f59cf173a65e21c66014f2"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/render-r4b1.cjs",
+      "tracked": false,
+      "sha256": "2b6869af698f781e024f8c61872835f456b1b4da2687ad09e332f4c14022faf0"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/verify-r4b1.cjs",
+      "tracked": false,
+      "sha256": "533ae0f68c2bd0e8512c08502f92b0cb0a2e8f21b9163d2fe403e4ae8f1f9877"
+    },
+    {
+      "path": "Assignment-2/Prototypes/high-fi/tools/verify.cjs",
+      "tracked": true,
+      "sha256": "e5342c6c665df15bfcd2bae60672591fc426da516a815a256c5f9c48665039e1"
+    },
+    {
+      "path": "Assignment-2/交互与界面设计.md",
+      "tracked": true,
+      "sha256": "639d999ebe5bd90e43a5af73e5f035054fbb33ad23f03d153cfa6a71e41e3d62"
+    }
+  ],
+  "passed": 28,
+  "failed": 0
+}

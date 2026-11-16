@@ -1,71 +1,70 @@
-%% Model ID: I01
-%% Title: 普通查询与修改重查时序
-%% Owner: ChengxianWu
-%% Assignment: System Analysis & Design Assignment 2
-%% Basis: Assignment-1 SRS UC01/UC02, 6.2, Q08/Q09; Assignment-2 查询输入与结果约定 §2-5
-%% Logical messages are design-level interactions, not final API endpoint names.
+%% I01 | ChengxianWu | U3 @29c3ec7 | logical messages, no new HTTP tool
 sequenceDiagram
     autonumber
     actor U as 用户
-    participant P01 as 查询页
-    participant QI as 后端查询接口
-    participant QS as 查询与计算
-    participant MAP as 步行适配
-    participant P03 as 方案比较页
-    participant P04 as 攻略页
-
-    U->>P01: 填写起终点、日期时间及个人条件
-    opt 请求当前位置
-        U->>P01: 主动请求一次定位
-        P01->>P01: 等待一次定位回调
-        alt 起点仍等待定位
-            P01->>P01: 使用获准取得的位置
-        else 用户已手动选点
-            P01->>P01: 保留手选起点，忽略迟到定位
+    participant P as P01条件与P02补问
+    participant C as 课表适配
+    participant S as 查询协调与计算
+    participant R as P03结果与调整
+    participant G as P04同版攻略
+    U->>P: 填写或修改条件，选择现在或指定时间
+    P->>P: 明确选择与清除优先，再复用其余有效条件
+    Note over U,P: 来源user/default/course、清除记录<br/>地点精度、课程选择和条件修订分别保留
+    opt 主动导入本人课程
+        P->>C: 本次授权及课程选择，绑定来源和选择修订
+        C-->>P: 课程条件与精度，或失效及MappingError
+        P->>P: 仅当前返回可用，预览与明确应用分开
+        Note over P,C: 双课保留同日离开下界与到达上界<br/>零窗口交查询判断，校区不称教室<br/>拒绝或失败保留手填，不使用旧缓存
+    end
+    P->>P: 判断默认now，再计算必要缺项
+    alt 无明确钟点或时段且无未来日期、下界或清除障碍
+        P-->>U: 默认现在出发，不为日期钟点补问
+    else 未来日期缺钟点或主动清除
+        P-->>U: 保留已知日期及其他条件，只补必要项
+        U->>P: 补钟点，或明确选择now
+        P->>P: 更新意图和清除记录，仍检查硬约束
+    else 已有完整用户或课程条件
+        P->>P: scheduled保留fixed或earliest及截止
+    end
+    Note over P,S: 仅到达先整理已有出发条件<br/>未来到达日期不充当出发日期<br/>规范化后仍缺出发才needs_input
+    U->>P: 提交当前有效条件
+    P->>S: 新查询标识、修订、意图与来源
+    alt now
+        S->>S: 实际查询执行时取服务器上海时间
+        Note right of S: 同次计算使用同一时刻<br/>不使用设备或解析时刻代替
+    else scheduled
+        S->>S: 保留完整指定时刻，不重新取now
+    end
+    S->>S: 校验规范化输入，固定资料版本后计算
+    S-->>R: 实际条件、结果、原因、来源与版本
+    R->>R: 只接纳当前查询及修订
+    alt 有适用行程
+        R-->>U: 显示本次实际时间、完整日期和指标
+        U->>R: 选择行程
+        R->>G: 同次结果、实际时间与同版攻略
+        Note over R,G: 打开攻略不重新取now<br/>跨日显示日期和各班次服务日期<br/>地图或解释失败保留文字和来源
+        G-->>R: 返回同次结果及原取时
+    else 无匹配、资料不足或服务失败
+        R-->>U: 区分状态，保留条件及恢复入口
+    end
+    opt 查看诊断与独立试算展示
+        R->>R: 读取查询内部返回的诊断与完整证明
+        Note over S,R: 不新增模型可调用的独立HTTP工具<br/>普通建议须通过下界和当前时间过滤<br/>被过滤证明不称原条件下可采纳
+        R-->>U: 原条件、提案、试算条件和结果分开
+        alt 用户采纳有效建议或主动修改硬约束
+            R-->>U: 展示具体差异，确认前原条件保持
+            U->>R: 明确确认
+            R->>P: 新修订，旧建议及旧结果失效
+            P->>S: 重新校验并查询
+            S-->>R: 按新条件与当前资料返回实际结果
+        else 拒绝、改条件或取消
+            R->>R: 保留可信内容，旧建议不可应用
         end
     end
-    U->>P01: 提交查询
-    P01->>P01: 基础检查，建立本次请求 r1
-    P01->>QI: 查询标识、页面修订及有效条件
-    P01->>P01: 显示查询等待
-    QI->>QI: 校验必要条件、字段及范围
-    QI->>QS: 执行共用查询
-    QS->>QS: 取得完整资料快照，结束读取事务
-    opt 已收录方案需要步行信息
-        QS->>MAP: 获取必要路段的步行估计
-        MAP-->>QS: 距离、整体耗时或明确故障
+    opt 修改、刷新或重查
+        U->>P: 新条件或重查
+        P->>S: 新查询标识与新修订
+        S->>S: now重新取时，scheduled保持指定值
+        S-->>R: 新返回或旧成功、失败迟到
+        R->>R: 核对查询、修订、结果、版本及操作，拒绝旧返回
     end
-    QS->>QS: 筛选、搜索完整班次组并计算指标
-    QS-->>QI: 候选状态、行程、来源与资料版本
-    Note over QS,MAP: 地图只提供步行信息，方案来自已核实的有限方案库
-    QI-->>P01: r1 的查询结果或失败状态
-    P01->>P01: 核对当前查询标识及页面修订
-    alt 响应已过期
-        P01->>P01: 忽略旧成功或旧失败，不更新当前页面
-    else 当前响应
-        alt 有适用方案
-            P01->>P03: 展示实际条件、指标、来源及版本
-            U->>P03: 选择方案
-            P03->>P04: 打开本次行程的同版攻略
-        else 查询完成且无适用方案
-            P01->>P03: 保留条件并显示无匹配原因
-        else 无适用行程且关键资料不足
-            P01->>P03: 显示资料缺项及刷新或修改入口
-        else 查询未正常完成
-            P01->>P03: 显示失败环节，保留条件供重试
-        end
-    end
-
-    Note over U,P03: 以下为独立并发场景：r1 仍在途，用户修改条件并发起 r2
-    U->>P03: 修改部分条件
-    P03->>P01: 保留其余有效字段
-    P01->>P01: 建立新请求 r2，旧结果保留原条件说明
-    P01->>P03: 显示重新查询
-    P01->>QI: 提交 r2 及修改后的条件
-    QI->>QS: 执行 r2 查询
-    QS-->>QI: r2 处理结果
-    QI-->>P01: r1 的迟到成功或失败
-    P01->>P01: r1 与当前 r2 不匹配，忽略旧回调
-    QI-->>P01: r2 查询结果
-    P01->>P01: r2 与当前请求匹配
-    P01->>P03: 展示 r2 对应结果

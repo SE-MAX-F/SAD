@@ -1,0 +1,70 @@
+PASS no implicit departure date, time or student identity
+PASS A complete input skips P02 and preserves departure semantics
+PASS A U2 boundary hides legacy route result
+PASS B complete input skips P02 and preserves departure semantics
+PASS B U2 boundary hides legacy route result
+PASS D complete input skips P02 and preserves departure semantics
+PASS D U2 boundary hides legacy route result
+PASS C arrival-only follows current needs_input rule
+PASS C clarification retains exact arrival date and time
+PASS C explicitly supplemented earliest condition preserves deadline
+PASS zero input has no incompatibility blocker
+PASS zero reaches handoff without claiming feasibility
+PASS crossday input has no incompatibility blocker
+PASS crossday reaches handoff without claiming feasibility
+PASS same-date backwards window is incompatible, not silently next day
+PASS invalid calendar date reported explicitly
+PASS invalid clock time reported explicitly
+PASS arrival date missing is a separate necessary question
+PASS fixed-to-earliest requires explicit semantic choice
+PASS cancel mode change preserves original time
+PASS mode switch without adoption keeps old value only in fixed draft
+PASS removing deadline waits for explicit confirmation
+PASS explicit conversion preserves endpoints and archives inactive deadline
+PASS inactive deadline is absent from active handoff
+PASS fixed departure can keep an explicit arrival deadline
+PASS P02 only requests the unresolved time
+PASS P02 does not repeat known clocks in a second form
+PASS P02 correction preserves date and endpoints
+PASS soft preference and absent optional identity never block input
+PASS identity is asked only for explicit qualification need
+PASS course read does not overwrite manual conditions or query
+PASS official courses retain raw schedule and classroom precision warning
+PASS official pair previews exact 09:40→10:00 on Nov 6
+PASS conversion preview is not active query input
+PASS explicit course application changes conditions but never queries
+PASS multi-session source expands Wednesday and Friday in sorted order
+PASS multi-course pair chooses earliest same-day compatible sessions
+PASS single multi-course selection chooses nearest Wednesday
+PASS single course applies only deadline and requires departure supplement
+PASS explicit different-day sessions never form a fake pair
+PASS timetable denied keeps manual input and blocks old application
+PASS denied manual fallback remains editable
+PASS timetable expired keeps manual input and blocks old application
+PASS expired manual fallback remains editable
+PASS timetable failed keeps manual input and blocks old application
+PASS failed manual fallback remains editable
+PASS timetable outdated keeps manual input and blocks old application
+PASS outdated manual fallback remains editable
+PASS timetable empty keeps manual input and blocks old application
+PASS empty manual fallback remains editable
+PASS missing course place preserves exact clocks in preview
+PASS missing course place only asks destination
+PASS mismatch does not generate conversion conditions
+PASS calendar-missing does not generate conversion conditions
+PASS equal course boundary produces legal zero window
+PASS overlapping courses return MappingError without mutation
+PASS reversed course order never auto-swaps courses
+PASS old timetable success after manual entry is ignored
+PASS old timetable failed after manual entry is ignored
+PASS authorization denial rejects old successful read
+PASS changed course choice rejects old conversion
+PASS mode change rejects old clarification success
+PASS old clarification failure does not replace new mode state
+PASS natural-language MOCK keeps both explicit cross-day constraints
+PASS return from P03 retains deadline while editing invalidates old context
+PASS direct legacy guide keeps U1 deadline and masks unsupported route display
+PASS manual course-place correction retains both mapped clocks
+PASS no JavaScript/HTTP errors
+PASS no external service requests
+69 PASS / 0 FAIL

@@ -1,0 +1,411 @@
+{
+  "stage": "R4C initial layout probe",
+  "timestamp": "2026-11-15T09:16:01.748Z",
+  "sourceVersion": "9b3bf8c3a1f1755e0b16101b41c1ae9a6728affb",
+  "sourceHashes": {
+    "src/p01-query.html": "19b798e007b0fe1bcc8841931e96ae1b794f5764eede6f0dae8a4255efe46d8c",
+    "src/p02-ai-confirm.html": "8cd7f6ff5e5eea29a8bfa83e13ccab17017de7eff8bf2baca548948f0a4a53a5",
+    "src/p03-comparison.html": "e9f0c8123053470f5793b80d5bf48d00a8617cb049bc05b3677ff00b3a58f9df",
+    "src/p04-guide.html": "cd4336e1ccd691a1e488f7649b651f5c034459edc51f51fcf71ae78b95752690",
+    "src/p05-feedback.html": "315304298d6a37d6569f749756b0b55517ecf3f4445624328c5c44627b9640ca",
+    "src/p06-maintainer-dashboard.html": "43ec8c5034ff8416feea3e789b33d86ff18a2dabb2143281a65d51325225ee0e",
+    "src/p07-maintainer-review.html": "1c28a54e936711b9a88ca417ff2229bebba545c372a9c63f2e6863f0d6679469",
+    "src/assets/hifi.js": "f02725bae6410a19fc0baf1614b5a1928c6773548265b65c7b7425d0b863c978",
+    "src/assets/hifi.css": "953e6566be44fea63dd3e0817dbd858a27f67ca4af6e39c4de6eed6317be5cce",
+    "src/assets/demo-data.json": "88fb2a599cae094a7b6908aa48eb3f1e31dd2c312e180097cd038afec1640e1b",
+    "tools/preflight-r4c.cjs": "52001801efec5c2b4ba16f3419ea452e7830f580e83354702fb4c186af7f6aba",
+    "tools/r4c-browser.cjs": "089e06f89c99db678d4b956d8835d56651b58568710d11019896ed22e9fa18ab"
+  },
+  "simulation": "INTERACTIVE SYNTHETIC WEB PROTOTYPE / MOCK",
+  "checks": [],
+  "pageErrors": [],
+  "remoteRequests": [],
+  "rows": [
+    {
+      "file": "p01-query.html",
+      "width": 320,
+      "documentWidth": 320,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(49, 87, 213)",
+        "rgb(102, 112, 133)",
+        "rgb(16, 24, 40)",
+        "rgb(152, 162, 179)",
+        "rgb(88, 101, 125)",
+        "rgb(143, 104, 39)",
+        "rgb(255, 255, 255)",
+        "rgb(86, 102, 134)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p02-ai-confirm.html",
+      "width": 320,
+      "documentWidth": 320,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(152, 162, 179)",
+        "rgb(148, 122, 85)",
+        "rgb(16, 24, 40)",
+        "rgb(143, 104, 39)",
+        "rgb(255, 255, 255)",
+        "rgb(139, 149, 167)"
+      ]
+    },
+    {
+      "file": "p03-comparison.html",
+      "width": 320,
+      "documentWidth": 320,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(49, 87, 213)",
+        "rgb(152, 162, 179)",
+        "rgb(102, 112, 133)",
+        "rgb(133, 144, 163)",
+        "rgb(82, 102, 129)",
+        "rgb(255, 255, 255)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p04-guide.html",
+      "width": 320,
+      "documentWidth": 320,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(255, 255, 255)",
+        "rgb(220, 229, 255)",
+        "rgb(102, 112, 133)",
+        "rgb(137, 147, 166)",
+        "rgb(139, 149, 167)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p05-feedback.html",
+      "width": 320,
+      "documentWidth": 320,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(88, 101, 125)",
+        "rgb(146, 156, 173)",
+        "rgb(255, 255, 255)",
+        "rgb(139, 150, 168)"
+      ]
+    },
+    {
+      "file": "p06-maintainer-dashboard.html",
+      "width": 320,
+      "documentWidth": 320,
+      "overflow": false,
+      "offscreen": [
+        {
+          "tag": "A",
+          "text": "核实资料 →",
+          "id": "",
+          "right": 633.765625
+        },
+        {
+          "tag": "A",
+          "text": "处理反馈 →",
+          "id": "",
+          "right": 633.765625
+        },
+        {
+          "tag": "A",
+          "text": "查看线索 →",
+          "id": "",
+          "right": 633.765625
+        },
+        {
+          "tag": "A",
+          "text": "查看方案 →",
+          "id": "",
+          "right": 633.765625
+        }
+      ],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(255, 255, 255)",
+        "rgb(152, 162, 179)",
+        "rgb(49, 87, 213)",
+        "rgb(151, 162, 180)"
+      ]
+    },
+    {
+      "file": "p07-maintainer-review.html",
+      "width": 320,
+      "documentWidth": 320,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(255, 255, 255)",
+        "rgb(95, 112, 146)",
+        "rgb(16, 24, 40)",
+        "rgb(102, 118, 140)",
+        "rgb(152, 162, 179)",
+        "rgb(151, 162, 180)"
+      ]
+    },
+    {
+      "file": "p01-query.html",
+      "width": 390,
+      "documentWidth": 390,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(49, 87, 213)",
+        "rgb(102, 112, 133)",
+        "rgb(16, 24, 40)",
+        "rgb(152, 162, 179)",
+        "rgb(88, 101, 125)",
+        "rgb(143, 104, 39)",
+        "rgb(255, 255, 255)",
+        "rgb(86, 102, 134)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p02-ai-confirm.html",
+      "width": 390,
+      "documentWidth": 390,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(152, 162, 179)",
+        "rgb(148, 122, 85)",
+        "rgb(16, 24, 40)",
+        "rgb(143, 104, 39)",
+        "rgb(255, 255, 255)",
+        "rgb(139, 149, 167)"
+      ]
+    },
+    {
+      "file": "p03-comparison.html",
+      "width": 390,
+      "documentWidth": 390,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(49, 87, 213)",
+        "rgb(152, 162, 179)",
+        "rgb(102, 112, 133)",
+        "rgb(133, 144, 163)",
+        "rgb(82, 102, 129)",
+        "rgb(255, 255, 255)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p04-guide.html",
+      "width": 390,
+      "documentWidth": 390,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(255, 255, 255)",
+        "rgb(220, 229, 255)",
+        "rgb(102, 112, 133)",
+        "rgb(137, 147, 166)",
+        "rgb(139, 149, 167)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p05-feedback.html",
+      "width": 390,
+      "documentWidth": 390,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(88, 101, 125)",
+        "rgb(146, 156, 173)",
+        "rgb(255, 255, 255)",
+        "rgb(139, 150, 168)"
+      ]
+    },
+    {
+      "file": "p06-maintainer-dashboard.html",
+      "width": 390,
+      "documentWidth": 390,
+      "overflow": false,
+      "offscreen": [
+        {
+          "tag": "A",
+          "text": "核实资料 →",
+          "id": "",
+          "right": 633.765625
+        },
+        {
+          "tag": "A",
+          "text": "处理反馈 →",
+          "id": "",
+          "right": 633.765625
+        },
+        {
+          "tag": "A",
+          "text": "查看线索 →",
+          "id": "",
+          "right": 633.765625
+        },
+        {
+          "tag": "A",
+          "text": "查看方案 →",
+          "id": "",
+          "right": 633.765625
+        }
+      ],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(255, 255, 255)",
+        "rgb(152, 162, 179)",
+        "rgb(49, 87, 213)",
+        "rgb(151, 162, 180)"
+      ]
+    },
+    {
+      "file": "p07-maintainer-review.html",
+      "width": 390,
+      "documentWidth": 390,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(255, 255, 255)",
+        "rgb(95, 112, 146)",
+        "rgb(16, 24, 40)",
+        "rgb(102, 118, 140)",
+        "rgb(152, 162, 179)",
+        "rgb(151, 162, 180)"
+      ]
+    },
+    {
+      "file": "p01-query.html",
+      "width": 1440,
+      "documentWidth": 1440,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(49, 87, 213)",
+        "rgb(102, 112, 133)",
+        "rgb(16, 24, 40)",
+        "rgb(152, 162, 179)",
+        "rgb(88, 101, 125)",
+        "rgb(143, 104, 39)",
+        "rgb(255, 255, 255)",
+        "rgb(86, 102, 134)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p02-ai-confirm.html",
+      "width": 1440,
+      "documentWidth": 1440,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(152, 162, 179)",
+        "rgb(148, 122, 85)",
+        "rgb(16, 24, 40)",
+        "rgb(143, 104, 39)",
+        "rgb(255, 255, 255)",
+        "rgb(139, 149, 167)"
+      ]
+    },
+    {
+      "file": "p03-comparison.html",
+      "width": 1440,
+      "documentWidth": 1440,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(49, 87, 213)",
+        "rgb(152, 162, 179)",
+        "rgb(102, 112, 133)",
+        "rgb(133, 144, 163)",
+        "rgb(82, 102, 129)",
+        "rgb(255, 255, 255)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p04-guide.html",
+      "width": 1440,
+      "documentWidth": 1440,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(255, 255, 255)",
+        "rgb(220, 229, 255)",
+        "rgb(102, 112, 133)",
+        "rgb(137, 147, 166)",
+        "rgb(139, 149, 167)",
+        "rgb(146, 155, 173)"
+      ]
+    },
+    {
+      "file": "p05-feedback.html",
+      "width": 1440,
+      "documentWidth": 1440,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(88, 101, 125)",
+        "rgb(146, 156, 173)",
+        "rgb(255, 255, 255)",
+        "rgb(139, 150, 168)"
+      ]
+    },
+    {
+      "file": "p06-maintainer-dashboard.html",
+      "width": 1440,
+      "documentWidth": 1440,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(255, 255, 255)",
+        "rgb(152, 162, 179)",
+        "rgb(49, 87, 213)",
+        "rgb(151, 162, 180)"
+      ]
+    },
+    {
+      "file": "p07-maintainer-review.html",
+      "width": 1440,
+      "documentWidth": 1440,
+      "overflow": false,
+      "offscreen": [],
+      "colors": [
+        "rgb(102, 112, 133)",
+        "rgb(49, 87, 213)",
+        "rgb(255, 255, 255)",
+        "rgb(95, 112, 146)",
+        "rgb(16, 24, 40)",
+        "rgb(102, 118, 140)",
+        "rgb(152, 162, 179)",
+        "rgb(151, 162, 180)"
+      ]
+    }
+  ]
+}

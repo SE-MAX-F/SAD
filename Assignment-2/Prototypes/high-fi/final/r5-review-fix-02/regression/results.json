@@ -1,0 +1,72 @@
+[
+  {
+    "suite": "build",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 290
+  },
+  {
+    "suite": "verify-r4c-legacy",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 64776
+  },
+  {
+    "suite": "verify-u1",
+    "compat": true,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 65863
+  },
+  {
+    "suite": "verify-u2",
+    "compat": true,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 68488
+  },
+  {
+    "suite": "verify-u3",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 37086
+  },
+  {
+    "suite": "verify-r4c-u1",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 66029
+  },
+  {
+    "suite": "verify-r4c-journeys",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 34710
+  },
+  {
+    "suite": "verify-r4c-feedback",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 8522
+  },
+  {
+    "suite": "verify-r4c-u2",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 143906
+  },
+  {
+    "suite": "verify-r4b1",
+    "compat": false,
+    "exit": 0,
+    "signal": null,
+    "elapsedMs": 104249
+  }
+]

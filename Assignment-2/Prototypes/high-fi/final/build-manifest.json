@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "stage": "Assignment 2 High-Fi source build",
   "scope": "Static HTML/CSS/JS and local links only; no services or WeChat validation.",
-  "runTimestamp": "2026-11-03T04:53:39.885Z",
+  "runTimestamp": "2026-11-15T04:25:32.212Z",
   "checks": [
     {
       "name": "p01-query.html HTML entry",
@@ -21,16 +21,6 @@
     },
     {
       "name": "p01-query.html local link assets/hifi.js",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p01-query.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p01-query.html local link assets/icons.svg",
       "pass": true,
       "detail": ""
     },
@@ -500,57 +490,12 @@
       "detail": ""
     },
     {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
       "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
       "pass": true,
       "detail": ""
     },
     {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link p06-maintainer-dashboard.html",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
-      "pass": true,
-      "detail": ""
-    },
-    {
-      "name": "p07-maintainer-review.html local link assets/icons.svg",
+      "name": "p07-maintainer-review.html local link p07-maintainer-review.html",
       "pass": true,
       "detail": ""
     },
@@ -565,11 +510,11 @@
       "detail": ""
     },
     {
-      "name": "P02 inherited source unchanged",
+      "name": "P02 original Assignment-1 baseline preserved",
       "pass": true,
       "detail": ""
     }
   ],
-  "passed": 113,
+  "passed": 102,
   "failed": 0
 }

@@ -1,0 +1,22 @@
+PASS F-01 先建立上下文，正文尚未发送
+PASS F-02 上下文未决阻止重复提交
+PASS F-03 上下文就绪后才发送同次正文
+PASS F-04 保存结果不明保持原操作且无重试入口
+PASS F-missing-pending 核查未决不开放提交或重试
+PASS F-missing-guard 隐藏重试也不能绕过核查
+PASS F-missing-unknown 非终态核查保持原操作和描述、不独立重提
+PASS F-pending-pending 核查未决不开放提交或重试
+PASS F-pending-guard 隐藏重试也不能绕过核查
+PASS F-pending-unknown 非终态核查保持原操作和描述、不独立重提
+PASS F-unknown-pending 核查未决不开放提交或重试
+PASS F-unknown-guard 隐藏重试也不能绕过核查
+PASS F-unknown-unknown 非终态核查保持原操作和描述、不独立重提
+PASS F-05 核查已保存显示已收到且不重复写入
+PASS F-06 已收到后旧核查或重复按钮不建立新操作
+PASS F-07 仅明确失败证明才开放新尝试
+PASS F-08 新尝试关联前次失败且冻结新正文
+PASS F-09 前次失败记录不覆盖新成功，写入恰好一次
+PASS F-10 刷新不伪造跨会话恢复或保留反馈正文
+PASS F-11 无效跨结果关联拒绝提交且提示返回原攻略
+PASS F-ENV 无脚本、HTTP错误或真实外部请求
+R4C P05 recovery protocol: 21 PASS / 0 FAIL

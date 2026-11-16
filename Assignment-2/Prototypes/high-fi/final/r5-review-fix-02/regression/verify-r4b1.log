@@ -1,0 +1,93 @@
+PASS P06 → P07 carries item, draft, original feedback and viewed version
+PASS existing item reopens its saved mock fields and original evidence
+PASS new material has no invented prior published version
+PASS new material follows explicit confirmation and publishes mock v1
+PASS P06 permission handler rejects unhidden anchor and student identity
+PASS access-denied rejects forged restricted actions
+PASS session-expired rejects forged restricted actions
+PASS canonical fixture data and P07 embedded data agree
+PASS normal all fixture quote ranges literally match source
+PASS missing all fixture quote ranges literally match source
+PASS fare all fixture quote ranges literally match source
+PASS conflict all fixture quote ranges literally match source
+PASS normal has a saved current revision
+PASS normal manual review and current check unlock publish
+PASS missing has a saved current revision
+PASS missing eligibility saves but blocks publish; no reservation inference
+PASS fare has a saved current revision
+PASS unknown fare stays empty and is only a warning
+PASS conflict has a saved current revision
+PASS conflict preserves both sources and never chooses a side
+PASS critical conflict cannot publish
+PASS extraction alone never writes or saves draft
+PASS one field can locate second of multiple excerpts
+PASS one excerpt lists multiple related fields
+PASS human edit is distinct from fact verification
+PASS new candidates do not overwrite current human value
+PASS source editing creates history and invalidates review
+PASS old source revision never fabricates a highlight
+PASS unmatched source uses manual fallback, no invented fixture fields
+PASS empty source cannot enqueue extraction
+PASS full manual workflow can save and check without an extraction job
+PASS extract timeout retains original/manual value/saved revision
+PASS timeout permits manual fallback
+PASS timeout manual entry remains editable
+PASS extract failed retains original/manual value/saved revision
+PASS failed permits manual fallback
+PASS failed manual entry remains editable
+PASS extract empty retains original/manual value/saved revision
+PASS empty permits manual fallback
+PASS empty manual entry remains editable
+PASS extract invalid retains original/manual value/saved revision
+PASS invalid permits manual fallback
+PASS invalid manual entry remains editable
+PASS extract bad-evidence retains original/manual value/saved revision
+PASS bad-evidence permits manual fallback
+PASS bad-evidence manual entry remains editable
+PASS extract partial retains original/manual value/saved revision
+PASS partial result only shows available candidates
+PASS extract expired retains original/manual value/saved revision
+PASS expired extraction stops restricted work
+PASS human supplemental source resolves missing critical field
+PASS conflict still blocks without human resolution reason
+PASS conflict resolves only with supplemental source, reason and review
+PASS program check blocks arrive invalid value
+PASS program check blocks fare invalid value
+PASS program check blocks dates invalid value
+PASS program check blocks origin invalid value
+PASS program check blocks eligibility invalid value
+PASS unidentifiable source blocks publication
+PASS summary-only edit invalidates full check but keeps unaffected human review
+PASS summary edit must save a new revision and rerun complete check
+PASS opening confirmation does not publish
+PASS confirmation presents object, revision, nodes, dates, source, change and warnings
+PASS cancel confirmation leaves draft unpublished
+PASS publish unknown rejects every same-draft bypass
+PASS unknown result resolves original operation without a second publication
+PASS relation failure preserves published version and blocks republish
+PASS relation-only recovery never duplicates publication
+PASS explicit publish failure keeps old public version and draft
+PASS stale version blocks publish and retains draft
+PASS reread shows new base and requires human re-review, save and check
+PASS withdraw unknown retains public version and one operation
+PASS unknown withdrawal locks same draft
+PASS withdraw result check confirms original target without new version
+PASS withdraw success retains public version and one operation
+PASS withdraw failed retains public version and one operation
+PASS save failed never reports saved success
+PASS save unknown never reports saved success
+PASS save result check records old saved revision without clearing new edits
+PASS late extraction success after cancel/new result is ignored
+PASS late extraction failed after cancel/new result is ignored
+PASS old extraction success cannot replace a newer explicit failure
+PASS late extraction after source cannot overwrite current context
+PASS late extraction after human cannot overwrite current context
+PASS late extraction after manual cannot overwrite current context
+PASS late save success cannot overwrite newer saved draft
+PASS late save failed cannot overwrite newer saved draft
+PASS late check pass never unlocks an edited revision
+PASS old publication-result failure cannot replace confirmed success
+PASS refresh starts new in-memory demo and never invents recovery
+PASS no JavaScript or HTTP page errors
+PASS no external requests
+92 PASS / 0 FAIL

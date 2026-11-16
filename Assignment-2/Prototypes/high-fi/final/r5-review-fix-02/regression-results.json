@@ -1,0 +1,134 @@
+{
+  "baseline": {
+    "branch": "codex/a2-r2-interaction-supplement",
+    "head": "60b928c73e5010116c95e2cb48019b15fc4e6fe5",
+    "main": "bbd2a9339842884f227472fa9366c4a8a5de06c0",
+    "log": "60b928c fix(a2): resolve three PR review findings\n7902933 docs: 完成A2人工测试归档与最终交付审计\nc788df1 test: 完成A2七页原型质量门与反馈恢复修复",
+    "initialStatus": "干净",
+    "priorReviewFixCommit": "60b928c73e5010116c95e2cb48019b15fc4e6fe5",
+    "mainFetch": "fetch后仍为bbd2a9339842884f227472fa9366c4a8a5de06c0"
+  },
+  "previousFindings": {
+    "passed": 42,
+    "failed": 0,
+    "groups": [
+      {
+        "id": "RF-01",
+        "passed": 15,
+        "failed": 0
+      },
+      {
+        "id": "RF-02",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "id": "RF-03",
+        "passed": 17,
+        "failed": 0
+      }
+    ]
+  },
+  "suites": [
+    {
+      "suite": "build",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 290,
+      "passed": 102,
+      "failed": 0,
+      "evidence": "regression-final/build/build-manifest.json"
+    },
+    {
+      "suite": "verify-r4c-legacy",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 65954,
+      "passed": 68,
+      "failed": 0,
+      "evidence": "regression-final/verify-r4c-legacy/interaction-checks.json"
+    },
+    {
+      "suite": "verify-u1",
+      "compat": true,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 70186,
+      "passed": 69,
+      "failed": 0,
+      "evidence": "regression-final/verify-u1/interaction-checks.json"
+    },
+    {
+      "suite": "verify-u2",
+      "compat": true,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 72414,
+      "passed": 86,
+      "failed": 0,
+      "evidence": "regression-final/verify-u2/interaction-checks.json"
+    },
+    {
+      "suite": "verify-u3",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 38139,
+      "passed": 51,
+      "failed": 0,
+      "evidence": "regression-final/verify-u3/interaction-checks.json"
+    },
+    {
+      "suite": "verify-r4c-u1",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 66278,
+      "passed": 69,
+      "failed": 0,
+      "evidence": "regression-final/verify-r4c-u1/interaction-checks.json"
+    },
+    {
+      "suite": "verify-r4c-journeys",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 33574,
+      "passed": 34,
+      "failed": 0,
+      "evidence": "regression-final/verify-r4c-journeys/journey-checks.json"
+    },
+    {
+      "suite": "verify-r4c-feedback",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 7292,
+      "passed": 21,
+      "failed": 0,
+      "evidence": "regression-final/verify-r4c-feedback/feedback-checks.json"
+    },
+    {
+      "suite": "verify-r4c-u2",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 143266,
+      "passed": 86,
+      "failed": 0,
+      "evidence": "regression-final/verify-r4c-u2/interaction-checks.json"
+    },
+    {
+      "suite": "verify-r4b1",
+      "compat": false,
+      "exit": 0,
+      "signal": null,
+      "elapsedMs": 93833,
+      "passed": 92,
+      "failed": 0,
+      "evidence": "regression-final/verify-r4b1/interaction-checks.json"
+    }
+  ]
+}

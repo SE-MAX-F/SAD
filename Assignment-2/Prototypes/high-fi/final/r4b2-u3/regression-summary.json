@@ -1,0 +1,96 @@
+{
+  "stage": "U3 complete regression and historical migration",
+  "timestamp": "2026-11-15T05:19:45.669Z",
+  "runs": [
+    {
+      "name": "build",
+      "script": "build.cjs",
+      "historical": false,
+      "exitCode": 0,
+      "passed": 102,
+      "failed": 0,
+      "evidence": "build-manifest.json",
+      "assessment": "PASS",
+      "accepted": true
+    },
+    {
+      "name": "legacy",
+      "script": "verify.cjs",
+      "historical": false,
+      "exitCode": 0,
+      "passed": 68,
+      "failed": 0,
+      "evidence": "regression-legacy/interaction-checks.json",
+      "assessment": "PASS",
+      "accepted": true
+    },
+    {
+      "name": "maintainer",
+      "script": "verify-r4b1.cjs",
+      "historical": false,
+      "exitCode": 0,
+      "passed": 92,
+      "failed": 0,
+      "evidence": "regression-maintainer/interaction-checks.json",
+      "assessment": "PASS",
+      "accepted": true
+    },
+    {
+      "name": "historical-u1-default",
+      "script": "verify-u1.cjs",
+      "historical": true,
+      "exitCode": 1,
+      "passed": 2,
+      "failed": 1,
+      "evidence": "historical-u1-default/interaction-checks.json",
+      "assessment": "HISTORICAL SPEC FAIL RECORDED",
+      "accepted": true
+    },
+    {
+      "name": "historical-u2-default",
+      "script": "verify-u2.cjs",
+      "historical": true,
+      "exitCode": 1,
+      "passed": 31,
+      "failed": 1,
+      "evidence": "historical-u2-default/interaction-checks.json",
+      "assessment": "HISTORICAL SPEC FAIL RECORDED",
+      "accepted": true
+    },
+    {
+      "name": "u1-scheduled-compatibility",
+      "script": "verify-u1.cjs",
+      "historical": false,
+      "exitCode": 0,
+      "passed": 69,
+      "failed": 0,
+      "evidence": "regression-u1/interaction-checks.json",
+      "assessment": "PASS",
+      "accepted": true
+    },
+    {
+      "name": "u2-scheduled-compatibility",
+      "script": "verify-u2.cjs",
+      "historical": false,
+      "exitCode": 0,
+      "passed": 86,
+      "failed": 0,
+      "evidence": "regression-u2/interaction-checks.json",
+      "assessment": "PASS",
+      "accepted": true
+    },
+    {
+      "name": "u3",
+      "script": "verify-u3.cjs",
+      "historical": false,
+      "exitCode": 0,
+      "passed": 50,
+      "failed": 0,
+      "evidence": "interaction-checks.json",
+      "assessment": "PASS",
+      "accepted": true
+    }
+  ],
+  "currentSpecificationPassed": true,
+  "historicalFailuresRecorded": true
+}
