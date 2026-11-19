@@ -1,8 +1,10 @@
 """Focused checks for authentication boundaries and course conversion; no API calls."""
 
 from datetime import datetime
+from pathlib import Path
 import secrets
 import time
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
@@ -169,6 +171,53 @@ class ImportChecks(unittest.TestCase):
         self.assertEqual(session['campus_name'], '')
         self.assertEqual(session['campus_state'], 'unmapped')
         self.assertEqual(result['campus_audit']['unverified_session_count'], 1)
+
+    def test_unknown_code_with_known_name_remains_unverified(self):
+        payload = {'format': 'tongji-page-timetable/v1',
+                   'source': {'host': '1.tongji.edu.cn', 'method': 'loaded_page_component'},
+                   'courses': [{'courseName': '合成跨校区课程', 'campus': '1', 'campusI18n': '四平路校区',
+                                'timeTableList': [{'dayOfWeek': 1, 'timeStart': 1, 'timeEnd': 2,
+                                                   'weeks': [1], 'campus': 'UNKNOWN', 'campusI18n': '嘉定校区'}]}]}
+        result = import_page_export(payload)
+        session = result['courses'][0]['sessions'][0]
+        self.assertEqual(session['campus_code'], 'UNKNOWN')
+        self.assertEqual(session['campus_name'], '嘉定校区')
+        self.assertEqual(session['campus_state'], 'unmapped')
+        self.assertEqual(result['campus_audit']['verified_session_count'], 0)
+        self.assertEqual(result['campus_audit']['unverified_session_count'], 1)
+        self.assertEqual(result['extraction_check']['sessions_without_campus'], 0)
+        self.assertEqual(result['extraction_check']['sessions_with_unverified_campus'], 1)
+
+    def test_evidence_records_import_mode_independently_of_campus_audit(self):
+        payload = {'format': 'tongji-page-timetable/v1',
+                   'source': {'host': '1.tongji.edu.cn', 'method': 'loaded_page_component'},
+                   'courses': SYNTHETIC}
+        for mode in ('school_oauth', 'school_page_browser', 'school_page_bookmarklet'):
+            for keep_audit in (True, False):
+                with self.subTest(mode=mode, campus_audit=keep_audit):
+                    result = import_page_export(payload)
+                    result.update(source_mode=mode, request_elapsed_ms=10)
+                    if not keep_audit:
+                        result.pop('campus_audit')
+                    self.current()['result'] = result
+                    with TemporaryDirectory(prefix='jigo-evidence-') as directory:
+                        with patch.object(server, 'HERE', Path(directory)):
+                            response = self.browser.post('/api/evidence', json={}, headers=self.headers,
+                                                         base_url=server.BASE)
+                            self.assertEqual(response.status_code, 200)
+                            record = response.get_json()['record']
+                    self.assertEqual('campus_audit' in record, keep_audit)
+                    if mode == 'school_oauth':
+                        self.assertEqual(record['mode'], 'real_school_oauth')
+                        for key in ('oauth_identity_verified', 'timetable_read', 'calendar_read'):
+                            self.assertIs(record[key], True)
+                        self.assertNotIn('school_api_called_by_local_server', record)
+                    else:
+                        self.assertEqual(record['mode'], mode)
+                        self.assertIs(record['school_api_called_by_local_server'], False)
+                        self.assertIs(record['elapsed_includes_user_login'], mode == 'school_page_browser')
+                        for key in ('oauth_identity_verified', 'timetable_read', 'calendar_read'):
+                            self.assertNotIn(key, record)
 
     def test_conflicting_code_and_name_are_marked_for_review(self):
         raw = {'courseName': '合成课程', 'campus': 'A', 'campusI18n': '合成乙校区', 'classTime': '星期一 1节 [1]'}

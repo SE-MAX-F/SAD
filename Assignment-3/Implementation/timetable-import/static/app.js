@@ -27,7 +27,11 @@ function renderCourses() {
       cell(row, item?.kind === 'period' ? `星期${'一二三四五六日'[item.weekday - 1]} · 第 ${item.period_start}–${item.period_end} 节` : (course.schedule_text || '上课时间待补充'));
       cell(row, item?.weeks?.join('、') || '—');
       const place = item || course;
-      const campusText = place.campus_name || place.campus || (place.campus_code ? `校区待核对（编号 ${place.campus_code}）` : '校区未提供');
+      const campusName = place.campus_name || place.campus || '';
+      const campusDetails = [campusName, place.campus_code ? `编号 ${place.campus_code}` : ''].filter(Boolean).join('，');
+      const campusText = place.campus_state === 'resolved'
+        ? campusName
+        : campusDetails ? `校区待核对（${campusDetails}）` : '校区未提供';
       cell(row, campusText, item?.room || course.room || '教室未提供');
       cell(row, item?.next_date || '—'); tbody.append(row);
     }

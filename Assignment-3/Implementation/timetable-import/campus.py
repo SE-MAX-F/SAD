@@ -43,6 +43,8 @@ def resolve(value, dictionary):
         return {'campus': '', 'campus_code': code, 'campus_name': '', 'campus_state': 'conflict'}
     if expected:
         name, status = expected, 'resolved'
+    elif code:
+        status = 'unmapped'
     elif name:
         codes = [key for key, label in dictionary.items() if label == name]
         if not code and len(codes) == 1:
