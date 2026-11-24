@@ -1,0 +1,36 @@
+name: 作业 3 离线检查
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    name: 行程计算、查询接口和课表转换
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: Assignment-3/Implementation
+    steps:
+      - name: 获取代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 设置 Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: 检查行程计算
+        run: python -B query-design/check_examples.py
+
+      - name: 检查查询接口样例
+        run: python -B query-contract/check_contract.py
+
+      - name: 检查课表转换
+        run: python -B timetable-mapping/check_mapping.py
