@@ -1,0 +1,15 @@
+{
+  "name": "jigo-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.23.5"
+  },
+  "scripts": {
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  }
+}

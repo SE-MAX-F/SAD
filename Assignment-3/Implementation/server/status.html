@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>济时出发后端</title>
+  <style>
+    :root {
+      color: #182f46;
+      background: #edf4f8;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      display: grid;
+      min-height: 100vh;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 1.25rem;
+      place-items: center;
+    }
+
+    main {
+      width: min(100%, 27rem);
+      box-sizing: border-box;
+      padding: clamp(1.5rem, 6vw, 2.25rem);
+      border: 1px solid #d6e2ec;
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 12px 32px #18365c12;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 1rem 0 1.5rem;
+      color: #455c72;
+      font-weight: 600;
+    }
+
+    .status::before {
+      width: 0.55rem;
+      height: 0.55rem;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+
+    .status[data-state="ok"] {
+      color: #146546;
+    }
+
+    .status[data-state="error"] {
+      color: #a22e2e;
+    }
+
+    a {
+      color: #1f5085;
+      text-underline-offset: 0.2em;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>济时出发后端</h1>
+    <p id="health-status" class="status" role="status">正在检查服务状态</p>
+    <a href="/health">查看健康检查（JSON）</a>
+  </main>
+  <script>
+    async function showHealth() {
+      const status = document.getElementById('health-status');
+
+      try {
+        const response = await fetch('/health', { cache: 'no-store' });
+        const healthy = response.ok && (await response.json())?.status === 'ok';
+        if (!healthy) {
+          throw new Error('健康检查未通过');
+        }
+
+        status.dataset.state = 'ok';
+        status.textContent = '服务运行正常';
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = '健康检查未通过';
+      }
+    }
+
+    showHealth();
+  </script>
+</body>
+</html>
