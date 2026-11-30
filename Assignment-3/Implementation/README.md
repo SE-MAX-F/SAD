@@ -10,7 +10,9 @@
 
 ## 本地启动后端
 
-后端使用 Node.js `22.23.5`。从仓库根目录运行以下命令。
+后端使用 Node.js `22.23.5`。运行 Python 脚本时使用 Python `3.13.x`，与 GitHub CI 一致。
+
+从仓库根目录运行以下命令启动后端。
 
 ```powershell
 cd Assignment-3/Implementation/server
