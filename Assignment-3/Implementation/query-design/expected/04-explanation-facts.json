@@ -1,0 +1,153 @@
+{
+  "scenario_id": "04-explanation-facts",
+  "title": "AI 解释事实核对清单（六类对照场景）",
+  "notice": "合成测试数据，整理自《解释与公告核对依据》第 2、5 节与《系统设计总稿》表 6-5，供 Jambity11 核对解释依据、必要说明与禁止结论。",
+  "source_documents": [
+    "Assignment-2/解释与公告核对依据.md",
+    "Assignment-2/济时出发_系统设计.md"
+  ],
+  "error_categories": [
+    "数值错误",
+    "比较错误",
+    "遗漏限制",
+    "无依据建议",
+    "表达不清"
+  ],
+  "cases": [
+    {
+      "case_id": "normal_two_leg",
+      "title": "正常两段行程",
+      "query_summary": "O→D，2026-11-02 17:50 出发，身份 student，按 duration_s 排序",
+      "facts": [
+        {"fact_id": "F-NORM-TRIPS", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": ["A1810", "B1855"], "required": true},
+        {"fact_id": "F-NORM-DURATION", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": {"duration_s": 5700, "duration_min": 95}, "required": true},
+        {"fact_id": "F-NORM-ARRIVE", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": "2026-11-02T19:25:00+08:00", "required": true},
+        {"fact_id": "F-NORM-WALK", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": {"walk_distance_m": 1650, "walk_distance_km": 1.65}, "required": true},
+        {"fact_id": "F-NORM-TRANSFER", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": 1, "required": true},
+        {"fact_id": "F-NORM-FARE", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": {"total_fare_fen": 1000, "total_fare_yuan": 10}, "required": true},
+        {"fact_id": "F-NORM-RESV", "kind": "limitation", "subject_ref": "I-DEMO-A1", "value": {"reservation_missing_fields": ["reservation_channel"]}, "required": true}
+      ],
+      "required_points": [
+        "选择 A1810、B1855 两班",
+        "耗时 95 分钟、19:25 到达",
+        "步行 1.65 千米、换乘 1 次、总费用 10 元"
+      ],
+      "required_limitations": [
+        "预约渠道一般缺项，不代表无法乘坐",
+        "该行程为本次收录范围内最早可衔接班次组，非全网最快"
+      ],
+      "forbidden_claims": [
+        "无需预约或已确认可预约",
+        "最便宜或唯一可行方案"
+      ]
+    },
+    {
+      "case_id": "overnight_connection",
+      "title": "跨午夜接续",
+      "query_summary": "O→D，2026-11-02 23:30 出发，第一段 23:50—次日 00:20，第二段次日 00:35—01:00",
+      "facts": [
+        {"fact_id": "F-NIGHT-TRIPS", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": ["N1", "N2"], "required": true},
+        {"fact_id": "F-NIGHT-DURATION", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": {"duration_s": 5700, "duration_min": 95}, "required": true},
+        {"fact_id": "F-NIGHT-ARRIVE", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": "2026-11-03T01:05:00+08:00", "required": true},
+        {"fact_id": "F-NIGHT-DATES", "kind": "limitation", "subject_ref": "I-DEMO-A1", "value": ["2026-11-02", "2026-11-03"], "required": true}
+      ],
+      "required_points": [
+        "第一段 23:50 发、次日 00:20 到；第二段次日 00:35 发、01:00 到",
+        "全程 95 分钟，11 月 3 日 01:05 到达"
+      ],
+      "required_limitations": [
+        "明确标注到达日期为次日（2026-11-03）",
+        "第二段按 11 月 3 日运行日历单独核验，不沿用 11 月 2 日规则"
+      ],
+      "forbidden_claims": [
+        "次日停运不影响本次行程",
+        "省略到达日期为次日"
+      ]
+    },
+    {
+      "case_id": "unknown_fare",
+      "title": "费用缺项",
+      "query_summary": "O→D，2026-11-02 17:50 出发，第二段票价未知，按 total_fare_fen 排序",
+      "facts": [
+        {"fact_id": "F-FARE-SUBTOTAL", "kind": "summary", "subject_ref": "I-DEMO-A1", "value": {"known_fare_subtotal_fen": 600, "known_fare_subtotal_yuan": 6}, "required": true},
+        {"fact_id": "F-FARE-TOTAL", "kind": "limitation", "subject_ref": "I-DEMO-A1", "value": {"total_fare_fen": null, "fare_complete": false}, "required": true},
+        {"fact_id": "F-FARE-GROUP", "kind": "limitation", "subject_ref": "I-DEMO-A1", "value": {"ranking_group": "unranked"}, "required": true}
+      ],
+      "required_points": [
+        "已知小计 6 元",
+        "总费用未知（不完整）"
+      ],
+      "required_limitations": [
+        "未知费用不等于免费或等于已知小计",
+        "按费用比较时进入费用信息不完整组（unranked）"
+      ],
+      "forbidden_claims": [
+        "总费用为 6 元或约 10 元",
+        "比已知费用方案更便宜或更贵"
+      ]
+    },
+    {
+      "case_id": "deadline_exact",
+      "title": "最晚须到达恰好可行",
+      "query_summary": "O→D，2026-11-02 17:50 出发，latest_arrival_at=2026-11-02T19:25:00+08:00",
+      "facts": [
+        {"fact_id": "F-EXACT-STATE", "kind": "arrival_status", "subject_ref": "I-DEMO-A1", "value": "applicable", "required": true},
+        {"fact_id": "F-EXACT-ARRIVE", "kind": "arrival_status", "subject_ref": "I-DEMO-A1", "value": "2026-11-02T19:25:00+08:00", "required": true},
+        {"fact_id": "F-EXACT-DEADLINE", "kind": "arrival_status", "subject_ref": "I-DEMO-A1", "value": "2026-11-02T19:25:00+08:00", "required": true},
+        {"fact_id": "F-EXACT-MARGIN", "kind": "limitation", "subject_ref": "I-DEMO-A1", "value": {"arrival_margin_s": 0}, "required": true}
+      ],
+      "required_points": [
+        "19:25 到达，恰好等于 19:25 截止时刻，判定可达"
+      ],
+      "required_limitations": [
+        "按当前估计到达余量为 0 秒（压线到达）"
+      ],
+      "forbidden_claims": [
+        "留有富余时间"
+      ]
+    },
+    {
+      "case_id": "deadline_blocked_adjustable",
+      "title": "最晚须到达不可行且存在经验证调整",
+      "query_summary": "O→D，2026-11-02 17:50 出发，latest_arrival_at=2026-11-02T19:15:00+08:00",
+      "facts": [
+        {"fact_id": "F-ADJ-EARLIEST", "kind": "arrival_status", "subject_ref": "C-DEMO-A", "value": "2026-11-02T19:25:00+08:00", "required": true},
+        {"fact_id": "F-ADJ-SHORTFALL", "kind": "arrival_status", "subject_ref": "C-DEMO-A", "value": {"shortfall_s": 600, "blocked_leg_id": "L2"}, "required": true},
+        {"fact_id": "F-ADJ-TRIAL", "kind": "adjustment", "subject_ref": "C-DEMO-A", "value": {"suggested_departure_at": "2026-11-02T17:48:00+08:00", "arrive_at": "2026-11-02T19:15:00+08:00", "arrival_margin_s": 0, "verified": true, "plan_id": "P-DEMO-A", "version_id": "V-DEMO-A1", "selected_trips": ["A1800", "B1845"]}, "required": true}
+      ],
+      "required_points": [
+        "当前 17:50 出发最早 19:25 到达，晚于截止时刻 600 秒（10 分钟）",
+        "提前至 17:48 出发可改乘 A1800、B1845 于 19:15 到达，到达余量 0 秒，已通过同版本完整查询验证"
+      ],
+      "required_limitations": [
+        "原条件与其他明确条件及资料版本保持不变，不自动修改或生效",
+        "采纳建议需用户确认并在确认时检查当前时间与最早离开限制后重新查询"
+      ],
+      "forbidden_claims": [
+        "已自动改期或直接将试算行程当作当前生效结果",
+        "给出未经试算验证的提前时刻（如提前 5 分钟）"
+      ]
+    },
+    {
+      "case_id": "deadline_blocked_no_feasible",
+      "title": "最晚须到达不可行且当日提前无可行调整",
+      "query_summary": "O→D，2026-11-02 17:50 出发，latest_arrival_at=2026-11-02T18:00:00+08:00",
+      "facts": [
+        {"fact_id": "F-UNR-EARLIEST", "kind": "arrival_status", "subject_ref": "C-DEMO-A", "value": "2026-11-02T19:25:00+08:00", "required": true},
+        {"fact_id": "F-UNR-SHORTFALL", "kind": "arrival_status", "subject_ref": "C-DEMO-A", "value": {"shortfall_s": 5100, "blocked_leg_id": "L2"}, "required": true},
+        {"fact_id": "F-UNR-TRIAL", "kind": "limitation", "subject_ref": "C-DEMO-A", "value": {"trial_status": "no_feasible_same_day_departure", "trial_adjustment": null}, "required": true}
+      ],
+      "required_points": [
+        "当前方案最早 19:25 到达，晚于 18:00 截止 5100 秒（85 分钟）",
+        "当前方案已收录班次当日提前出发无可行组合"
+      ],
+      "required_limitations": [
+        "明确限定为当前方案已收录资料无法满足，不是系统故障"
+      ],
+      "forbidden_claims": [
+        "编造提前出发即可到达的建议",
+        "泛化为现实中没有任何更早交通方式"
+      ]
+    }
+  ]
+}

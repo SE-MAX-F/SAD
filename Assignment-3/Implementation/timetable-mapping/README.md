@@ -1,38 +1,32 @@
-# 课表字段转换组件与离线检查
+# 课表接入字段转换试验
 
 ## 结论与运行
 
-本组件将课程的教学周、星期、节次和校区转换为日期及出行条件，规则见[数据与查询设计第 9.8 节](../../../Assignment-2/数据与查询设计.md#98-课表接入的字段转换)。真实课程由[登录后自动导入原型](../timetable-import/README.md)取得，本目录使用合成记录单独检查单课、课间出行、区间制课程和缺项处理。
+本目录用合成课程记录、示例学期起始日和示例校区节次时刻表核对[数据与查询设计第 9.8 节](../../../Assignment-2/数据与查询设计.md#98-课表接入的字段转换)的字段转换规则。仅使用 Python 标准库，不调用学校接口。
 
 在仓库根目录执行：
 
 ```powershell
-python Assignment-3/Implementation/timetable-mapping/check_mapping.py
+python -B Assignment-3/Implementation/timetable-mapping/check_mapping.py
+python -B Assignment-3/Implementation/timetable-mapping/samples/cross-campus/check_sample.py
 ```
 
-成功时输出断言数量并更新 `results.json`；断言失败时以错误退出，不覆盖上一份成功结果。
+`check_mapping.py` 成功时输出断言数量并更新 `results.json`；断言失败时以非零状态退出，不覆盖上一份成功结果。`samples/cross-campus/check_sample.py` 为只读核验脚本，不修改仓库文件。
 
 ## 文件与输入边界
 
 | 文件 | 用途 |
 | --- | --- |
-| [fixtures.json](fixtures.json) | 合成课程记录（节次制、区间制、缺节次时刻、classTime 缺失四类）、校区节次时刻表与学期起始日。 |
-| [mapping.py](mapping.py) | `classTime` 解析、教学周到具体日期的换算、单课与课间出行条件生成。 |
-| [check_mapping.py](check_mapping.py) | 构造边界场景，核对转换结果与缺项处理，保存结果。 |
-| [results.json](results.json) | 实际执行时间、源文件哈希与逐项断言。 |
+| [fixtures.json](fixtures.json) | 合成校历、校区节次时刻表、六条课程样例、一条多课次样例，以及同日跨校区交接样例断言（`handover_cases`）。 |
+| [mapping.py](mapping.py) | 区间制与节次制解析、多课次展开（含 `timeTableList` 与 `classTime` 一致性核对）、日期换算、校区节次时刻表查询、教室字段保留，以及单课和课间出行条件生成。 |
+| [check_mapping.py](check_mapping.py) | 执行 42 项离线断言，记录逐项结果与源文件 SHA-256。 |
+| [results.json](results.json) | 最近一次执行的断言记录与输入哈希。 |
+| [samples/cross-campus/](samples/cross-campus/README.md) | 作业 3 课次转换与选课联调用同日跨校区两门课交接样例包（原始/规范化课次、单课与两门相邻课预期结果及只读核验脚本）。 |
 
-`fixtures.json` 中的课程字段名沿用官方接口返回示例（`courseCode`、`campus`、`campusI18n`、`classTime`、`classRoom` 等），取值为本轮合成数据，非真实选课结果；`campus_period_clock`（校区节次时刻表）和 `academic_calendar`（学期首周起始日）为本轮设计稿自行编制的示例值，真实接入须由维护者在网页后台核实后维护，不由系统或 AI 自行推算标准节次时长。
+## 转换边界
 
-## 转换与错误规则
-
-所有出发与到达时间按上海时区输出，时间戳包含 `+08:00`。两门课须在同一日期，前课结束时间不晚于后课开始时间；倒序或重叠时返回 `MappingError`，保留重新选课与手动填写入口。相等时间保留零出行窗口，由查询计算交通可行性。
-
-`classTime` 按完整格式解析，节次及教学周须为正整数且区间正序。缺失、空白、非文本、截断、非法数字及非法区间日期统一返回 `MappingError`。
-
-教学周支持连续区间、逗号分隔列表及单双周，如 `[1,3,5-7]`、`[2-16双]`。只有教学周括号外的逗号或分号用于分隔多个课次；这些格式的检查记录在[真实导入原型](../timetable-import/README.md)中。
-
-## 覆盖范围与边界
-
-当前已执行 34 项断言：节次制单课的终点与到课时刻、区间制课程不生成节次出行条件、跨校区课间出行的起终点与两段时刻、缺少校区节次时刻的资料不足处理、`classTime` 缺失的缺项处理；新增倒序、重叠、相等时间边界、上海时区、截断文本、非数字或倒序教学周、零节次、非文本、非法区间日期及单节单周解析；多课次部分覆盖官方示例“星期五 3-4节、星期三 5-6节”的逐课次展开、最近课次选择、按 classTime 拆分、课间出行选对，以及 classTime 与 timeTableList 不一致、课次倒序、空课次、区间制混用的报错。
-
-本目录执行离线字段转换检查；真实学校登录、自动进入课表与课程提取由[导入原型](../timetable-import/README.md)完成。后续集成包含调课后的数据比对、教室到乘车点的映射，以及与第 9.6 节查询服务的衔接。
+- `classTime` 缺失、空白、类型错误、教学周或节次非法、区间日期非法，以及区间制与节次制混用，统一抛出 `MappingError` 并保留手动填写入口。
+- 校区节次时刻表缺对应记录时抛出 `MappingError`（资料不足），不借用其他校区时刻，也不自行设定标准节次时长。
+- 单门课生成 `destination_campus`、`destination_campus_name`、`destination_room` 与 `latest_arrival_at`（上海时区 `+08:00`），不自动填入起点或出发时刻；两门相邻课另生成 `origin_campus`、`origin_campus_name`、`origin_room`、`departure_mode="earliest"` 与 `departure_at`。课程缺教室字段时保留 `null`，多课次 `timeTableList` 含独立教室时优先使用。
+- 区间制课表保留完整起止日期解析，不生成具体节次出行条件；两门课的日期不同、倒序或重叠时拒绝生成课间出行条件，时间边界相等时保留零长度窗口交由路线查询判断。
+- 实际学校登录与课表页面提取见[课表自动导入原型](../timetable-import/README.md)；演示线路真实校区作息表与教室到乘车点映射表将在后续阶段接入。

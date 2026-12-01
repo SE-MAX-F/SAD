@@ -20,8 +20,65 @@ python Assignment-3/Implementation/query-design/check_examples.py
 | [calculator.py](calculator.py) | 班次组搜索、最晚到达约束、不可行诊断、指标累计、状态聚合和偏好排序。 |
 | [check_examples.py](check_examples.py) | 以基础输入构造边界场景，用明确预期值核对并保存结果。 |
 | [results.json](results.json) | 实际执行时间、源文件哈希、逐项断言及正常、跨夜完整行程及不可行诊断输出。 |
+| [run_query.py](run_query.py) | 统一命令行与 Python 调用入口，支持 `query`（多方案查询）、`trial`（诊断筛选与采纳确认）与 `timetable`（课表条件转换）三种模式。 |
+| [calendar_expand.py](calendar_expand.py) | 运行日历展开模块，按 `weekdays`、`exceptions` 与方案/日历有效期为模板班次展开 `service_date`，拦截冲突例外并兼容已有 `service_date`。 |
+| [check_run_query.py](check_run_query.py) | 核验 `run_query.py` 的 `query`（单/多方案）、`trial`、`timetable` 三种模式、交换样例一致及非 0 退出码错误约定（只读不写文件）。 |
+| [check_calendar.py](check_calendar.py) | 只读离线核验运行日历展开、跨午夜独立服务日期、有效期约束、冲突例外拒绝及 `run_query` 集成。 |
+| [expected/](expected/README.md) | 四个场景的人工复算正确结果集（正常行程、到达期限受阻、费用缺项、AI 解释事实核对）与只读复算脚本 `check_expected.py`。 |
+| [samples/normal/](samples/normal/README.md) | 作业 3 首次联调用 `normal` 合成样例包（班次数据、查询条件、预期结果与只读核验脚本）。 |
+| [samples/multi-plan/](samples/multi-plan/README.md) | 作业 3 多方案查询合成样例包（3 条 `O → D` 方案 + 1 条非目标方向方案，核对多偏好排序、未知费用分组及状态聚合）。 |
 
 输入是设计模型的计算投影：资格已归并为方案级条件，服务日期已展开，乘车段已归并为独立乘车服务，步行数据预先提供。它不是最终 HTTP 请求格式或数据库结构。查询身份缺失返回 `needs_input` 仅用于验证补填判定；正式流程在进入候选计算前完成必要条件检查。
+
+## 命令行调用入口（`run_query.py`）
+
+Express 后端通过子进程执行 `python -B Assignment-3/Implementation/query-design/run_query.py`，从 UTF-8 `stdin` 传入请求 JSON，从 UTF-8 `stdout` 读取结果 JSON。
+
+### 1. 支持的输入形式
+
+- **直接传入查询请求**（默认 `mode=query`，默认读取 `samples/normal/plan-data.json`）：
+
+```powershell
+Get-Content -Raw -Encoding UTF8 Assignment-3/Implementation/query-design/samples/normal/query-request.json | python -B Assignment-3/Implementation/query-design/run_query.py --mode query
+```
+
+- **信封格式**（显式指定 `mode`，可选 `result_id`）：
+
+```json
+{
+  "mode": "query",
+  "payload": { "...": "与 query-request.json 结构一致" },
+  "result_id": "可选，覆盖自动生成的 result_id"
+}
+```
+
+- **资料路径与命令行参数**：
+  - `--mode`：`query` | `trial` | `timetable`（与 stdin 顶层 `mode` 冲突时返回错误；均未指定时默认 `query`）。
+  - `--data`：离线班次资料 JSON 路径；未指定时读取环境变量 `JISHICHUFA_PLAN_DATA`，再回退到 [samples/normal/plan-data.json](samples/normal/plan-data.json)。
+  - `--result-id`：可选，覆盖本次响应的 `result_id`。
+
+### 2. 模式与退出码约定
+
+- **模式**：
+  - `query`：多方案输入校验、覆盖匹配、运行日历展开、来源核验及 `calculate`/`summarize`/`rank` 响应组装。
+  - `trial`：支持 `action="evaluate"`（按 `confirmed_at` 与最早离开下界筛选 `adjustment_options` 及 `adjustment_issues`）与 `action="confirm"`（复检过时、下界与资料版本变化后重新完整计算并返回 `verification`）。
+  - `timetable`：支持 `action="single"`（单门课）与 `action="between"`（两门相邻课），暴露 `to_single_course_condition` / `to_between_courses_condition`，支持可选 `room_stop_map` 教室到乘车点映射，并将 `MappingError` 转为 `needs_input` 或 `data_insufficient`。
+- **退出码 `0`**：调用成功，`stderr` 为空，全部业务状态写入 `stdout` JSON。
+- **非 `0` 退出码**：调用协议、资料读取或内部服务失败；`stdout` 为空，`stderr` 输出单行 UTF-8 JSON `{"error_code": "...", "message": "..."}`：
+  - `2`：参数、JSON 或外层请求协议错误（`INVALID_ARGS`、`EMPTY_STDIN`、`INVALID_JSON`、`INVALID_REQUEST_ENVELOPE`、`INVALID_MODE`、`MODE_CONFLICT`、`INVALID_REQUEST`）
+  - `3`：资料文件读取或结构错误（`DATA_LOAD_FAILED`）
+  - `1`：未预期内部异常（`INTERNAL_ERROR`）
+
+### 3. 运行核验命令
+
+在 `Assignment-3/Implementation` 目录下执行：
+
+```powershell
+python -B query-design/check_run_query.py
+python -B query-design/check_calendar.py
+python -B query-design/expected/check_expected.py
+python -B query-design/samples/normal/check_normal.py
+```
 
 ## 时间约束与诊断
 

@@ -1,13 +1,13 @@
 {
-  "executed_at_utc": "2026-11-15T08:56:18.059842+00:00",
+  "executed_at_utc": "2026-12-01T08:29:03.513250+00:00",
   "scope": "离线合成课表字段转换；不含同济教务接口调用、授权流程或真实课表数据",
   "source_sha256": {
-    "fixtures.json": "95f2ebe9ad06938d1207bbf69c4e6b1f23a113f136193f20c90a8cf898ca3b29",
-    "mapping.py": "e8d17bf8f291769e7e857f1c151be6991814cd611a3b399b25670e848747117a",
-    "check_mapping.py": "13d35f39957e42feb3ba132de1f46260ab1fbb9aeda2f0a3a455874e7ac115f6"
+    "fixtures.json": "3a821045ed219bd4eadf9a20c1125bf808c252655dfbb278e5b62f5b9069de4c",
+    "mapping.py": "1acaf2e08161c0c6790b4b7c90b7edc234b9517e0644350fd5477ed7ca304a4e",
+    "check_mapping.py": "a592f9a1fb7746f920b096bf131b7755afe7198e23cd11df314af519e09f19a7"
   },
-  "passed": 34,
-  "total": 34,
+  "passed": 42,
+  "total": 42,
   "checks": [
     {
       "name": "节次制单课终点与校区",
@@ -28,6 +28,12 @@
       "expected": "2026-11-06T10:00:00+08:00"
     },
     {
+      "name": "节次制单课保留教室",
+      "passed": true,
+      "actual": "2515",
+      "expected": "2515"
+    },
+    {
       "name": "区间制课程拒绝生成节次条件",
       "passed": true,
       "actual": true,
@@ -43,6 +49,18 @@
       "expected": [
         "3",
         "1"
+      ]
+    },
+    {
+      "name": "课间出行起终教室",
+      "passed": true,
+      "actual": [
+        "A101",
+        "2515"
+      ],
+      "expected": [
+        "A101",
+        "2515"
       ]
     },
     {
@@ -64,6 +82,54 @@
       "expected": "2026-11-06T10:00:00+08:00"
     },
     {
+      "name": "跨校区交接样例单门课完整条件",
+      "passed": true,
+      "actual": {
+        "destination_campus": "1",
+        "destination_campus_name": "四平路校区",
+        "destination_room": "3102",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "expected": {
+        "destination_campus": "1",
+        "destination_campus_name": "四平路校区",
+        "destination_room": "3102",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      }
+    },
+    {
+      "name": "单门课转换不自动填入起点或出发时刻",
+      "passed": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "跨校区交接样例两门相邻课完整条件",
+      "passed": true,
+      "actual": {
+        "origin_campus": "3",
+        "origin_campus_name": "嘉定校区",
+        "origin_room": "A101",
+        "destination_campus": "1",
+        "destination_campus_name": "四平路校区",
+        "destination_room": "3102",
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "expected": {
+        "origin_campus": "3",
+        "origin_campus_name": "嘉定校区",
+        "origin_room": "A101",
+        "destination_campus": "1",
+        "destination_campus_name": "四平路校区",
+        "destination_room": "3102",
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      }
+    },
+    {
       "name": "缺节次时刻标记资料不足",
       "passed": true,
       "actual": true,
@@ -77,6 +143,12 @@
     },
     {
       "name": "拒绝倒序课程",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "交接样例倒序选课拒绝",
       "passed": true,
       "actual": true,
       "expected": true
@@ -103,6 +175,18 @@
       "expected": [
         28800,
         28800
+      ]
+    },
+    {
+      "name": "教室缺失时保留 null 且继续按校区生成条件",
+      "passed": true,
+      "actual": [
+        null,
+        "1"
+      ],
+      "expected": [
+        null,
+        "1"
       ]
     },
     {
@@ -232,6 +316,12 @@
       "passed": true,
       "actual": "2026-11-06T10:00:00+08:00",
       "expected": "2026-11-06T10:00:00+08:00"
+    },
+    {
+      "name": "多课次独立教室优先于课程默认教室",
+      "passed": true,
+      "actual": "南楼402",
+      "expected": "南楼402"
     },
     {
       "name": "无 timeTableList 时按 classTime 拆分",

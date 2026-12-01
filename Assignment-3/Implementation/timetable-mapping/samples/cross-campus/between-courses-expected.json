@@ -1,0 +1,90 @@
+{
+  "notice": "合成测试数据，仅用于作业 3 选两门同日相邻跨校区课生成出行条件联调核对；校历与节次时刻为示例值。",
+  "scenario": "between_courses",
+  "selected": {
+    "previous_course_session_id": "CS-DEMO-01",
+    "previous_course_code": "200301",
+    "previous_course_name": "嘉定校区示例课程",
+    "target_course_session_id": "CS-DEMO-02",
+    "target_course_code": "102031",
+    "target_course_name": "四平路校区下午示例课程",
+    "date": "2026-11-06"
+  },
+  "mapping_output": {
+    "origin_campus": "3",
+    "origin_campus_name": "嘉定校区",
+    "origin_room": "A101",
+    "destination_campus": "1",
+    "destination_campus_name": "四平路校区",
+    "destination_room": "3102",
+    "departure_mode": "earliest",
+    "departure_at": "2026-11-06T09:40:00+08:00",
+    "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+  },
+  "condition_rules": {
+    "fills": [
+      "origin",
+      "departure_mode",
+      "departure_at",
+      "destination",
+      "latest_arrival_at"
+    ],
+    "preserves": [
+      "identity_category",
+      "luggage",
+      "preferences"
+    ],
+    "note": "前课（嘉定校区 A101，09:40 下课）提供起点与最早离开时间（departure_mode=earliest）；后课（四平路校区 3102，14:00 上课）提供终点与最晚到达时间。两门课均已确定时间边界，直接形成完整时间窗口；教室未映射到具体乘车点前，起终点精度标为 campus 并保留原始教室代码。"
+  },
+  "interface_example": {
+    "request": {
+      "previous_course_session_id": "CS-DEMO-01",
+      "target_course_session_id": "CS-DEMO-02",
+      "query_id": "Q-TT-BETWEEN-READY",
+      "request_revision": 1,
+      "known_conditions": {
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "preferences": [
+          "duration_s"
+        ]
+      }
+    },
+    "expected_response": {
+      "state": "query_ready",
+      "form_conditions": {
+        "origin": {
+          "campus_code": "3",
+          "campus_name": "嘉定校区",
+          "room": "A101"
+        },
+        "destination": {
+          "campus_code": "1",
+          "campus_name": "四平路校区",
+          "room": "3102"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "preferences": [
+          "duration_s"
+        ]
+      },
+      "condition_origins": {
+        "origin": "course",
+        "departure_at": "course",
+        "departure_mode": "course",
+        "destination": "course",
+        "latest_arrival_at": "course"
+      },
+      "departure_intent": "scheduled",
+      "place_precision": {
+        "origin": "campus",
+        "destination": "campus"
+      },
+      "clarification": null
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "query_id": "Q-multi-fare",
+  "request_revision": 1,
+  "conditions": {
+    "origin": {
+      "place_id": "O",
+      "name": "测试起点O",
+      "longitude": 121.0,
+      "latitude": 31.0,
+      "coordinate_system": "GCJ-02",
+      "selection_source": "manual"
+    },
+    "destination": {
+      "place_id": "D",
+      "name": "测试终点D",
+      "longitude": 121.01,
+      "latitude": 31.01,
+      "coordinate_system": "GCJ-02",
+      "selection_source": "manual"
+    },
+    "departure_at": "2026-11-02T17:50:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "identity_category": "student",
+    "luggage": "携带行李",
+    "preferences": [
+      "total_fare_fen"
+    ]
+  }
+}

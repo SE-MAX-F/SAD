@@ -1,0 +1,66 @@
+{
+  "notice": "合成测试数据，仅用于作业 3 同日跨校区选课与条件生成联调；校历、校区节次时刻与课程信息均为示例值，非真实教务资料。",
+  "derived_from": [
+    "Assignment-3/Implementation/timetable-mapping/fixtures.json",
+    "Assignment-3/Implementation/timetable-import/campus_dictionary.json"
+  ],
+  "after_date": "2026-11-01",
+  "academic_calendar": {
+    "calendar_id": "CAL-2026-AUTUMN",
+    "week1_monday": "2026-09-07"
+  },
+  "campus_period_clock": [
+    {"campus_code": "1", "period": 3, "start_time": "10:00", "end_time": "10:45"},
+    {"campus_code": "1", "period": 4, "start_time": "10:55", "end_time": "11:40"},
+    {"campus_code": "1", "period": 5, "start_time": "14:00", "end_time": "14:45"},
+    {"campus_code": "1", "period": 6, "start_time": "14:55", "end_time": "15:40"},
+    {"campus_code": "3", "period": 1, "start_time": "08:00", "end_time": "08:45"},
+    {"campus_code": "3", "period": 2, "start_time": "08:55", "end_time": "09:40"}
+  ],
+  "raw_courses": [
+    {
+      "teachingClassId": 2222222200000001,
+      "courseCode": "200301",
+      "courseName": "嘉定校区示例课程",
+      "campus": "3",
+      "campusI18n": "嘉定校区",
+      "classTime": "星期五 1-2节 [1-17]",
+      "classRoom": "A101",
+      "teachingWay": null
+    },
+    {
+      "teachingClassId": 2222222200000002,
+      "courseCode": "102031",
+      "courseName": "四平路校区下午示例课程",
+      "campus": "1",
+      "campusI18n": "四平路校区",
+      "classTime": "星期五 5-6节 [1-17]",
+      "classRoom": "3102",
+      "teachingWay": null
+    }
+  ],
+  "imported_courses": [
+    {
+      "course_session_id": "CS-DEMO-01",
+      "course_code": "200301",
+      "course_name": "嘉定校区示例课程",
+      "date": "2026-11-06",
+      "start_time": "08:00",
+      "end_time": "09:40",
+      "campus_code": "3",
+      "campus": "嘉定校区",
+      "room": "A101"
+    },
+    {
+      "course_session_id": "CS-DEMO-02",
+      "course_code": "102031",
+      "course_name": "四平路校区下午示例课程",
+      "date": "2026-11-06",
+      "start_time": "14:00",
+      "end_time": "15:40",
+      "campus_code": "1",
+      "campus": "四平路校区",
+      "room": "3102"
+    }
+  ]
+}

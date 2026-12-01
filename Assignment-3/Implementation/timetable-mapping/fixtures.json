@@ -1,5 +1,5 @@
 {
-  "notice": "合成测试数据，仅用于作业2课表接入字段转换设计核对；课程、校区节次时刻与学期起始日均为本轮编制的示例值，非真实教务资料或调用结果。",
+  "notice": "合成测试数据，仅用于作业2及作业3课表接入字段转换设计核对；课程、校区节次时刻与学期起始日均为编制的示例值，非真实教务资料或调用结果。",
   "academic_calendar": {
     "calendar_id": "CAL-2026-AUTUMN",
     "week1_monday": "2026-09-07"
@@ -47,6 +47,17 @@
       "notice": "合成跨校区示例，用于核对嘉定校区与四平路校区两门课之间的出行条件生成。"
     },
     {
+      "teachingClassId": 2222222200000002,
+      "courseCode": "102031",
+      "courseName": "四平路校区下午示例课程",
+      "campus": "1",
+      "campusI18n": "四平路校区",
+      "classTime": "星期五 5-6节 [1-17]",
+      "classRoom": "3102",
+      "teachingWay": null,
+      "notice": "合成跨校区交接样例，与 200301 组成同日跨校区两门相邻课（09:40 下课 → 14:00 上课）。"
+    },
+    {
       "teachingClassId": 3333333300000001,
       "courseCode": "300401",
       "courseName": "缺节次时刻示例课程",
@@ -86,5 +97,30 @@
       ],
       "notice": "按官方返回示例的多课次结构编制（星期五 3-4 节与星期三 5-6 节）；其余字段为合成值。"
     }
-  ]
+  ],
+  "handover_cases": {
+    "notice": "合成测试数据，供作业 3 课次转换与选课联调核对同日跨校区单课及两门相邻课的预期起终点与时间。",
+    "after_date": "2026-11-01",
+    "same_day_cross_campus": {
+      "previous_course_code": "200301",
+      "target_course_code": "102031",
+      "single_course_expected": {
+        "destination_campus": "1",
+        "destination_campus_name": "四平路校区",
+        "destination_room": "3102",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "between_courses_expected": {
+        "origin_campus": "3",
+        "origin_campus_name": "嘉定校区",
+        "origin_room": "A101",
+        "destination_campus": "1",
+        "destination_campus_name": "四平路校区",
+        "destination_room": "3102",
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      }
+    }
+  }
 }

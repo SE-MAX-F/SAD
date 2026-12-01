@@ -1,0 +1,144 @@
+{
+  "notice": "合成测试数据，仅用于作业 3 选一门课生成出行条件联调核对；校历与节次时刻为示例值。",
+  "scenario": "single_course",
+  "selected": {
+    "target_course_session_id": "CS-DEMO-02",
+    "target_course_code": "102031",
+    "course_name": "四平路校区下午示例课程",
+    "date": "2026-11-06"
+  },
+  "mapping_output": {
+    "destination_campus": "1",
+    "destination_campus_name": "四平路校区",
+    "destination_room": "3102",
+    "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+  },
+  "condition_rules": {
+    "fills": [
+      "destination",
+      "latest_arrival_at"
+    ],
+    "preserves": [
+      "origin",
+      "departure_at",
+      "departure_mode",
+      "identity_category",
+      "luggage",
+      "preferences"
+    ],
+    "note": "选一门课仅带入目标课程地点（四平路校区，原始教室代码 3102）和最晚到达时刻 2026-11-06T14:00:00+08:00；不覆盖或编造起点与出发时间。教室未映射到具体乘车点前，地点精度标为 campus。"
+  },
+  "interface_examples": {
+    "with_known_origin_and_departure": {
+      "request": {
+        "target_course_session_id": "CS-DEMO-02",
+        "previous_course_session_id": null,
+        "query_id": "Q-TT-SINGLE-READY",
+        "request_revision": 1,
+        "known_conditions": {
+          "origin": {
+            "name": "嘉定校区",
+            "campus_code": "3"
+          },
+          "departure_at": "2026-11-06T12:30:00+08:00",
+          "departure_mode": "fixed",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "preferences": [
+            "duration_s"
+          ]
+        }
+      },
+      "expected_response": {
+        "state": "query_ready",
+        "form_conditions": {
+          "origin": {
+            "name": "嘉定校区",
+            "campus_code": "3"
+          },
+          "destination": {
+            "campus_code": "1",
+            "campus_name": "四平路校区",
+            "room": "3102"
+          },
+          "departure_at": "2026-11-06T12:30:00+08:00",
+          "departure_mode": "fixed",
+          "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "condition_origins": {
+          "origin": "user",
+          "departure_at": "user",
+          "destination": "course",
+          "latest_arrival_at": "course"
+        },
+        "departure_intent": "scheduled",
+        "place_precision": {
+          "origin": "campus",
+          "destination": "campus"
+        },
+        "clarification": null
+      }
+    },
+    "missing_departure_time": {
+      "request": {
+        "target_course_session_id": "CS-DEMO-02",
+        "previous_course_session_id": null,
+        "query_id": "Q-TT-SINGLE-NEEDS-DEP",
+        "request_revision": 1,
+        "known_conditions": {
+          "origin": {
+            "name": "嘉定校区",
+            "campus_code": "3"
+          },
+          "departure_at": null,
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "preferences": [
+            "duration_s"
+          ]
+        }
+      },
+      "expected_response": {
+        "state": "needs_input",
+        "form_conditions": {
+          "origin": {
+            "name": "嘉定校区",
+            "campus_code": "3"
+          },
+          "destination": {
+            "campus_code": "1",
+            "campus_name": "四平路校区",
+            "room": "3102"
+          },
+          "departure_at": null,
+          "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "preferences": [
+            "duration_s"
+          ]
+        },
+        "condition_origins": {
+          "origin": "user",
+          "destination": "course",
+          "latest_arrival_at": "course"
+        },
+        "departure_intent": "scheduled",
+        "place_precision": {
+          "origin": "campus",
+          "destination": "campus"
+        },
+        "clarification": {
+          "field": "departure_at",
+          "question": "补填 2026-11-06 的出发时刻或最早可离开时间",
+          "options": []
+        }
+      }
+    }
+  }
+}
