@@ -25,6 +25,19 @@ npm run dev
 
 默认监听本机 `127.0.0.1:3000`。端口被占用时，在启动终端执行 `$env:PORT = '3001'` 后重新启动，改用 `http://127.0.0.1:3001/` 查看状态页。执行 `Remove-Item Env:PORT` 可恢复默认端口。
 
+## 普通查询联调
+
+后端启动后，在仓库根目录的另一个 PowerShell 终端运行以下命令。确保启动后端的终端可执行 `python`。
+
+```powershell
+$querySample = 'Assignment-3/Implementation/query-design/samples/normal/query-request.json'
+curl.exe -sS -H 'Content-Type: application/json' --data-binary "@$querySample" http://127.0.0.1:3000/api/v1/queries
+```
+
+使用 [normal 合成样例](query-design/samples/normal/README.md) 时，预期 `overall_state` 为 `results`，到达时刻为 19:25，耗时 95 分钟，换乘一次。响应回传请求的 `query_id`、`request_revision`，并为每次处理生成独立的 `result_id`。响应还包含方案版本、行程步骤、排序和来源，可供小程序查询页和结果页联调。
+
+Express 通过 UTF-8 JSON 调用 [Python 查询入口](query-design/README.md#命令行调用入口run_querypy)，默认读取 `normal` 样例的班次数据。使用其他资料时，在启动终端通过 `JISHICHUFA_PLAN_DATA` 指定符合计算入口约定的 JSON 文件绝对路径。外层请求格式错误返回 HTTP 400。缺字段、无匹配和查询服务失败通过 `overall_state` 表达，资料读取或计算失败时保留查询关联并提供重试动作。首次联调使用查询响应内的行程步骤，攻略详情和 AI 解释在各自接口接入后联调。
+
 ## 文件管理
 
 应用、测试、依赖清单和运行配置统一放在本目录，并记录实际启动及测试命令。其他阶段文档链接到此处。
