@@ -1,0 +1,88 @@
+{
+  "scenario_id": "01-normal",
+  "title": "正常两段行程",
+  "notice": "合成测试数据，人工复算正确结果集，供 Jambity11 核对查询接口与 AI 解释事实。",
+  "data_ref": "Assignment-3/Implementation/query-design/samples/normal/plan-data.json",
+  "expected_response_ref": "Assignment-3/Implementation/query-design/samples/normal/expected-response.json",
+  "request": {
+    "query_id": "Q-normal",
+    "request_revision": 1,
+    "conditions": {
+      "origin": {
+        "place_id": "O",
+        "name": "测试起点O",
+        "longitude": 121.0,
+        "latitude": 31.0,
+        "coordinate_system": "GCJ-02",
+        "selection_source": "manual"
+      },
+      "destination": {
+        "place_id": "D",
+        "name": "测试终点D",
+        "longitude": 121.01,
+        "latitude": 31.01,
+        "coordinate_system": "GCJ-02",
+        "selection_source": "manual"
+      },
+      "departure_at": "2026-11-02T17:50:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "identity_category": "student",
+      "luggage": "携带行李",
+      "preferences": [
+        "duration_s"
+      ]
+    }
+  },
+  "manual_derivation": [
+    "步骤 1（起点步行 O→S1）：17:50 出发，步行 12 分钟（720 秒、800 米），18:02 到达 S1；已晚于 L1 首班 A1800（18:00 发），跳过 A1800。",
+    "步骤 2（首段候车 S1）：18:02 至 18:10，候车 8 分钟（480 秒）。",
+    "步骤 3（L1 乘车 S1→S2）：乘坐 A1810（18:10—18:40，30 分钟 / 1800 秒），计费项 F1 = 600 分（6 元）。",
+    "步骤 4（中间步行 S2→S3）：18:40 至 18:48，步行 8 分钟（480 秒、500 米）；已晚于 L2 首班 B1845（18:45 发），跳过 B1845。",
+    "步骤 5（换乘候车 S3）：18:48 至 18:55，候车 7 分钟（420 秒）。",
+    "步骤 6（L2 乘车 S3→S4）：乘坐 B1855（18:55—19:20，25 分钟 / 1500 秒），计费项 F2 = 400 分（4 元）。",
+    "步骤 7（终点步行 S4→D）：19:20 至 19:25，步行 5 分钟（300 秒、350 米），19:25 到达终点 D。",
+    "汇总：总耗时 = 720+480+1800+480+420+1500+300 = 5700 秒（95 分钟）；总步行 = 800+500+350 = 1650 米（1.65 千米）；换乘 = 2-1 = 1 次；总费用 = 600+400 = 1000 分（10 元）；一般预约缺项 reservation_channel 保留提示但不影响适用性。"
+  ],
+  "expected_output": {
+    "overall_state": "results",
+    "coverage_complete": true,
+    "version_refs": [
+      {
+        "plan_id": "P-DEMO-A",
+        "version_id": "V-DEMO-A1"
+      }
+    ],
+    "selected_trips": [
+      "A1810",
+      "B1855"
+    ],
+    "step_durations_s": [
+      720,
+      480,
+      1800,
+      480,
+      420,
+      1500,
+      300
+    ],
+    "arrive_at": "2026-11-02T19:25:00+08:00",
+    "duration_s": 5700,
+    "walk_distance_m": 1650,
+    "transfer_count": 1,
+    "known_fare_subtotal_fen": 1000,
+    "total_fare_fen": 1000,
+    "fare_complete": true,
+    "reservation_missing_fields": [
+      "reservation_channel"
+    ],
+    "ranking": {
+      "preferences_used": [
+        "duration_s"
+      ],
+      "ranked": [
+        "I-DEMO-A1"
+      ],
+      "unranked": []
+    }
+  }
+}

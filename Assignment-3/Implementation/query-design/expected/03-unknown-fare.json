@@ -1,0 +1,93 @@
+{
+  "scenario_id": "03-unknown-fare",
+  "title": "费用缺项与排序分组",
+  "notice": "合成测试数据，人工复算正确结果集，覆盖单方案费用缺项及多方案费用与耗时排序对比。",
+  "variants": {
+    "single_plan_unknown_second_leg": {
+      "data_setup": "基于 samples/normal/plan-data.json，将 P-DEMO-A 的 F2 改为 state=unknown、amount_fen=null。",
+      "request": {
+        "query_id": "Q-unknown_fare",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121.0,
+            "latitude": 31.0,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "total_fare_fen"
+          ]
+        }
+      },
+      "manual_derivation": [
+        "时间与班次衔接不受票价缺项影响：仍选 A1810 + B1855，19:25 到达，耗时 5700 秒（95 分钟），步行 1650 米，换乘 1 次。",
+        "费用项 F1 = 600 分（known），F2 = null（unknown）；因此 known_fare_subtotal_fen = 600，total_fare_fen = null，fare_complete = false。",
+        "按 total_fare_fen 排序时不得把 6 元小计当总价，该行程归入 unranked=['I-DEMO-A1']，ranked=[]；整体仍为 results 且 coverage_complete = true。"
+      ],
+      "expected_output": {
+        "overall_state": "results",
+        "coverage_complete": true,
+        "arrive_at": "2026-11-02T19:25:00+08:00",
+        "duration_s": 5700,
+        "known_fare_subtotal_fen": 600,
+        "total_fare_fen": null,
+        "fare_complete": false,
+        "ranking": {
+          "preferences_used": [
+            "total_fare_fen"
+          ],
+          "ranked": [],
+          "unranked": [
+            "I-DEMO-A1"
+          ]
+        }
+      }
+    },
+    "multi_plan_fare_and_duration_comparison": {
+      "data_ref": "Assignment-3/Implementation/query-design/samples/multi-plan/plan-data.json",
+      "manual_derivation": [
+        "方案 A：95 分钟（5700 秒）、10 元（1000 分，完整）；方案 B：102 分钟（6120 秒）、8 元（800 分，完整）；方案 C：98 分钟（5880 秒）、已知小计 6 元（600 分）、总费用 null（不完整）。",
+        "按 total_fare_fen 比较：B（800 分）排在 A（1000 分）前，C 归入 unranked，不得把 C 的 6 元小计当作比 B 更便宜。",
+        "按 duration_s 比较：三项耗时均已知，C 正常参与耗时排名，顺序为 A（5700 秒）→ C（5880 秒）→ B（6120 秒），unranked 为空。"
+      ],
+      "expected_ranking_by_fare": {
+        "preferences_used": [
+          "total_fare_fen"
+        ],
+        "ranked": [
+          "I-DEMO-B1",
+          "I-DEMO-A1"
+        ],
+        "unranked": [
+          "I-DEMO-C1"
+        ]
+      },
+      "expected_ranking_by_duration": {
+        "preferences_used": [
+          "duration_s"
+        ],
+        "ranked": [
+          "I-DEMO-A1",
+          "I-DEMO-C1",
+          "I-DEMO-B1"
+        ],
+        "unranked": []
+      }
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "scenario_id": "02-deadline-blocked",
+  "title": "到达期限受阻（含诊断、提前出发试算及采纳确认）",
+  "notice": "合成测试数据，人工复算正确结果集，覆盖可验证提前出发调整、确认采纳边界（准时/过时/违反最早离开下界）及当日无可行调整变体。",
+  "data_ref": "Assignment-3/Implementation/query-design/samples/normal/plan-data.json",
+  "variants": {
+    "adjustable_1915": {
+      "request": {
+        "query_id": "Q-deadline_blocked",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121.0,
+            "latitude": 31.0,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "latest_arrival_at": "2026-11-02T19:15:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        }
+      },
+      "manual_derivation": [
+        "原条件 17:50 出发下，最早可衔接班次组为 A1810 + B1855，19:25 到达，晚于截止时间 19:15 共 10 分钟（600 秒）；受阻检查定位在末段 L2。",
+        "按首段班次发车时刻减首段步行 12 分钟生成当日更早出发边界：A1800（18:00 发）对应 17:48:00。",
+        "试算 17:48 出发：步行 12 分钟于 18:00 到 S1（候车 0 秒）→ 乘 A1800（18:00—18:30，30 分钟）→ 中间步行 8 分钟于 18:38 到 S3 → 候车 7 分钟 → 乘 B1845（18:45—19:10，25 分钟）→ 末段步行 5 分钟于 19:15:00 到达。",
+        "试算汇总：耗时 5220 秒（87 分钟）、步行 1650 米、换乘 1 次、总费用 1000 分（10 元）、到达余量 19:15 - 19:15 = 0 秒，经完整查询验证通过。"
+      ],
+      "expected_output": {
+        "overall_state": "no_match",
+        "coverage_complete": true,
+        "candidate_state": "ineligible",
+        "diagnosis": {
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "L2",
+          "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+          "earliest_arrival_trip_ids": [
+            "A1810",
+            "B1855"
+          ],
+          "shortfall_s": 600,
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-11-02T17:48:00+08:00",
+          "verified": true,
+          "changed_fields": [
+            "departure_at"
+          ],
+          "verification_plan_id": "P-DEMO-A",
+          "verification_version_id": "V-DEMO-A1",
+          "verification_selected_trips": [
+            "A1800",
+            "B1845"
+          ],
+          "verification_arrive_at": "2026-11-02T19:15:00+08:00",
+          "verification_duration_s": 5220,
+          "arrival_margin_s": 0
+        }
+      },
+      "confirm_checks": {
+        "applied_at_1747": {
+          "confirmed_at": "2026-11-02T17:47:00+08:00",
+          "earliest_departure_at": null,
+          "expected_decision": "applied",
+          "expected_arrive_at": "2026-11-02T19:15:00+08:00",
+          "expected_arrival_margin_s": 0
+        },
+        "rejected_stale_at_1749": {
+          "confirmed_at": "2026-11-02T17:49:00+08:00",
+          "earliest_departure_at": null,
+          "expected_decision": "rejected",
+          "expected_rejection_code": "departure_in_past"
+        },
+        "rejected_earliest_bound_1750": {
+          "confirmed_at": "2026-11-02T17:45:00+08:00",
+          "earliest_departure_at": "2026-11-02T17:50:00+08:00",
+          "expected_decision": "rejected",
+          "expected_rejection_code": "before_earliest_departure"
+        }
+      }
+    },
+    "unreachable_1800": {
+      "request": {
+        "query_id": "Q-deadline_unreachable",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "O",
+            "name": "测试起点O",
+            "longitude": 121.0,
+            "latitude": 31.0,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "D",
+            "name": "测试终点D",
+            "longitude": 121.01,
+            "latitude": 31.01,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_at": "2026-11-02T17:50:00+08:00",
+          "latest_arrival_at": "2026-11-02T18:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "携带行李",
+          "preferences": [
+            "duration_s"
+          ]
+        }
+      },
+      "manual_derivation": [
+        "17:50 出发最早 19:25 到达，比 18:00 晚 85 分钟（5100 秒）；受阻检查定位在末段 L2。",
+        "当日唯一更早首段就绪边界 17:48 对应到达时刻为 19:15，仍晚于 18:00。",
+        "当前方案当日无可行提前出发班次，trial_status=no_feasible_same_day_departure，trial_adjustment=null，不编造建议。"
+      ],
+      "expected_output": {
+        "overall_state": "no_match",
+        "coverage_complete": true,
+        "candidate_state": "ineligible",
+        "diagnosis": {
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "L2",
+          "earliest_possible_arrival": "2026-11-02T19:25:00+08:00",
+          "earliest_arrival_trip_ids": [
+            "A1810",
+            "B1855"
+          ],
+          "shortfall_s": 5100,
+          "trial_status": "no_feasible_same_day_departure",
+          "trial_adjustment": null
+        }
+      }
+    }
+  }
+}

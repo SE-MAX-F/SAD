@@ -1,0 +1,472 @@
+{
+  "schema_version": "design-1",
+  "sample_id": "multi-plan",
+  "notice": "合成测试数据，仅用于作业 3 多方案查询、排序分组与状态聚合核对；所有地点、班次、费用、步行时长与来源均为合成数据，不代表真实运营资料。",
+  "derived_from": [
+    "Assignment-3/Implementation/query-design/samples/normal/plan-data.json",
+    "Assignment-2/数据与查询设计.md"
+  ],
+  "places": [
+    {
+      "place_id": "O",
+      "name": "测试起点O",
+      "role": "查询起点",
+      "longitude": 121.0,
+      "latitude": 31.0,
+      "coordinate_system": "GCJ-02"
+    },
+    {
+      "place_id": "S1",
+      "name": "测试乘车点S1",
+      "role": "首段上车点",
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "S2",
+      "name": "测试乘车点S2",
+      "role": "换乘下车点",
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "S3",
+      "name": "测试乘车点S3",
+      "role": "换乘上车点",
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "S4",
+      "name": "测试乘车点S4",
+      "role": "末段下车点",
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "D",
+      "name": "测试终点D",
+      "role": "查询终点",
+      "longitude": 121.01,
+      "latitude": 31.01,
+      "coordinate_system": "GCJ-02"
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "P-DEMO-A",
+      "version_id": "V-DEMO-A1",
+      "candidate_id": "C-DEMO-A",
+      "itinerary_id": "I-DEMO-A1",
+      "coverage_origin": "O",
+      "coverage_destination": "D",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "restricted",
+      "allowed_identity_categories": [
+        "student",
+        "staff"
+      ],
+      "reservation_missing_fields": [
+        "reservation_channel"
+      ],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-DEMO-01"
+      ],
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "O",
+          "to": "S1",
+          "walk_estimate_id": "WE-1",
+          "state": "success",
+          "duration_s": 720,
+          "distance_m": 800
+        },
+        {
+          "leg_id": "W-MIDDLE",
+          "from": "S2",
+          "to": "S3",
+          "walk_estimate_id": "WE-4",
+          "state": "success",
+          "duration_s": 480,
+          "distance_m": 500
+        },
+        {
+          "leg_id": null,
+          "from": "S4",
+          "to": "D",
+          "walk_estimate_id": "WE-7",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 350
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "L1",
+          "from": "S1",
+          "to": "S2",
+          "calendar": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "A1800",
+              "service_run_key": "BUS-A1800",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 64800,
+              "arrival_offset_s": 66600
+            },
+            {
+              "trip_id": "A1810",
+              "service_run_key": "BUS-A1810",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 65400,
+              "arrival_offset_s": 67200
+            }
+          ]
+        },
+        {
+          "leg_id": "L2",
+          "from": "S3",
+          "to": "S4",
+          "calendar": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "B1845",
+              "service_run_key": "RAIL-B1845",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 67500,
+              "arrival_offset_s": 69000
+            },
+            {
+              "trip_id": "B1855",
+              "service_run_key": "RAIL-B1855",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 68100,
+              "arrival_offset_s": 69600
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "F1",
+          "covered_leg_ids": ["L1"],
+          "state": "known",
+          "amount_fen": 600
+        },
+        {
+          "fare_id": "F2",
+          "covered_leg_ids": ["L2"],
+          "state": "known",
+          "amount_fen": 400
+        }
+      ]
+    },
+    {
+      "plan_id": "P-DEMO-B",
+      "version_id": "V-DEMO-B1",
+      "candidate_id": "C-DEMO-B",
+      "itinerary_id": "I-DEMO-B1",
+      "coverage_origin": "O",
+      "coverage_destination": "D",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "unrestricted",
+      "allowed_identity_categories": [],
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-DEMO-02"
+      ],
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "O",
+          "to": "S1",
+          "walk_estimate_id": "WE-B1",
+          "state": "success",
+          "duration_s": 600,
+          "distance_m": 600
+        },
+        {
+          "leg_id": null,
+          "from": "S4",
+          "to": "D",
+          "walk_estimate_id": "WE-B4",
+          "state": "success",
+          "duration_s": 600,
+          "distance_m": 600
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LB1",
+          "from": "S1",
+          "to": "S4",
+          "calendar": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "D1815",
+              "service_run_key": "DIRECT-D1815",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 65700,
+              "arrival_offset_s": 69720
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FB1",
+          "covered_leg_ids": ["LB1"],
+          "state": "known",
+          "amount_fen": 800
+        }
+      ]
+    },
+    {
+      "plan_id": "P-DEMO-C",
+      "version_id": "V-DEMO-C1",
+      "candidate_id": "C-DEMO-C",
+      "itinerary_id": "I-DEMO-C1",
+      "coverage_origin": "O",
+      "coverage_destination": "D",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "unrestricted",
+      "allowed_identity_categories": [],
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-DEMO-03"
+      ],
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "O",
+          "to": "S1",
+          "walk_estimate_id": "WE-C1",
+          "state": "success",
+          "duration_s": 600,
+          "distance_m": 650
+        },
+        {
+          "leg_id": "W-MIDDLE-C",
+          "from": "S2",
+          "to": "S3",
+          "walk_estimate_id": "WE-C4",
+          "state": "success",
+          "duration_s": 480,
+          "distance_m": 500
+        },
+        {
+          "leg_id": null,
+          "from": "S4",
+          "to": "D",
+          "walk_estimate_id": "WE-C7",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 350
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LC1",
+          "from": "S1",
+          "to": "S2",
+          "calendar": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "C1810",
+              "service_run_key": "BUS-C1810",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 65400,
+              "arrival_offset_s": 67200
+            }
+          ]
+        },
+        {
+          "leg_id": "LC2",
+          "from": "S3",
+          "to": "S4",
+          "calendar": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "C1858",
+              "service_run_key": "SHUTTLE-C1858",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 68280,
+              "arrival_offset_s": 69780
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FC1",
+          "covered_leg_ids": ["LC1"],
+          "state": "known",
+          "amount_fen": 600
+        },
+        {
+          "fare_id": "FC2",
+          "covered_leg_ids": ["LC2"],
+          "state": "unknown",
+          "amount_fen": null
+        }
+      ]
+    },
+    {
+      "plan_id": "P-DEMO-OTHER",
+      "version_id": "V-DEMO-OTHER1",
+      "candidate_id": "C-DEMO-OTHER",
+      "itinerary_id": "I-DEMO-OTHER1",
+      "coverage_origin": "X",
+      "coverage_destination": "Y",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "unrestricted",
+      "allowed_identity_categories": [],
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-DEMO-99"
+      ],
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "X",
+          "to": "S9",
+          "walk_estimate_id": "WE-X1",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 250
+        },
+        {
+          "leg_id": null,
+          "from": "S10",
+          "to": "Y",
+          "walk_estimate_id": "WE-X4",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 250
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LO1",
+          "from": "S9",
+          "to": "S10",
+          "calendar": {
+            "valid_from": "2026-11-01",
+            "valid_to": "2026-11-30",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "X1800",
+              "service_run_key": "OTHER-X1800",
+              "service_date": "2026-11-02",
+              "departure_offset_s": 64800,
+              "arrival_offset_s": 66000
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FO1",
+          "covered_leg_ids": ["LO1"],
+          "state": "known",
+          "amount_fen": 300
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "evidence_id": "E-DEMO-01",
+      "kind": "synthetic",
+      "title": "合成班次与费用（方案 A）",
+      "reference": "Assignment-3/Implementation/query-design/fixtures.json",
+      "publisher": "测试资料编制者",
+      "published_at": "2026-10-31T09:00:00+08:00",
+      "checked_at": "2026-10-31T10:00:00+08:00",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30"
+    },
+    {
+      "evidence_id": "E-DEMO-02",
+      "kind": "synthetic",
+      "title": "合成直达班次与费用（方案 B）",
+      "reference": "Assignment-3/Implementation/query-design/samples/multi-plan/plan-data.json",
+      "publisher": "测试资料编制者",
+      "published_at": "2026-10-31T09:00:00+08:00",
+      "checked_at": "2026-10-31T10:00:00+08:00",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30"
+    },
+    {
+      "evidence_id": "E-DEMO-03",
+      "kind": "synthetic",
+      "title": "合成换乘班次与部分未知费用（方案 C）",
+      "reference": "Assignment-3/Implementation/query-design/samples/multi-plan/plan-data.json",
+      "publisher": "测试资料编制者",
+      "published_at": "2026-10-31T09:00:00+08:00",
+      "checked_at": "2026-10-31T10:00:00+08:00",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30"
+    },
+    {
+      "evidence_id": "E-DEMO-99",
+      "kind": "synthetic",
+      "title": "其他方向合成方案（用于校验方向过滤与来源隔离）",
+      "reference": "Assignment-3/Implementation/query-design/samples/multi-plan/plan-data.json",
+      "publisher": "测试资料编制者",
+      "published_at": "2026-10-31T09:00:00+08:00",
+      "checked_at": "2026-10-31T10:00:00+08:00",
+      "valid_from": "2026-11-01",
+      "valid_to": "2026-11-30"
+    }
+  ]
+}
