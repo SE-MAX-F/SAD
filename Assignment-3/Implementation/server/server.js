@@ -1,4 +1,5 @@
 import express from 'express';
+import { handleQuery, handleQueryBodyError } from './query.js';
 
 const app = express();
 const host = '127.0.0.1';
@@ -15,6 +16,8 @@ app.get('/', (_request, response) => {
 app.get('/health', (_request, response) => {
   response.json({ status: 'ok' });
 });
+
+app.post('/api/v1/queries', express.json(), handleQuery, handleQueryBodyError);
 
 app.listen(port, host, (error) => {
   if (error) {
