@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-02",
+  "baseline": "f1ec0dc",
+  "environment": {
+    "node": "24.18.0",
+    "npm": "11.16.0",
+    "python": "3.12.7"
+  },
+  "node": {
+    "cwd": "Assignment-3/Implementation/miniprogram/",
+    "apiTestUrl": "http://127.0.0.1:3000",
+    "command": "node --test tests/query.test.cjs tests/http-integration.test.cjs",
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "id": "S1-01",
+        "check": "三个原生页面及配置完整，WXML 事件已绑定",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-02",
+        "check": "加载团队 normal 样例",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-03",
+        "check": "检查缺失地点、重复地点、缺失钟点和不合法日期",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-04",
+        "check": "指定时间与原样例一致，现在出发交服务端取时",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-05",
+        "check": "MOCK 和 API 隔离，HTTP 与网络错误独立呈现",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-06",
+        "check": "normal 展示 19:25、95 分钟、换乘一次及费用步行",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-07",
+        "check": "费用未知独立显示，保留已知小计及未排序分组",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-08",
+        "check": "无匹配、资料不足、业务失败及网络错误各有状态",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-09",
+        "check": "重复点击、旧成功、旧失败和异常查询关联受保护",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-10",
+        "check": "选择当前方案，攻略保留同次结果、版本、时间和来源",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-11",
+        "check": "normal 样例对应作业 2 交换样例，合成来源可追踪",
+        "status": "PASS"
+      },
+      {
+        "id": "S1-12",
+        "check": "检查源码范围内的密钥、登录数据和项目 AppID",
+        "status": "PASS"
+      }
+    ],
+    "pageModuleHttp": {
+      "status": "PASS",
+      "scope": "Node 页面逻辑和 wx.request 测试替身调用真实 Express，固定算例通过，同版攻略打开与返回不发起新查询"
+    }
+  },
+  "python": {
+    "runFrom": "Assignment-3/Implementation/",
+    "runtime": "python -B",
+    "cases": [
+      {
+        "script": "query-design/samples/normal/check_normal.py",
+        "passed": 28,
+        "failed": 0
+      },
+      {
+        "script": "query-design/check_run_query.py",
+        "passed": 113,
+        "failed": 0
+      },
+      {
+        "script": "query-design/check_calendar.py",
+        "passed": 24,
+        "failed": 0
+      },
+      {
+        "script": "query-design/expected/check_expected.py",
+        "passed": 23,
+        "failed": 0
+      },
+      {
+        "script": "query-design/check_examples.py",
+        "passed": 47,
+        "failed": 0
+      },
+      {
+        "script": "query-contract/check_contract.py",
+        "passed": 30,
+        "failed": 0
+      },
+      {
+        "script": "timetable-mapping/check_mapping.py",
+        "passed": 42,
+        "failed": 0
+      }
+    ],
+    "evidenceHandling": "后三项在 git archive 输出的临时基线运行，保留仓库中的共享结果。"
+  },
+  "integration": {
+    "Express HTTP Integration": {
+      "status": "PASS",
+      "evidence": "express-http.json"
+    },
+    "Mini Program DevTools Integration": {
+      "status": "DEVTOOLS VALIDATION PENDING",
+      "blocker": "本机未发现工具或 CLI，需使用可调试 AppID 或测试号"
+    },
+    "WeChat Device Integration": {
+      "status": "NOT_RUN",
+      "blocker": "需有预览权限的账号与手机可达的服务地址"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+.date-row { display: flex; gap: 14rpx; }
+.date-row picker { flex: 1; }
+input { width: 100%; min-height: 40rpx; font-size: 27rpx; }
+picker { display: block; }

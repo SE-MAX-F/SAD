@@ -1,0 +1,40 @@
+{
+  "dataKind": "合成测试数据",
+  "baseline": "ea2b991",
+  "inputs": [
+    {
+      "path": "Assignment-2/Interfaces/query-examples.json",
+      "purpose": "作业 2 normal 原始交换请求与预期响应",
+      "sha256": "f8cbca9c20fb7ebeb3b9f1f18d403cdd178b3fbbfc1256648824ff59016fc5f6"
+    },
+    {
+      "path": "Assignment-3/Implementation/query-design/samples/normal/query-request.json",
+      "purpose": "实际 HTTP 请求原始样例",
+      "sha256": "77d8ae563ab1c22aedb54cab872f4bbf125aae779f00897317e52c7f73631619"
+    },
+    {
+      "path": "Assignment-3/Implementation/query-design/samples/normal/expected-response.json",
+      "purpose": "核对行程、来源和排序；结果标识由 Express 生成",
+      "sha256": "a24f276d1f7c5ec7fac8dfe2b4169911aa77a9275eaa6a9b79507e786e83d3f2"
+    },
+    {
+      "path": "Assignment-3/Implementation/query-design/samples/normal/plan-data.json",
+      "purpose": "Express 默认离线班次数据",
+      "sha256": "14835ba734de7c1a2f9abc7fdd858b48dbb2aeb99a70e526b3d832575d64931d"
+    }
+  ],
+  "runtimeFixture": {
+    "path": "Assignment-3/Implementation/miniprogram/fixtures/normal.js",
+    "purpose": "构建脚本生成的样例副本，构造地点选择、固定表单和 MOCK 响应",
+    "sha256": "264ac5c5e8e4e80dcc3e690d59eaed9e068d9a647f1d44c07562f01d61cef6ef"
+  },
+  "generator": "Assignment-3/Implementation/miniprogram/tools/sync-fixture.cjs",
+  "projection": "Assignment-3/Implementation/miniprogram/domain/presentation.js",
+  "supplementalTests": [
+    "在固定请求后编辑时间触发无匹配",
+    "清空出发时间触发缺项",
+    "注入费用缺项和过时响应",
+    "使用缺失班次文件触发资料失败"
+  ],
+  "actualExpress": "Assignment-3/Reports/ChengxianWu/a3-s0-s1/express-http.json"
+}

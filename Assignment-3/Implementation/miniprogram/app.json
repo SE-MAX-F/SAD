@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "pages/query/index",
+    "pages/results/index",
+    "pages/guide/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "济时出发",
+    "navigationBarBackgroundColor": "#f6f8fc",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f6f8fc"
+  }
+}

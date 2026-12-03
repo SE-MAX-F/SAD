@@ -1,0 +1,45 @@
+<view class="screen">
+  <view class="hero">
+    <text class="badge">{{mode === 'MOCK' ? 'MOCK · 固定样例' : 'API · Express 查询'}}</text>
+    <view class="title">方案比较</view>
+  </view>
+
+  <view wx:if="{{view.route}}" class="card">
+    <view class="heading">{{view.route}}</view>
+    <view class="muted stack">{{view.intent}} · {{view.departure}}</view>
+  </view>
+
+  <view wx:if="{{view.status !== 'results'}}" class="card">
+    <view class="heading">{{view.title}}</view>
+    <view wx:if="{{view.detail}}" class="muted stack">{{view.detail}}</view>
+    <view wx:if="{{view.stage}}" class="muted">失败环节 · {{view.stage}}</view>
+    <view wx:for="{{view.issues}}" wx:key="*this" class="muted stack">{{item}}</view>
+  </view>
+
+  <block wx:else>
+    <view class="muted">合成线路 · {{view.sort ? '按' + view.sort + '排序' : '可选方案'}}</view>
+    <view wx:if="{{view.detail}}" class="callout stack">
+      <view>{{view.detail}}</view>
+      <view wx:for="{{view.issues}}" wx:key="*this" class="small">{{item}}</view>
+    </view>
+    <view wx:for="{{view.plans}}" wx:key="id" class="card">
+      <view class="row"><text class="heading">{{item.title}}</text><text wx:if="{{item.selected}}" class="muted">已选</text></view>
+      <view class="arrival">{{item.arrival}} <text class="small">到达</text></view>
+      <view class="muted">{{item.arrivalFull}}</view>
+      <view wx:if="{{item.unranked}}" class="callout stack">比较指标缺项，未纳入排序</view>
+      <view class="metric-grid">
+        <view class="metric"><view class="muted">耗时</view><view class="value">{{item.duration}}</view></view>
+        <view class="metric"><view class="muted">费用</view><view class="value">{{item.fare}}</view><view wx:if="{{item.fareSubtotal}}" class="muted">{{item.fareSubtotal}}</view></view>
+        <view class="metric"><view class="muted">步行</view><view class="value">{{item.walk}}</view></view>
+        <view class="metric"><view class="muted">换乘</view><view class="value">{{item.transfers}}</view></view>
+      </view>
+      <view class="muted wrap">资料版本 {{item.version}}</view>
+      <button class="primary stack" hover-class="primary-hover" data-id="{{item.id}}" bindtap="openGuide">查看此方案攻略</button>
+    </view>
+  </block>
+  <view wx:if="{{navigationError}}" class="callout error">{{navigationError}}</view>
+  <view class="actions">
+    <button class="secondary" hover-class="secondary-hover" bindtap="edit">返回修改条件</button>
+    <button wx:if="{{view.canRetry}}" class="secondary" hover-class="secondary-hover" bindtap="retry">重试查询</button>
+  </view>
+</view>
