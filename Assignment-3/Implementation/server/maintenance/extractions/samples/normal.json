@@ -1,0 +1,116 @@
+{
+  "source_snapshot": {
+    "source_snapshot_id": "SRC-normal",
+    "title": "合成公告甲",
+    "publisher": "测试发布方",
+    "published_at": null,
+    "reference": {
+      "file": "Assignment-2/反馈与发布设计.md",
+      "section": "5.5",
+      "heading": "正常提取与发布"
+    },
+    "paragraphs": [
+      "2026 年 11 月 16 日至 20 日，每天 17:10 从嘉定校区示例站点甲发车，17:50 到达四平路校区示例站点乙；仅限持有效校园卡的在校学生，无需预约，票价 2 元，可携带普通行李。"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/admin/drafts/DRAFT-normal/extractions",
+    "body": {
+      "draft_revision": 0,
+      "source_snapshot_id": "SRC-normal",
+      "extraction_operation_id": "EX-normal"
+    }
+  },
+  "response": {
+    "draft_id": "DRAFT-normal",
+    "draft_revision": 0,
+    "source_snapshot_id": "SRC-normal",
+    "extraction_operation_id": "EX-normal",
+    "state": "ready",
+    "fields": [
+      {
+        "field": "direction",
+        "value": "嘉定校区 → 四平路校区",
+        "evidence_quote": "从嘉定校区示例站点甲发车，17:50 到达四平路校区示例站点乙",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "boarding_point",
+        "value": "嘉定校区示例站点甲",
+        "evidence_quote": "从嘉定校区示例站点甲发车",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "alighting_point",
+        "value": "四平路校区示例站点乙",
+        "evidence_quote": "到达四平路校区示例站点乙",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "effective_from",
+        "value": "2026-11-16",
+        "evidence_quote": "2026 年 11 月 16 日至 20 日",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "effective_until",
+        "value": "2026-11-20",
+        "evidence_quote": "2026 年 11 月 16 日至 20 日",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "operating_days",
+        "value": "daily",
+        "evidence_quote": "每天 17:10 从嘉定校区示例站点甲发车",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "departure_time",
+        "value": "17:10",
+        "evidence_quote": "17:10 从嘉定校区示例站点甲发车",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "arrival_time",
+        "value": "17:50",
+        "evidence_quote": "17:50 到达四平路校区示例站点乙",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "eligibility",
+        "value": {
+          "allowed_identity_categories": [
+            "student"
+          ],
+          "required_credential": "有效校园卡"
+        },
+        "evidence_quote": "仅限持有效校园卡的在校学生",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "reservation",
+        "value": {
+          "status": "not_required"
+        },
+        "evidence_quote": "无需预约",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "fare_fen",
+        "value": 200,
+        "evidence_quote": "票价 2 元",
+        "evidence_paragraph": 1
+      },
+      {
+        "field": "luggage",
+        "value": "可携带普通行李",
+        "evidence_quote": "可携带普通行李",
+        "evidence_paragraph": 1
+      }
+    ],
+    "missing_fields": [],
+    "conflicts": [],
+    "field_issues": []
+  }
+}
