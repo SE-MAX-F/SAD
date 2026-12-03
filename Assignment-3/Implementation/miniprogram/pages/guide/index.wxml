@@ -1,0 +1,50 @@
+<view class="screen">
+  <view class="hero">
+    <text class="badge">{{mode === 'MOCK' ? 'MOCK · 固定样例' : 'API · Express 查询'}}</text>
+    <view class="title">出行攻略</view>
+  </view>
+
+  <block wx:if="{{guide}}">
+    <view class="card">
+      <view class="heading">{{guide.route}}</view>
+      <view class="muted stack">出发 · {{guide.departure}}</view>
+      <view class="muted">到达 · {{guide.arrivalFull}}</view>
+      <view class="stack">耗时 {{guide.duration}} · 换乘 {{guide.transfers}}</view>
+      <view>步行 {{guide.walk}} · {{guide.fare}}</view>
+      <view wx:if="{{guide.fareSubtotal}}" class="muted">{{guide.fareSubtotal}}</view>
+      <view wx:if="{{guide.reservationMissing}}" class="callout stack">现有资料缺少预约渠道。</view>
+    </view>
+
+    <view class="card">
+      <view class="heading">行程步骤</view>
+      <view wx:for="{{guide.steps}}" wx:key="id" class="step">
+        <view class="row"><text class="step-title">{{item.title}} {{item.tripId || ''}}</text><text class="muted">{{item.measure}}</text></view>
+        <block wx:if="{{item.ride}}">
+          <view>上车点 {{item.from}} · 下车点 {{item.to}}</view>
+          <view class="muted">路段 {{item.legId}} · 班次服务日期 {{item.serviceDate}}</view>
+        </block>
+        <view wx:elif="{{item.wait}}">候车点 {{item.from}}</view>
+        <view wx:else>{{item.from}} → {{item.to}}</view>
+        <view class="muted">开始 · {{item.start}}</view>
+        <view class="muted">结束 · {{item.end}}</view>
+      </view>
+    </view>
+
+    <view class="card wrap">
+      <view class="heading">资料来源</view>
+      <view class="muted stack">方案 {{guide.planId}} · 版本 {{guide.version}}</view>
+      <view wx:for="{{guide.sources}}" wx:key="evidence_id" class="source">
+        <view>{{item.title}} · {{item.evidence_id}}</view>
+        <view class="muted">发布者 {{item.publisher || '资料缺项'}}</view>
+        <view class="muted">发布 {{item.published_at || '资料缺项'}}</view>
+        <view class="muted">核验 {{item.checked_at || '资料缺项'}}</view>
+        <view class="muted">有效期 {{item.valid_from || '资料缺项'}} 至 {{item.valid_to || '资料缺项'}}</view>
+        <text class="muted" selectable>{{item.reference || '原文引用缺项'}}</text>
+      </view>
+      <view wx:if="{{!guide.sources.length}}" class="muted stack">本方案的来源详情缺项。</view>
+      <view class="source muted">查询 {{guide.queryId}}<view>结果 {{guide.resultId}}</view><view>行程 {{guide.itineraryId}}</view></view>
+    </view>
+  </block>
+  <view wx:else class="card">请从方案比较页选择一条行程。</view>
+  <button class="secondary" hover-class="secondary-hover" bindtap="back">{{guide ? '返回方案比较' : '返回'}}</button>
+</view>
