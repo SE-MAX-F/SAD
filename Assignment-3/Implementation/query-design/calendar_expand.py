@@ -140,8 +140,19 @@ def expand_service_dates(calendar, start_date, end_date, *, plan_valid_from=None
     return dates
 
 
-def expand_leg_trips(leg, start_date, end_date, *, plan_valid_from=None, plan_valid_to=None):
-    """按运行日历展开单条乘车段的模板班次；已含 service_date 的班次原样保留。"""
+def _resolve_trip_calendar(trip, leg_calendar, plan_calendars):
+    if 'calendar' in trip and trip['calendar'] is not None:
+        return trip['calendar']
+    cal_id = trip.get('calendar_id')
+    if cal_id is not None:
+        if not isinstance(plan_calendars, dict) or cal_id not in plan_calendars:
+            raise CalendarDataError(f"班次 {trip.get('trip_id')!r} 引用的日历不存在: {cal_id!r}")
+        return plan_calendars[cal_id]
+    return leg_calendar
+
+
+def expand_leg_trips(leg, start_date, end_date, *, plan_valid_from=None, plan_valid_to=None, plan_calendars=None):
+    """按运行日历展开单条乘车段的模板班次；支持班次级 calendar_id/calendar，已含 service_date 的班次原样保留。"""
     if not isinstance(leg, dict):
         raise CalendarDataError('leg 须为对象')
     raw_trips = leg.get('trips')
@@ -150,14 +161,16 @@ def expand_leg_trips(leg, start_date, end_date, *, plan_valid_from=None, plan_va
     if not isinstance(raw_trips, list):
         raise CalendarDataError('leg.trips 须为数组或 null')
 
-    validate_calendar(leg.get('calendar'))
-    active_dates = expand_service_dates(
-        leg['calendar'],
+    leg_calendar = leg.get('calendar')
+    validate_calendar(leg_calendar)
+    default_dates = expand_service_dates(
+        leg_calendar,
         start_date,
         end_date,
         plan_valid_from=plan_valid_from,
         plan_valid_to=plan_valid_to,
     )
+    dates_cache = {}
 
     expanded = []
     for trip in raw_trips:
@@ -171,6 +184,25 @@ def expand_leg_trips(leg, start_date, end_date, *, plan_valid_from=None, plan_va
         arr_off = trip.get('arrival_offset_s')
         if type(dep_off) is not int or type(arr_off) is not int or dep_off < 0 or arr_off < dep_off:
             raise CalendarDataError(f"班次时间偏移非法: {trip.get('trip_id')!r}")
+
+        trip_cal = _resolve_trip_calendar(trip, leg_calendar, plan_calendars)
+        if trip_cal is leg_calendar:
+            active_dates = default_dates
+        else:
+            cal_key = trip.get('calendar_id')
+            if cal_key is not None and cal_key in dates_cache:
+                active_dates = dates_cache[cal_key]
+            else:
+                active_dates = expand_service_dates(
+                    trip_cal,
+                    start_date,
+                    end_date,
+                    plan_valid_from=plan_valid_from,
+                    plan_valid_to=plan_valid_to,
+                )
+                if cal_key is not None:
+                    dates_cache[cal_key] = active_dates
+
         for service_day in active_dates:
             item = deepcopy(trip)
             item['service_date'] = service_day
@@ -192,6 +224,13 @@ def expand_plan_for_query(plan, departure_date, *, lookback_days=1, lookahead_da
     if plan_from > plan_to:
         raise CalendarDataError(f"方案有效期倒序: {plan['valid_from']} > {plan['valid_to']}")
 
+    plan_calendars = plan.get('calendars')
+    if plan_calendars is not None:
+        if not isinstance(plan_calendars, dict):
+            raise CalendarDataError('plan.calendars 须为对象')
+        for cal in plan_calendars.values():
+            validate_calendar(cal)
+
     window_start = dep_day - timedelta(days=lookback_days)
     window_end = dep_day + timedelta(days=lookahead_days)
 
@@ -212,6 +251,7 @@ def expand_plan_for_query(plan, departure_date, *, lookback_days=1, lookahead_da
             window_end,
             plan_valid_from=plan_from,
             plan_valid_to=plan_to,
+            plan_calendars=plan_calendars,
         )
         leg['calendar']['exceptions'] = norm_exceptions
         leg['trips'] = trips

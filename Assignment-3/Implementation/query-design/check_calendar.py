@@ -246,6 +246,34 @@ def main():
         ['results', False, 'data_insufficient', None, ['I-DEMO-A1', 'I-DEMO-C1']],
     )
 
+    # 7. 班次级 calendar_id 展开与缺失日历引用拦截
+    leg_per_trip = dict(
+        leg_id='L-MIX',
+        calendar=dict(valid_from='2026-11-01', valid_to='2026-11-30', weekdays=[1, 2, 3, 4, 5, 6, 7], exceptions={}),
+        trips=[
+            dict(trip_id='DAILY', service_run_key='R-D', calendar_id='C-DAILY', departure_offset_s=23400, arrival_offset_s=26700),
+            dict(trip_id='WORKDAY', service_run_key='R-W', calendar_id='C-WD', departure_offset_s=59400, arrival_offset_s=62700),
+        ],
+    )
+    cals = {
+        'C-DAILY': dict(valid_from='2026-11-01', valid_to='2026-11-30', weekdays=[1, 2, 3, 4, 5, 6, 7], exceptions={}),
+        'C-WD': dict(valid_from='2026-11-01', valid_to='2026-11-30', weekdays=[1, 2, 3, 4, 5], exceptions={}),
+    }
+    sat_trips = expand_leg_trips(leg_per_trip, '2026-11-07', '2026-11-07', plan_calendars=cals)
+    check(checks, '班次级 calendar_id 周六仅展开每日班次不展开工作日班次',
+          [(t['trip_id'], t['service_date']) for t in sat_trips],
+          [('DAILY', '2026-11-07')])
+    expect_error(
+        checks,
+        '班次引用不存在的 calendar_id 抛出 CalendarDataError',
+        lambda: expand_leg_trips(
+            dict(leg_per_trip, trips=[dict(trip_id='X', service_run_key='X', calendar_id='MISSING', departure_offset_s=100, arrival_offset_s=200)]),
+            '2026-11-02',
+            '2026-11-02',
+            plan_calendars=cals,
+        ),
+    )
+
     print(f'{len(checks)}/{len(checks)} calendar expansion checks passed')
 
 

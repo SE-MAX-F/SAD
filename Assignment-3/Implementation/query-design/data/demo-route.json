@@ -1,0 +1,621 @@
+{
+  "schema_version": "design-1",
+  "route_id": "demo-jd-to-sp",
+  "direction": "嘉定校区 → 四平路校区",
+  "supplementary_direction_note": "本文件收录主流程演示线路「嘉定校区 → 四平路校区」；补充查询方向「嘉定校区 → 上海虹桥火车站」另行核对收录。",
+  "data_boundaries": {
+    "verified_official_fields": [
+      "上下车点名称与官方原文表述（广楼/G楼南侧、F楼南侧、嘉定校区正门东侧站牌、赤峰路200号停车场/四平校区西南门停车场、四平校区北门外国康路站牌）",
+      "运行日期规则（周一至周五、周六日及2026年国庆调休与放假例外）",
+      "全部班次发车时刻（定班车3班、教师班车工作日12班及双休日1班、北安跨线15班）",
+      "乘车资格、预约渠道与截止规则、校车学生单程票价（5元/500分；教职工2元/200分）及北安跨线票价缺项状态",
+      "官方来源链接、发布主体及核验时间"
+    ],
+    "offline_demo_parameters": [
+      "官方时刻表均未公布固定到达时刻；离线演示采用参考行车时长生成 arrival_offset_s（中环直达定班车/教师班车 3300 秒 / 55 分钟，内环停靠班次 3900 秒 / 65 分钟，北安跨线大站车 4500 秒 / 75 分钟）",
+      "首末段步行时长与距离为离线演示固定值，真实联调接入高德步行服务后按实际起终点替换",
+      "校区级中心坐标取公开高德 GCJ-02 坐标；具体楼栋站台坐标未实测前保留 null"
+    ]
+  },
+  "campus_default_places": {
+    "3": {
+      "place_id": "CAMPUS-JD",
+      "campus_code": "3",
+      "name": "同济大学嘉定校区",
+      "address": "上海市嘉定区曹安公路4800号",
+      "longitude": 121.21416,
+      "latitude": 31.286012,
+      "coordinate_system": "GCJ-02"
+    },
+    "1": {
+      "place_id": "CAMPUS-SP",
+      "campus_code": "1",
+      "name": "同济大学四平路校区",
+      "address": "上海市杨浦区四平路1239号",
+      "longitude": 121.50225,
+      "latitude": 31.282587,
+      "coordinate_system": "GCJ-02"
+    }
+  },
+  "places": [
+    {
+      "place_id": "CAMPUS-JD",
+      "name": "同济大学嘉定校区",
+      "campus_code": "3",
+      "role": "演示起点（校区级）",
+      "address": "上海市嘉定区曹安公路4800号",
+      "longitude": 121.21416,
+      "latitude": 31.286012,
+      "coordinate_system": "GCJ-02"
+    },
+    {
+      "place_id": "STOP-JD-GUANGLOU",
+      "name": "广楼南侧（G楼南侧）",
+      "campus_code": "3",
+      "role": "定班车嘉定校区上车点",
+      "official_labels": ["广楼南侧", "G楼南侧"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "STOP-JD-F-SOUTH",
+      "name": "F楼南侧",
+      "campus_code": "3",
+      "role": "教师班车嘉定校区上车点（往四平路校区方向）",
+      "official_labels": ["F楼南侧"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "STOP-JD-SOUTH-GATE-EAST",
+      "name": "嘉定校区正门东侧站牌（曹安公路绿苑路站）",
+      "campus_code": "3",
+      "role": "北安跨线嘉定校区上车点",
+      "official_labels": ["嘉定校区正门东侧站牌"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "STOP-SP-CHIFENG200",
+      "name": "赤峰路200号停车场（四平校区西南门停车场）",
+      "campus_code": "1",
+      "role": "定班车与教师班车四平路校区下车点",
+      "official_labels": ["赤峰路200号停车场", "四平校区西南门停车场"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "STOP-SP-GUOKANG",
+      "name": "四平校区北门外国康路站牌（国康路四平路站）",
+      "campus_code": "1",
+      "role": "北安跨线四平路校区下车点",
+      "official_labels": ["四平校区北门外国康路站牌"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "CAMPUS-SP",
+      "name": "同济大学四平路校区",
+      "campus_code": "1",
+      "role": "演示终点（校区级）",
+      "address": "上海市杨浦区四平路1239号",
+      "longitude": 121.50225,
+      "latitude": 31.282587,
+      "coordinate_system": "GCJ-02"
+    }
+  ],
+  "plans": [
+    {
+      "plan_id": "P-JD-SP-SHUTTLE",
+      "name": "嘉定—四平直达定班车",
+      "version_id": "V-JD-SP-SHUTTLE-1",
+      "candidate_id": "C-JD-SP-SHUTTLE",
+      "itinerary_id": "I-JD-SP-SHUTTLE-1",
+      "coverage_origin": "CAMPUS-JD",
+      "coverage_origin_aliases": ["同济大学嘉定校区", "嘉定校区", "3"],
+      "coverage_destination": "CAMPUS-SP",
+      "coverage_destination_aliases": ["同济大学四平路校区", "四平路校区", "1"],
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "restricted",
+      "allowed_identity_categories": ["student", "staff"],
+      "credential_note": "凭校园一卡通（或教师证等有效证件）刷卡上车；教职工刷一卡通直接上车，学生、进修生、学校聘用人员排队刷卡乘车；现场不收现金。",
+      "reservation_state": "not_required",
+      "reservation_channel": null,
+      "reservation_deadline_rule": null,
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-TJ-STUDENT-BUS-202605",
+        "E-TJ-TEACHER-BUS-202609",
+        "E-TJ-HOLIDAY-202610-STUDENT"
+      ],
+      "calendars": {
+        "CAL-SHUTTLE-DAILY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "exceptions": {},
+          "note": "06:30 与 12:15 周一至周日及除春节外法定节假日均运行；寒暑假另行通知。"
+        },
+        "CAL-SHUTTLE-WORKDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [1, 2, 3, 4, 5],
+          "exceptions": {
+            "2026-09-20": "run",
+            "2026-10-01": "stop",
+            "2026-10-02": "stop",
+            "2026-10-03": "stop",
+            "2026-10-04": "stop",
+            "2026-10-05": "stop",
+            "2026-10-06": "stop",
+            "2026-10-07": "stop",
+            "2026-10-10": "run"
+          },
+          "note": "16:30 仅周一至周五运行；国庆节按周日班次运行（停开 16:30），9月20日（周日）与10月10日（周六）调休上课按工作日运行。"
+        }
+      },
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "CAMPUS-JD",
+          "to": "STOP-JD-GUANGLOU",
+          "walk_estimate_id": "WE-JD-GUANGLOU",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 360,
+          "distance_m": 450
+        },
+        {
+          "leg_id": null,
+          "from": "STOP-SP-CHIFENG200",
+          "to": "CAMPUS-SP",
+          "walk_estimate_id": "WE-SP-CHIFENG200",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 350
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LEG-JD-SP-SHUTTLE",
+          "line_name": "嘉定—四平直达定班车",
+          "line_direction": "嘉定校区 → 四平路校区（中途不停靠，直达）",
+          "from": "STOP-JD-GUANGLOU",
+          "to": "STOP-SP-CHIFENG200",
+          "official_arrival_published": false,
+          "arrival_time_basis": "estimated_demo_duration",
+          "estimated_ride_duration_s": 3300,
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "JD-SP-DB-0630",
+              "service_run_key": "SHUTTLE-JD-SP-0630",
+              "calendar_id": "CAL-SHUTTLE-DAILY",
+              "departure_time_official": "06:30",
+              "departure_offset_s": 23400,
+              "arrival_offset_s": 26700
+            },
+            {
+              "trip_id": "JD-SP-DB-1215",
+              "service_run_key": "SHUTTLE-JD-SP-1215",
+              "calendar_id": "CAL-SHUTTLE-DAILY",
+              "departure_time_official": "12:15",
+              "departure_offset_s": 44100,
+              "arrival_offset_s": 47400
+            },
+            {
+              "trip_id": "JD-SP-DB-1630",
+              "service_run_key": "SHUTTLE-JD-SP-1630",
+              "calendar_id": "CAL-SHUTTLE-WORKDAY",
+              "departure_time_official": "16:30",
+              "departure_offset_s": 59400,
+              "arrival_offset_s": 62700
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FARE-JD-SP-SHUTTLE",
+          "covered_leg_ids": ["LEG-JD-SP-SHUTTLE"],
+          "state": "known",
+          "amount_fen": 500,
+          "note": "学生、进修生、学校聘用人员单程 5 元（刷一卡通，不收现金）；在职及退休教职工按教师班车须知刷一卡通 2 元。"
+        }
+      ]
+    },
+    {
+      "plan_id": "P-JD-SP-TEACHER",
+      "name": "嘉定—四平教师班车（学生须预约）",
+      "version_id": "V-JD-SP-TEACHER-1",
+      "candidate_id": "C-JD-SP-TEACHER",
+      "itinerary_id": "I-JD-SP-TEACHER-1",
+      "coverage_origin": "CAMPUS-JD",
+      "coverage_origin_aliases": ["同济大学嘉定校区", "嘉定校区", "3"],
+      "coverage_destination": "CAMPUS-SP",
+      "coverage_destination_aliases": ["同济大学四平路校区", "四平路校区", "1"],
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "restricted",
+      "allowed_identity_categories": ["student", "staff"],
+      "credential_note": "在职（含校聘）及退休教职工刷一卡通 2 元；在校学生须在微信「同济大学移动门户」小程序提前预约并出示预约成功凭证后刷一卡通 5 元（持校医院转诊单免预约乘一次）；现场不售票、不接受现金。",
+      "reservation_state": "required",
+      "reservation_channel": "微信「同济大学移动门户」小程序「班车预约」",
+      "reservation_deadline_rule": "每天 6:00 开始可预约第二天所有班次的班车，所乘班车车次必须与预约班次相符（教职工及持校医院转诊单学生无需预约）。",
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-TJ-TEACHER-BUS-202609",
+        "E-TJ-HOLIDAY-202610-TEACHER"
+      ],
+      "calendars": {
+        "CAL-TEACHER-WORKDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [1, 2, 3, 4, 5],
+          "exceptions": {
+            "2026-09-20": "run",
+            "2026-10-01": "stop",
+            "2026-10-02": "stop",
+            "2026-10-03": "stop",
+            "2026-10-04": "stop",
+            "2026-10-05": "stop",
+            "2026-10-06": "stop",
+            "2026-10-07": "stop",
+            "2026-10-10": "run"
+          },
+          "note": "教师班车表 2（周一至周五）；9月20日（周日）与10月10日（周六）调休上课按工作日运行，国庆节 10月1日至7日停用工作日表。"
+        },
+        "CAL-TEACHER-WEEKEND": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [6, 7],
+          "exceptions": {
+            "2026-09-20": "stop",
+            "2026-10-01": "run",
+            "2026-10-02": "run",
+            "2026-10-03": "run",
+            "2026-10-04": "run",
+            "2026-10-05": "run",
+            "2026-10-06": "run",
+            "2026-10-07": "run",
+            "2026-10-10": "stop"
+          },
+          "note": "教师班车表 13（周六及周日，16:30 走内环线停靠曹杨八村、三汽公司）；国庆节 10月1日至7日按此表运行，调休工作日停用此表。"
+        }
+      },
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "CAMPUS-JD",
+          "to": "STOP-JD-F-SOUTH",
+          "walk_estimate_id": "WE-JD-F-SOUTH",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 380
+        },
+        {
+          "leg_id": null,
+          "from": "STOP-SP-CHIFENG200",
+          "to": "CAMPUS-SP",
+          "walk_estimate_id": "WE-SP-CHIFENG200",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 350
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LEG-JD-SP-TEACHER",
+          "line_name": "嘉定—四平教师班车",
+          "line_direction": "嘉定校区 F楼南侧 → 四平路校区赤峰路200号停车场（含中环直达及内环停靠班次）",
+          "from": "STOP-JD-F-SOUTH",
+          "to": "STOP-SP-CHIFENG200",
+          "official_arrival_published": false,
+          "arrival_time_basis": "estimated_demo_duration",
+          "estimated_ride_duration_s": 3300,
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {
+              "trip_id": "JD-SP-JS-0620",
+              "service_run_key": "TEACHER-JD-SP-0620",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "06:20",
+              "departure_offset_s": 22800,
+              "arrival_offset_s": 26100
+            },
+            {
+              "trip_id": "JD-SP-JS-0700",
+              "service_run_key": "TEACHER-JD-SP-0700",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "07:00",
+              "departure_offset_s": 25200,
+              "arrival_offset_s": 28500
+            },
+            {
+              "trip_id": "JD-SP-JS-0800",
+              "service_run_key": "TEACHER-JD-SP-0800",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "08:00",
+              "departure_offset_s": 28800,
+              "arrival_offset_s": 32100
+            },
+            {
+              "trip_id": "JD-SP-JS-1000",
+              "service_run_key": "TEACHER-JD-SP-1000",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "10:00",
+              "departure_offset_s": 36000,
+              "arrival_offset_s": 39300
+            },
+            {
+              "trip_id": "JD-SP-JS-1215",
+              "service_run_key": "TEACHER-JD-SP-1215",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "departure_time_official": "12:15",
+              "departure_offset_s": 44100,
+              "arrival_offset_s": 48000
+            },
+            {
+              "trip_id": "JD-SP-JS-1400",
+              "service_run_key": "TEACHER-JD-SP-1400",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "14:00",
+              "departure_offset_s": 50400,
+              "arrival_offset_s": 53700
+            },
+            {
+              "trip_id": "JD-SP-JS-1530",
+              "service_run_key": "TEACHER-JD-SP-1530",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "15:30",
+              "departure_offset_s": 55800,
+              "arrival_offset_s": 59100
+            },
+            {
+              "trip_id": "JD-SP-JS-1630-WD",
+              "service_run_key": "TEACHER-JD-SP-1630-WD",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "16:30",
+              "departure_offset_s": 59400,
+              "arrival_offset_s": 62700
+            },
+            {
+              "trip_id": "JD-SP-JS-1630-WE",
+              "service_run_key": "TEACHER-JD-SP-1630-WE",
+              "calendar_id": "CAL-TEACHER-WEEKEND",
+              "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "departure_time_official": "16:30",
+              "departure_offset_s": 59400,
+              "arrival_offset_s": 63300
+            },
+            {
+              "trip_id": "JD-SP-JS-1720",
+              "service_run_key": "TEACHER-JD-SP-1720",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "中环直达",
+              "departure_time_official": "17:20",
+              "departure_offset_s": 62400,
+              "arrival_offset_s": 65700
+            },
+            {
+              "trip_id": "JD-SP-JS-1935",
+              "service_run_key": "TEACHER-JD-SP-1935",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "departure_time_official": "19:35",
+              "departure_offset_s": 70500,
+              "arrival_offset_s": 74400
+            },
+            {
+              "trip_id": "JD-SP-JS-2025",
+              "service_run_key": "TEACHER-JD-SP-2025",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "departure_time_official": "20:25",
+              "departure_offset_s": 73500,
+              "arrival_offset_s": 77400
+            },
+            {
+              "trip_id": "JD-SP-JS-2120",
+              "service_run_key": "TEACHER-JD-SP-2120",
+              "calendar_id": "CAL-TEACHER-WORKDAY",
+              "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "departure_time_official": "21:20",
+              "departure_offset_s": 76800,
+              "arrival_offset_s": 80700
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FARE-JD-SP-TEACHER",
+          "covered_leg_ids": ["LEG-JD-SP-TEACHER"],
+          "state": "known",
+          "amount_fen": 500,
+          "note": "在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。"
+        }
+      ]
+    },
+    {
+      "plan_id": "P-JD-SP-BEIAN",
+      "name": "北安跨线（社会公交大站车）",
+      "version_id": "V-JD-SP-BEIAN-1",
+      "candidate_id": "C-JD-SP-BEIAN",
+      "itinerary_id": "I-JD-SP-BEIAN-1",
+      "coverage_origin": "CAMPUS-JD",
+      "coverage_origin_aliases": ["同济大学嘉定校区", "嘉定校区", "3"],
+      "coverage_destination": "CAMPUS-SP",
+      "coverage_destination_aliases": ["同济大学四平路校区", "四平路校区", "1"],
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "unrestricted",
+      "allowed_identity_categories": [],
+      "credential_note": "社会公交线路，不限师生身份；行驶时间以公交公司公布为准。",
+      "reservation_state": "not_required",
+      "reservation_channel": null,
+      "reservation_deadline_rule": null,
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-TJ-STUDENT-BUS-202605"
+      ],
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "CAMPUS-JD",
+          "to": "STOP-JD-SOUTH-GATE-EAST",
+          "walk_estimate_id": "WE-JD-SOUTH-GATE",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 600,
+          "distance_m": 780
+        },
+        {
+          "leg_id": null,
+          "from": "STOP-SP-GUOKANG",
+          "to": "CAMPUS-SP",
+          "walk_estimate_id": "WE-SP-GUOKANG",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 360,
+          "distance_m": 480
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LEG-JD-SP-BEIAN",
+          "line_name": "北安跨线",
+          "line_direction": "嘉定校区正门东侧站牌 → 四平校区北门外国康路站牌（中途停靠封浜、真如西村、曹杨八村、曹杨路兰溪路）",
+          "from": "STOP-JD-SOUTH-GATE-EAST",
+          "to": "STOP-SP-GUOKANG",
+          "intermediate_stops": ["封浜", "真如西村", "曹杨八村", "曹杨路兰溪路"],
+          "official_arrival_published": false,
+          "arrival_time_basis": "estimated_demo_duration",
+          "estimated_ride_duration_s": 4500,
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {"trip_id": "BEIAN-JD-SP-0600", "service_run_key": "BEIAN-0600", "departure_time_official": "06:00", "departure_offset_s": 21600, "arrival_offset_s": 26100},
+            {"trip_id": "BEIAN-JD-SP-0700", "service_run_key": "BEIAN-0700", "departure_time_official": "07:00", "departure_offset_s": 25200, "arrival_offset_s": 29700},
+            {"trip_id": "BEIAN-JD-SP-0800", "service_run_key": "BEIAN-0800", "departure_time_official": "08:00", "departure_offset_s": 28800, "arrival_offset_s": 33300},
+            {"trip_id": "BEIAN-JD-SP-0900", "service_run_key": "BEIAN-0900", "departure_time_official": "09:00", "departure_offset_s": 32400, "arrival_offset_s": 36900},
+            {"trip_id": "BEIAN-JD-SP-1010", "service_run_key": "BEIAN-1010", "departure_time_official": "10:10", "departure_offset_s": 36600, "arrival_offset_s": 41100},
+            {"trip_id": "BEIAN-JD-SP-1120", "service_run_key": "BEIAN-1120", "departure_time_official": "11:20", "departure_offset_s": 40800, "arrival_offset_s": 45300},
+            {"trip_id": "BEIAN-JD-SP-1230", "service_run_key": "BEIAN-1230", "departure_time_official": "12:30", "departure_offset_s": 45000, "arrival_offset_s": 49500},
+            {"trip_id": "BEIAN-JD-SP-1330", "service_run_key": "BEIAN-1330", "departure_time_official": "13:30", "departure_offset_s": 48600, "arrival_offset_s": 53100},
+            {"trip_id": "BEIAN-JD-SP-1430", "service_run_key": "BEIAN-1430", "departure_time_official": "14:30", "departure_offset_s": 52200, "arrival_offset_s": 56700},
+            {"trip_id": "BEIAN-JD-SP-1530", "service_run_key": "BEIAN-1530", "departure_time_official": "15:30", "departure_offset_s": 55800, "arrival_offset_s": 60300},
+            {"trip_id": "BEIAN-JD-SP-1630", "service_run_key": "BEIAN-1630", "departure_time_official": "16:30", "departure_offset_s": 59400, "arrival_offset_s": 63900},
+            {"trip_id": "BEIAN-JD-SP-1740", "service_run_key": "BEIAN-1740", "departure_time_official": "17:40", "departure_offset_s": 63600, "arrival_offset_s": 68100},
+            {"trip_id": "BEIAN-JD-SP-1850", "service_run_key": "BEIAN-1850", "departure_time_official": "18:50", "departure_offset_s": 67800, "arrival_offset_s": 72300},
+            {"trip_id": "BEIAN-JD-SP-1950", "service_run_key": "BEIAN-1950", "departure_time_official": "19:50", "departure_offset_s": 71400, "arrival_offset_s": 75900},
+            {"trip_id": "BEIAN-JD-SP-2050", "service_run_key": "BEIAN-2050", "departure_time_official": "20:50", "departure_offset_s": 75000, "arrival_offset_s": 79500}
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FARE-JD-SP-BEIAN",
+          "covered_leg_ids": ["LEG-JD-SP-BEIAN"],
+          "state": "unknown",
+          "amount_fen": null,
+          "note": "同济嘉定校区管委办 2026年5月学生班车海报未标注北安跨线票价，以公交公司现场公布为准；按费用排序时归入缺项组（unranked）。"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "evidence_id": "E-TJ-STUDENT-BUS-202605",
+      "kind": "official_web",
+      "title": "同济大学嘉定校区学生班车时刻表",
+      "reference": "https://jiading.tongji.edu.cn/83/8a/c5916a295818/page.htm",
+      "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/f0/eb/9b60eb9f4049a6d8981872c57525/dc6480c9-6ecc-44f9-a200-58c8c5075e6c_d.jpg",
+      "publisher": "同济大学嘉定校区管委办",
+      "published_at": "2025-09-15T00:00:00+08:00",
+      "poster_date": "2026-05",
+      "checked_at": "2026-12-03T10:15:00+08:00",
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "contact": "021-69589255"
+    },
+    {
+      "evidence_id": "E-TJ-TEACHER-BUS-202609",
+      "kind": "official_web",
+      "title": "嘉定校区教师班车时刻表",
+      "reference": "https://jiading.tongji.edu.cn/83/86/c5916a295814/page.htm",
+      "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/df/04/adebbccc4c6982a418c045e01a72/10229ba9-ea87-43bb-8e9e-969bc961358d_d.jpg",
+      "publisher": "同济大学嘉定校区管委办",
+      "published_at": "2024-05-05T00:00:00+08:00",
+      "poster_date": "2026-09",
+      "checked_at": "2026-12-03T10:15:00+08:00",
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "contact": "021-69589255"
+    },
+    {
+      "evidence_id": "E-TJ-HOLIDAY-202610-STUDENT",
+      "kind": "official_web",
+      "title": "关于2026年国庆节期间嘉定校区学生班车安排的通知",
+      "reference": "https://jiading.tongji.edu.cn/d4/e4/c5453a382180/page.htm",
+      "publisher": "同济大学嘉定校区管委办",
+      "published_at": null,
+      "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+      "checked_at": "2026-12-03T10:15:00+08:00",
+      "valid_from": "2026-09-20",
+      "valid_to": "2026-10-10"
+    },
+    {
+      "evidence_id": "E-TJ-HOLIDAY-202610-TEACHER",
+      "kind": "official_web",
+      "title": "关于2026年国庆节期间嘉定校区教师班车安排的通知",
+      "reference": "https://jiading.tongji.edu.cn/d4/e5/c5453a382181/page.htm",
+      "publisher": "同济大学嘉定校区管委办",
+      "published_at": null,
+      "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+      "checked_at": "2026-12-03T10:15:00+08:00",
+      "valid_from": "2026-09-20",
+      "valid_to": "2026-10-10"
+    }
+  ]
+}
