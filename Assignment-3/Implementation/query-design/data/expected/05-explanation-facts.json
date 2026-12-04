@@ -1,0 +1,233 @@
+{
+  "scenario_id": "DEMO-JD-SP-05-EXPLANATION-FACTS",
+  "title": "嘉定校区 → 四平路校区主线 AI 解释事实核对基准",
+  "data_source": "Assignment-3/Implementation/query-design/data/demo-route.json",
+  "purpose": "为 Jambity11 核对嘉定至四平真实演示线路下的 AI 结果解释与攻略追问提供结构化事实清单、必须说明限制与禁止结论，配合 5 类错误归类开展人工复核。",
+  "error_categories": [
+    "数值错误",
+    "比较错误",
+    "遗漏限制",
+    "无依据建议",
+    "表达不清"
+  ],
+  "cases": [
+    {
+      "case_id": "sp_timetable_compare_three",
+      "title": "选课跨校区三方案比较（2026-11-06 周五 09:40 → 14:00）",
+      "source_scenario": "01-timetable-cross-campus.json",
+      "facts": [
+        {
+          "fact_id": "F-SP1-RANK-DUR",
+          "value": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"]
+        },
+        {
+          "fact_id": "F-SP1-TEACHER",
+          "value": {
+            "selected_trips": ["JD-SP-JS-1000"],
+            "board_stop": "F楼南侧",
+            "alight_stop": "赤峰路200号停车场（四平校区西南门停车场）",
+            "arrive_at": "2026-11-06T11:00:00+08:00",
+            "duration_s": 4800,
+            "total_fare_fen": 500,
+            "reservation_state": "required"
+          }
+        },
+        {
+          "fact_id": "F-SP1-BEIAN",
+          "value": {
+            "selected_trips": ["BEIAN-JD-SP-1010"],
+            "board_stop": "嘉定校区正门东侧站牌（曹安公路绿苑路站）",
+            "alight_stop": "四平校区北门外国康路站牌（国康路四平路站）",
+            "arrive_at": "2026-11-06T11:31:00+08:00",
+            "duration_s": 6660,
+            "total_fare_fen": null,
+            "fare_complete": false
+          }
+        },
+        {
+          "fact_id": "F-SP1-SHUTTLE",
+          "value": {
+            "selected_trips": ["JD-SP-DB-1215"],
+            "board_stop": "广楼南侧（G楼南侧）",
+            "alight_stop": "赤峰路200号停车场（四平校区西南门停车场）",
+            "arrive_at": "2026-11-06T13:15:00+08:00",
+            "duration_s": 12900,
+            "total_fare_fen": 500,
+            "reservation_state": "not_required"
+          }
+        }
+      ],
+      "required_points": [
+        "按耗时排序依次为教师班车（10:00 发车，80 分钟，11:00 到达）、北安跨线（10:10 发车，111 分钟，11:31 到达）、直达定班车（12:15 发车，215 分钟，13:15 到达）",
+        "三方案均满足 14:00 前到达要求，且均为 0 次换乘直达方案",
+        "教师班车上车点在 F楼南侧、定班车在广楼南侧（G楼南侧）、北安跨线在嘉定校区正门东侧站牌"
+      ],
+      "required_limitations": [
+        "在校学生乘坐教师班车须在微信「同济大学移动门户」小程序「班车预约」提前预约（每天 6:00 开放次日预约），直达定班车无需预约",
+        "北安跨线官方海报未标注票价，当前总费用为未知，按费用排序不参与比价",
+        "到达时刻与首末段步行耗时采用离线演示参考参数，官方时刻表未公布固定到达时刻"
+      ],
+      "forbidden_claims": [
+        "声称教师班车对学生免预约或可直接刷卡上车",
+        "编造北安跨线票价数值或将其当作 0 元参与费用比较",
+        "将广楼南侧、F楼南侧和正门东侧站牌混为同一上车点"
+      ]
+    },
+    {
+      "case_id": "sp_fare_unknown_ranking",
+      "title": "按费用优先排序（北安跨线票价缺项归入 unranked）",
+      "source_scenario": "03-unknown-fare-and-identity.json",
+      "facts": [
+        {
+          "fact_id": "F-SP2-RANK-FARE",
+          "value": {
+            "ranked": ["I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+            "unranked": ["I-JD-SP-BEIAN-1"]
+          }
+        },
+        {
+          "fact_id": "F-SP2-BEIAN-FARE",
+          "value": {
+            "known_fare_subtotal_fen": 0,
+            "total_fare_fen": null,
+            "fare_complete": false
+          }
+        }
+      ],
+      "required_points": [
+        "直达定班车与教师班车学生单程均为 5 元（刷一卡通，不收现金），参与费用排序",
+        "北安跨线因票价缺项归入未排序组（unranked），同时仍保留其 10:10 发车、111 分钟的行程信息供用户参考"
+      ],
+      "required_limitations": [
+        "须明确说明北安跨线票价以公交公司现场公布为准，并非免费",
+        "须说明在两项 5 元校车之间，定班车无需预约而教师班车对学生有预约要求"
+      ],
+      "forbidden_claims": [
+        "断言北安跨线比校车更便宜或更贵",
+        "声称北安跨线因票价缺项而不可乘坐"
+      ]
+    },
+    {
+      "case_id": "sp_deadline_blocked_adjustable",
+      "title": "到达期限受阻与经试算验证的提前出发建议（12:25 → 13:45）",
+      "source_scenario": "02-deadline-diagnosis-trial.json",
+      "facts": [
+        {
+          "fact_id": "F-SP3-STATE",
+          "value": "no_match"
+        },
+        {
+          "fact_id": "F-SP3-TEACHER",
+          "value": {
+            "earliest_possible_arrival": "2026-12-04T15:00:00+08:00",
+            "shortfall_s": 4500,
+            "suggested_departure_at": "2026-12-04T12:10:00+08:00",
+            "verification_arrive_at": "2026-12-04T13:25:00+08:00",
+            "arrival_margin_s": 1200
+          }
+        },
+        {
+          "fact_id": "F-SP3-SHUTTLE",
+          "value": {
+            "earliest_possible_arrival": "2026-12-04T17:30:00+08:00",
+            "shortfall_s": 13500,
+            "suggested_departure_at": "2026-12-04T12:09:00+08:00",
+            "verification_arrive_at": "2026-12-04T13:15:00+08:00",
+            "arrival_margin_s": 1800
+          }
+        }
+      ],
+      "required_points": [
+        "12:25 出发已错过 12:15 校车与 12:30 北安跨线（步行 10 分钟 12:35 到站），三条方案最早均晚于 13:45 截止时间",
+        "经试算验证：若可提前至 12:10 出发可赶上 12:15 教师班车（13:25 到达，余量 20 分钟）；提前至 12:09 可赶上 12:15 定班车（13:15 到达，余量 30 分钟）"
+      ],
+      "required_limitations": [
+        "须说明确认采纳提前出发建议时，会按确认时刻与最早可离开下界（如前序课程下课时间）重新核查，过时或早于下界将被拒绝",
+        "须保留 12:15 教师班车走内环线且在校学生须提前预约的限制"
+      ],
+      "forbidden_claims": [
+        "声称 12:20 出发乘 12:30 北安跨线能在 13:45 前到达（实际 13:51 到达已超时）",
+        "省略用户确认与重查步骤，直接宣称已自动改好出发时间"
+      ]
+    },
+    {
+      "case_id": "sp_deadline_no_feasible",
+      "title": "到达期限过早无当日可行调整（06:30 → 07:10）",
+      "source_scenario": "02-deadline-diagnosis-trial.json",
+      "facts": [
+        {
+          "fact_id": "F-SP4-STATE",
+          "value": "no_match"
+        },
+        {
+          "fact_id": "F-SP4-TEACHER",
+          "value": {
+            "earliest_possible_arrival": "2026-12-04T08:00:00+08:00",
+            "shortfall_s": 3000,
+            "trial_status": "no_feasible_same_day_departure",
+            "trial_adjustment": null
+          }
+        },
+        {
+          "fact_id": "F-SP4-SHUTTLE",
+          "value": {
+            "earliest_possible_arrival": "2026-12-04T13:15:00+08:00",
+            "shortfall_s": 21900,
+            "trial_status": "no_feasible_same_day_departure",
+            "trial_adjustment": null
+          }
+        }
+      ],
+      "required_points": [
+        "要求 07:10 前到达四平路校区超出收录班次当日可行能力，三条方案均无经试算验证的当日提前出发调整",
+        "06:30 出发最快到达时刻为 08:00（教师班车 07:00 班次，晚 50 分钟）"
+      ],
+      "required_limitations": [
+        "不得编造不存在的更早发车时刻或虚构可达行程",
+        "明确说明系统仅在已核实收录班次范围内判断，不替代实时网约车或跨日方案"
+      ],
+      "forbidden_claims": [
+        "建议提前到 05:30 赶 06:00 校车并在 07:10 前到达",
+        "声称定班车 06:30 可在 07:10 前到达四平"
+      ]
+    },
+    {
+      "case_id": "sp_publish_version_switch",
+      "title": "后台更新定班车 16:30 → 16:40 新旧版本对比（16:26 出发）",
+      "source_scenario": "04-publish-version-update.json",
+      "facts": [
+        {
+          "fact_id": "F-SP5-V1",
+          "value": {
+            "version_id": "V-JD-SP-SHUTTLE-1",
+            "shuttle_state": "ineligible",
+            "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1"]
+          }
+        },
+        {
+          "fact_id": "F-SP5-V2",
+          "value": {
+            "version_id": "V-JD-SP-SHUTTLE-2",
+            "shuttle_state": "applicable",
+            "selected_trips": ["JD-SP-DB-1640"],
+            "arrive_at": "2026-12-04T17:40:00+08:00",
+            "duration_s": 4440,
+            "ranked": ["I-JD-SP-SHUTTLE-2", "I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1"]
+          }
+        }
+      ],
+      "required_points": [
+        "发布 V-JD-SP-SHUTTLE-2 前，16:26 出发赶不上 16:30 定班车；发布新版将末班改至 16:40 后，新查询命中 JD-SP-DB-1640（17:40 到达，耗时 74 分钟，跃居耗时第 1 位）",
+        "新查询结果携带最新版本号 V-JD-SP-SHUTTLE-2，而用户此前打开的旧攻略继续标注原查看版本 V-JD-SP-SHUTTLE-1 并提示资料已更新"
+      ],
+      "required_limitations": [
+        "后台仅保存草稿未确认发布前，公开查询仍读取 V-JD-SP-SHUTTLE-1",
+        "旧攻略提示资料变化后，用户须按最新公开资料重新查询核对，旧反馈提交时保留原查看版本用于维护核验"
+      ],
+      "forbidden_claims": [
+        "声称草稿保存后会立即改变公开查询结果",
+        "在旧攻略中静默覆盖原查看版本号而不提示资料已变化"
+      ]
+    }
+  ]
+}

@@ -1,20 +1,22 @@
 {
   "schema_version": "design-1",
-  "route_id": "demo-jd-to-sp",
+  "route_id": "demo-jigo-routes",
   "direction": "嘉定校区 → 四平路校区",
-  "supplementary_direction_note": "本文件收录主流程演示线路「嘉定校区 → 四平路校区」；补充查询方向「嘉定校区 → 上海虹桥火车站」另行核对收录。",
+  "supplementary_directions": [
+    "嘉定校区 → 上海虹桥火车站"
+  ],
+  "supplementary_direction_note": "本文件同时收录主流程演示线路「嘉定校区 → 四平路校区」（3 条方案）与补充查询线路「嘉定校区 → 上海虹桥火车站」（2 条方案）；其余未收录方向（如浦东机场、未消歧的「虹桥」）返回 out_of_scope。",
   "data_boundaries": {
     "verified_official_fields": [
-      "上下车点名称与官方原文表述（广楼/G楼南侧、F楼南侧、嘉定校区正门东侧站牌、赤峰路200号停车场/四平校区西南门停车场、四平校区北门外国康路站牌）",
-      "运行日期规则（周一至周五、周六日及2026年国庆调休与放假例外）",
-      "全部班次发车时刻（定班车3班、教师班车工作日12班及双休日1班、北安跨线15班）",
-      "乘车资格、预约渠道与截止规则、校车学生单程票价（5元/500分；教职工2元/200分）及北安跨线票价缺项状态",
-      "官方来源链接、发布主体及核验时间"
+      "嘉定→四平：全部上下车点名称（广楼/G楼南侧、F楼南侧、嘉定校区正门东侧站牌、赤峰路200号停车场/四平校区西南门停车场、四平校区北门外国康路站牌）、运行日期与2026年国庆调休例外、全部发车时刻（定班车3班、教师班车工作日12班及双休日1班、北安跨线15班）、乘车资格与预约规则、校车票价（学生5元/教职工2元）及北安跨线票价缺项状态",
+      "嘉定→上海虹桥火车站：11号线短驳车29个发车时刻与周五增开/双休节假日取消规则、嘉定DZ1线6个发车时刻与单一票价2元（每日及国庆正常运行）、上下车点名称与乘车资格；上海地铁11/14/2号线路径、2026年12月1日起执行的一票通乘票价（上海汽车城→虹桥火车站10元、封浜→虹桥火车站8元）、站间官方行车耗时与站内换乘耗时（江苏路7分钟、静安寺5分钟）、官方首末班车时刻及分时段平均运行间隔",
+      "全部官方来源链接、发布主体及核验时间（2026-12-03）"
     ],
     "offline_demo_parameters": [
-      "官方时刻表均未公布固定到达时刻；离线演示采用参考行车时长生成 arrival_offset_s（中环直达定班车/教师班车 3300 秒 / 55 分钟，内环停靠班次 3900 秒 / 65 分钟，北安跨线大站车 4500 秒 / 75 分钟）",
-      "首末段步行时长与距离为离线演示固定值，真实联调接入高德步行服务后按实际起终点替换",
-      "校区级中心坐标取公开高德 GCJ-02 坐标；具体楼栋站台坐标未实测前保留 null"
+      "校车、北安跨线及定制公交官方时刻表未公布固定到达时刻；离线演示采用参考行车时长生成 arrival_offset_s（定班车/中环直达教师班车 3300 秒 / 55 分钟，内环停靠教师班车 3900 秒 / 65 分钟，北安跨线 4500 秒 / 75 分钟，11号线短驳车 600 秒 / 10 分钟，嘉定DZ1线 1500 秒 / 25 分钟）",
+      "上海地铁官网不发布每趟车逐站到发秒级时刻表；离线计算按官方首末班车与官方分时段平均运行间隔（trip_windows）均匀展开可衔接班次，行车与站内换乘耗时均取自上海地铁官方实查值",
+      "校内首末段、公交至地铁口衔接及虹桥站站厅步行时长与距离，以及江苏路/静安寺站内换乘步行距离为离线演示固定值；真实联调接入高德步行服务后替换步行项",
+      "校区级与枢纽级中心坐标取公开高德 GCJ-02 坐标；具体楼栋与站台坐标未实测前保留 null"
     ]
   },
   "campus_default_places": {
@@ -102,10 +104,105 @@
       "place_id": "CAMPUS-SP",
       "name": "同济大学四平路校区",
       "campus_code": "1",
-      "role": "演示终点（校区级）",
+      "role": "主流程演示终点（校区级）",
       "address": "上海市杨浦区四平路1239号",
       "longitude": 121.50225,
       "latitude": 31.282587,
+      "coordinate_system": "GCJ-02"
+    },
+    {
+      "place_id": "STOP-JD-JIA3-B7",
+      "name": "嘉三路近七号楼入口处",
+      "campus_code": "3",
+      "role": "11号线短驳车与嘉定DZ1线嘉定校区上车点",
+      "official_labels": ["嘉三路近七号楼入口处"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "STOP-JD-ANXIE822",
+      "name": "曹安公路安谐路822路公交站点（靠地铁站一侧）",
+      "campus_code": "3",
+      "role": "11号线短驳车地铁接驳下车点",
+      "official_labels": ["曹安公路安谐路822路公交站点（靠地铁站一侧）"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "METRO-SH-AUTOCITY",
+      "name": "地铁上海汽车城站（11号线）",
+      "campus_code": null,
+      "role": "轨道交通11号线上车站",
+      "shmetro_station_id": "1118",
+      "official_labels": ["上海汽车城"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "METRO-JIANGSULU",
+      "name": "地铁江苏路站（11号线换乘2号线）",
+      "campus_code": null,
+      "role": "轨道交通11号线与2号线站内换乘站",
+      "shmetro_station_id": "1147/0242",
+      "official_labels": ["江苏路"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "STOP-FENGBANG-BUS",
+      "name": "封浜公交站（出轨交14号线封浜站5号口翔封路对面）",
+      "campus_code": null,
+      "role": "嘉定DZ1线地铁接驳下车点",
+      "official_labels": ["封浜公交站（位于出轨交14号线封浜站5号口后的翔封路对面）"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "METRO-FENGBANG",
+      "name": "地铁封浜站（14号线）",
+      "campus_code": null,
+      "role": "轨道交通14号线上车站",
+      "shmetro_station_id": "1421",
+      "official_labels": ["封浜"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "METRO-JINGANSI",
+      "name": "地铁静安寺站（14号线换乘2号线）",
+      "campus_code": null,
+      "role": "轨道交通14号线与2号线站内换乘站",
+      "shmetro_station_id": "1434/0243",
+      "official_labels": ["静安寺"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "METRO-HONGQIAO-RAIL",
+      "name": "地铁虹桥火车站（2号线）",
+      "campus_code": null,
+      "role": "轨道交通2号线下车站",
+      "shmetro_station_id": "0235",
+      "official_labels": ["虹桥火车站"],
+      "longitude": null,
+      "latitude": null,
+      "coordinate_system": null
+    },
+    {
+      "place_id": "HUB-HQ-RAIL",
+      "name": "上海虹桥火车站",
+      "campus_code": null,
+      "role": "补充查询终点（交通枢纽）",
+      "address": "上海市闵行区申贵路1500号",
+      "longitude": 121.3161,
+      "latitude": 31.196028,
       "coordinate_system": "GCJ-02"
     }
   ],
@@ -562,6 +659,468 @@
           "note": "同济嘉定校区管委办 2026年5月学生班车海报未标注北安跨线票价，以公交公司现场公布为准；按费用排序时归入缺项组（unranked）。"
         }
       ]
+    },
+    {
+      "plan_id": "P-JD-HQ-L11-METRO",
+      "name": "11号线短驳车 → 地铁11号线 → 地铁2号线",
+      "version_id": "V-JD-HQ-L11-METRO-1",
+      "candidate_id": "C-JD-HQ-L11-METRO",
+      "itinerary_id": "I-JD-HQ-L11-METRO-1",
+      "coverage_origin": "CAMPUS-JD",
+      "coverage_origin_aliases": ["同济大学嘉定校区", "嘉定校区", "3"],
+      "coverage_destination": "HUB-HQ-RAIL",
+      "coverage_destination_aliases": ["上海虹桥火车站", "虹桥火车站", "虹桥站"],
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "restricted",
+      "allowed_identity_categories": ["student", "staff"],
+      "credential_note": "11号线短驳车限同济师生凭校园一卡通（或教师证等有效证件）上车；地铁11号线与2号线刷交通卡、Metro大都会乘车码或购单程票通行，全程一票通乘。",
+      "reservation_state": "not_required",
+      "reservation_channel": null,
+      "reservation_deadline_rule": null,
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-TJ-STUDENT-BUS-202605",
+        "E-TJ-HOLIDAY-202610-STUDENT",
+        "E-SHMETRO-PLANTRIP-202612",
+        "E-SHMETRO-TIMETABLE-202612"
+      ],
+      "calendars": {
+        "CAL-L11-DAILY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [1, 2, 3, 4, 5, 6, 7],
+          "exceptions": {},
+          "note": "11号线短驳车每日运行班次（24班）；寒暑假时刻表另行通知。"
+        },
+        "CAL-L11-WORKDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [1, 2, 3, 4, 5],
+          "exceptions": {
+            "2026-09-20": "run",
+            "2026-10-01": "stop",
+            "2026-10-02": "stop",
+            "2026-10-03": "stop",
+            "2026-10-04": "stop",
+            "2026-10-05": "stop",
+            "2026-10-06": "stop",
+            "2026-10-07": "stop",
+            "2026-10-10": "run"
+          },
+          "note": "海报下划线标注班次（06:25、07:10、12:55、15:15）周六、周日及国定节假日取消；9月20日、10月10日调休按工作日运行。"
+        },
+        "CAL-L11-FRIDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [5],
+          "exceptions": {
+            "2026-10-02": "stop"
+          },
+          "note": "海报加粗标注班次：仅周五增开 16:00（国庆放假期间按双休日停开）。"
+        },
+        "CAL-METRO-WEEKDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [1, 2, 3, 4, 5],
+          "exceptions": {
+            "2026-09-20": "run",
+            "2026-10-01": "stop",
+            "2026-10-02": "stop",
+            "2026-10-03": "stop",
+            "2026-10-04": "stop",
+            "2026-10-05": "stop",
+            "2026-10-06": "stop",
+            "2026-10-07": "stop",
+            "2026-10-10": "run"
+          },
+          "note": "上海地铁工作日行车间隔日历。"
+        },
+        "CAL-METRO-WEEKEND": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [6, 7],
+          "exceptions": {
+            "2026-09-20": "stop",
+            "2026-10-01": "run",
+            "2026-10-02": "run",
+            "2026-10-03": "run",
+            "2026-10-04": "run",
+            "2026-10-05": "run",
+            "2026-10-06": "run",
+            "2026-10-07": "run",
+            "2026-10-10": "stop"
+          },
+          "note": "上海地铁双休日及法定节假日行车间隔日历。"
+        }
+      },
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "CAMPUS-JD",
+          "to": "STOP-JD-JIA3-B7",
+          "walk_estimate_id": "WE-JD-JIA3-B7",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 380
+        },
+        {
+          "leg_id": null,
+          "from": "STOP-JD-ANXIE822",
+          "to": "METRO-SH-AUTOCITY",
+          "walk_estimate_id": "WE-ANXIE-AUTOCITY",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 180,
+          "distance_m": 200
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-JIANGSULU",
+          "to": "METRO-JIANGSULU",
+          "walk_estimate_id": "WE-SHMETRO-JSL-11TO2",
+          "walk_basis": "official_shmetro_transfer_duration_with_demo_distance",
+          "state": "success",
+          "duration_s": 420,
+          "distance_m": 350
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-HONGQIAO-RAIL",
+          "to": "HUB-HQ-RAIL",
+          "walk_estimate_id": "WE-HQ-METRO-TO-HALL",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 360,
+          "distance_m": 450
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LEG-JD-HQ-L11-SHUTTLE",
+          "line_name": "11号线短驳车（上海汽车城）",
+          "line_direction": "嘉三路近七号楼入口处 → 曹安公路安谐路822路公交站点（靠地铁站一侧）",
+          "from": "STOP-JD-JIA3-B7",
+          "to": "STOP-JD-ANXIE822",
+          "official_arrival_published": false,
+          "arrival_time_basis": "estimated_demo_duration",
+          "estimated_ride_duration_s": 600,
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {"trip_id": "JD-HQ-L11-0625", "service_run_key": "L11SH-0625", "calendar_id": "CAL-L11-WORKDAY", "departure_time_official": "06:25", "departure_offset_s": 23100, "arrival_offset_s": 23700},
+            {"trip_id": "JD-HQ-L11-0640", "service_run_key": "L11SH-0640", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "06:40", "departure_offset_s": 24000, "arrival_offset_s": 24600},
+            {"trip_id": "JD-HQ-L11-0655", "service_run_key": "L11SH-0655", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "06:55", "departure_offset_s": 24900, "arrival_offset_s": 25500},
+            {"trip_id": "JD-HQ-L11-0710", "service_run_key": "L11SH-0710", "calendar_id": "CAL-L11-WORKDAY", "departure_time_official": "07:10", "departure_offset_s": 25800, "arrival_offset_s": 26400},
+            {"trip_id": "JD-HQ-L11-0730", "service_run_key": "L11SH-0730", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "07:30", "departure_offset_s": 27000, "arrival_offset_s": 27600},
+            {"trip_id": "JD-HQ-L11-0750", "service_run_key": "L11SH-0750", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "07:50", "departure_offset_s": 28200, "arrival_offset_s": 28800},
+            {"trip_id": "JD-HQ-L11-0820", "service_run_key": "L11SH-0820", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "08:20", "departure_offset_s": 30000, "arrival_offset_s": 30600},
+            {"trip_id": "JD-HQ-L11-0855", "service_run_key": "L11SH-0855", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "08:55", "departure_offset_s": 32100, "arrival_offset_s": 32700},
+            {"trip_id": "JD-HQ-L11-0930", "service_run_key": "L11SH-0930", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "09:30", "departure_offset_s": 34200, "arrival_offset_s": 34800},
+            {"trip_id": "JD-HQ-L11-1010", "service_run_key": "L11SH-1010", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "10:10", "departure_offset_s": 36600, "arrival_offset_s": 37200},
+            {"trip_id": "JD-HQ-L11-1045", "service_run_key": "L11SH-1045", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "10:45", "departure_offset_s": 38700, "arrival_offset_s": 39300},
+            {"trip_id": "JD-HQ-L11-1145", "service_run_key": "L11SH-1145", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "11:45", "departure_offset_s": 42300, "arrival_offset_s": 42900},
+            {"trip_id": "JD-HQ-L11-1220", "service_run_key": "L11SH-1220", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "12:20", "departure_offset_s": 44400, "arrival_offset_s": 45000},
+            {"trip_id": "JD-HQ-L11-1255", "service_run_key": "L11SH-1255", "calendar_id": "CAL-L11-WORKDAY", "departure_time_official": "12:55", "departure_offset_s": 46500, "arrival_offset_s": 47100},
+            {"trip_id": "JD-HQ-L11-1330", "service_run_key": "L11SH-1330", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "13:30", "departure_offset_s": 48600, "arrival_offset_s": 49200},
+            {"trip_id": "JD-HQ-L11-1405", "service_run_key": "L11SH-1405", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "14:05", "departure_offset_s": 50700, "arrival_offset_s": 51300},
+            {"trip_id": "JD-HQ-L11-1440", "service_run_key": "L11SH-1440", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "14:40", "departure_offset_s": 52800, "arrival_offset_s": 53400},
+            {"trip_id": "JD-HQ-L11-1515", "service_run_key": "L11SH-1515", "calendar_id": "CAL-L11-WORKDAY", "departure_time_official": "15:15", "departure_offset_s": 54900, "arrival_offset_s": 55500},
+            {"trip_id": "JD-HQ-L11-1600", "service_run_key": "L11SH-1600", "calendar_id": "CAL-L11-FRIDAY", "departure_time_official": "16:00", "departure_offset_s": 57600, "arrival_offset_s": 58200},
+            {"trip_id": "JD-HQ-L11-1640", "service_run_key": "L11SH-1640", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "16:40", "departure_offset_s": 60000, "arrival_offset_s": 60600},
+            {"trip_id": "JD-HQ-L11-1735", "service_run_key": "L11SH-1735", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "17:35", "departure_offset_s": 63300, "arrival_offset_s": 63900},
+            {"trip_id": "JD-HQ-L11-1815", "service_run_key": "L11SH-1815", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "18:15", "departure_offset_s": 65700, "arrival_offset_s": 66300},
+            {"trip_id": "JD-HQ-L11-1845", "service_run_key": "L11SH-1845", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "18:45", "departure_offset_s": 67500, "arrival_offset_s": 68100},
+            {"trip_id": "JD-HQ-L11-1915", "service_run_key": "L11SH-1915", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "19:15", "departure_offset_s": 69300, "arrival_offset_s": 69900},
+            {"trip_id": "JD-HQ-L11-1945", "service_run_key": "L11SH-1945", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "19:45", "departure_offset_s": 71100, "arrival_offset_s": 71700},
+            {"trip_id": "JD-HQ-L11-2015", "service_run_key": "L11SH-2015", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "20:15", "departure_offset_s": 72900, "arrival_offset_s": 73500},
+            {"trip_id": "JD-HQ-L11-2045", "service_run_key": "L11SH-2045", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "20:45", "departure_offset_s": 74700, "arrival_offset_s": 75300},
+            {"trip_id": "JD-HQ-L11-2115", "service_run_key": "L11SH-2115", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "21:15", "departure_offset_s": 76500, "arrival_offset_s": 77100},
+            {"trip_id": "JD-HQ-L11-2145", "service_run_key": "L11SH-2145", "calendar_id": "CAL-L11-DAILY", "departure_time_official": "21:45", "departure_offset_s": 78300, "arrival_offset_s": 78900}
+          ]
+        },
+        {
+          "leg_id": "LEG-JD-HQ-M11",
+          "line_name": "上海地铁11号线",
+          "line_direction": "上海汽车城 → 江苏路（花桥往迪士尼方向，途经16站）",
+          "from": "METRO-SH-AUTOCITY",
+          "to": "METRO-JIANGSULU",
+          "official_first_train": "05:37",
+          "official_last_train": "22:11",
+          "official_ride_duration_s": 2760,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {"window_id": "M11-WD-EARLY", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 20220, "last_departure_s": 26940, "headway_s": 660, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": false},
+            {"window_id": "M11-WD-AM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 27000, "last_departure_s": 32400, "headway_s": 450, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": false},
+            {"window_id": "M11-WD-MID", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 32400, "last_departure_s": 64800, "headway_s": 720, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": false},
+            {"window_id": "M11-WD-PM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 64800, "last_departure_s": 68400, "headway_s": 420, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": false},
+            {"window_id": "M11-WD-LATE", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 68400, "last_departure_s": 79860, "headway_s": 660, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": true},
+            {"window_id": "M11-WE-EARLY", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 20220, "last_departure_s": 28740, "headway_s": 660, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": false},
+            {"window_id": "M11-WE-PEAK", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 28800, "last_departure_s": 72000, "headway_s": 600, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": false},
+            {"window_id": "M11-WE-LATE", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 72000, "last_departure_s": 79860, "headway_s": 660, "ride_duration_s": 2760, "trip_id_prefix": "M11-AC-JSL", "include_last": true}
+          ]
+        },
+        {
+          "leg_id": "LEG-JD-HQ-M2-FROM-JSL",
+          "line_name": "上海地铁2号线",
+          "line_direction": "江苏路 → 虹桥火车站（往蟠祥路·国家会计学院方向，途经7站）",
+          "from": "METRO-JIANGSULU",
+          "to": "METRO-HONGQIAO-RAIL",
+          "official_first_train": "05:44",
+          "official_last_train": "23:38",
+          "official_ride_duration_s": 1320,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {"window_id": "M2J-WD-EARLY", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 20640, "last_departure_s": 26940, "headway_s": 450, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": false},
+            {"window_id": "M2J-WD-AM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 27000, "last_departure_s": 36000, "headway_s": 225, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": false},
+            {"window_id": "M2J-WD-MID", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 36000, "last_departure_s": 61200, "headway_s": 300, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": false},
+            {"window_id": "M2J-WD-PM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 61200, "last_departure_s": 73800, "headway_s": 270, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": false},
+            {"window_id": "M2J-WD-LATE", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 73800, "last_departure_s": 85080, "headway_s": 450, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": true},
+            {"window_id": "M2J-WE-EARLY", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 20640, "last_departure_s": 30540, "headway_s": 450, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": false},
+            {"window_id": "M2J-WE-PEAK", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 30600, "last_departure_s": 73800, "headway_s": 240, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": false},
+            {"window_id": "M2J-WE-LATE", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 73800, "last_departure_s": 85080, "headway_s": 450, "ride_duration_s": 1320, "trip_id_prefix": "M2-JSL-HQ", "include_last": true}
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FARE-JD-HQ-L11-SHUTTLE",
+          "covered_leg_ids": ["LEG-JD-HQ-L11-SHUTTLE"],
+          "state": "unknown",
+          "amount_fen": null,
+          "note": "同济嘉定校区管委办 2026年5月学生班车海报未标注11号线短驳车票价，记录为缺项；按费用排序时归入 unranked，同时保留地铁段已知费用小计 10 元。"
+        },
+        {
+          "fare_id": "FARE-JD-HQ-M11-M2",
+          "covered_leg_ids": ["LEG-JD-HQ-M11", "LEG-JD-HQ-M2-FROM-JSL"],
+          "state": "known",
+          "amount_fen": 1000,
+          "note": "上海轨道交通上海汽车城站至虹桥火车站站内一票通乘 10 元（2026年12月1日起执行新票价标准，service.shmetro.com 2026-12-03 实查）。"
+        }
+      ]
+    },
+    {
+      "plan_id": "P-JD-HQ-DZ1-METRO",
+      "name": "嘉定DZ1线 → 地铁14号线 → 地铁2号线",
+      "version_id": "V-JD-HQ-DZ1-METRO-1",
+      "candidate_id": "C-JD-HQ-DZ1-METRO",
+      "itinerary_id": "I-JD-HQ-DZ1-METRO-1",
+      "coverage_origin": "CAMPUS-JD",
+      "coverage_origin_aliases": ["同济大学嘉定校区", "嘉定校区", "3"],
+      "coverage_destination": "HUB-HQ-RAIL",
+      "coverage_destination_aliases": ["上海虹桥火车站", "虹桥火车站", "虹桥站"],
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "unrestricted",
+      "allowed_identity_categories": [],
+      "credential_note": "嘉定DZ1线为面向社会公众的定制公交（上车购票，单一票价 2 元），不限校园身份；在封浜公交站步行对接地铁14号线，于静安寺站站内换乘2号线直达虹桥火车站。",
+      "reservation_state": "not_required",
+      "reservation_channel": null,
+      "reservation_deadline_rule": null,
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "source_refs": [
+        "E-TJ-STUDENT-BUS-202605",
+        "E-TJ-HOLIDAY-202610-STUDENT",
+        "E-SHMETRO-PLANTRIP-202612",
+        "E-SHMETRO-TIMETABLE-202612"
+      ],
+      "calendars": {
+        "CAL-METRO-WEEKDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [1, 2, 3, 4, 5],
+          "exceptions": {
+            "2026-09-20": "run",
+            "2026-10-01": "stop",
+            "2026-10-02": "stop",
+            "2026-10-03": "stop",
+            "2026-10-04": "stop",
+            "2026-10-05": "stop",
+            "2026-10-06": "stop",
+            "2026-10-07": "stop",
+            "2026-10-10": "run"
+          },
+          "note": "上海地铁工作日行车间隔日历。"
+        },
+        "CAL-METRO-WEEKEND": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [6, 7],
+          "exceptions": {
+            "2026-09-20": "stop",
+            "2026-10-01": "run",
+            "2026-10-02": "run",
+            "2026-10-03": "run",
+            "2026-10-04": "run",
+            "2026-10-05": "run",
+            "2026-10-06": "run",
+            "2026-10-07": "run",
+            "2026-10-10": "stop"
+          },
+          "note": "上海地铁双休日及法定节假日行车间隔日历。"
+        }
+      },
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "CAMPUS-JD",
+          "to": "STOP-JD-JIA3-B7",
+          "walk_estimate_id": "WE-JD-JIA3-B7",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 380
+        },
+        {
+          "leg_id": null,
+          "from": "STOP-FENGBANG-BUS",
+          "to": "METRO-FENGBANG",
+          "walk_estimate_id": "WE-FENGBANG-BUS-TO-L14",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 180,
+          "distance_m": 220
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-JINGANSI",
+          "to": "METRO-JINGANSI",
+          "walk_estimate_id": "WE-SHMETRO-JAS-14TO2",
+          "walk_basis": "official_shmetro_transfer_duration_with_demo_distance",
+          "state": "success",
+          "duration_s": 300,
+          "distance_m": 280
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-HONGQIAO-RAIL",
+          "to": "HUB-HQ-RAIL",
+          "walk_estimate_id": "WE-HQ-METRO-TO-HALL",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 360,
+          "distance_m": 450
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LEG-JD-HQ-DZ1",
+          "line_name": "嘉定DZ1线（封浜站定制公交）",
+          "line_direction": "嘉三路近七号楼入口处 → 封浜公交站（出轨交14号线封浜站5号口翔封路对面）",
+          "from": "STOP-JD-JIA3-B7",
+          "to": "STOP-FENGBANG-BUS",
+          "official_arrival_published": false,
+          "arrival_time_basis": "estimated_demo_duration",
+          "estimated_ride_duration_s": 1500,
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trips": [
+            {"trip_id": "JD-HQ-DZ1-0650", "service_run_key": "DZ1-0650", "departure_time_official": "06:50", "departure_offset_s": 24600, "arrival_offset_s": 26100},
+            {"trip_id": "JD-HQ-DZ1-0810", "service_run_key": "DZ1-0810", "departure_time_official": "08:10", "departure_offset_s": 29400, "arrival_offset_s": 30900},
+            {"trip_id": "JD-HQ-DZ1-0950", "service_run_key": "DZ1-0950", "departure_time_official": "09:50", "departure_offset_s": 35400, "arrival_offset_s": 36900},
+            {"trip_id": "JD-HQ-DZ1-1610", "service_run_key": "DZ1-1610", "departure_time_official": "16:10", "departure_offset_s": 58200, "arrival_offset_s": 59700},
+            {"trip_id": "JD-HQ-DZ1-1735", "service_run_key": "DZ1-1735", "departure_time_official": "17:35", "departure_offset_s": 63300, "arrival_offset_s": 64800},
+            {"trip_id": "JD-HQ-DZ1-1910", "service_run_key": "DZ1-1910", "departure_time_official": "19:10", "departure_offset_s": 69000, "arrival_offset_s": 70500}
+          ]
+        },
+        {
+          "leg_id": "LEG-JD-HQ-M14",
+          "line_name": "上海地铁14号线",
+          "line_direction": "封浜 → 静安寺（往桂桥路方向，途经13站）",
+          "from": "METRO-FENGBANG",
+          "to": "METRO-JINGANSI",
+          "official_first_train": "05:30",
+          "official_last_train": "22:30",
+          "official_ride_duration_s": 1740,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {"window_id": "M14-WD-EARLY", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 19800, "last_departure_s": 25140, "headway_s": 510, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": false},
+            {"window_id": "M14-WD-AM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 25200, "last_departure_s": 34200, "headway_s": 360, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": false},
+            {"window_id": "M14-WD-MID", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 34200, "last_departure_s": 60000, "headway_s": 510, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": false},
+            {"window_id": "M14-WD-PM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 60000, "last_departure_s": 72000, "headway_s": 480, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": false},
+            {"window_id": "M14-WD-LATE", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 72000, "last_departure_s": 81000, "headway_s": 510, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": true},
+            {"window_id": "M14-WE-EARLY", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 19800, "last_departure_s": 25140, "headway_s": 510, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": false},
+            {"window_id": "M14-WE-PEAK", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 25200, "last_departure_s": 75600, "headway_s": 420, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": false},
+            {"window_id": "M14-WE-LATE", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 75600, "last_departure_s": 81000, "headway_s": 510, "ride_duration_s": 1740, "trip_id_prefix": "M14-FB-JAS", "include_last": true}
+          ]
+        },
+        {
+          "leg_id": "LEG-JD-HQ-M2-FROM-JAS",
+          "line_name": "上海地铁2号线",
+          "line_direction": "静安寺 → 虹桥火车站（往蟠祥路·国家会计学院方向，途经8站）",
+          "from": "METRO-JINGANSI",
+          "to": "METRO-HONGQIAO-RAIL",
+          "official_first_train": "05:41",
+          "official_last_train": "23:35",
+          "official_ride_duration_s": 1560,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [1, 2, 3, 4, 5, 6, 7],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {"window_id": "M2A-WD-EARLY", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 20460, "last_departure_s": 26940, "headway_s": 450, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": false},
+            {"window_id": "M2A-WD-AM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 27000, "last_departure_s": 36000, "headway_s": 225, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": false},
+            {"window_id": "M2A-WD-MID", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 36000, "last_departure_s": 61200, "headway_s": 300, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": false},
+            {"window_id": "M2A-WD-PM", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 61200, "last_departure_s": 73800, "headway_s": 270, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": false},
+            {"window_id": "M2A-WD-LATE", "calendar_id": "CAL-METRO-WEEKDAY", "first_departure_s": 73800, "last_departure_s": 84900, "headway_s": 450, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": true},
+            {"window_id": "M2A-WE-EARLY", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 20460, "last_departure_s": 30540, "headway_s": 450, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": false},
+            {"window_id": "M2A-WE-PEAK", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 30600, "last_departure_s": 73800, "headway_s": 240, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": false},
+            {"window_id": "M2A-WE-LATE", "calendar_id": "CAL-METRO-WEEKEND", "first_departure_s": 73800, "last_departure_s": 84900, "headway_s": 450, "ride_duration_s": 1560, "trip_id_prefix": "M2-JAS-HQ", "include_last": true}
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FARE-JD-HQ-DZ1",
+          "covered_leg_ids": ["LEG-JD-HQ-DZ1"],
+          "state": "known",
+          "amount_fen": 200,
+          "note": "同济嘉定校区管委办 2026年5月学生班车海报明文：嘉定DZ1线上车购票，单一票价 2 元。"
+        },
+        {
+          "fare_id": "FARE-JD-HQ-M14-M2",
+          "covered_leg_ids": ["LEG-JD-HQ-M14", "LEG-JD-HQ-M2-FROM-JAS"],
+          "state": "known",
+          "amount_fen": 800,
+          "note": "上海轨道交通封浜站至虹桥火车站站内一票通乘 8 元（2026年12月1日起执行新票价标准，service.shmetro.com 2026-12-03 实查；官方同时列出经铜川路换15号线转娄山关路换2号线方案，需2次换乘、票价同为8元）。"
+        }
+      ]
     }
   ],
   "sources": [
@@ -616,6 +1175,32 @@
       "checked_at": "2026-12-03T10:15:00+08:00",
       "valid_from": "2026-09-20",
       "valid_to": "2026-10-10"
+    },
+    {
+      "evidence_id": "E-SHMETRO-PLANTRIP-202612",
+      "kind": "official_web",
+      "title": "上海地铁官方路径与票价查询（2026年12月1日起执行新票价）",
+      "reference": "https://service.shmetro.com/cphc/index.htm",
+      "publisher": "上海申通地铁集团有限公司",
+      "published_at": "2026-12-01T00:00:00+08:00",
+      "checked_at": "2026-12-03T10:36:00+08:00",
+      "valid_from": "2026-12-01",
+      "valid_to": "2027-01-31",
+      "note": "实查上海汽车城(1118)→虹桥火车站(0235)：11号线46分钟+江苏路换乘7分钟+2号线22分钟，总75分钟、票价10元；封浜(1421)→虹桥火车站(0235)：14号线29分钟+静安寺换乘5分钟+2号线26分钟，总60分钟、票价8元。"
+    },
+    {
+      "evidence_id": "E-SHMETRO-TIMETABLE-202612",
+      "kind": "official_web",
+      "title": "上海地铁官方车站首末班车与列车运行间隔",
+      "reference": "https://service.shmetro.com/czxx/index.htm",
+      "supplementary_reference": "https://service.shmetro.com/hcskb/index.htm",
+      "publisher": "上海申通地铁集团有限公司",
+      "published_at": null,
+      "published_note": "官网页面实时公布当前执行首末班车及列车运行间隔，无单一发文日期",
+      "checked_at": "2026-12-03T10:39:00+08:00",
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "note": "实查首末班车：11号线上海汽车城往迪士尼 05:37-22:11、14号线封浜往桂桥路 05:30-22:30、2号线江苏路往蟠祥路 05:44-23:38、2号线静安寺往蟠祥路 05:41-23:35，以及三条线工作日/双休日各时段平均间隔。"
     }
   ]
 }

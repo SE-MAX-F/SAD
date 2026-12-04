@@ -274,6 +274,37 @@ def main():
         ),
     )
 
+    # 8. 频率窗口 trip_windows 展开（含末班保底、工作日/双休日切换、非法间隔拦截）
+    leg_win = dict(
+        leg_id='L-METRO',
+        calendar=dict(valid_from='2026-11-01', valid_to='2026-11-30', weekdays=[1, 2, 3, 4, 5, 6, 7], exceptions={}),
+        trip_windows=[
+            dict(window_id='W-WD', calendar_id='C-WD', first_departure_s=21600, last_departure_s=22500,
+                 headway_s=600, ride_duration_s=1200, trip_id_prefix='M-WD', include_last=True),
+            dict(window_id='W-WE', calendar_id='C-WE', first_departure_s=21600, last_departure_s=22200,
+                 headway_s=600, ride_duration_s=1200, trip_id_prefix='M-WE', include_last=True),
+        ],
+    )
+    win_cals = dict(cals, **{'C-WE': dict(valid_from='2026-11-01', valid_to='2026-11-30', weekdays=[6, 7], exceptions={})})
+    wd_win_trips = expand_leg_trips(leg_win, '2026-11-02', '2026-11-02', plan_calendars=win_cals)
+    check(checks, '频率窗口工作日按间隔展开并保留末班时刻',
+          [(t['trip_id'], t['departure_offset_s'], t['arrival_offset_s']) for t in wd_win_trips],
+          [('M-WD-0600', 21600, 22800), ('M-WD-0610', 22200, 23400), ('M-WD-0615', 22500, 23700)])
+    we_win_trips = expand_leg_trips(leg_win, '2026-11-07', '2026-11-07', plan_calendars=win_cals)
+    check(checks, '频率窗口周六切换双休日窗口',
+          [t['trip_id'] for t in we_win_trips],
+          ['M-WE-0600', 'M-WE-0610'])
+    expect_error(
+        checks,
+        '频率窗口 headway_s <= 0 抛出 CalendarDataError',
+        lambda: expand_leg_trips(
+            dict(leg_win, trip_windows=[dict(window_id='BAD', first_departure_s=0, last_departure_s=600, headway_s=0, ride_duration_s=60)]),
+            '2026-11-02',
+            '2026-11-02',
+            plan_calendars=win_cals,
+        ),
+    )
+
     print(f'{len(checks)}/{len(checks)} calendar expansion checks passed')
 
 

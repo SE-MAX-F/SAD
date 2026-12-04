@@ -1,0 +1,127 @@
+{
+  "scenario_id": "DEMO-JD-SP-01-TIMETABLE",
+  "title": "选课跨校区正常查询（嘉定校区 → 四平路校区）",
+  "data_source": "Assignment-3/Implementation/query-design/data/demo-route.json",
+  "timetable_source": "Assignment-3/Implementation/timetable-mapping/samples/cross-campus/courses.json",
+  "purpose": "核对同日两门跨校区课（前课 200301 嘉定 08:00–09:40 → 后课 102031 四平 14:00–15:40）生成条件后直连 demo-route.json 查询的三条适用方案、精确步骤耗时与排序结果。",
+  "timetable_request": {
+    "action": "between",
+    "after_date": "2026-11-01",
+    "previous_course_code": "200301",
+    "target_course_code": "102031",
+    "known_conditions": {
+      "timezone": "Asia/Shanghai",
+      "identity_category": "student",
+      "preferences": ["duration_s"]
+    }
+  },
+  "expected_timetable_output": {
+    "state": "query_ready",
+    "origin_campus": "3",
+    "origin_room": "A101",
+    "destination_campus": "1",
+    "destination_room": "3102",
+    "departure_mode": "earliest",
+    "departure_at": "2026-11-06T09:40:00+08:00",
+    "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+    "place_precision": {
+      "origin": "campus",
+      "destination": "campus"
+    }
+  },
+  "query_request_by_duration": {
+    "query_id": "Q-DEMO-SP-01-DUR",
+    "request_revision": 1,
+    "conditions": {
+      "origin": {
+        "place_id": "CAMPUS-JD",
+        "name": "同济大学嘉定校区",
+        "longitude": 121.21416,
+        "latitude": 31.286012,
+        "coordinate_system": "GCJ-02",
+        "selection_source": "manual"
+      },
+      "destination": {
+        "place_id": "CAMPUS-SP",
+        "name": "同济大学四平路校区",
+        "longitude": 121.50225,
+        "latitude": 31.282587,
+        "coordinate_system": "GCJ-02",
+        "selection_source": "manual"
+      },
+      "departure_mode": "earliest",
+      "departure_at": "2026-11-06T09:40:00+08:00",
+      "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "identity_category": "student",
+      "luggage": null,
+      "preferences": ["duration_s"]
+    }
+  },
+  "manual_derivation": [
+    "2026-11-06 为星期五（工作日，第 9 教学周），三条线路均按工作日时刻表展开。",
+    "教师班车（P-JD-SP-TEACHER）：09:40 出发 + 步行 300s(5分) 到 F楼南侧 09:45 → 候车 900s(15分) 乘 10:00 中环直达班次（JD-SP-JS-1000）→ 乘车 3300s(55分) 至 10:55 → 步行 300s(5分) 至四平校区 11:00；总耗时 4800s(80分)，步行 730m，换乘 0 次，票价 500 分(5元)，在校学生须提前预约。",
+    "北安跨线（P-JD-SP-BEIAN）：09:40 出发 + 步行 600s(10分) 到嘉定校区正门东侧站牌 09:50 → 候车 1200s(20分) 乘 10:10 班次（BEIAN-JD-SP-1010）→ 乘车 4500s(75分) 至 11:25 → 步行 360s(6分) 至四平校区 11:31；总耗时 6660s(111分)，步行 1260m，换乘 0 次，官方海报未标票价（total_fare_fen=null）。",
+    "直达定班车（P-JD-SP-SHUTTLE）：09:40 出发 + 步行 360s(6分) 到广楼南侧 09:46 → 错过 06:30，候车 8940s(149分) 乘 12:15 直达班次（JD-SP-DB-1215）→ 乘车 3300s(55分) 至 13:10 → 步行 300s(5分) 至四平校区 13:15；总耗时 12900s(215分)，步行 800m，换乘 0 次，票价 500 分(5元)，无需预约。"
+  ],
+  "expected_output": {
+    "overall_state": "results",
+    "coverage_complete": true,
+    "version_refs": [
+      {"plan_id": "P-JD-SP-SHUTTLE", "version_id": "V-JD-SP-SHUTTLE-1"},
+      {"plan_id": "P-JD-SP-TEACHER", "version_id": "V-JD-SP-TEACHER-1"},
+      {"plan_id": "P-JD-SP-BEIAN", "version_id": "V-JD-SP-BEIAN-1"}
+    ],
+    "ranking_by_duration": {
+      "preferences_used": ["duration_s"],
+      "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"],
+      "unranked": []
+    },
+    "ranking_by_fare": {
+      "preferences_used": ["total_fare_fen"],
+      "ranked": ["I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+      "unranked": ["I-JD-SP-BEIAN-1"]
+    },
+    "candidates": {
+      "P-JD-SP-TEACHER": {
+        "state": "applicable",
+        "selected_trips": ["JD-SP-JS-1000"],
+        "step_durations_s": [300, 900, 3300, 300],
+        "arrive_at": "2026-11-06T11:00:00+08:00",
+        "duration_s": 4800,
+        "walk_distance_m": 730,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 500,
+        "total_fare_fen": 500,
+        "fare_complete": true,
+        "reservation_state": "required"
+      },
+      "P-JD-SP-BEIAN": {
+        "state": "applicable",
+        "selected_trips": ["BEIAN-JD-SP-1010"],
+        "step_durations_s": [600, 1200, 4500, 360],
+        "arrive_at": "2026-11-06T11:31:00+08:00",
+        "duration_s": 6660,
+        "walk_distance_m": 1260,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 0,
+        "total_fare_fen": null,
+        "fare_complete": false,
+        "reservation_state": "not_required"
+      },
+      "P-JD-SP-SHUTTLE": {
+        "state": "applicable",
+        "selected_trips": ["JD-SP-DB-1215"],
+        "step_durations_s": [360, 8940, 3300, 300],
+        "arrive_at": "2026-11-06T13:15:00+08:00",
+        "duration_s": 12900,
+        "walk_distance_m": 800,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 500,
+        "total_fare_fen": 500,
+        "fare_complete": true,
+        "reservation_state": "not_required"
+      }
+    }
+  }
+}

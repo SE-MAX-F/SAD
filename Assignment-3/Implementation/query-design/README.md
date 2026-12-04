@@ -25,7 +25,8 @@ python Assignment-3/Implementation/query-design/check_examples.py
 | [check_run_query.py](check_run_query.py) | 核验 `run_query.py` 的 `query`（单/多方案）、`trial`、`timetable` 三种模式、交换样例一致及非 0 退出码错误约定（只读不写文件）。 |
 | [check_calendar.py](check_calendar.py) | 只读离线核验运行日历展开、跨午夜独立服务日期、有效期约束、冲突例外拒绝及 `run_query` 集成。 |
 | [expected/](expected/README.md) | 四个场景的人工复算正确结果集（正常行程、到达期限受阻、费用缺项、AI 解释事实核对）与只读复算脚本 `check_expected.py`。 |
-| [data/demo-route.json](data/README.md) | 主流程演示线路「嘉定校区 → 四平路校区」资料（定班车、教师班车、北安跨线，附同济官网来源链接与只读核验脚本 `data/check_demo_route.py`）。 |
+| [data/demo-route.json](data/README.md) | 期末演示线路资料：主流程「嘉定校区 → 四平路校区」（定班车、教师班车、北安跨线）与补充查询「嘉定校区 → 上海虹桥火车站」（11号线短驳车+地铁11/2号线、嘉定DZ1线+地铁14/2号线），附同济与上海地铁官网来源链接及只读校验 `data/check_demo_route.py`。 |
+| [data/expected/](data/expected/README.md) | 主流程「嘉定校区 → 四平路校区」5 份可人工复算演示预期结果与 AI 解释事实核对基准，附只读校验脚本 `data/expected/check_demo_expected.py`。 |
 | [samples/normal/](samples/normal/README.md) | 作业 3 首次联调用 `normal` 合成样例包（班次数据、查询条件、预期结果与只读核验脚本）。 |
 | [samples/multi-plan/](samples/multi-plan/README.md) | 作业 3 多方案查询合成样例包（3 条 `O → D` 方案 + 1 条非目标方向方案，核对多偏好排序、未知费用分组及状态聚合）。 |
 
@@ -79,6 +80,7 @@ python -B query-design/check_run_query.py
 python -B query-design/check_calendar.py
 python -B query-design/expected/check_expected.py
 python -B query-design/data/check_demo_route.py
+python -B query-design/data/expected/check_demo_expected.py
 python -B query-design/samples/normal/check_normal.py
 ```
 
