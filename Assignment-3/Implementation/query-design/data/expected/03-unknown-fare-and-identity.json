@@ -1,0 +1,106 @@
+{
+  "scenario_id": "DEMO-JD-SP-03-FARE-AND-IDENTITY",
+  "title": "费用缺项排序与身份筛选（嘉定校区 → 四平路校区）",
+  "data_source": "Assignment-3/Implementation/query-design/data/demo-route.json",
+  "purpose": "核对真实主线中北安跨线票价缺项（官方海报未标票价）在按费用排序与按耗时排序时的分组差异，以及校外访客（visitor）身份下的校车资格拦截。",
+  "variants": {
+    "student_rank_by_fare": {
+      "request": {
+        "query_id": "Q-DEMO-SP-03-FARE",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-12-04T09:40:00+08:00",
+          "latest_arrival_at": "2026-12-04T14:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": null,
+          "preferences": ["total_fare_fen"]
+        }
+      },
+      "manual_derivation": [
+        "直达定班车与教师班车票价均为 500 分（5 元，fare_complete=true），按 total_fare_fen 并列后依 plan_id 升序排入 ranked：I-JD-SP-SHUTTLE-1、I-JD-SP-TEACHER-1。",
+        "北安跨线官方海报未标注票价（state=unknown, amount_fen=null, fare_complete=false），按费用排序时自动归入 unranked，不得以 0 元参与比价。"
+      ],
+      "expected_output": {
+        "overall_state": "results",
+        "coverage_complete": true,
+        "ranking": {
+          "preferences_used": ["total_fare_fen"],
+          "ranked": ["I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+          "unranked": ["I-JD-SP-BEIAN-1"]
+        },
+        "beian_fare": {
+          "known_fare_subtotal_fen": 0,
+          "total_fare_fen": null,
+          "fare_complete": false
+        }
+      }
+    },
+    "visitor_identity_filter": {
+      "request": {
+        "query_id": "Q-DEMO-SP-03-VISITOR",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-12-04T09:40:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "visitor",
+          "luggage": null,
+          "preferences": ["duration_s"]
+        }
+      },
+      "manual_derivation": [
+        "直达定班车与教师班车仅允许 student 与 staff 凭有效校内证件乘车，visitor 身份均返回 ineligible（乘车资格不符）。",
+        "北安跨线为社会公交（unrestricted），visitor 身份可正常乘 10:10 班次（BEIAN-JD-SP-1010），11:31 到达，总耗时 6660s。"
+      ],
+      "expected_output": {
+        "overall_state": "results",
+        "coverage_complete": true,
+        "candidate_states": {
+          "P-JD-SP-SHUTTLE": "ineligible",
+          "P-JD-SP-TEACHER": "ineligible",
+          "P-JD-SP-BEIAN": "applicable"
+        },
+        "ranking": {
+          "preferences_used": ["duration_s"],
+          "ranked": ["I-JD-SP-BEIAN-1"],
+          "unranked": []
+        },
+        "beian_arrive_at": "2026-12-04T11:31:00+08:00"
+      }
+    }
+  }
+}

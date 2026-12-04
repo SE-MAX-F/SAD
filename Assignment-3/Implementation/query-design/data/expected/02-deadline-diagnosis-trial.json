@@ -1,0 +1,227 @@
+{
+  "scenario_id": "DEMO-JD-SP-02-DEADLINE-TRIAL",
+  "title": "最晚到达受阻诊断、试算与采纳确认（嘉定校区 → 四平路校区）",
+  "data_source": "Assignment-3/Implementation/query-design/data/demo-route.json",
+  "purpose": "核对嘉定至四平主线在部分方案受阻、全部方案受阻（可提前出发）及当日无可行提前出发三种情况下的迟到缺口、受阻路段、试算验证和确认采纳边界。",
+  "variants": {
+    "partial_blocked_1215_to_1430": {
+      "description": "周五 12:15 出发要求 14:30 前到达四平：定班车与教师班车错过 12:15 后无法赶在 14:30 前到达，均输出经试算验证的提前出发建议；北安跨线赶上 12:30 班次（13:51 到达）保持适用。",
+      "request": {
+        "query_id": "Q-DEMO-SP-02A",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "earliest",
+          "departure_at": "2026-12-04T12:15:00+08:00",
+          "latest_arrival_at": "2026-12-04T14:30:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": null,
+          "preferences": ["duration_s"]
+        }
+      },
+      "expected_output": {
+        "overall_state": "results",
+        "coverage_complete": true,
+        "ranked": ["I-JD-SP-BEIAN-1"],
+        "beian_applicable": {
+          "selected_trips": ["BEIAN-JD-SP-1230"],
+          "arrive_at": "2026-12-04T13:51:00+08:00",
+          "duration_s": 5760
+        },
+        "shuttle_diagnosis": {
+          "state": "ineligible",
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "LEG-JD-SP-SHUTTLE",
+          "earliest_possible_arrival": "2026-12-04T17:30:00+08:00",
+          "earliest_arrival_trip_ids": ["JD-SP-DB-1630"],
+          "shortfall_s": 10800,
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-12-04T12:09:00+08:00",
+          "verification_arrive_at": "2026-12-04T13:15:00+08:00",
+          "arrival_margin_s": 4500
+        },
+        "teacher_diagnosis": {
+          "state": "ineligible",
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "LEG-JD-SP-TEACHER",
+          "earliest_possible_arrival": "2026-12-04T15:00:00+08:00",
+          "earliest_arrival_trip_ids": ["JD-SP-JS-1400"],
+          "shortfall_s": 1800,
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-12-04T12:10:00+08:00",
+          "verification_arrive_at": "2026-12-04T13:25:00+08:00",
+          "arrival_margin_s": 3900
+        }
+      }
+    },
+    "all_blocked_adjustable_1225_to_1345": {
+      "description": "周五 12:25 手动出发（departure_mode=fixed）要求 13:45 前到达四平：三条方案均无法按时到达（overall_state=no_match），全部给出经试算验证的提前出发建议；并对教师班车建议 12:10 执行采纳成功、过时拒绝与早于最早离开下界拒绝三项确认检查。",
+      "request": {
+        "query_id": "Q-DEMO-SP-02B",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-12-04T12:25:00+08:00",
+          "latest_arrival_at": "2026-12-04T13:45:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": null,
+          "preferences": ["duration_s"]
+        }
+      },
+      "manual_derivation": [
+        "定班车（P-JD-SP-SHUTTLE）：12:25+6分=12:31，错过 12:15 后最早 16:30 发车、17:30 到达（晚 13500s / 225分）；提前至 12:09（12:15-6分）可赶上 12:15 班次于 13:15 到达（余量 1800s / 30分）。",
+        "教师班车（P-JD-SP-TEACHER）：12:25+5分=12:30，错过 12:15 后最早 14:00 发车、15:00 到达（晚 4500s / 75分）；提前至 12:10（12:15-5分）可赶上 12:15 内环班次（65分车程）于 13:25 到达（余量 1200s / 20分）。",
+        "北安跨线（P-JD-SP-BEIAN）：12:25+10分=12:35，错过 12:30 后最早 13:30 发车、14:51 到达（晚 3960s / 66分）；若改 12:20 出发赶 12:30 班次将于 13:51 到达仍超 13:45，故试算建议提前至 11:10 赶 11:20 班次于 12:41 到达（余量 3840s / 64分）。"
+      ],
+      "expected_output": {
+        "overall_state": "no_match",
+        "coverage_complete": true,
+        "diagnoses": {
+          "P-JD-SP-SHUTTLE": {
+            "earliest_possible_arrival": "2026-12-04T17:30:00+08:00",
+            "earliest_arrival_trip_ids": ["JD-SP-DB-1630"],
+            "shortfall_s": 13500,
+            "trial_status": "verified",
+            "suggested_departure_at": "2026-12-04T12:09:00+08:00",
+            "verification_arrive_at": "2026-12-04T13:15:00+08:00",
+            "arrival_margin_s": 1800
+          },
+          "P-JD-SP-TEACHER": {
+            "earliest_possible_arrival": "2026-12-04T15:00:00+08:00",
+            "earliest_arrival_trip_ids": ["JD-SP-JS-1400"],
+            "shortfall_s": 4500,
+            "trial_status": "verified",
+            "suggested_departure_at": "2026-12-04T12:10:00+08:00",
+            "verification_arrive_at": "2026-12-04T13:25:00+08:00",
+            "arrival_margin_s": 1200
+          },
+          "P-JD-SP-BEIAN": {
+            "earliest_possible_arrival": "2026-12-04T14:51:00+08:00",
+            "earliest_arrival_trip_ids": ["BEIAN-JD-SP-1330"],
+            "shortfall_s": 3960,
+            "trial_status": "verified",
+            "suggested_departure_at": "2026-12-04T11:10:00+08:00",
+            "verification_arrive_at": "2026-12-04T12:41:00+08:00",
+            "arrival_margin_s": 3840
+          }
+        }
+      },
+      "confirm_checks": {
+        "applied_teacher_at_1208": {
+          "target_plan_id": "P-JD-SP-TEACHER",
+          "expected_version_id": "V-JD-SP-TEACHER-1",
+          "suggested_departure_at": "2026-12-04T12:10:00+08:00",
+          "confirmed_at": "2026-12-04T12:08:00+08:00",
+          "expected_decision": "applied",
+          "expected_selected_trips": ["JD-SP-JS-1215"],
+          "expected_arrive_at": "2026-12-04T13:25:00+08:00",
+          "expected_arrival_margin_s": 1200
+        },
+        "rejected_stale_at_1212": {
+          "target_plan_id": "P-JD-SP-TEACHER",
+          "suggested_departure_at": "2026-12-04T12:10:00+08:00",
+          "confirmed_at": "2026-12-04T12:12:00+08:00",
+          "expected_decision": "rejected",
+          "expected_rejection_code": "departure_in_past"
+        },
+        "rejected_before_class_end_1215": {
+          "target_plan_id": "P-JD-SP-TEACHER",
+          "suggested_departure_at": "2026-12-04T12:10:00+08:00",
+          "confirmed_at": "2026-12-04T12:08:00+08:00",
+          "earliest_departure_at": "2026-12-04T12:15:00+08:00",
+          "expected_decision": "rejected",
+          "expected_rejection_code": "before_earliest_departure"
+        }
+      }
+    },
+    "unreachable_0630_to_0710": {
+      "description": "周五 06:30 出发要求 07:10 前到达四平：当日所有首班车均无法在 07:10 前抵达，三条方案均返回 no_feasible_same_day_departure（trial_adjustment=null）。",
+      "request": {
+        "query_id": "Q-DEMO-SP-02C",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-12-04T06:30:00+08:00",
+          "latest_arrival_at": "2026-12-04T07:10:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": null,
+          "preferences": ["duration_s"]
+        }
+      },
+      "expected_output": {
+        "overall_state": "no_match",
+        "coverage_complete": true,
+        "diagnoses": {
+          "P-JD-SP-SHUTTLE": {
+            "earliest_possible_arrival": "2026-12-04T13:15:00+08:00",
+            "shortfall_s": 21900,
+            "trial_status": "no_feasible_same_day_departure",
+            "trial_adjustment": null
+          },
+          "P-JD-SP-TEACHER": {
+            "earliest_possible_arrival": "2026-12-04T08:00:00+08:00",
+            "shortfall_s": 3000,
+            "trial_status": "no_feasible_same_day_departure",
+            "trial_adjustment": null
+          },
+          "P-JD-SP-BEIAN": {
+            "earliest_possible_arrival": "2026-12-04T08:21:00+08:00",
+            "shortfall_s": 4260,
+            "trial_status": "no_feasible_same_day_departure",
+            "trial_adjustment": null
+          }
+        }
+      }
+    }
+  }
+}

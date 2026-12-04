@@ -1,0 +1,413 @@
+"""只读离线核验 demo-route.json（嘉定→四平主线与嘉定→虹桥火车站补充线）班次、运行日历、选课串联及版本更新。"""
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+DATA_DIR = Path(__file__).resolve().parent
+QUERY_DESIGN_DIR = DATA_DIR.parent
+IMPL_DIR = QUERY_DESIGN_DIR.parent
+
+if str(QUERY_DESIGN_DIR) not in sys.path:
+    sys.path.insert(0, str(QUERY_DESIGN_DIR))
+
+from run_query import load_plan_data, run_query, run_timetable  # noqa: E402
+
+
+def load_json(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def check(checks, name, actual, expected):
+    if actual != expected:
+        raise AssertionError(f'{name}: {actual!r} != {expected!r}')
+    checks.append(name)
+
+
+def make_jd_request(query_id, destination, departure_at, *, departure_mode='fixed',
+                    latest_arrival_at=None, identity_category='student',
+                    luggage=None, preferences=None):
+    cond = dict(
+        origin=dict(
+            place_id='CAMPUS-JD',
+            name='同济大学嘉定校区',
+            longitude=121.21416,
+            latitude=31.286012,
+            coordinate_system='GCJ-02',
+            selection_source='manual',
+        ),
+        destination=destination,
+        departure_at=departure_at,
+        departure_mode=departure_mode,
+        timezone='Asia/Shanghai',
+        identity_category=identity_category,
+        luggage=luggage,
+        preferences=list(preferences if preferences is not None else ['duration_s']),
+    )
+    if latest_arrival_at is not None:
+        cond['latest_arrival_at'] = latest_arrival_at
+    return dict(query_id=query_id, request_revision=1, conditions=cond)
+
+
+def make_jd_sp_request(query_id, departure_at, *, departure_mode='fixed', latest_arrival_at=None,
+                       identity_category='student', preferences=None):
+    dest_sp = dict(
+        place_id='CAMPUS-SP',
+        name='同济大学四平路校区',
+        longitude=121.50225,
+        latitude=31.282587,
+        coordinate_system='GCJ-02',
+        selection_source='manual',
+    )
+    return make_jd_request(
+        query_id,
+        dest_sp,
+        departure_at,
+        departure_mode=departure_mode,
+        latest_arrival_at=latest_arrival_at,
+        identity_category=identity_category,
+        preferences=preferences,
+    )
+
+
+def make_jd_hq_request(query_id, departure_at, *, departure_mode='fixed', latest_arrival_at=None,
+                       identity_category='student', luggage='行李箱', preferences=None):
+    dest_hq = dict(
+        place_id='HUB-HQ-RAIL',
+        name='上海虹桥火车站',
+        longitude=121.3161,
+        latitude=31.196028,
+        coordinate_system='GCJ-02',
+        selection_source='manual',
+    )
+    return make_jd_request(
+        query_id,
+        dest_hq,
+        departure_at,
+        departure_mode=departure_mode,
+        latest_arrival_at=latest_arrival_at,
+        identity_category=identity_category,
+        luggage=luggage,
+        preferences=preferences,
+    )
+
+
+def main():
+    checks = []
+    demo_path = DATA_DIR / 'demo-route.json'
+    demo = load_plan_data(demo_path)
+
+    # 1. 核对五条方案（嘉定→四平 3 条 + 嘉定→虹桥火车站 2 条）、官方发车时刻数量及来源链接完整性
+    plans_by_id = {p['plan_id']: p for p in demo['plans']}
+    check(checks, '收录主线 3 条与补充线 2 条共 5 条方案', list(plans_by_id.keys()),
+          ['P-JD-SP-SHUTTLE', 'P-JD-SP-TEACHER', 'P-JD-SP-BEIAN',
+           'P-JD-HQ-L11-METRO', 'P-JD-HQ-DZ1-METRO'])
+    check(checks, '定班车官方发车时刻核对',
+          [t['departure_time_official'] for t in plans_by_id['P-JD-SP-SHUTTLE']['legs'][0]['trips']],
+          ['06:30', '12:15', '16:30'])
+    check(checks, '教师班车官方发车时刻核对（工作日 12 班 + 双休日 1 班）',
+          [(t['trip_id'], t['departure_time_official']) for t in plans_by_id['P-JD-SP-TEACHER']['legs'][0]['trips']],
+          [
+              ('JD-SP-JS-0620', '06:20'),
+              ('JD-SP-JS-0700', '07:00'),
+              ('JD-SP-JS-0800', '08:00'),
+              ('JD-SP-JS-1000', '10:00'),
+              ('JD-SP-JS-1215', '12:15'),
+              ('JD-SP-JS-1400', '14:00'),
+              ('JD-SP-JS-1530', '15:30'),
+              ('JD-SP-JS-1630-WD', '16:30'),
+              ('JD-SP-JS-1630-WE', '16:30'),
+              ('JD-SP-JS-1720', '17:20'),
+              ('JD-SP-JS-1935', '19:35'),
+              ('JD-SP-JS-2025', '20:25'),
+              ('JD-SP-JS-2120', '21:20'),
+          ])
+    check(checks, '北安跨线官方发车时刻核对（15 班）',
+          [t['departure_time_official'] for t in plans_by_id['P-JD-SP-BEIAN']['legs'][0]['trips']],
+          ['06:00', '07:00', '08:00', '09:00', '10:10', '11:20', '12:30', '13:30',
+           '14:30', '15:30', '16:30', '17:40', '18:50', '19:50', '20:50'])
+    check(checks, '11号线短驳车官方发车时刻核对（29 班含周五增开 16:00）',
+          [t['departure_time_official'] for t in plans_by_id['P-JD-HQ-L11-METRO']['legs'][0]['trips']],
+          ['06:25', '06:40', '06:55', '07:10', '07:30', '07:50', '08:20', '08:55',
+           '09:30', '10:10', '10:45', '11:45', '12:20', '12:55', '13:30', '14:05',
+           '14:40', '15:15', '16:00', '16:40', '17:35', '18:15', '18:45', '19:15',
+           '19:45', '20:15', '20:45', '21:15', '21:45'])
+    check(checks, '嘉定DZ1线官方发车时刻核对（6 班）',
+          [t['departure_time_official'] for t in plans_by_id['P-JD-HQ-DZ1-METRO']['legs'][0]['trips']],
+          ['06:50', '08:10', '09:50', '16:10', '17:35', '19:10'])
+
+    source_ids = {s['evidence_id'] for s in demo['sources']}
+    check(checks, '全部来源均为同济或上海地铁官方 HTTPS 链接',
+          all(s['reference'].startswith(('https://jiading.tongji.edu.cn/', 'https://service.shmetro.com/'))
+              for s in demo['sources']),
+          True)
+    for plan in demo['plans']:
+        check(checks, f'{plan["plan_id"]} 来源引用均存在于 sources',
+              bool(plan['source_refs']) and set(plan['source_refs']) <= source_ids,
+              True)
+
+    # 2. 工作日（周五 2026-12-04）课间跨校区查询：09:40 最早离开、14:00 前到达
+    req_fri = make_jd_sp_request(
+        'Q-DEMO-FRI-DUR',
+        '2026-12-04T09:40:00+08:00',
+        departure_mode='earliest',
+        latest_arrival_at='2026-12-04T14:00:00+08:00',
+        preferences=['duration_s'],
+    )
+    res_fri = run_query(req_fri, demo)
+    by_plan = {c['plan_id']: c for c in res_fri['candidate_outcomes']}
+    check(checks, '周五 09:40→14:00 三条方案均适用',
+          [res_fri['overall_state'], res_fri['coverage_complete'],
+           {k: v['state'] for k, v in by_plan.items()}],
+          ['results', True, {'P-JD-SP-SHUTTLE': 'applicable', 'P-JD-SP-TEACHER': 'applicable', 'P-JD-SP-BEIAN': 'applicable'}])
+    check(checks, '周五 09:40→14:00 各方案选中班次与到达时刻',
+          {k: (v['itinerary']['selected_trips'], v['itinerary']['arrive_at'], v['itinerary']['duration_s'])
+           for k, v in by_plan.items()},
+          {
+              'P-JD-SP-TEACHER': (['JD-SP-JS-1000'], '2026-12-04T11:00:00+08:00', 4800),
+              'P-JD-SP-BEIAN': (['BEIAN-JD-SP-1010'], '2026-12-04T11:31:00+08:00', 6660),
+              'P-JD-SP-SHUTTLE': (['JD-SP-DB-1215'], '2026-12-04T13:15:00+08:00', 12900),
+          })
+    check(checks, '周五按耗时排序：教师班车 → 北安跨线 → 定班车',
+          res_fri['ranking'],
+          dict(preferences_used=['duration_s'],
+               ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1'],
+               unranked=[]))
+
+    # 3. 按费用排序：北安跨线票价未知自动归入 unranked
+    req_fare = make_jd_sp_request(
+        'Q-DEMO-FRI-FARE',
+        '2026-12-04T09:40:00+08:00',
+        departure_mode='earliest',
+        latest_arrival_at='2026-12-04T14:00:00+08:00',
+        preferences=['total_fare_fen'],
+    )
+    res_fare = run_query(req_fare, demo)
+    check(checks, '按费用排序：校车 5 元进 ranked，票价未知的北安跨线进 unranked',
+          res_fare['ranking'],
+          dict(preferences_used=['total_fare_fen'],
+               ranked=['I-JD-SP-SHUTTLE-1', 'I-JD-SP-TEACHER-1'],
+               unranked=['I-JD-SP-BEIAN-1']))
+
+    # 4. 身份切换：校外访客仅北安跨线适用
+    req_visitor = make_jd_sp_request('Q-DEMO-VISITOR', '2026-12-04T09:40:00+08:00', identity_category='visitor')
+    res_visitor = run_query(req_visitor, demo)
+    check(checks, 'visitor 身份仅社会公交北安跨线适用',
+          [{c['plan_id']: c['state'] for c in res_visitor['candidate_outcomes']}, res_visitor['ranking']['ranked']],
+          [{'P-JD-SP-SHUTTLE': 'ineligible', 'P-JD-SP-TEACHER': 'ineligible', 'P-JD-SP-BEIAN': 'applicable'},
+           ['I-JD-SP-BEIAN-1']])
+
+    # 5. 周六（2026-12-05）15:50 出发：定班车无 16:30 班次，教师班车走周六内环 16:30，北安跨线 16:30
+    req_sat = make_jd_sp_request('Q-DEMO-SAT', '2026-12-05T15:50:00+08:00')
+    res_sat = run_query(req_sat, demo)
+    sat_by_plan = {c['plan_id']: c for c in res_sat['candidate_outcomes']}
+    check(checks, '周六 15:50 定班车已无班次，教师班车匹配周末内环 16:30',
+          [
+              sat_by_plan['P-JD-SP-SHUTTLE']['state'],
+              sat_by_plan['P-JD-SP-TEACHER']['itinerary']['selected_trips'],
+              sat_by_plan['P-JD-SP-TEACHER']['itinerary']['arrive_at'],
+              sat_by_plan['P-JD-SP-BEIAN']['itinerary']['selected_trips'],
+          ],
+          ['ineligible', ['JD-SP-JS-1630-WE'], '2026-12-05T17:40:00+08:00', ['BEIAN-JD-SP-1630']])
+
+    # 6. 国庆节（2026-10-01 周四）与调休上课日（2026-10-10 周六）官方例外验证
+    res_nat = run_query(make_jd_sp_request('Q-DEMO-NAT', '2026-10-01T15:50:00+08:00'), demo)
+    nat_by_plan = {c['plan_id']: c for c in res_nat['candidate_outcomes']}
+    check(checks, '国庆 10月1日（周四）定班车停开 16:30，教师班车按周日表仅开 16:30 内环',
+          [nat_by_plan['P-JD-SP-SHUTTLE']['state'], nat_by_plan['P-JD-SP-TEACHER']['itinerary']['selected_trips']],
+          ['ineligible', ['JD-SP-JS-1630-WE']])
+
+    res_makeup = run_query(make_jd_sp_request('Q-DEMO-MAKEUP', '2026-10-10T15:50:00+08:00'), demo)
+    mk_by_plan = {c['plan_id']: c for c in res_makeup['candidate_outcomes']}
+    check(checks, '调休补课 10月10日（周六）按工作日表：定班车 16:30 与教师班车中环 16:30 均运行',
+          [mk_by_plan['P-JD-SP-SHUTTLE']['itinerary']['selected_trips'],
+           mk_by_plan['P-JD-SP-TEACHER']['itinerary']['selected_trips']],
+          [['JD-SP-DB-1630'], ['JD-SP-JS-1630-WD']])
+
+    # 7. 串联：timetable-mapping 同日跨校区课次样例 (200301 → 102031) → demo-route.json 查询
+    tt_courses = load_json(IMPL_DIR / 'timetable-mapping/samples/cross-campus/courses.json')
+    tt_out = run_timetable(dict(
+        action='between',
+        after_date=tt_courses['after_date'],
+        previous_course=tt_courses['raw_courses'][0],
+        target_course=tt_courses['raw_courses'][1],
+        academic_calendar=tt_courses['academic_calendar'],
+        campus_period_clock=tt_courses['campus_period_clock'],
+        known_conditions=dict(timezone='Asia/Shanghai', identity_category='student', preferences=['duration_s']),
+    ))
+    check(checks, '选两门跨校区课返回 query_ready', tt_out['state'], 'query_ready')
+    fc = tt_out['form_conditions']
+    orig_default = demo['campus_default_places'][fc['origin']['campus_code']]
+    dest_default = demo['campus_default_places'][fc['destination']['campus_code']]
+    chained_req = dict(
+        query_id='Q-CHAIN-TT-TO-DEMO',
+        request_revision=1,
+        conditions=dict(
+            origin=dict(place_id=orig_default['place_id'], name=orig_default['name'],
+                        longitude=orig_default['longitude'], latitude=orig_default['latitude'],
+                        coordinate_system=orig_default['coordinate_system'], selection_source='manual'),
+            destination=dict(place_id=dest_default['place_id'], name=dest_default['name'],
+                             longitude=dest_default['longitude'], latitude=dest_default['latitude'],
+                             coordinate_system=dest_default['coordinate_system'], selection_source='manual'),
+            departure_mode=fc['departure_mode'],
+            departure_at=fc['departure_at'],
+            latest_arrival_at=fc['latest_arrival_at'],
+            timezone=fc['timezone'],
+            identity_category=fc['identity_category'],
+            luggage=None,
+            preferences=fc['preferences'],
+        ),
+    )
+    chained_res = run_query(chained_req, demo)
+    check(checks, '选课生成条件直连 demo-route.json 查出 3 条适用方案（2026-11-06 09:40→14:00）',
+          [chained_res['overall_state'], chained_res['ranking']['ranked']],
+          ['results', ['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1']])
+
+    # 8. 串联：后台更新定班车 16:30 → 16:40 发布新版 V-JD-SP-SHUTTLE-2 前后对比
+    req_1626 = make_jd_sp_request('Q-DEMO-PUB-CHECK', '2026-12-04T16:26:00+08:00')
+    res_v1 = run_query(req_1626, demo)
+    v1_shuttle = next(c for c in res_v1['candidate_outcomes'] if c['plan_id'] == 'P-JD-SP-SHUTTLE')
+    check(checks, '发布前 V1（16:30 班次）：16:26 出发步行 6 分钟赶不上定班车',
+          [v1_shuttle['version_id'], v1_shuttle['state']],
+          ['V-JD-SP-SHUTTLE-1', 'ineligible'])
+
+    demo_v2 = deepcopy(demo)
+    shuttle_v2 = next(p for p in demo_v2['plans'] if p['plan_id'] == 'P-JD-SP-SHUTTLE')
+    shuttle_v2['version_id'] = 'V-JD-SP-SHUTTLE-2'
+    shuttle_v2['itinerary_id'] = 'I-JD-SP-SHUTTLE-2'
+    shuttle_v2['legs'][0]['trips'][2].update(
+        trip_id='JD-SP-DB-1640',
+        departure_time_official='16:40',
+        departure_offset_s=60000,
+        arrival_offset_s=63300,
+    )
+    res_v2 = run_query(req_1626, demo_v2)
+    v2_shuttle = next(c for c in res_v2['candidate_outcomes'] if c['plan_id'] == 'P-JD-SP-SHUTTLE')
+    check(checks, '发布后 V2（改至 16:40）：新查询读取 V2 并命中 16:40 班次',
+          [v2_shuttle['version_id'], v2_shuttle['state'], v2_shuttle['itinerary']['selected_trips'],
+           v2_shuttle['itinerary']['arrive_at'], v2_shuttle['itinerary']['feedback_context']['viewed_version_id']],
+          ['V-JD-SP-SHUTTLE-2', 'applicable', ['JD-SP-DB-1640'], '2026-12-04T17:40:00+08:00', 'V-JD-SP-SHUTTLE-2'])
+
+    # 9. 补充查询方向：嘉定校区 → 上海虹桥火车站（周五增开、周四对比、费用/步行排序、访客、国庆、受阻试算）
+    req_hq_fri = make_jd_hq_request('Q-DEMO-HQ-FRI-DUR', '2026-12-04T15:55:00+08:00', preferences=['duration_s'])
+    res_hq_fri = run_query(req_hq_fri, demo)
+    hq_fri_by_id = {c['plan_id']: c for c in res_hq_fri['candidate_outcomes']}
+    check(checks, '虹桥周五 15:55（耗时优先）命中周五增开 16:00 11号线短驳车排第一',
+          [
+              res_hq_fri['overall_state'],
+              res_hq_fri['ranking']['ranked'],
+              hq_fri_by_id['P-JD-HQ-L11-METRO']['itinerary']['selected_trips'],
+              hq_fri_by_id['P-JD-HQ-L11-METRO']['itinerary']['arrive_at'],
+              hq_fri_by_id['P-JD-HQ-L11-METRO']['itinerary']['transfer_count'],
+              hq_fri_by_id['P-JD-HQ-DZ1-METRO']['itinerary']['selected_trips'],
+              hq_fri_by_id['P-JD-HQ-DZ1-METRO']['itinerary']['arrive_at'],
+          ],
+          [
+              'results',
+              ['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1'],
+              ['JD-HQ-L11-1600', 'M11-AC-JSL-1624', 'M2-JSL-HQ-1718'],
+              '2026-12-04T17:46:00+08:00',
+              2,
+              ['JD-HQ-DZ1-1610', 'M14-FB-JAS-1640', 'M2-JAS-HQ-1718'],
+              '2026-12-04T17:50:00+08:00',
+          ])
+
+    req_hq_fare = make_jd_hq_request('Q-DEMO-HQ-FRI-FARE', '2026-12-04T15:55:00+08:00', preferences=['total_fare_fen'])
+    res_hq_fare = run_query(req_hq_fare, demo)
+    hq_fare_by_id = {c['plan_id']: c for c in res_hq_fare['candidate_outcomes']}
+    check(checks, '虹桥按费用排序：DZ1+14/2号线（2元+8元=10元）排第一，11号线短驳车票价未标明入 unranked 并保留地铁 10 元小计',
+          [
+              res_hq_fare['ranking']['ranked'],
+              res_hq_fare['ranking']['unranked'],
+              hq_fare_by_id['P-JD-HQ-DZ1-METRO']['itinerary']['total_fare_fen'],
+              hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['known_fare_subtotal_fen'],
+              hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['total_fare_fen'],
+          ],
+          [['I-JD-HQ-DZ1-METRO-1'], ['I-JD-HQ-L11-METRO-1'], 1000, 1000, None])
+
+    req_hq_walk = make_jd_hq_request('Q-DEMO-HQ-FRI-WALK', '2026-12-04T15:55:00+08:00', preferences=['walk_distance_m'])
+    res_hq_walk = run_query(req_hq_walk, demo)
+    check(checks, '虹桥按步行少排序：静安寺换乘路径（1330m）优于江苏路换乘路径（1380m）',
+          res_hq_walk['ranking']['ranked'],
+          ['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'])
+
+    req_hq_thu = make_jd_hq_request('Q-DEMO-HQ-THU-DUR', '2026-12-03T15:55:00+08:00', preferences=['duration_s'])
+    res_hq_thu = run_query(req_hq_thu, demo)
+    hq_thu_by_id = {c['plan_id']: c for c in res_hq_thu['candidate_outcomes']}
+    check(checks, '虹桥周四 15:55 无周五增开 16:00 短驳车：DZ1线 16:10 更快排第一',
+          [
+              res_hq_thu['ranking']['ranked'],
+              hq_thu_by_id['P-JD-HQ-L11-METRO']['itinerary']['selected_trips'][0],
+              hq_thu_by_id['P-JD-HQ-DZ1-METRO']['itinerary']['selected_trips'][0],
+          ],
+          [['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'], 'JD-HQ-L11-1640', 'JD-HQ-DZ1-1610'])
+
+    req_hq_vis = make_jd_hq_request('Q-DEMO-HQ-VISITOR', '2026-12-04T16:00:00+08:00', identity_category='visitor')
+    res_hq_vis = run_query(req_hq_vis, demo)
+    hq_vis_by_id = {c['plan_id']: c for c in res_hq_vis['candidate_outcomes']}
+    check(checks, '虹桥校外访客查询：11号线短驳车资格不符，嘉定DZ1线+地铁适用',
+          [hq_vis_by_id['P-JD-HQ-L11-METRO']['state'], hq_vis_by_id['P-JD-HQ-DZ1-METRO']['state']],
+          ['ineligible', 'applicable'])
+
+    req_hq_oct1 = make_jd_hq_request('Q-DEMO-HQ-OCT1', '2026-10-01T06:15:00+08:00')
+    res_hq_oct1 = run_query(req_hq_oct1, demo)
+    hq_oct1_by_id = {c['plan_id']: c for c in res_hq_oct1['candidate_outcomes']}
+    check(checks, '虹桥 2026-10-01 国庆节 06:15：11号线短驳车取消 06:25 按双休首班 06:40，DZ1线 06:50 正常运行',
+          [
+              hq_oct1_by_id['P-JD-HQ-L11-METRO']['itinerary']['selected_trips'][0],
+              hq_oct1_by_id['P-JD-HQ-DZ1-METRO']['itinerary']['selected_trips'][0],
+          ],
+          ['JD-HQ-L11-0640', 'JD-HQ-DZ1-0650'])
+
+    req_hq_dl = make_jd_hq_request(
+        'Q-DEMO-HQ-DEADLINE',
+        '2026-12-04T16:00:00+08:00',
+        latest_arrival_at='2026-12-04T17:30:00+08:00',
+    )
+    res_hq_dl = run_query(req_hq_dl, demo)
+    hq_dl_by_id = {c['plan_id']: c for c in res_hq_dl['candidate_outcomes']}
+    check(checks, '虹桥到达期限受阻返回精确诊断与经试算验证的提前出发建议',
+          [
+              res_hq_dl['overall_state'],
+              hq_dl_by_id['P-JD-HQ-L11-METRO']['diagnosis']['trial_status'],
+              hq_dl_by_id['P-JD-HQ-L11-METRO']['diagnosis']['trial_adjustment']['suggested_departure_at'],
+              hq_dl_by_id['P-JD-HQ-DZ1-METRO']['diagnosis']['trial_status'],
+              hq_dl_by_id['P-JD-HQ-DZ1-METRO']['diagnosis']['trial_adjustment']['suggested_departure_at'],
+          ],
+          ['no_match', 'verified', '2026-12-04T15:10:00+08:00', 'verified', '2026-12-04T09:45:00+08:00'])
+
+    # 10. 未收录方向与未消歧「虹桥」均返回 out_of_scope
+    for label, pid, pname, lng, lat in [
+        ('未消歧「虹桥」不匹配虹桥火车站', 'HUB-HQ-AMBIG', '虹桥', 121.3161, 31.196028),
+        ('未收录方向（浦东机场）返回 out_of_scope', 'HUB-PVG', '上海浦东国际机场', 121.808603, 31.144344),
+    ]:
+        req_oos = make_jd_request(
+            f'Q-DEMO-OOS-{pid}',
+            dict(place_id=pid, name=pname, longitude=lng, latitude=lat,
+                 coordinate_system='GCJ-02', selection_source='manual'),
+            '2026-12-04T15:55:00+08:00',
+        )
+        res_oos = run_query(req_oos, demo)
+        check(checks, label, [res_oos['overall_state'], res_oos['field_issues'][0]['code']],
+              ['out_of_scope', 'outside_coverage'])
+
+    # 11. 子进程 CLI 调用验证（主线与补充线均通过同一 demo-route.json）
+    for cli_label, cli_req, cli_expected in [
+        ('主线（嘉定→四平）', req_fri, res_fri),
+        ('补充线（嘉定→虹桥火车站）', req_hq_fri, res_hq_fri),
+    ]:
+        proc = subprocess.run(
+            [sys.executable, '-B', str(QUERY_DESIGN_DIR / 'run_query.py'), '--mode', 'query', '--data', str(demo_path)],
+            input=json.dumps(cli_req, ensure_ascii=False).encode('utf-8'),
+            capture_output=True,
+            check=False,
+        )
+        check(checks, f'CLI 调用 {cli_label} 退出码 0 且 stderr 空', [proc.returncode, proc.stderr.decode('utf-8')], [0, ''])
+        check(checks, f'CLI 返回 {cli_label} 与 run_query 一致', json.loads(proc.stdout.decode('utf-8')), cli_expected)
+
+    print(f'{len(checks)}/{len(checks)} demo-route checks passed')
+
+
+if __name__ == '__main__':
+    main()

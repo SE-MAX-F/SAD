@@ -233,23 +233,33 @@ def _validate_conditions(conditions):
     return None, []
 
 
-def _place_matches(coverage_value, place):
+def _place_matches(coverage_value, place, aliases=None):
     if coverage_value is None:
         return True
-    return place.get('place_id') == coverage_value or place.get('name') == coverage_value
+    allowed = {coverage_value}
+    if aliases:
+        allowed.update(aliases)
+    candidates = {
+        place.get('place_id'),
+        place.get('name'),
+        place.get('campus_code'),
+        place.get('campus_name'),
+    }
+    candidates.discard(None)
+    return bool(allowed & candidates)
 
 
 def _match_plans(plans, origin, destination):
     matched = [
         plan for plan in plans
-        if _place_matches(plan.get('coverage_origin'), origin)
-        and _place_matches(plan.get('coverage_destination'), destination)
+        if _place_matches(plan.get('coverage_origin'), origin, plan.get('coverage_origin_aliases'))
+        and _place_matches(plan.get('coverage_destination'), destination, plan.get('coverage_destination_aliases'))
     ]
     if matched:
         return matched, []
 
-    origin_covered = any(_place_matches(plan.get('coverage_origin'), origin) for plan in plans)
-    dest_covered = any(_place_matches(plan.get('coverage_destination'), destination) for plan in plans)
+    origin_covered = any(_place_matches(plan.get('coverage_origin'), origin, plan.get('coverage_origin_aliases')) for plan in plans)
+    dest_covered = any(_place_matches(plan.get('coverage_destination'), destination, plan.get('coverage_destination_aliases')) for plan in plans)
     issues = []
     if not origin_covered:
         issues.append(dict(field='origin', code='outside_coverage', message='所选起点不在首版收录范围'))
