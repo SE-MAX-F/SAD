@@ -2,7 +2,7 @@
 
 ## 结论
 
-Shalom0919 在作业 2 至作业 3 中独立负责「出行资料与行程计算」模块，涵盖行程计算核心引擎、课表字段转换组件、运行日历与频率窗口展开模块、统一 CLI 与交换样例，以及期末演示双方向真实官方资料与预期结果基准包。开发过程中使用 AI 辅助代码骨架生成、自动化回归脚本构建、官方原始页面/原图/接口抓取与对照，并对所有输出执行人工源头核对与多轮回归测试修正；全部实测通过的 10 组 Python 校验脚本共计 416 项断言。
+Shalom0919 在作业 2 至作业 3 中独立负责「出行资料与行程计算」模块，涵盖行程计算核心引擎、课表字段转换组件、运行日历与频率窗口展开模块、统一 CLI 与 SQLite 公开版本库适配，以及期末演示双方向真实官方资料与预期结果基准包。开发过程中使用 AI 辅助代码骨架生成、自动化回归脚本构建、官方原始页面/原图/接口抓取与对照，并对所有输出执行人工源头核对与多轮回归测试修正；全部实测通过的 11 组 Python 校验脚本共计 433 项断言。
 
 ## 一、个人实际贡献清单（按仓库提交记录）
 
@@ -11,7 +11,8 @@ Shalom0919 在作业 2 至作业 3 中独立负责「出行资料与行程计算
 | 作业 2 终稿与计算扩充（`21db449`、`5ec8957`） | 编写《数据与查询设计》第 9.6–9.8 节（最晚到达约束、不可行诊断与经试算验证的调整建议、课表 `classTime` 转换规则）与《解释与公告核对依据》；实现 `calculator.py` 诊断试算及 `timetable-mapping/mapping.py`；同步维护 14 组 `query-examples.json` | 当轮 `calculator`、`mapping`、`query-contract` 全部回归通过 |
 | 作业 3 第 13 周先导三项编码（PR #20：`ea2b991`） | 新增 `run_query.py`（`query`/`trial`/`timetable` 三模式 CLI）、`calendar_expand.py`（运行日历展开与例外校验）、`samples/normal/` 与 `samples/multi-plan/` 联调样例包、`expected/` 4 类合成人工复算包、`timetable-mapping/samples/cross-campus/` 与教室号保留 | 离线回归与 `server/query.js` Express 接入基准就绪 |
 | 演示主线、补充线与主线预期结果包（PR #25：`35f3c10`、`cc999d9`） | 核验同济嘉定校区管委办与上海申通地铁官网资料（含 `2026-12-01` 地铁新票价）；整理双方向 `demo-route.json`（主线「嘉定→四平」3 方案 + 补充线「嘉定→虹桥火车站」2 方案）；扩展 `calendar_expand.py`（`calendar_id` 与 `trip_windows` 频率展开剪枝）与 `run_query.py` 别名匹配；编写主线 5 份预期结果包与 `check_demo_expected.py` | 10 组 Python 脚本（413/413 断言）+ Node.js 双方向子进程检查通过 |
-| 站点 GCJ-02 坐标补齐与报告梳理（当前分支 `feat/a3-stop-coords-and-reports`） | 核查 OpenStreetMap 实测节点并按标准 WGS-84 → GCJ-02 转换补齐 `demo-route.json` 中全部 13 个具体上下车点与地铁站坐标；扩展 `check_demo_route.py` 地点与坐标完整性检查；编写本报告与开发反思材料 | 10 组 Python 脚本（416/416 断言）+ 文档规范检查通过 |
+| 站点 GCJ-02 坐标补齐与报告梳理（`7cd6ffd`） | 核查 OpenStreetMap 实测节点并按标准 WGS-84 → GCJ-02 转换补齐 `demo-route.json` 中全部 13 个具体上下车点与地铁站坐标；扩展 `check_demo_route.py` 地点与坐标完整性检查；编写本报告与开发反思材料 | 10 组 Python 脚本（416/416 断言）+ 文档规范检查通过 |
+| SQLite 公开版本库与查询适配（当前分支 `feat/a3-stop-coords-and-reports`） | 新增 `published_store.py`（`published_snapshots` 与 `published_plan_versions` 两张 `STRICT` 表）并在 `run_query.py` 支持 `.sqlite`/`.sqlite3`/`.db` 读取；新增 `check_published_store.py` 核验草稿隔离、`V1→V2` 发布切换与版本冲突 | 11 组 Python 脚本（433/433 断言）+ Node.js SQLite 发布前后切换子进程检查通过 |
 
 ## 二、AI 辅助开发步骤、人工核对与修正实例
 

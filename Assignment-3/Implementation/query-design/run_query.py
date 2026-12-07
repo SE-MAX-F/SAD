@@ -38,6 +38,11 @@ from mapping import (  # noqa: E402
     to_between_courses_condition,
     to_single_course_condition,
 )
+from published_store import (  # noqa: E402
+    PublishedStoreError,
+    is_sqlite_path,
+    load_published_snapshot,
+)
 
 DEFAULT_DATA_PATH = ROOT / 'samples' / 'normal' / 'plan-data.json'
 DEFAULT_TIMETABLE_FIXTURE = TIMETABLE_DIR / 'fixtures.json'
@@ -380,8 +385,17 @@ def _validate_plan_data_structure(data, source_label):
 
 
 def load_plan_data(data_path):
-    """读取离线 JSON 资料文件；后续第 13 周扩展为按版本读取 SQLite。"""
+    """读取离线 JSON 资料文件或 SQLite 公开版本库（.sqlite / .sqlite3 / .db）。"""
     path = Path(data_path)
+    if is_sqlite_path(path):
+        if not path.is_file():
+            raise CliError(3, 'DATA_LOAD_FAILED', f'无法读取公开版本库文件 {path}: 文件不存在')
+        try:
+            data = load_published_snapshot(path)
+        except PublishedStoreError as exc:
+            raise CliError(3, 'DATA_LOAD_FAILED', str(exc)) from exc
+        return _validate_plan_data_structure(data, str(path))
+
     try:
         raw = path.read_text(encoding='utf-8')
     except OSError as exc:
@@ -968,7 +982,11 @@ run_timetable_mode = run_timetable
 def _parse_args(argv):
     parser = _StructuredArgumentParser(prog='run_query.py', add_help=True)
     parser.add_argument('--mode', choices=SUPPORTED_MODES, default=None, help='运行模式：query / trial / timetable')
-    parser.add_argument('--data', default=None, help='班次资料 JSON 文件路径，默认读取 samples/normal/plan-data.json')
+    parser.add_argument(
+        '--data',
+        default=None,
+        help='班次资料 JSON 或 SQLite 公开版本库路径（.sqlite/.sqlite3/.db），默认读取 samples/normal/plan-data.json',
+    )
     parser.add_argument('--result-id', default=None, help='可选，覆盖本次响应的 result_id')
     return parser.parse_args(argv)
 

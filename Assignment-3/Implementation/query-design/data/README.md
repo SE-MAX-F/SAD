@@ -30,7 +30,7 @@ python -B query-design/data/expected/check_demo_expected.py
 '{"query_id":"Q-DEMO-JD-HQ","request_revision":1,"conditions":{"origin":{"place_id":"CAMPUS-JD","name":"同济大学嘉定校区","longitude":121.21416,"latitude":31.286012,"coordinate_system":"GCJ-02","selection_source":"manual"},"destination":{"place_id":"HUB-HQ-RAIL","name":"上海虹桥火车站","longitude":121.3161,"latitude":31.196028,"coordinate_system":"GCJ-02","selection_source":"manual"},"departure_mode":"fixed","departure_at":"2026-12-04T15:55:00+08:00","timezone":"Asia/Shanghai","identity_category":"student","luggage":"行李箱","preferences":["duration_s"]}}' | python -B query-design/run_query.py --mode query --data query-design/data/demo-route.json
 ```
 
-Express 后端通过环境变量 `JISHICHUFA_PLAN_DATA` 指向 `demo-route.json` 的绝对路径，即可同时响应两条方向的查询。
+Express 后端通过环境变量 `JISHICHUFA_PLAN_DATA` 指向 `demo-route.json` 的绝对路径，即可同时响应两条方向的查询；切换为后台发布的 SQLite 公开版本库时，通过 [published_store.py](../published_store.py) 用 `demo-route.json` 初始化 SQLite 并把 `JISHICHUFA_PLAN_DATA` 指向该 `.sqlite` 文件，`run_query.py` 自动按 `published_plan_versions(is_current=1)` 读取当前公开版并隔离 `maintenance_drafts` 未发布草稿，执行 `python -B query-design/check_published_store.py` 可完整复测发布前 `V1` 与发布后 `V2` 的切换流程。
 
 ## 主流程线路：嘉定校区 → 四平路校区（3 条方案）
 
