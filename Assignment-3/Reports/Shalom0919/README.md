@@ -1,0 +1,18 @@
+# 出行资料、课表转换与行程计算材料索引（Shalom0919）
+
+## 结论
+
+本目录汇总作业 3「出行资料与行程计算」模块（负责人：Shalom0919）交付给 SE-MAX-F 统稿的报告材料、验证结果及个人 AI 辅助开发与贡献记录，对应[任务分工与交付](../../任务分工与交付.md#报告分工)第 12 月 18 日交齐节点。
+
+## 报告与开发记录
+
+| 文件 | 用途 | 核心内容 |
+| --- | --- | --- |
+| [module-validation-report.md](module-validation-report.md) | 模块实现与验证报告 | 模块能力演进、双方向演示线路官方来源与参数边界、代表性场景输入/预期/实测对比、全量离线检查结果与生产缺口 |
+| [ai-development-and-contribution.md](ai-development-and-contribution.md) | 个人 AI 开发记录与成员贡献 | 作业 2 至作业 3 真实提交与交付清单、AI 辅助实施及人工核对修正实例、有效做法与工具局限反思 |
+
+## 代码与检查证据链接
+
+- 行程计算与演示资料：[query-design 说明](../../Implementation/query-design/README.md) · [演示线路资料与 16 站坐标交接](../../Implementation/query-design/data/README.md) · [主线预期结果包](../../Implementation/query-design/data/expected/README.md) · [合成预期结果包](../../Implementation/query-design/expected/README.md)
+- 课表字段转换与跨校区样例：[timetable-mapping 说明](../../Implementation/timetable-mapping/README.md) · [同日跨校区课次样例](../../Implementation/timetable-mapping/samples/cross-campus/README.md)
+- 查询交换样例核对：[query-contract 说明](../../Implementation/query-contract/README.md)
