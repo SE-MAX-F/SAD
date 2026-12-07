@@ -22,6 +22,8 @@ python Assignment-3/Implementation/query-design/check_examples.py
 | [results.json](results.json) | 实际执行时间、源文件哈希、逐项断言及正常、跨夜完整行程及不可行诊断输出。 |
 | [run_query.py](run_query.py) | 统一命令行与 Python 调用入口，支持 `query`（多方案查询）、`trial`（诊断筛选与采纳确认）与 `timetable`（课表条件转换）三种模式。 |
 | [calendar_expand.py](calendar_expand.py) | 运行日历展开模块，按 `weekdays`、`exceptions` 与方案/日历有效期为模板班次展开 `service_date`，拦截冲突例外并兼容已有 `service_date`。 |
+| [published_store.py](published_store.py) | SQLite 公开版本资料存储与读取模块（`published_snapshots` 与 `published_plan_versions` 两张 `STRICT` 表），与未发布草稿表（如 `maintenance_drafts`）严格隔离，支持版本发布、冲突拦截与历史版本回溯。 |
+| [check_published_store.py](check_published_store.py) | 只读核验 `published_store.py` 与 `run_query.py` 的 SQLite 公开版读取、未发布草稿隔离、版本冲突与 `V1→V2` 发布切换（基于临时目录不写入仓库）。 |
 | [check_run_query.py](check_run_query.py) | 核验 `run_query.py` 的 `query`（单/多方案）、`trial`、`timetable` 三种模式、交换样例一致及非 0 退出码错误约定（只读不写文件）。 |
 | [check_calendar.py](check_calendar.py) | 只读离线核验运行日历展开、跨午夜独立服务日期、有效期约束、冲突例外拒绝及 `run_query` 集成。 |
 | [expected/](expected/README.md) | 四个场景的人工复算正确结果集（正常行程、到达期限受阻、费用缺项、AI 解释事实核对）与只读复算脚本 `check_expected.py`。 |
@@ -56,7 +58,7 @@ Get-Content -Raw -Encoding UTF8 Assignment-3/Implementation/query-design/samples
 
 - **资料路径与命令行参数**：
   - `--mode`：`query` | `trial` | `timetable`（与 stdin 顶层 `mode` 冲突时返回错误；均未指定时默认 `query`）。
-  - `--data`：离线班次资料 JSON 路径；未指定时读取环境变量 `JISHICHUFA_PLAN_DATA`，再回退到 [samples/normal/plan-data.json](samples/normal/plan-data.json)。
+  - `--data`：离线班次资料 JSON 路径或 SQLite 公开版本库路径（`.sqlite` / `.sqlite3` / `.db`）；未指定时读取环境变量 `JISHICHUFA_PLAN_DATA`，再回退到 [samples/normal/plan-data.json](samples/normal/plan-data.json)。传入 SQLite 时仅读取 `published_snapshots` 与 `published_plan_versions`（`is_current = 1`），不读取未发布草稿表。
   - `--result-id`：可选，覆盖本次响应的 `result_id`。
 
 ### 2. 模式与退出码约定
@@ -78,6 +80,7 @@ Get-Content -Raw -Encoding UTF8 Assignment-3/Implementation/query-design/samples
 ```powershell
 python -B query-design/check_run_query.py
 python -B query-design/check_calendar.py
+python -B query-design/check_published_store.py
 python -B query-design/expected/check_expected.py
 python -B query-design/data/check_demo_route.py
 python -B query-design/data/expected/check_demo_expected.py

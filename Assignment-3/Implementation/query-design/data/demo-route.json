@@ -16,7 +16,7 @@
       "校车、北安跨线及定制公交官方时刻表未公布固定到达时刻；离线演示采用参考行车时长生成 arrival_offset_s（定班车/中环直达教师班车 3300 秒 / 55 分钟，内环停靠教师班车 3900 秒 / 65 分钟，北安跨线 4500 秒 / 75 分钟，11号线短驳车 600 秒 / 10 分钟，嘉定DZ1线 1500 秒 / 25 分钟）",
       "上海地铁官网不发布每趟车逐站到发秒级时刻表；离线计算按官方首末班车与官方分时段平均运行间隔（trip_windows）均匀展开可衔接班次，行车与站内换乘耗时均取自上海地铁官方实查值",
       "校内首末段、公交至地铁口衔接及虹桥站站厅步行时长与距离，以及江苏路/静安寺站内换乘步行距离为离线演示固定值；真实联调接入高德步行服务后替换步行项",
-      "校区级与枢纽级中心坐标取公开高德 GCJ-02 坐标；具体楼栋与站台坐标未实测前保留 null"
+      "校区级与枢纽级中心坐标取公开高德 GCJ-02 坐标；13 个具体上下车点与地铁站坐标基于 2026-12-07 核查的 OpenStreetMap 实测节点（WGS-84）按标准转换公式换算为 GCJ-02（标为 coordinate_basis=osm_wgs84_to_gcj02），用于小程序攻略展示与地图入口联调，微信真机定位偏差在真机试验阶段复核"
     ]
   },
   "campus_default_places": {
@@ -56,9 +56,12 @@
       "campus_code": "3",
       "role": "定班车嘉定校区上车点",
       "official_labels": ["广楼南侧", "G楼南侧"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.216022,
+      "latitude": 31.284957,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 同济大学嘉定校区定班车候车点（广楼/G楼南侧）"
     },
     {
       "place_id": "STOP-JD-F-SOUTH",
@@ -66,9 +69,12 @@
       "campus_code": "3",
       "role": "教师班车嘉定校区上车点（往四平路校区方向）",
       "official_labels": ["F楼南侧"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.215702,
+      "latitude": 31.28573,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 复楼（F楼）实体中心位"
     },
     {
       "place_id": "STOP-JD-SOUTH-GATE-EAST",
@@ -76,9 +82,12 @@
       "campus_code": "3",
       "role": "北安跨线嘉定校区上车点",
       "official_labels": ["嘉定校区正门东侧站牌"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.212307,
+      "latitude": 31.281754,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 曹安公路绿苑路东侧站台（同济嘉定南门东侧）"
     },
     {
       "place_id": "STOP-SP-CHIFENG200",
@@ -86,9 +95,12 @@
       "campus_code": "1",
       "role": "定班车与教师班车四平路校区下车点",
       "official_labels": ["赤峰路200号停车场", "四平校区西南门停车场"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.497161,
+      "latitude": 31.28209,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 同济大学四平路校区班车候车点（西南门/赤峰路200号停车场）"
     },
     {
       "place_id": "STOP-SP-GUOKANG",
@@ -96,9 +108,12 @@
       "campus_code": "1",
       "role": "北安跨线四平路校区下车点",
       "official_labels": ["四平校区北门外国康路站牌"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.502835,
+      "latitude": 31.286524,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 国康路四平路站台（四平校区北门外）"
     },
     {
       "place_id": "CAMPUS-SP",
@@ -116,9 +131,12 @@
       "campus_code": "3",
       "role": "11号线短驳车与嘉定DZ1线嘉定校区上车点",
       "official_labels": ["嘉三路近七号楼入口处"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.217726,
+      "latitude": 31.285303,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 同济大学嘉定校区7号楼短驳车候车点（嘉三路近友园7号楼）"
     },
     {
       "place_id": "STOP-JD-ANXIE822",
@@ -126,9 +144,12 @@
       "campus_code": "3",
       "role": "11号线短驳车地铁接驳下车点",
       "official_labels": ["曹安公路安谐路822路公交站点（靠地铁站一侧）"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.181259,
+      "latitude": 31.286742,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 曹安公路安谐路站台（靠地铁上海汽车城站一侧）"
     },
     {
       "place_id": "METRO-SH-AUTOCITY",
@@ -137,9 +158,12 @@
       "role": "轨道交通11号线上车站",
       "shmetro_station_id": "1118",
       "official_labels": ["上海汽车城"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.180712,
+      "latitude": 31.285434,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 地铁上海汽车城站（11号线）"
     },
     {
       "place_id": "METRO-JIANGSULU",
@@ -148,9 +172,12 @@
       "role": "轨道交通11号线与2号线站内换乘站",
       "shmetro_station_id": "1147/0242",
       "official_labels": ["江苏路"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.430882,
+      "latitude": 31.219688,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 地铁江苏路站（2/11号线换乘站）"
     },
     {
       "place_id": "STOP-FENGBANG-BUS",
@@ -158,9 +185,12 @@
       "campus_code": null,
       "role": "嘉定DZ1线地铁接驳下车点",
       "official_labels": ["封浜公交站（位于出轨交14号线封浜站5号口后的翔封路对面）"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.28855,
+      "latitude": 31.257447,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 封浜站站外接驳区（14号线封浜站北西侧）"
     },
     {
       "place_id": "METRO-FENGBANG",
@@ -169,9 +199,12 @@
       "role": "轨道交通14号线上车站",
       "shmetro_station_id": "1421",
       "official_labels": ["封浜"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.288943,
+      "latitude": 31.256711,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 地铁封浜站（14号线）"
     },
     {
       "place_id": "METRO-JINGANSI",
@@ -180,9 +213,12 @@
       "role": "轨道交通14号线与2号线站内换乘站",
       "shmetro_station_id": "1434/0243",
       "official_labels": ["静安寺"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.446748,
+      "latitude": 31.22342,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 地铁静安寺站（2/14号线换乘站）"
     },
     {
       "place_id": "METRO-HONGQIAO-RAIL",
@@ -191,9 +227,12 @@
       "role": "轨道交通2号线下车站",
       "shmetro_station_id": "0235",
       "official_labels": ["虹桥火车站"],
-      "longitude": null,
-      "latitude": null,
-      "coordinate_system": null
+      "longitude": 121.31824,
+      "latitude": 31.194027,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-07",
+      "coordinate_note": "OSM 地铁虹桥火车站（2号线）"
     },
     {
       "place_id": "HUB-HQ-RAIL",

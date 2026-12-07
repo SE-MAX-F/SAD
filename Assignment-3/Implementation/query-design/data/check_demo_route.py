@@ -147,6 +147,35 @@ def main():
               bool(plan['source_refs']) and set(plan['source_refs']) <= source_ids,
               True)
 
+    # 1.5 核对全部 16 个站点坐标与方案步行/乘车路段地点引用完整性
+    places_by_id = {}
+    for place in demo['places']:
+        pid = place['place_id']
+        if pid in places_by_id:
+            raise AssertionError(f'重复地点标识: {pid}')
+        places_by_id[pid] = place
+    check(checks, '收录 16 个地点节点（3 个校区/枢纽级 + 13 个具体上下车点与地铁站）',
+          len(demo['places']), 16)
+    coords_valid = all(
+        place.get('coordinate_system') == 'GCJ-02'
+        and isinstance(place.get('longitude'), (int, float))
+        and not isinstance(place.get('longitude'), bool)
+        and isinstance(place.get('latitude'), (int, float))
+        and not isinstance(place.get('latitude'), bool)
+        and 121.1 <= place['longitude'] <= 121.6
+        and 31.1 <= place['latitude'] <= 31.4
+        for place in demo['places']
+    )
+    check(checks, '全部 16 个地点节点具备有效上海范围 GCJ-02 经纬度', coords_valid, True)
+    referenced_place_ids = {
+        endpoint
+        for plan in demo['plans']
+        for seg in plan['walks'] + plan['legs']
+        for endpoint in (seg['from'], seg['to'])
+    }
+    check(checks, '全部方案步行与乘车段起终点均存在于 places',
+          referenced_place_ids <= set(places_by_id), True)
+
     # 2. 工作日（周五 2026-12-04）课间跨校区查询：09:40 最早离开、14:00 前到达
     req_fri = make_jd_sp_request(
         'Q-DEMO-FRI-DUR',
