@@ -22,8 +22,10 @@
 | 改动 | 检查命令 |
 | --- | --- |
 | 班次衔接、行程指标、诊断或排序 | `python query-design/check_examples.py` |
+| 查询入口 `run_query.py`、发布入口 `run_publish.py`、运行日历或 SQLite 公开版本读写 | `python query-design/check_run_query.py`、`python query-design/check_run_publish.py`、`python query-design/check_calendar.py` 和 `python query-design/check_published_store.py` |
+| 演示线路资料、联调样例或预期结果包 | `python query-design/data/check_demo_route.py`、`python query-design/data/expected/check_demo_expected.py`、`python query-design/expected/check_expected.py` 和 `python query-design/samples/normal/check_normal.py` |
 | 查询字段、状态或交换样例 | `python query-contract/check_contract.py`。样例也需更新时，按[查询样例生成步骤](query-contract/README.md#运行步骤)重建后再检查。 |
-| 课次、校区或出行时间转换 | `python timetable-mapping/check_mapping.py` |
+| 课次、校区或出行时间转换 | `python timetable-mapping/check_mapping.py` 和 `python timetable-mapping/samples/cross-campus/check_sample.py` |
 | 课表导入、提取或页面展示 | 按[课表导入说明](timetable-import/README.md#启动与使用)安装依赖。在 `timetable-import` 运行 `python -m unittest test_import.py` 和 `node --test test_extractor.cjs test_app.cjs`。 |
 | AI 解析输出校验 | `python ai-service-trial/check_validation.py` |
 

@@ -13,6 +13,7 @@
 
 ## 代码与检查证据链接
 
-- 行程计算与演示资料：[query-design 说明](../../Implementation/query-design/README.md) · [演示线路资料与 16 站坐标交接](../../Implementation/query-design/data/README.md) · [主线预期结果包](../../Implementation/query-design/data/expected/README.md) · [合成预期结果包](../../Implementation/query-design/expected/README.md)
+- 行程计算与演示资料：[query-design 说明](../../Implementation/query-design/README.md) · [演示线路资料与 16 个地点坐标交接](../../Implementation/query-design/data/README.md) · [主线预期结果包](../../Implementation/query-design/data/expected/README.md) · [合成预期结果包](../../Implementation/query-design/expected/README.md)
+- 维护后台发布入口：[run_publish.py 说明](../../Implementation/query-design/README.md#维护后台发布入口run_publishpy) · [发布前后对照样例](../../Implementation/query-design/data/expected/04-publish-version-update.json)
 - 课表字段转换与跨校区样例：[timetable-mapping 说明](../../Implementation/timetable-mapping/README.md) · [同日跨校区课次样例](../../Implementation/timetable-mapping/samples/cross-campus/README.md)
 - 查询交换样例核对：[query-contract 说明](../../Implementation/query-contract/README.md)

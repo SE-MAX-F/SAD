@@ -36,13 +36,13 @@ curl.exe -sS -H 'Content-Type: application/json' --data-binary "@$querySample" h
 
 使用 [normal 合成样例](query-design/samples/normal/README.md) 时，预期 `overall_state` 为 `results`，到达时刻为 19:25，耗时 95 分钟，换乘一次。响应回传请求的 `query_id`、`request_revision`，并为每次处理生成独立的 `result_id`。响应还包含方案版本、行程步骤、排序和来源，可供小程序查询页和结果页联调。
 
-Express 通过 UTF-8 JSON 调用 [Python 查询入口](query-design/README.md#命令行调用入口run_querypy)，默认读取 `normal` 样例的班次数据。使用其他资料时，在启动终端通过 `JISHICHUFA_PLAN_DATA` 指定符合计算入口约定的 JSON 文件绝对路径。外层请求格式错误返回 HTTP 400。缺字段、无匹配和查询服务失败通过 `overall_state` 表达，资料读取或计算失败时保留查询关联并提供重试动作。首次联调使用查询响应内的行程步骤，攻略详情和 AI 解释在各自接口接入后联调。
+Express 通过 UTF-8 JSON 调用 [Python 查询入口](query-design/README.md#命令行调用入口run_querypy)，默认读取 `normal` 样例的班次数据。使用其他资料时，在启动终端通过 `JISHICHUFA_PLAN_DATA` 指定资料文件的绝对路径：期末演示线路用 [demo-route.json](query-design/data/README.md)，后台发布后的公开版本用 `.sqlite` 公开版本库，查询只读取当前公开版，不读取未发布草稿。外层请求格式错误返回 HTTP 400。缺字段、无匹配和查询服务失败通过 `overall_state` 表达，资料读取或计算失败时保留查询关联并提供重试动作。首次联调使用查询响应内的行程步骤，攻略详情和 AI 解释在各自接口接入后联调。
 
 ## 文件管理
 
 应用、测试、依赖清单和运行配置统一放在本目录，并记录实际启动及测试命令。其他阶段文档链接到此处。
 
-设计阶段已有试验：[查询计算与行程算例](query-design/README.md)，使用合成输入核对班次衔接、最晚须到达约束、不可行诊断、指标、状态和排序，不接入外部服务。
+[行程计算模块](query-design/README.md)提供 Express 调用的 `query`、`trial`、`timetable` 三种模式，覆盖班次衔接、运行日历展开、最晚须到达约束、不可行诊断与调整试算、指标、状态和排序。期末演示线路资料取自同济嘉定校区和上海地铁官网，SQLite 公开版本库隔离未发布草稿，维护后台通过[发布入口](query-design/README.md#维护后台发布入口run_publishpy)读取、检查和发布公开版本。计算不调用外部服务。
 
 [课表自动导入原型](timetable-import/README.md)在用户登录 1 系统后，自动选择账号开放的本人课表入口，提取课程并在本地展示。真实导入读取 11 门课程、12 个课次安排，转换问题为 0，执行过程见[实测报告](../Reports/课表自动导入实测.md)。
 

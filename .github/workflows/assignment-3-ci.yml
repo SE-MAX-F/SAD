@@ -29,8 +29,24 @@ jobs:
       - name: 检查行程计算
         run: python -B query-design/check_examples.py
 
+      - name: 检查查询与发布入口、运行日历和公开版本库
+        run: |
+          python -B query-design/check_run_query.py
+          python -B query-design/check_run_publish.py
+          python -B query-design/check_calendar.py
+          python -B query-design/check_published_store.py
+
+      - name: 检查演示线路、联调样例和预期结果
+        run: |
+          python -B query-design/data/check_demo_route.py
+          python -B query-design/data/expected/check_demo_expected.py
+          python -B query-design/expected/check_expected.py
+          python -B query-design/samples/normal/check_normal.py
+
       - name: 检查查询接口样例
         run: python -B query-contract/check_contract.py
 
       - name: 检查课表转换
-        run: python -B timetable-mapping/check_mapping.py
+        run: |
+          python -B timetable-mapping/check_mapping.py
+          python -B timetable-mapping/samples/cross-campus/check_sample.py

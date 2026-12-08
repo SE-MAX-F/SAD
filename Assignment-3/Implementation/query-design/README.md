@@ -2,7 +2,7 @@
 
 ## 结论与运行
 
-本目录用合成班次和固定步行数据核对[作业 2 查询计算设计](../../../Assignment-2/数据与查询设计.md)第 9—11 节，本轮新增最晚须到达时间约束与不可行诊断、经试算验证的调整建议。仅使用 Python 标准库，无网络请求。
+本目录实现[作业 2 查询计算设计](../../../Assignment-2/数据与查询设计.md)第 9—11 节，作为 Express 调用的行程计算模块：`run_query.py` 提供多方案查询、诊断试算和课表条件转换，`calendar_expand.py` 展开运行日历，`published_store.py` 读取 SQLite 公开版本，`run_publish.py` 供维护后台读取和发布公开版本。`fixtures.json` 与 `samples/` 为合成数据，`data/demo-route.json` 为期末演示线路的官方资料。仅使用 Python 标准库，无网络请求。
 
 在仓库根目录执行：
 
@@ -23,6 +23,8 @@ python Assignment-3/Implementation/query-design/check_examples.py
 | [run_query.py](run_query.py) | 统一命令行与 Python 调用入口，支持 `query`（多方案查询）、`trial`（诊断筛选与采纳确认）与 `timetable`（课表条件转换）三种模式。 |
 | [calendar_expand.py](calendar_expand.py) | 运行日历展开模块，按 `weekdays`、`exceptions` 与方案/日历有效期为模板班次展开 `service_date`，拦截冲突例外并兼容已有 `service_date`。 |
 | [published_store.py](published_store.py) | SQLite 公开版本资料存储与读取模块（`published_snapshots` 与 `published_plan_versions` 两张 `STRICT` 表），与未发布草稿表（如 `maintenance_drafts`）严格隔离，支持版本发布、冲突拦截与历史版本回溯。 |
+| [run_publish.py](run_publish.py) | 维护后台发布入口，提供 `init`、`read`、`check`、`publish` 四个操作，读写与查询入口相同的 SQLite 公开版本库。见[维护后台发布入口](#维护后台发布入口run_publishpy)。 |
+| [check_run_publish.py](check_run_publish.py) | 核验发布入口的初始化、读取、阻止发布的问题、16:30 → 16:40 发布前后查询、重复提交、过期基线与命令行退出码（基于临时目录不写入仓库）。 |
 | [check_published_store.py](check_published_store.py) | 只读核验 `published_store.py` 与 `run_query.py` 的 SQLite 公开版读取、未发布草稿隔离、版本冲突与 `V1→V2` 发布切换（基于临时目录不写入仓库）。 |
 | [check_run_query.py](check_run_query.py) | 核验 `run_query.py` 的 `query`（单/多方案）、`trial`、`timetable` 三种模式、交换样例一致及非 0 退出码错误约定（只读不写文件）。 |
 | [check_calendar.py](check_calendar.py) | 只读离线核验运行日历展开、跨午夜独立服务日期、有效期约束、冲突例外拒绝及 `run_query` 集成。 |
@@ -81,11 +83,42 @@ Get-Content -Raw -Encoding UTF8 Assignment-3/Implementation/query-design/samples
 python -B query-design/check_run_query.py
 python -B query-design/check_calendar.py
 python -B query-design/check_published_store.py
+python -B query-design/check_run_publish.py
 python -B query-design/expected/check_expected.py
 python -B query-design/data/check_demo_route.py
 python -B query-design/data/expected/check_demo_expected.py
 python -B query-design/samples/normal/check_normal.py
 ```
+
+## 维护后台发布入口（`run_publish.py`）
+
+维护后台通过子进程执行 `python -B Assignment-3/Implementation/query-design/run_publish.py`，与查询入口读写同一个 SQLite 公开版本库。库路径取 `--db`，省略时读取 `JISHICHUFA_PLAN_DATA`，Express 设置一次即可同时供查询和发布使用。stdin 传入带 `action` 的 UTF-8 JSON，stdout 返回结果 JSON。请求包含未列出的字段时返回 `INVALID_REQUEST`。
+
+| `action` | 请求字段 | 返回 `state` | 用途 |
+| --- | --- | --- | --- |
+| `init` | 可选 `base_data`（默认 `data/demo-route.json`）、`overwrite` | `initialized`、`already_initialized` | 首次建库。`overwrite=true` 把公开版本恢复为基准资料，供演示排练前重置，不改动草稿表。 |
+| `read` | `plan_id`，可选 `version_id`、`trip_id` | `ok`、`not_found` | 返回版本、班次时刻、上下车点名称和来源。草稿页据此显示原公开内容；发布结果不明时按目标版本号读取，`ok` 表示已发布。 |
+| `check` | `plan_id`、`base_version_id`、`trip_id`、`departure_time`、`change_summary`，可选 `new_version_id`、`new_trip_id` | `passed`、`blocked`、`version_conflict`、`not_found` | 生成新版并执行程序检查，不写入。返回 `blocking_issues`、`reminders` 和 `preview`。 |
+| `publish` | 同 `check` | `published`、`blocked`、`version_conflict`、`not_found` | 重新检查后在单事务内发布。发布成功后重复提交同一请求，返回原结果（`replayed=true`），不生成第二个新版。 |
+
+- **阻止发布的问题**：发车时间不是 24 小时制 `HH:MM`（`invalid_departure_time`）、与公开版相同（`unchanged_departure_time`）、与同一乘车段的其他班次同时发车（`duplicate_departure_time`）、变更摘要为空（`missing_change_summary`）、新班次号或新版本号已存在（`duplicate_trip_id`、`version_exists`）、原版本号不以数字结尾且未提供新版本号（`missing_new_version_id`）。
+- **一般提醒**：官方时刻表未公布到达时刻时，按原班次行车时长推算到达时刻（`estimated_arrival`）。
+- **编号**：新版本号默认把原版本号末尾数字加 1（`V-JD-SP-SHUTTLE-1` → `V-JD-SP-SHUTTLE-2`），行程编号随版本号生成（`I-JD-SP-SHUTTLE-2`）。班次号以原发车时刻结尾时随新时刻改名（`JD-SP-DB-1630` → `JD-SP-DB-1640`）。`new_version_id`、`new_trip_id` 可指定编号。
+- **基线版本**：`base_version_id` 不是当前公开版时返回 `version_conflict` 和 `current_version_id`，维护者重新读取公开版并核对草稿。草稿修订号由维护后台的草稿表核对。
+- **退出码**：`0` 为业务结果；`2` 为 `INVALID_ARGS`、`EMPTY_STDIN`、`INVALID_JSON`、`INVALID_ACTION`、`INVALID_REQUEST`；`3` 为 `STORE_FAILED`，公开版本库读写失败，发布事务已回滚；`1` 为 `INTERNAL_ERROR`。
+
+在仓库根目录用 PowerShell 演示 16:30 改 16:40：
+
+```powershell
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$env:JISHICHUFA_PLAN_DATA = "$PWD\tmp\a3-published\published.sqlite"
+'{"action":"init"}' | python -B Assignment-3/Implementation/query-design/run_publish.py
+'{"action":"publish","plan_id":"P-JD-SP-SHUTTLE","base_version_id":"V-JD-SP-SHUTTLE-1","trip_id":"JD-SP-DB-1630","departure_time":"16:40","change_summary":"工作日定班车末班由 16:30 改为 16:40"}' | python -B Assignment-3/Implementation/query-design/run_publish.py
+```
+
+### 接入维护后台
+
+维护后台按 [server/query.js](../server/query.js) 调用查询入口的方式，用 `execFile` 调用本入口：草稿页的 `readDraftBase` 调 `read`（带 `trip_id`），程序检查调 `check`，维护者确认后调 `publish`。草稿记录 `plan_id`、`trip_id` 和读取时的 `version_id`，发布时作为 `base_version_id` 传入。返回 `version_conflict` 时按 HTTP 409 处理。[发布前后对照样例](data/expected/04-publish-version-update.json)给出演示所用的方案、版本和班次编号。
 
 ## 时间约束与诊断
 
@@ -95,9 +128,9 @@ python -B query-design/samples/normal/check_normal.py
 
 试算按首段班次发车时刻减首段步行时长生成同日更早出发候选，从晚到早调用完整 `calculate`，仅在 `applicable` 时返回成功建议。成功证据保留调整前后条件、变更字段、方案和版本、完整行程以及到达余量；普通查询和试算使用相同的当日首段及计费检查。调用 `calculate(..., diagnose=False)` 阻止试算递归生成新诊断。全部候选均不满足条件时返回 `no_feasible_same_day_departure`；资料不足、服务失败或缺少必要条件阻止试算完成时返回 `incomplete` 和逐项 `trial_issues`。
 
-当前已执行 47 项断言；覆盖精确班次分支、计量、关键状态、排序、最晚到达约束及诊断建议。没有覆盖原始数据入库校验、运行日历自动展开、范围匹配、行李规则解释、同车拆段归并、预计时长分支、资料发布事务、外部接口、微信或并发性能。正式实现需先完成这些输入检查和适配，不能直接把本脚本作为公开查询服务。
+`check_examples.py` 执行 47 项断言，覆盖精确班次分支、计量、关键状态、排序、最晚到达约束及诊断建议。运行日历展开由 `check_calendar.py` 核对，覆盖匹配与多方案汇总由 `check_run_query.py` 核对，公开版本发布切换由 `check_published_store.py` 核对，维护后台发布入口由 `check_run_publish.py` 核对。行李规则解释、同车拆段归并、预计时长分支、外部步行服务、微信端和并发性能不在本目录检查范围内。
 
-所有地点、班次、步行和费用均为测试数据。排序用方案 B/C 是独立指标记录，只有结果文件中的 normal、overnight 两项保留完整行程步骤。
+`fixtures.json` 中的地点、班次、步行和费用均为测试数据。排序用方案 B/C 是独立指标记录，只有结果文件中的 normal、overnight 两项保留完整行程步骤。
 
 
 本轮新增回归覆盖：到达缺口一分钟但须提前两分钟、后班赶得上、真正最早到达、试算完整结果复算、条件保留、版本与余量、日期边界及计费失败。
