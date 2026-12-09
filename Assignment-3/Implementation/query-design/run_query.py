@@ -788,6 +788,9 @@ def run_timetable(payload):
     if not isinstance(payload, dict):
         raise CliError(2, 'INVALID_REQUEST', 'timetable 请求须为 JSON 对象')
 
+    if payload.get('normalized') is True:
+        return _run_normalized_timetable(payload)
+
     action = payload.get('action')
     if action is None:
         action = 'between' if payload.get('previous_course') is not None else 'single'
@@ -890,6 +893,58 @@ def run_timetable(payload):
             recovery=dict(action='edit_conditions', stage='timetable'),
         )
 
+    return _compose_timetable_conditions(action, mapped, known, room_stop_map, base_meta)
+
+
+def _run_normalized_timetable(payload):
+    target = payload.get('target_course')
+    previous = payload.get('previous_course')
+    known = payload.get('known_conditions')
+    if known is None:
+        known = {}
+    courses = [target] if previous is None else [previous, target]
+    if not isinstance(known, dict) or any(
+        not isinstance(course, dict) or any(
+            not isinstance(course.get(key), str)
+            for key in ('date', 'start_time', 'end_time', 'campus', 'room')
+        ) for course in courses
+    ):
+        raise CliError(2, 'INVALID_REQUEST', '规范化课次须提供日期、起止时刻、校区及教室')
+    for course in courses:
+        start = f"{course['date']}T{course['start_time']}:00+08:00"
+        end = f"{course['date']}T{course['end_time']}:00+08:00"
+        if not (_is_valid_shanghai_datetime(start) and _is_valid_shanghai_datetime(end)) or end < start:
+            raise CliError(2, 'INVALID_REQUEST', '规范化课次须有合法日期及起止时刻')
+
+    action = 'single' if previous is None else 'between'
+    meta = dict(query_id=payload.get('query_id'), request_revision=payload.get('request_revision'))
+    mapped = dict(
+        destination_campus=target.get('campus_code'),
+        destination_campus_name=target['campus'],
+        destination_room=target['room'],
+        latest_arrival_at=f"{target['date']}T{target['start_time']}:00+08:00",
+    )
+    if previous is not None:
+        if previous['date'] != target['date'] or previous['end_time'] > target['start_time']:
+            message = '请选择同日且前课下课不晚于后课上课的两门课，或手动填写条件'
+            return dict(
+                **meta, state='needs_input', form_conditions=known, condition_origins={},
+                place_precision={}, departure_intent='scheduled',
+                clarification=dict(field='courses', question=message, options=[]),
+                field_issues=[dict(field='courses', code='invalid_course_pair', message=message)],
+                recovery=dict(action='edit_conditions', stage='timetable'),
+            )
+        mapped.update(
+            origin_campus=previous.get('campus_code'),
+            origin_campus_name=previous['campus'],
+            origin_room=previous['room'],
+            departure_mode='earliest',
+            departure_at=f"{previous['date']}T{previous['end_time']}:00+08:00",
+        )
+    return _compose_timetable_conditions(action, mapped, known, None, meta)
+
+
+def _compose_timetable_conditions(action, mapped, known, room_stop_map, base_meta):
     form_conditions = deepcopy(known)
     form_conditions.setdefault('timezone', 'Asia/Shanghai')
     condition_origins = {}

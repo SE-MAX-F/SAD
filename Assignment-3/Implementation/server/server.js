@@ -1,5 +1,6 @@
 import express from 'express';
 import { handleQuery, handleQueryBodyError } from './query.js';
+import { generateTimetableConditions, importTimetable } from './timetable.js';
 
 const app = express();
 const host = '127.0.0.1';
@@ -18,6 +19,8 @@ app.get('/health', (_request, response) => {
 });
 
 app.post('/api/v1/queries', express.json(), handleQuery, handleQueryBodyError);
+app.post('/api/v1/timetables/imports', express.json(), importTimetable, handleQueryBodyError);
+app.post('/api/v1/timetables/:timetable_id/conditions', express.json(), generateTimetableConditions, handleQueryBodyError);
 
 app.listen(port, host, (error) => {
   if (error) {

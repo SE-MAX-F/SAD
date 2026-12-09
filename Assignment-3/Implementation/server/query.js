@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const queryScript = fileURLToPath(new URL('../query-design/run_query.py', import.meta.url));
 const shanghaiTime = new Intl.DateTimeFormat('sv-SE', {
@@ -9,13 +10,15 @@ const shanghaiTime = new Intl.DateTimeFormat('sv-SE', {
   timeStyle: 'medium',
 });
 
-function isObject(value) {
+export function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function runQuery(payload, resultId) {
+export function runCalculation(mode, payload, resultId) {
+  const args = ['-B', queryScript, '--mode', mode];
+  if (resultId) args.push('--result-id', resultId);
   return new Promise((resolve, reject) => {
-    const child = execFile('python', ['-B', queryScript, '--mode', 'query', '--result-id', resultId], {
+    const child = execFile('python', args, {
       encoding: 'utf8',
       timeout: 10_000,
       windowsHide: true,
@@ -38,8 +41,42 @@ function runQuery(payload, resultId) {
   });
 }
 
+const trialResults = new Map();
+
+async function confirmAdjustment(selection, request, now, resultId, response) {
+  const previous = isObject(selection) ? trialResults.get(selection.result_id) : undefined;
+  const candidate = previous?.candidates.get(selection.candidate_id);
+  const adjustment = candidate?.diagnosis.trial_adjustment;
+  if (!adjustment || previous.expiresAt <= Date.now()
+      || request.query_id === previous.request.query_id
+      || request.request_revision <= previous.request.request_revision
+      || !isDeepStrictEqual(request.conditions, adjustment.adjusted_conditions)) {
+    return response.status(409).json({
+      error_code: 'INVALID_ADJUSTMENT', message: '请重新查询，再选择当前结果的调整建议。',
+    });
+  }
+
+  const result = await runCalculation('trial', {
+    action: 'confirm',
+    request: previous.request,
+    confirmed_at: now,
+    suggested_departure_at: adjustment.suggested_departure_at,
+    target_plan_id: candidate.plan_id,
+    expected_version_id: candidate.version_id,
+    new_query_id: request.query_id,
+    new_request_revision: request.request_revision,
+  }, resultId);
+  const { query_response, ...confirmation } = result;
+  if (!result.applied) {
+    return response.status(409).json({
+      error_code: 'ADJUSTMENT_REJECTED', ...confirmation, query_response,
+    });
+  }
+  return response.json({ ...query_response, adjustment_confirmation: confirmation });
+}
+
 export async function handleQuery(request, response) {
-  const { query_id, request_revision, conditions, interaction_context } = request.body ?? {};
+  const { query_id, request_revision, conditions, interaction_context, adjustment_selection } = request.body ?? {};
   if (typeof query_id !== 'string' || !query_id.trim()
       || !Number.isSafeInteger(request_revision) || request_revision < 1
       || !isObject(conditions)
@@ -53,15 +90,37 @@ export async function handleQuery(request, response) {
   const useServerTime = interaction_context?.departure_intent === 'now'
     && interaction_context.condition_origins?.departure_at !== 'course'
     && conditions.departure_mode !== 'earliest';
-  const actualConditions = useServerTime ? {
+  const now = shanghaiTime.format(new Date()).replace(' ', 'T') + '+08:00';
+  const actualConditions = useServerTime && adjustment_selection === undefined ? {
     ...conditions,
-    departure_at: shanghaiTime.format(new Date()).replace(' ', 'T') + '+08:00',
+    departure_at: now,
   } : conditions;
   const resultId = `R-${randomUUID()}`;
+  const query = { query_id, request_revision, conditions: actualConditions };
 
   try {
-    const result = await runQuery({ query_id, request_revision, conditions: actualConditions }, resultId);
-    return response.json(result);
+    if (adjustment_selection !== undefined) {
+      return await confirmAdjustment(adjustment_selection, query, now, resultId, response);
+    }
+    if (actualConditions.latest_arrival_at == null) {
+      return response.json(await runCalculation('query', query, resultId));
+    }
+    const { query_response, adjustment_options, adjustment_issues } = await runCalculation('trial', {
+      action: 'evaluate', request: query, confirmed_at: now,
+    }, resultId);
+    if (adjustment_options.length) {
+      if (trialResults.size >= 256) trialResults.delete(trialResults.keys().next().value);
+      const available = new Set(adjustment_options);
+      trialResults.set(resultId, {
+        request: query,
+        expiresAt: Date.now() + 15 * 60_000,
+        candidates: new Map(query_response.candidate_outcomes
+          .filter(candidate => available.has(candidate.candidate_id))
+          .map(candidate => [candidate.candidate_id, candidate])),
+      });
+      setTimeout(() => trialResults.delete(resultId), 15 * 60_000).unref();
+    }
+    return response.json({ ...query_response, adjustment_options, adjustment_issues });
   } catch (error) {
     const stage = error.code === 3 ? 'data' : 'calculation';
     console.error(`查询服务失败（${stage}，${error.killed ? 'timeout' : error.code ?? 'invalid_output'}）`);
