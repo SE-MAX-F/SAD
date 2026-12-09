@@ -38,6 +38,39 @@ curl.exe -sS -H 'Content-Type: application/json' --data-binary "@$querySample" h
 
 Express 通过 UTF-8 JSON 调用 [Python 查询入口](query-design/README.md#命令行调用入口run_querypy)，默认读取 `normal` 样例的班次数据。使用其他资料时，在启动终端通过 `JISHICHUFA_PLAN_DATA` 指定资料文件的绝对路径：期末演示线路用 [demo-route.json](query-design/data/README.md)，后台发布后的公开版本用 `.sqlite` 公开版本库，查询只读取当前公开版，不读取未发布草稿。外层请求格式错误返回 HTTP 400。缺字段、无匹配和查询服务失败通过 `overall_state` 表达，资料读取或计算失败时保留查询关联并提供重试动作。首次联调使用查询响应内的行程步骤，攻略详情和 AI 解释在各自接口接入后联调。
 
+## 课表与诊断试算联调
+
+以演示线路启动 Express。在 `server` 目录执行以下命令。
+
+```powershell
+$env:JISHICHUFA_PLAN_DATA = (Resolve-Path '../query-design/data/demo-route.json').Path
+npm run dev
+```
+
+从仓库根目录的另一个 PowerShell 终端运行。样例日期固定，用于复现离线演示。
+
+```powershell
+$url = 'http://127.0.0.1:3000/api/v1'
+$sample = Get-Content -Raw -Encoding UTF8 'Assignment-3/Implementation/timetable-mapping/samples/cross-campus/courses.json' | ConvertFrom-Json
+$payload = @{ courses = $sample.imported_courses } | ConvertTo-Json -Depth 8
+$imported = Invoke-RestMethod -Method Post -Uri "$url/timetables/imports" -ContentType 'application/json; charset=utf-8' -Body $payload
+$selection = @{
+  query_id = 'Q-DEMO-TIMETABLE'
+  request_revision = 1
+  previous_course_session_id = $imported.courses[0].course_session_id
+  target_course_session_id = $imported.courses[1].course_session_id
+  known_conditions = @{ identity_category = 'student'; preferences = @('duration_s') }
+} | ConvertTo-Json -Depth 8
+$headers = @{ Authorization = "Bearer $($imported.timetable_access.token)" }
+$conditions = Invoke-RestMethod -Method Post -Uri "$url/timetables/$($imported.timetable_id)/conditions" -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $selection
+$result = Invoke-RestMethod -Method Post -Uri "$url/queries" -ContentType 'application/json; charset=utf-8' -Body ($conditions.query_request | ConvertTo-Json -Depth 12)
+$result.ranking
+```
+
+核对最早 09:40 离开嘉定、最晚 14:00 到达四平路，排序依次为教师班车、北安跨线和定班车。选一门课且出发时刻缺失时，按 `clarification` 提示补填。校区级定位保留教室字段及地点精度。 [预期结果](query-design/data/expected/01-timetable-cross-campus.json)
+
+含最晚到达条件的查询返回 `adjustment_options` 和 `adjustment_issues`。页面仅将 `adjustment_options` 引用的候选展示为可采纳。确认时仍调用 `POST /api/v1/queries`，用新查询 ID 和递增修订提交该候选的 `adjusted_conditions`，外加 `adjustment_selection` 中的原结果 ID 和候选 ID。历史算例可核对诊断依据与过时提示，现场演示采纳时使用仍未过去的出发时刻。 [查询与试算接口](../../Assignment-2/Interfaces/服务接口与恢复约定.md#83-查询诊断与试算接口)
+
 ## 文件管理
 
 应用、测试、依赖清单和运行配置统一放在本目录，并记录实际启动及测试命令。其他阶段文档链接到此处。
