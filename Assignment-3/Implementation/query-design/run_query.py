@@ -42,13 +42,14 @@ from published_store import (  # noqa: E402
     PublishedStoreError,
     is_sqlite_path,
     load_published_snapshot,
+    read_plan_version,
 )
 
 DEFAULT_DATA_PATH = ROOT / 'samples' / 'normal' / 'plan-data.json'
 DEFAULT_TIMETABLE_FIXTURE = TIMETABLE_DIR / 'fixtures.json'
 DATA_PATH_ENV = 'JISHICHUFA_PLAN_DATA'
 
-SUPPORTED_MODES = ('query', 'trial', 'timetable')
+SUPPORTED_MODES = ('query', 'trial', 'timetable', 'version')
 SUPPORTED_METRICS = ('duration_s', 'total_fare_fen', 'walk_distance_m', 'transfer_count')
 SUPPORTED_SELECTION_SOURCES = ('manual', 'authorized_location')
 SUPPORTED_DEPARTURE_MODES = ('fixed', 'earliest')
@@ -1036,13 +1037,14 @@ run_timetable_mode = run_timetable
 
 def _parse_args(argv):
     parser = _StructuredArgumentParser(prog='run_query.py', add_help=True)
-    parser.add_argument('--mode', choices=SUPPORTED_MODES, default=None, help='运行模式：query / trial / timetable')
+    parser.add_argument('--mode', choices=SUPPORTED_MODES, default=None, help='运行模式：query / trial / timetable / version')
     parser.add_argument(
         '--data',
         default=None,
         help='班次资料 JSON 或 SQLite 公开版本库路径（.sqlite/.sqlite3/.db），默认读取 samples/normal/plan-data.json',
     )
     parser.add_argument('--result-id', default=None, help='可选，覆盖本次响应的 result_id')
+    parser.add_argument('--with-guide', action='store_true', help='输出同次查询的攻略内部快照')
     return parser.parse_args(argv)
 
 
@@ -1098,9 +1100,16 @@ def main(argv=None):
             result = run_trial(payload, plan_data, result_id=result_id)
         elif mode == 'timetable':
             result = run_timetable(payload)
+        elif mode == 'version':
+            data_path = args.data or os.environ.get(DATA_PATH_ENV) or DEFAULT_DATA_PATH
+            result = _version_status(data_path, payload)
         else:
             raise CliError(2, 'INVALID_MODE', f'不支持的 mode: {mode!r}')
 
+        if args.with_guide and mode in ('query', 'trial'):
+            query_result = result if mode == 'query' else result.get('query_response')
+            if query_result:
+                query_result['_guide_snapshot'] = _guide_snapshot(query_result, plan_data)
         sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
         return 0
     except CliError as exc:
@@ -1109,6 +1118,75 @@ def main(argv=None):
     except Exception as exc:  # pragma: no cover - 兜底未知异常
         sys.stderr.write(json.dumps(dict(error_code='INTERNAL_ERROR', message=str(exc)), ensure_ascii=False) + '\n')
         return 1
+
+
+def _version_status(data_path, payload):
+    plan_id, version_id = payload.get('plan_id'), payload.get('version_id')
+    checked_at = payload.get('checked_at')
+    if not _is_valid_shanghai_datetime(checked_at):
+        raise CliError(2, 'INVALID_REQUEST', 'checked_at 须为合法上海时区日期时间')
+    if is_sqlite_path(data_path):
+        try:
+            viewed = read_plan_version(data_path, plan_id, version_id)
+            current = read_plan_version(data_path, plan_id)
+        except PublishedStoreError as exc:
+            raise CliError(3, 'DATA_LOAD_FAILED', '公开版本读取失败') from exc
+        viewed = viewed and viewed['plan']
+        current = current and current['plan']
+    else:
+        current = next((plan for plan in load_plan_data(data_path)['plans'] if plan['plan_id'] == plan_id), None)
+        viewed = current if current and current['version_id'] == version_id else None
+    if not viewed:
+        return {'found': False}
+    current_id = current and current['version_id']
+    reasons = []
+    if not current_id:
+        reasons.append('withdrawn')
+    elif current_id != version_id:
+        reasons.append('updated')
+    day = checked_at[:10]
+    if day > (viewed.get('valid_to') or day):
+        reasons.append('expired')
+    if day < (viewed.get('valid_from') or day):
+        reasons.append('not_yet_effective')
+    if viewed.get('eligibility_state') in ('missing', 'conflict'):
+        reasons.append('source_unverified')
+    return dict(found=True, plan_id=plan_id, viewed_version_id=version_id,
+                current_published_version_id=current_id, viewed_version_usable=not reasons,
+                change_reasons=reasons, checked_at=checked_at)
+
+
+def _guide_snapshot(result, plan_data):
+    places = {place['place_id']: place for place in plan_data.get('places', [])}
+    plans = {plan['plan_id']: plan for plan in plan_data['plans']}
+    guides = {}
+    for outcome in result['candidate_outcomes']:
+        itinerary = outcome.get('itinerary')
+        if not itinerary:
+            continue
+        plan = plans[outcome['plan_id']]
+        rides = []
+        for index, step in enumerate(itinerary['steps']):
+            if step['type'] != 'ride':
+                continue
+            stop = places.get(step['from'], {})
+            leg = next((leg for leg in plan['legs'] if leg['leg_id'] == step['leg_id']), {})
+            rides.append(dict(
+                step_index=index, line_name=leg.get('line_name'),
+                from_name=stop.get('name') or step['from'],
+                to_name=places.get(step['to'], {}).get('name') or step['to'],
+                boarding_point=dict(
+                    place_id=step['from'], name=stop.get('name'), address=stop.get('address'),
+                    coordinates=dict(longitude=stop.get('longitude'), latitude=stop.get('latitude'),
+                                     coordinate_system=stop.get('coordinate_system')),
+                ),
+                reservation=dict(status=plan.get('reservation_state') or 'unspecified',
+                                 channel=plan.get('reservation_channel'),
+                                 deadline_rule=plan.get('reservation_deadline_rule')),
+                missing_fields=plan.get('reservation_missing_fields', []),
+            ))
+        guides[itinerary['itinerary_id']] = rides
+    return guides
 
 
 if __name__ == '__main__':

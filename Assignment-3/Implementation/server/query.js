@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { saveResult } from './result-access.js';
 
 const queryScript = fileURLToPath(new URL('../query-design/run_query.py', import.meta.url));
 const shanghaiTime = new Intl.DateTimeFormat('sv-SE', {
@@ -10,6 +11,10 @@ const shanghaiTime = new Intl.DateTimeFormat('sv-SE', {
   timeStyle: 'medium',
 });
 
+export function nowInShanghai() {
+  return shanghaiTime.format(new Date()).replace(' ', 'T') + '+08:00';
+}
+
 export function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -17,10 +22,15 @@ export function isObject(value) {
 export function runCalculation(mode, payload, resultId) {
   const args = ['-B', queryScript, '--mode', mode];
   if (resultId) args.push('--result-id', resultId);
+  if (mode === 'query' || mode === 'trial') args.push('--with-guide');
+  return runPythonJson(args, payload);
+}
+
+export function runPythonJson(args, payload, timeout = 10_000) {
   return new Promise((resolve, reject) => {
     const child = execFile('python', args, {
       encoding: 'utf8',
-      timeout: 10_000,
+      timeout,
       windowsHide: true,
     }, (error, stdout) => {
       if (error) {
@@ -67,12 +77,13 @@ async function confirmAdjustment(selection, request, now, resultId, response) {
     new_request_revision: request.request_revision,
   }, resultId);
   const { query_response, ...confirmation } = result;
+  const { _guide_snapshot, ...publicResponse } = query_response ?? {};
   if (!result.applied) {
     return response.status(409).json({
-      error_code: 'ADJUSTMENT_REJECTED', ...confirmation, query_response,
+      error_code: 'ADJUSTMENT_REJECTED', ...confirmation, query_response: query_response ? publicResponse : null,
     });
   }
-  return response.json({ ...query_response, adjustment_confirmation: confirmation });
+  return response.json(saveResult({ ...query_response, adjustment_confirmation: confirmation }));
 }
 
 export async function handleQuery(request, response) {
@@ -90,7 +101,7 @@ export async function handleQuery(request, response) {
   const useServerTime = interaction_context?.departure_intent === 'now'
     && interaction_context.condition_origins?.departure_at !== 'course'
     && conditions.departure_mode !== 'earliest';
-  const now = shanghaiTime.format(new Date()).replace(' ', 'T') + '+08:00';
+  const now = nowInShanghai();
   const actualConditions = useServerTime && adjustment_selection === undefined ? {
     ...conditions,
     departure_at: now,
@@ -103,7 +114,7 @@ export async function handleQuery(request, response) {
       return await confirmAdjustment(adjustment_selection, query, now, resultId, response);
     }
     if (actualConditions.latest_arrival_at == null) {
-      return response.json(await runCalculation('query', query, resultId));
+      return response.json(saveResult(await runCalculation('query', query, resultId)));
     }
     const { query_response, adjustment_options, adjustment_issues } = await runCalculation('trial', {
       action: 'evaluate', request: query, confirmed_at: now,
@@ -120,7 +131,7 @@ export async function handleQuery(request, response) {
       });
       setTimeout(() => trialResults.delete(resultId), 15 * 60_000).unref();
     }
-    return response.json({ ...query_response, adjustment_options, adjustment_issues });
+    return response.json(saveResult({ ...query_response, adjustment_options, adjustment_issues }));
   } catch (error) {
     const stage = error.code === 3 ? 'data' : 'calculation';
     console.error(`查询服务失败（${stage}，${error.killed ? 'timeout' : error.code ?? 'invalid_output'}）`);
