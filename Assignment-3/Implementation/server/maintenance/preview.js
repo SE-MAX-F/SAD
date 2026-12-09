@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { createDraftRouter } from './drafts.js';
 import { createMaintenanceWebRouter } from './web-router.js';
+import { createExtractionHandler } from './extractions/extract.js';
 
 const host = '127.0.0.1';
 const port = Number(process.env.JIGO_MAINTENANCE_PORT ?? 3001);
@@ -45,6 +46,13 @@ function authorizePreview(request, response, next) {
 }
 
 app.use('/maintenance', authorizePreview, createMaintenanceWebRouter());
+const extractionSamples = Object.fromEntries(['normal', 'missing-eligibility'].map(name => {
+  const { source_snapshot, response } = JSON.parse(readFileSync(new URL(`./extractions/samples/${name}.json`, import.meta.url), 'utf8'));
+  return [response.draft_id, { ...source_snapshot, draft_revision: response.draft_revision }];
+}));
+app.post('/api/v1/admin/drafts/:draft_id/extractions', authorizePreview, express.json(),
+  createExtractionHandler({ readExtractionSource: draftId =>
+    Object.hasOwn(extractionSamples, draftId) ? extractionSamples[draftId] : null }));
 app.use('/api/v1/admin', createDraftRouter({
   database,
   authorizeMaintenance: authorizePreview,

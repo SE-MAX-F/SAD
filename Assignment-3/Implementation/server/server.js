@@ -1,6 +1,8 @@
 import express from 'express';
 import { handleQuery, handleQueryBodyError } from './query.js';
 import { generateTimetableConditions, importTimetable } from './timetable.js';
+import { handleParse } from './parse.js';
+import { handleExplanation, handleGuide, handleGuideAnswer, handleGuideVersion } from './result-handlers.js';
 
 const app = express();
 const host = '127.0.0.1';
@@ -21,6 +23,11 @@ app.get('/health', (_request, response) => {
 app.post('/api/v1/queries', express.json(), handleQuery, handleQueryBodyError);
 app.post('/api/v1/timetables/imports', express.json(), importTimetable, handleQueryBodyError);
 app.post('/api/v1/timetables/:timetable_id/conditions', express.json(), generateTimetableConditions, handleQueryBodyError);
+app.post('/api/v1/ai/parse', express.json(), handleParse, handleQueryBodyError);
+app.get('/api/v1/results/:result_id/guides', handleGuide);
+app.post('/api/v1/results/:result_id/explanations', express.json(), handleExplanation, handleQueryBodyError);
+app.post('/api/v1/results/:result_id/guide-answers', express.json(), handleGuideAnswer, handleQueryBodyError);
+app.get('/api/v1/plans/:plan_id/versions/:version_id/status', handleGuideVersion);
 
 app.listen(port, host, (error) => {
   if (error) {

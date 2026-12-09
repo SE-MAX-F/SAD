@@ -71,6 +71,16 @@ $result.ranking
 
 含最晚到达条件的查询返回 `adjustment_options` 和 `adjustment_issues`。页面仅将 `adjustment_options` 引用的候选展示为可采纳。确认时仍调用 `POST /api/v1/queries`，用新查询 ID 和递增修订提交该候选的 `adjusted_conditions`，外加 `adjustment_selection` 中的原结果 ID 和候选 ID。历史算例可核对诊断依据与过时提示，现场演示采纳时使用仍未过去的出发时刻。 [查询与试算接口](../../Assignment-2/Interfaces/服务接口与恢复约定.md#83-查询诊断与试算接口)
 
+## 用户侧 AI 与攻略联调
+
+启动后端后使用 `POST /api/v1/ai/parse`。在仓库根目录的忽略文件 `.env.ai.local` 配置 DeepSeek，示例见 [AI 配置](ai-service-trial/.env.example)。表单查询、课表转换、攻略模板和版本查询可独立运行。
+
+- 解析请求带 `text`、`query_id`、`request_revision`、`parse_operation_id` 和已有表单条件。`query_ready` 时将返回的 `query_request` 交给普通查询。`needs_input` 时展示 `clarification`，保留已有条件；解析失败时仍可用手动表单。
+- 有候选依据的查询返回 `result_access.token` 与 `expires_at`。读取 `/api/v1/results/{result_id}/guides`、请求 `explanations` 或 `guide-answers` 时均用 `Authorization: Bearer <token>`。解释和追问回传原查询关联及各自操作标识。攻略的 `step_index` 为原行程步骤从 0 开始的下标。
+- 查看旧攻略时请求 `GET /api/v1/plans/{plan_id}/versions/{version_id}/status`。返回 `change_reasons` 时显示原因并保留原攻略。使用 SQLite 时可区分原公开版本与当前公开版本。
+
+接口字段见[服务接口与恢复约定](../../Assignment-2/Interfaces/服务接口与恢复约定.md)，公告核对见[维护端公告提取接入](server/maintenance/extractions/README.md)。
+
 ## 文件管理
 
 应用、测试、依赖清单和运行配置统一放在本目录，并记录实际启动及测试命令。其他阶段文档链接到此处。

@@ -1,0 +1,236 @@
+{
+  "parse": {
+    "input": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-1",
+      "text": "2026年11月6日上午9点40分从嘉定校区出发去四平路校区，我是学生，下午两点之前到。"
+    },
+    "response": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-1",
+      "state": "query_ready",
+      "intent": "route_query",
+      "form_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-11-06",
+        "departure_time": "09:40",
+        "latest_arrival_time": "14:00",
+        "identity_category": "student"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user",
+        "departure_time": "user",
+        "latest_arrival_time": "user",
+        "identity_category": "user"
+      },
+      "departure_intent": "scheduled",
+      "query_request": {
+        "query_id": "Q-AI-DEMO",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "departure_at": "2026-11-06T09:40:00+08:00",
+          "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+        },
+        "interaction_context": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "departure_date": "user",
+            "departure_time": "user",
+            "latest_arrival_time": "user",
+            "identity_category": "user"
+          },
+          "departure_intent": "scheduled"
+        }
+      },
+      "clarification": null,
+      "unsupported_conditions": []
+    }
+  },
+  "clarification": {
+    "input": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-2",
+      "text": "明天从嘉定校区去四平路校区"
+    },
+    "response": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-2",
+      "state": "needs_input",
+      "intent": "route_query",
+      "form_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-12-10"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user"
+      },
+      "departure_intent": "scheduled",
+      "query_request": null,
+      "clarification": {
+        "field": "departure_time",
+        "question": "请补充出发时刻。",
+        "options": []
+      },
+      "unsupported_conditions": []
+    }
+  },
+  "query": {
+    "request": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "interaction_context": {
+        "condition_origins": {
+          "origin": "user",
+          "destination": "user",
+          "departure_date": "user",
+          "departure_time": "user",
+          "latest_arrival_time": "user",
+          "identity_category": "user"
+        },
+        "departure_intent": "scheduled"
+      }
+    },
+    "overall_state": "results",
+    "ranking": {
+      "preferences_used": [
+        "duration_s"
+      ],
+      "ranked": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "unranked": []
+    }
+  },
+  "guide": {
+    "result_id": "R-7fd1a5e7-5477-4765-a24c-1cb0a28ccbb7",
+    "query_id": "Q-AI-DEMO",
+    "request_revision": 1,
+    "guide_operation_id": "GUIDE-1",
+    "state": "ready",
+    "itinerary_id": "I-JD-SP-TEACHER-1",
+    "step_index": 2,
+    "plan_id": "P-JD-SP-TEACHER",
+    "version_id": "V-JD-SP-TEACHER-1",
+    "boarding_point": {
+      "place_id": "STOP-JD-F-SOUTH",
+      "name": "F楼南侧",
+      "address": null,
+      "coordinates": {
+        "longitude": 121.215702,
+        "latitude": 31.28573,
+        "coordinate_system": "GCJ-02"
+      }
+    },
+    "reservation": {
+      "status": "required",
+      "channel": "微信「同济大学移动门户」小程序「班车预约」",
+      "deadline_rule": "每天 6:00 开始可预约第二天所有班次的班车，所乘班车车次必须与预约班次相符（教职工及持校医院转诊单学生无需预约）。"
+    },
+    "missing_fields": [],
+    "source_refs": [
+      "E-TJ-TEACHER-BUS-202609",
+      "E-TJ-HOLIDAY-202610-TEACHER"
+    ],
+    "answer_mode": "template",
+    "text": "上车点为F楼南侧。此方案有预约要求。预约渠道为微信「同济大学移动门户」小程序「班车预约」。每天 6:00 开始可预约第二天所有班次的班车，所乘班车车次必须与预约班次相符（教职工及持校医院转诊单学生无需预约）。"
+  },
+  "explanation": {
+    "query_id": "Q-AI-DEMO",
+    "request_revision": 1,
+    "explanation_operation_id": "EXPLAIN-1",
+    "explanation": {
+      "state": "ready",
+      "result_id": "R-7fd1a5e7-5477-4765-a24c-1cb0a28ccbb7",
+      "text": "该方案于 11:00 到达，耗时 80 分 0 秒，换乘 0 次。"
+    }
+  },
+  "version": {
+    "plan_id": "P-JD-SP-TEACHER",
+    "viewed_version_id": "V-JD-SP-TEACHER-1",
+    "current_published_version_id": "V-JD-SP-TEACHER-1",
+    "viewed_version_usable": true,
+    "change_reasons": [],
+    "checked_at": "2026-12-09T15:40:38+08:00"
+  }
+}
