@@ -1,11 +1,17 @@
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { createFeedbackReviewRouter, createFeedbackRouter } from '../feedback/routes.js';
+import { createFeedbackStore, defaultFeedbackDatabase } from '../feedback/store.js';
+import { handleQuery, handleQueryBodyError } from '../query.js';
+import { handleGuide, handleGuideVersion } from '../result-handlers.js';
+import { getResult } from '../result-access.js';
 import { createDraftRouter } from './drafts.js';
+import { createPreviewSamples, feedbackDemoScenario } from './preview-samples.js';
+import { createPublisher } from './publication.js';
+import { todayInShanghai } from './review.js';
 import { createMaintenanceWebRouter } from './web-router.js';
-import { createExtractionHandler } from './extractions/extract.js';
 
 const host = '127.0.0.1';
 const port = Number(process.env.JIGO_MAINTENANCE_PORT ?? 3001);
@@ -13,27 +19,25 @@ if (!Number.isInteger(port) || port < 0 || port > 65535) {
   throw new Error('JIGO_MAINTENANCE_PORT 必须是 0 到 65535 的整数。');
 }
 
-const fixtureFile = new URL(
-  '../../../../Assignment-2/Prototypes/high-fi/src/assets/demo-data.json',
-  import.meta.url,
-);
-const { maintainer } = JSON.parse(readFileSync(fixtureFile, 'utf8'));
-const fixture = maintainer.fixtures.normal;
-const fields = Object.fromEntries(fixture.fields.map(({ key, value }) => [key, value]));
-const publishedExample = {
-  plan_id: 'P-DEMO-JD-SP',
-  version_id: 'V-DEMO-JD-SP-1',
-  origin: fields.origin,
-  destination: fields.destination,
-  departure_time: fields.depart,
-  arrival_time: fields.arrive,
-  source: { title: fixture.title, publisher: fixture.publisher, original: fixture.original },
-};
+const extractionMode = process.env.JIGO_MAINTENANCE_EXTRACTION ?? 'live';
+if (extractionMode !== 'live' && extractionMode !== 'sample') {
+  throw new Error('JIGO_MAINTENANCE_EXTRACTION 必须是 live 或 sample。');
+}
 
-const defaultDatabase = new URL('../../../../tmp/a3-maintenance-drafts/drafts.sqlite', import.meta.url);
-const databasePath = resolve(process.env.JIGO_MAINTENANCE_DB ?? fileURLToPath(defaultDatabase));
+const databasePath = resolve(process.env.JIGO_MAINTENANCE_DB ?? defaultFeedbackDatabase);
 mkdirSync(dirname(databasePath), { recursive: true });
 const database = new DatabaseSync(databasePath);
+database.exec('PRAGMA busy_timeout = 5000');
+const runPublish = createPublisher(databasePath);
+try {
+  await runPublish({ action: 'init' });
+} catch (error) {
+  database.close();
+  throw new Error('无法初始化演示公开版本库，请检查 Python 和数据库路径。', { cause: error });
+}
+process.env.JISHICHUFA_PLAN_DATA = databasePath;
+const { readDraftBase, sampleModel } = createPreviewSamples(runPublish, extractionMode);
+const feedbackStore = createFeedbackStore(database);
 const app = express();
 
 function authorizePreview(request, response, next) {
@@ -46,23 +50,38 @@ function authorizePreview(request, response, next) {
 }
 
 app.use('/maintenance', authorizePreview, createMaintenanceWebRouter());
-const extractionSamples = Object.fromEntries(['normal', 'missing-eligibility'].map(name => {
-  const { source_snapshot, response } = JSON.parse(readFileSync(new URL(`./extractions/samples/${name}.json`, import.meta.url), 'utf8'));
-  return [response.draft_id, { ...source_snapshot, draft_revision: response.draft_revision }];
+app.get('/maintenance/feedback-demo-scenario', authorizePreview, (_request, response) => response.json(feedbackDemoScenario));
+app.post('/api/v1/queries', authorizePreview, express.json(), handleQuery, handleQueryBodyError);
+app.get('/api/v1/results/:result_id/guides', authorizePreview, handleGuide);
+app.get('/api/v1/plans/:plan_id/versions/:version_id/status', authorizePreview, handleGuideVersion);
+app.get('/api/v1/admin/query-results/:result_id/ride-labels', authorizePreview, (request, response) => {
+  response.set('Cache-Control', 'no-store');
+  const result = getResult(request, response);
+  if (!result) return;
+  const rideLabels = Object.fromEntries(Object.entries(result.guides ?? {}).map(([itineraryId, rides]) => [
+    itineraryId, rides.map(({ step_index, line_name, from_name, to_name }) => ({ step_index, line_name, from_name, to_name })),
+  ]));
+  return response.json({ ride_labels: rideLabels });
+});
+app.use('/api/v1/admin/feedback', createFeedbackReviewRouter({
+  store: feedbackStore,
+  authorizeMaintenance: authorizePreview,
+  reviewerFor: () => '本机维护员',
 }));
-app.post('/api/v1/admin/drafts/:draft_id/extractions', authorizePreview, express.json(),
-  createExtractionHandler({ readExtractionSource: draftId =>
-    Object.hasOwn(extractionSamples, draftId) ? extractionSamples[draftId] : null }));
 app.use('/api/v1/admin', createDraftRouter({
   database,
   authorizeMaintenance: authorizePreview,
-  readDraftBase: (draftId) => (draftId === 'demo' ? publishedExample : null),
+  readDraftBase,
+  getCheckDate: (draftId) => draftId === 'publish-demo' ? todayInShanghai() : '2026-11-18',
+  extractionModel: sampleModel,
+  runPublish,
 }));
+app.use('/api/v1', authorizePreview, createFeedbackRouter(feedbackStore));
 
 const server = app.listen(port, host);
 server.once('listening', () => {
   const actualPort = server.address().port;
-  console.log(`维护草稿本机预览 http://${host}:${actualPort}/maintenance/`);
+  console.log(`维护后台本机预览 http://${host}:${actualPort}/maintenance/?draft=publish-demo`);
 });
 server.once('error', (error) => {
   database.close();

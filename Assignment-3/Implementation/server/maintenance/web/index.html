@@ -8,6 +8,17 @@
   <link rel="stylesheet" href="./hifi.css">
   <style>
     .review-card h3 { font-size: 13px; }
+    .review-toolbar { align-items: center; }
+    .review-toolbar #sample-control[hidden], #evidence-location[hidden] { display: none; }
+    .review-toolbar #sample-control { white-space: nowrap; }
+    .review-toolbar select { min-width: 126px; }
+    .review-toolbar .draft-stage { width: fit-content; background: var(--blue-soft); color: var(--blue); }
+    .review-toolbar .draft-stage[data-state="passed"], .review-toolbar .draft-stage[data-state="published"] { background: #e6f5ef; color: #236b56; }
+    .review-toolbar .draft-stage[data-state="blocked"], .review-toolbar .draft-stage[data-state="outcome_unknown"] { background: #fff1f0; color: #973a3a; }
+    .source-metadata { margin: 12px 0 0; }
+    .source-metadata dt { color: var(--sub); font-size: 11px; margin-bottom: 5px; }
+    .source-metadata dd { margin: 0; padding: 8px; min-height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; font-size: 12px; overflow-wrap: anywhere; }
+    .review-card #evidence-location { color: var(--sub); }
     .published-snapshot { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
     .published-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
     .published-times div { background: var(--blue-soft); border-radius: 8px; padding: 8px 10px; }
@@ -17,20 +28,50 @@
     .draft-fields { border: 0; min-width: 0; margin: 0; padding: 0; }
     .draft-fields .r4-field:first-child { margin-top: 0; }
     .draft-fields label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 6px; }
+    .draft-fields .r4-field-head label { margin: 0; }
     .draft-fields input { font-variant-numeric: tabular-nums; }
     .draft-fields textarea { display: block; }
+    .review-card .review-instruction { margin: 9px 0; }
+    .extraction-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 9px 0 11px; }
+    .extraction-toolbar .btn { width: auto; min-height: 34px; padding: 6px 12px; }
+    .extraction-toolbar .hint { margin: 0; }
+    #extraction-status { color: var(--sub); margin: 0 0 12px; }
+    #extraction-status:empty { display: none; }
+    .draft-fields .r4-quote:not(:disabled) { cursor: pointer; }
+    .draft-fields .r4-quote[aria-pressed="true"] { background: #e8efff; color: var(--blue); }
+    .draft-fields .r4-quote:disabled { opacity: 1; color: var(--sub); }
+    .draft-fields .adopt-candidate[hidden], .draft-fields .r4-diff[hidden], .draft-fields .r4-field-head span[hidden] { display: none; }
+    .draft-fields .adopt-candidate { padding: 0; margin-top: 8px; }
+    .review-verified label { display: flex; align-items: start; gap: 8px; margin: 0; }
+    .review-verified input { margin-top: 3px; }
     .review-card .draft-issue { margin-top: 5px; color: #9a4a04; }
     .draft-issue:empty { display: none; }
 
     .review-card .draft-status { margin-top: 10px; color: var(--teal); }
     .review-card .draft-status.error { color: #a51a24; }
+    #check-results { margin: 10px 0 14px; }
+    #check-results ul { margin: 4px 0 0; padding-inline-start: 18px; }
+    #check-results section { margin-top: 10px; }
+    .review-reread { margin-top: 12px; padding: 0; }
+    #publication-summary, #version-query { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+    #publication-summary p, #query-output p { margin: 7px 0; overflow-wrap: anywhere; }
+    #publication-summary strong { color: #236b56; }
+    #query-output { display: grid; gap: 8px; margin-top: 8px; }
+    #query-output .query-observation { background: var(--blue-soft); border-radius: 8px; padding: 8px 10px; }
+    #query-output .query-observation[data-available="true"] { background: #e6f5ef; }
+    #publish-preview { max-width: min(480px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 14px; padding: 22px; color: var(--ink); }
+    #publish-preview::backdrop { background: #172b4e70; }
+    #confirm-detail { white-space: pre-line; line-height: 1.65; margin: 12px 0 16px; }
+    #publish-preview form { display: flex; justify-content: flex-end; gap: 8px; }
   </style>
+  <link rel="stylesheet" href="./maintenance-ui.css">
 </head>
 <body class="admin" data-page="review" data-r4>
   <div class="admin-shell">
     <aside class="sidebar">
       <div class="admin-brand">JiGo<small>维护后台</small></div>
       <nav class="side-nav" aria-label="维护导航">
+        <a href="./feedback.html">反馈工作台</a>
         <a class="active" href="#review-workspace" aria-current="page">公告与草稿</a>
       </nav>
     </aside>
@@ -38,59 +79,134 @@
     <main class="admin-main">
       <header class="admin-top">
         <div class="breadcrumb">维护后台 / <strong>核对与编辑</strong></div>
+        <label class="maintenance-font-control">字号
+          <select id="maintenance-font-size">
+            <option value="standard">标准</option>
+            <option value="large">大字</option>
+            <option value="extra-large">特大</option>
+          </select>
+        </label>
       </header>
       <div class="admin-heading">
         <div>
           <h1>公告核对与草稿</h1>
           <p id="route-label">正在读取班次资料</p>
+          <a class="text-link maintenance-actions-link" href="#operations-heading">前往保存、检查与发布</a>
         </div>
       </div>
 
+      <section class="r4-toolbar card review-toolbar" aria-label="公告核对进度" id="review-workspace">
+        <div class="r4-tabs"><strong>修订现有班次</strong></div>
+        <label id="sample-control" hidden>公告样例<select id="review-sample" disabled></select></label>
+        <div class="r4-status">
+          <span id="draft-stage" class="badge draft-stage" role="status">正在读取草稿</span>
+          <span id="draft-revision"></span>
+        </div>
+      </section>
+
       <form id="draft-form">
-        <div class="r4-grid" id="review-workspace">
+        <div class="r4-grid">
           <section class="card review-card r4-source" aria-labelledby="source-heading">
-            <h2 id="source-heading">原文与来源</h2>
-            <h3>公告原文</h3>
-            <p id="source-title"></p>
-            <p id="source-original" class="source-paper">正在读取公告原文…</p>
+            <h2 id="source-heading"><span class="r4-step" aria-hidden="true">01</span>原文与来源</h2>
+            <dl class="r4-meta source-metadata">
+              <div><dt>发布方</dt><dd id="source-publisher">—</dd></div>
+              <div><dt>公告标题</dt><dd id="source-title">—</dd></div>
+              <div class="wide"><dt>链接或文件入口</dt><dd id="source-entry">—</dd></div>
+              <div><dt>公告发布时间</dt><dd id="source-date">—</dd></div>
+              <div class="wide"><dt>适用方向</dt><dd id="source-direction">—</dd></div>
+            </dl>
+            <h3 class="r4-source-heading">原文定位视图</h3>
+            <p id="source-original" class="source-paper" tabindex="0">正在读取公告原文…</p>
+            <p id="evidence-location" role="status" hidden></p>
             <div class="published-snapshot">
               <h3>当前公开班次</h3>
               <p id="version-label"></p>
               <dl class="published-times">
                 <div><dt>发车时间</dt><dd id="published-departure">—</dd></div>
-                <div><dt>到达时间</dt><dd id="published-arrival">—</dd></div>
+                <div><dt>到站时间</dt><dd id="published-arrival">—</dd></div>
               </dl>
             </div>
           </section>
 
           <section class="card review-card r4-fields" aria-labelledby="draft-heading">
-            <h2 id="draft-heading">字段、依据与人工核对</h2>
+            <h2 id="draft-heading"><span class="r4-step" aria-hidden="true">02</span>字段、依据与人工核对</h2>
+            <p class="hint review-instruction">核对草稿字段和原句，点击依据定位公告原文。</p>
+            <div class="extraction-toolbar">
+              <button id="extract-fields" class="btn outline" type="button" disabled>AI 提取候选</button>
+              <span id="extraction-mode" class="hint"></span>
+            </div>
+            <p id="extraction-status" role="status"></p>
             <fieldset id="draft-fields" class="draft-fields" disabled>
-              <div class="r4-field">
-                <label for="departure-time">发车时间</label>
-                <input id="departure-time" type="text" placeholder="例如 18:15" aria-describedby="field-issue">
-                <p id="field-issue" class="draft-issue" role="status"></p>
-              </div>
-              <div class="r4-field">
-                <label for="change-summary">变更摘要</label>
-                <textarea id="change-summary" rows="3"></textarea>
+              <div id="maintenance-form" tabindex="0" aria-label="公告草稿字段"></div>
+              <label class="r4-label" for="change-summary">相对原版的变更摘要</label>
+              <textarea id="change-summary" rows="2"></textarea>
+              <div class="r4-field review-verified">
+                <label><input id="review-verified" type="checkbox">已人工核对公告来源和草稿字段</label>
               </div>
             </fieldset>
           </section>
 
           <aside class="card review-card r4-operations" aria-labelledby="operations-heading">
-            <h2 id="operations-heading">草稿操作</h2>
-            <p id="draft-revision"></p>
-            <div class="review-ops">
-              <button id="save-draft" class="btn small" type="submit" disabled>保存草稿</button>
-              <button id="reload-draft" class="btn outline small" type="button">重新读取草稿</button>
+            <h2 id="operations-heading"><span class="r4-step" aria-hidden="true">03</span>保存、检查与发布</h2>
+            <div id="check-results" aria-live="polite">
+              <h3>检查结果</h3>
+              <p id="check-status"></p>
+              <section class="r4-blocking" hidden>
+                <h3>发布前需修正</h3>
+                <ul id="blocking-issues"></ul>
+              </section>
+              <section class="r4-warning" hidden>
+                <h3>一般提醒</h3>
+                <ul id="check-warnings"></ul>
+              </section>
             </div>
+            <div class="review-ops">
+              <button id="save-draft" class="btn outline" type="submit" disabled>保存草稿</button>
+              <button id="check-draft" class="btn outline" type="button" disabled>检查资料</button>
+              <button id="preview-publish" class="btn outline" type="button" disabled>查看发布确认</button>
+            </div>
+            <button id="reload-draft" class="text-link review-reread" type="button">重新读取草稿</button>
             <p id="save-status" class="draft-status" role="status"></p>
+            <section id="publication-summary" aria-live="polite" hidden>
+              <h3>发布结果</h3>
+              <div id="publication-detail"></div>
+            </section>
+            <section id="version-query" hidden>
+              <h3>查询验证</h3>
+              <p id="verification-conditions" class="hint"></p>
+              <button id="verify-version" class="btn outline" type="button" disabled>按同一条件查询</button>
+              <div id="query-output" aria-live="polite"></div>
+              <button id="view-query-plans" class="btn outline" type="button" aria-haspopup="dialog" hidden>查看本次完整方案</button>
+            </section>
           </aside>
         </div>
       </form>
     </main>
   </div>
+  <dialog id="query-plans" aria-labelledby="query-plans-heading">
+    <header class="query-plans-header">
+      <div>
+        <h2 id="query-plans-heading">本次完整方案</h2>
+        <p id="query-plans-context"></p>
+      </div>
+      <form method="dialog"><button class="btn outline" type="submit">关闭</button></form>
+    </header>
+    <div id="query-plans-list"></div>
+  </dialog>
+  <dialog id="publish-preview" aria-labelledby="preview-heading">
+    <h2 id="preview-heading">确认班次调整</h2>
+    <div class="departure-comparison" role="group" aria-label="发车时间对比">
+      <div><span>原公开发车</span><strong id="confirm-old-departure"></strong></div>
+      <span aria-hidden="true">→</span>
+      <div><span>草稿发车</span><strong id="confirm-new-departure"></strong></div>
+    </div>
+    <div id="confirm-detail"></div>
+    <form method="dialog">
+      <button class="btn outline" type="submit">返回核对</button>
+      <button id="confirm-publish" class="btn" type="button" hidden>确认发布</button>
+    </form>
+  </dialog>
+  <script type="module" src="./maintenance-ui.js"></script>
   <script type="module" src="./editor.js"></script>
 </body>
 </html>

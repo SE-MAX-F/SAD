@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>报告信息问题 · 济时出发</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./hifi.css">
+  <link rel="stylesheet" href="./feedback.css">
+</head>
+<body data-page="feedback">
+  <div class="mobile feedback-preview">
+    <nav class="nav">
+      <div class="nav-title">报告信息问题</div>
+      <span class="demo">本机演示</span>
+    </nav>
+    <main class="page feedback">
+      <div id="feedback-entry">
+        <h1 class="feedback-title">报告信息问题</h1>
+        <section class="card context-card">
+          <span class="icon-box" aria-hidden="true">↗</span>
+          <div>
+            <strong>嘉定—四平直达定班车</strong>
+            <small class="feedback-version">查看资料 <span data-viewed-version>正在读取</span></small>
+            <p data-trip-description></p>
+          </div>
+        </section>
+        <form id="feedback-form" hidden>
+          <h2 class="field-heading">哪里需要核实？</h2>
+          <div class="chips type-chips" aria-label="问题类型">
+            <button type="button" class="chip selected" data-issue="schedule" aria-pressed="true">班次</button>
+            <button type="button" class="chip" data-issue="fare" aria-pressed="false">费用</button>
+            <button type="button" class="chip" data-issue="reservation" aria-pressed="false">预约</button>
+            <button type="button" class="chip" data-issue="boarding_point" aria-pressed="false">乘车点</button>
+            <button type="button" class="chip" data-issue="other" aria-pressed="false">其他</button>
+          </div>
+          <label class="field-heading" for="feedback-description">问题描述</label>
+          <textarea class="feedback-box" id="feedback-description" maxlength="500" required placeholder="请描述你发现的问题…"></textarea>
+          <p class="feedback-help">可补充班次时间或站点，方便维护者核实。</p>
+          <button class="btn" id="submit-feedback" type="submit">提交反馈</button>
+        </form>
+        <button class="btn outline" id="load-guide" type="button" hidden>重新读取攻略</button>
+      </div>
+      <section class="result-page" id="feedback-result" hidden>
+        <div class="result-orbit" id="feedback-orbit" aria-hidden="true"><span></span></div>
+        <h1 id="feedback-result-title"></h1>
+        <p id="feedback-result-copy" role="status"></p>
+        <div class="result-context">
+          <section class="card">
+            <strong>嘉定—四平直达定班车</strong>
+            <small class="feedback-version">查看资料 <span data-viewed-version></span></small>
+            <p data-trip-description></p>
+            <p id="feedback-receipt" hidden></p>
+          </section>
+        </div>
+        <button class="btn" type="button" id="check-submission" hidden>核查提交状态</button>
+        <button class="btn" type="button" id="retry-feedback" hidden>修改并重试</button>
+      </section>
+      <p id="feedback-message" role="status"></p>
+    </main>
+  </div>
+  <script type="module" src="./feedback-demo.js"></script>
+</body>
+</html>

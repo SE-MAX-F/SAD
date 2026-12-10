@@ -1,4 +1,6 @@
 import express from 'express';
+import { createFeedbackRouter } from './feedback/routes.js';
+import { createFeedbackStore, openFeedbackDatabase } from './feedback/store.js';
 import { handleQuery, handleQueryBodyError } from './query.js';
 import { generateTimetableConditions, importTimetable } from './timetable.js';
 import { handleParse } from './parse.js';
@@ -11,6 +13,7 @@ const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT 必须是 1 到 65535 的整数。');
 }
+const feedbackDatabase = openFeedbackDatabase();
 
 app.get('/', (_request, response) => {
   response.sendFile('status.html', { root: import.meta.dirname });
@@ -28,9 +31,11 @@ app.get('/api/v1/results/:result_id/guides', handleGuide);
 app.post('/api/v1/results/:result_id/explanations', express.json(), handleExplanation, handleQueryBodyError);
 app.post('/api/v1/results/:result_id/guide-answers', express.json(), handleGuideAnswer, handleQueryBodyError);
 app.get('/api/v1/plans/:plan_id/versions/:version_id/status', handleGuideVersion);
+app.use('/api/v1', createFeedbackRouter(createFeedbackStore(feedbackDatabase)));
 
 app.listen(port, host, (error) => {
   if (error) {
+    feedbackDatabase.close();
     console.error(`后端启动失败 ${error.message}`);
     process.exitCode = 1;
     return;

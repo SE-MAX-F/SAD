@@ -13,8 +13,8 @@ export function saveResult(output) {
   return { ...result, result_access: { token, expires_at: new Date(expiresAt).toISOString() } };
 }
 
-export function getResult(request, response) {
-  const context = results.get(request.params.result_id);
+export function getResult(request, response, resultId = request.params.result_id) {
+  const context = results.get(resultId);
   if (!context || context.expiresAt <= Date.now()) {
     response.status(410).json({ error_code: 'RESULT_EXPIRED', message: '结果已失效，请重新查询。' });
     return null;

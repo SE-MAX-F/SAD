@@ -21,7 +21,7 @@ reservation（预约）；ride_segment_hint 为原文提到的乘车段提示或
 段落从 1 编号，每个候选引一句包含该事实的连续逐字原文。正文没说的字段直接省略。
 字段类型如下：
 direction 为校区到校区字符串，使用「甲 → 乙」；boarding_point 与 alighting_point 为站名字符串；
-effective_from、effective_until 为 YYYY-MM-DD；operating_days 每天运行填 daily；
+effective_from、effective_until 为 YYYY-MM-DD；operating_days 每天运行填 daily，明确只在周一至周五或工作日运行填 weekdays；
 departure_time、arrival_time 为 HH:MM；fare_fen 为整数分；luggage 为原文说明。
 eligibility 为 {"allowed_identity_categories":["student"],"required_credential":"有效校园卡"} 等，
 身份可取 student、staff、public；只有正文明确说明哪些人能乘坐才填写资格。

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>反馈工作台 · 济时出发</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./hifi.css">
+  <link rel="stylesheet" href="./feedback.css">
+  <link rel="stylesheet" href="./maintenance-ui.css">
+</head>
+<body class="admin" data-r4>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="admin-brand">JiGo<small>维护后台</small></div>
+      <nav class="side-nav" aria-label="维护导航">
+        <a class="active" href="./feedback.html" aria-current="page">反馈工作台</a>
+        <a href="./?draft=publish-demo">公告与草稿</a>
+      </nav>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-top">
+        <div class="breadcrumb"><a href="./feedback.html">维护工作台</a> / <strong id="breadcrumb-section">用户反馈</strong></div>
+        <label class="maintenance-font-control">字号
+          <select id="maintenance-font-size">
+            <option value="standard">标准</option>
+            <option value="large">大字</option>
+            <option value="extra-large">特大</option>
+          </select>
+        </label>
+      </header>
+      <section id="feedback-dashboard" hidden>
+        <div class="admin-heading">
+          <div><h1>用户反馈</h1><p>查看用户报告的问题，核对其查看的资料版本。</p></div>
+          <a class="btn outline" href="./feedback-demo.html">打开提交预览</a>
+        </div>
+        <div class="stats" id="feedback-totals">
+          <div class="card stat-card"><div><small>待处理</small><strong id="pending-count">—</strong></div></div>
+          <div class="card stat-card"><div><small>核验与跟进</small><strong id="reviewing-count">—</strong></div></div>
+          <div class="card stat-card"><div><small>已处理</small><strong id="resolved-count">—</strong></div></div>
+        </div>
+        <section class="card list-card" aria-labelledby="queue-heading">
+          <div class="list-head"><h2 id="queue-heading">反馈列表</h2><button class="text-link" id="reload-queue" type="button">刷新列表</button></div>
+          <div class="feedback-table-wrap">
+            <table class="table" id="feedback-table" hidden>
+              <thead><tr><th scope="col">反馈</th><th scope="col">原查看版本</th><th scope="col">处理状态</th><th scope="col">操作</th></tr></thead>
+              <tbody id="feedback-rows"></tbody>
+            </table>
+          </div>
+          <p id="queue-message" class="feedback-empty" role="status">正在读取反馈…</p>
+        </section>
+      </section>
+
+      <section id="feedback-review" hidden>
+        <div class="admin-heading">
+          <div>
+            <h1>核对用户反馈</h1>
+            <p id="review-route"></p>
+            <a class="text-link maintenance-actions-link" href="#review-heading">前往核验与处理</a>
+          </div>
+          <a class="btn outline" href="./feedback.html">返回反馈列表</a>
+        </div>
+        <p id="review-message" class="feedback-status" role="status">正在读取反馈…</p>
+        <div id="review-content" class="r4-grid feedback-review-grid" hidden>
+          <section class="card review-card r4-source" aria-labelledby="versions-heading">
+            <h2 id="versions-heading"><span class="r4-step" aria-hidden="true">01</span>班次版本对照</h2>
+            <div class="feedback-version-panel original-version">
+              <small>用户当时查看</small>
+              <strong id="original-departure"></strong>
+              <p id="original-trip"></p>
+              <small id="original-version"></small>
+            </div>
+            <div class="feedback-version-panel current-version">
+              <small>当前公开版本</small>
+              <strong id="current-version-state"></strong>
+              <p id="version-difference"></p>
+              <small id="current-version"></small>
+            </div>
+            <h3>原版本资料来源</h3>
+            <ul id="review-sources" class="feedback-sources"></ul>
+          </section>
+          <section class="card review-card r4-fields" aria-labelledby="report-heading">
+            <h2 id="report-heading"><span class="r4-step" aria-hidden="true">02</span>用户反馈</h2>
+            <p id="report-type" class="badge blue"></p>
+            <blockquote id="report-description" class="feedback-quote"></blockquote>
+            <p id="report-id" class="feedback-muted breakout"></p>
+            <p id="report-date" class="feedback-muted"></p>
+            <section id="review-history" class="feedback-review-result" hidden>
+              <h3>已有核验记录</h3>
+              <dl class="feedback-review-meta">
+                <dt>依据</dt><dd id="saved-evidence"></dd>
+                <dt>结论</dt><dd id="saved-conclusion"></dd>
+                <dt>核验者和时间</dt><dd id="saved-reviewer"></dd>
+                <dt id="linked-version-label" hidden>解决问题的版本</dt><dd id="linked-version" hidden></dd>
+              </dl>
+            </section>
+          </section>
+          <aside class="card review-card r4-operations" aria-labelledby="review-heading">
+            <h2 id="review-heading"><span class="r4-step" aria-hidden="true">03</span>核验与处理</h2>
+            <p id="review-state" class="badge"></p>
+            <p id="review-next" class="maintenance-next" role="status"></p>
+            <button type="button" class="btn" id="start-review">开始核验</button>
+            <form id="review-form" hidden>
+              <label for="review-evidence">核验依据</label>
+              <textarea id="review-evidence" rows="3" maxlength="1000" required placeholder="记录查阅的公告、版本或现场说明"></textarea>
+              <label for="review-conclusion">核验结论</label>
+              <textarea id="review-conclusion" rows="3" maxlength="1000" required placeholder="记录发现的问题、缺项或无须修改的理由"></textarea>
+              <label for="review-action">处理结果</label>
+              <select id="review-action" required>
+                <option value="">选择处理结果</option>
+                <option value="needs_evidence">待补充依据</option>
+                <option value="needs_update">待资料更新</option>
+                <option value="no_change">无须修改，完成处理</option>
+                <option value="resolved_by_version" hidden>已有新版解决，完成处理</option>
+              </select>
+              <button class="btn" type="submit" id="save-review" disabled>保存核验记录</button>
+            </form>
+            <a class="btn outline" id="open-publish-draft" href="./?draft=publish-demo" hidden>前往公告核对</a>
+            <button class="text-link" type="button" id="reload-review">重新读取</button>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./maintenance-ui.js"></script>
+  <script type="module" src="./feedback-admin.js"></script>
+</body>
+</html>

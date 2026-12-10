@@ -73,7 +73,7 @@ def _open_existing_readonly(db_path):
     if not p.is_file():
         raise PublishedStoreError(f'公开版本库文件不存在: {p}')
     try:
-        conn = sqlite3.connect(f'file:{p.resolve().as_posix()}?mode=ro', uri=True)
+        conn = sqlite3.connect(f'{p.resolve().as_uri()}?mode=ro', uri=True)
         conn.row_factory = sqlite3.Row
         return conn
     except sqlite3.Error as exc:
@@ -250,7 +250,10 @@ def apply_departure_time_update(
 
     updated = deepcopy(plan)
     updated['version_id'] = new_version_id
-    updated['itinerary_id'] = new_itinerary_id or f'I-{new_version_id.removeprefix("V-")}'
+    if not new_itinerary_id:
+        version_suffix = new_version_id[2:] if new_version_id.startswith('V-') else new_version_id
+        new_itinerary_id = f'I-{version_suffix}'
+    updated['itinerary_id'] = new_itinerary_id
 
     matched = False
     for leg in updated.get('legs', []):

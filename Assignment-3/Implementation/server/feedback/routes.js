@@ -1,0 +1,207 @@
+import { Router, json } from 'express';
+import { isObject, nowInShanghai, runCalculation } from '../query.js';
+import { getResult } from '../result-access.js';
+
+const issueLabels = { schedule: '班次', fare: '费用', reservation: '预约', boarding_point: '乘车点', other: '其他' };
+const submitErrors = {
+  INVALID_FEEDBACK_CONTEXT: '反馈对应的方案或查看版本有误。',
+  INVALID_FEEDBACK_FIELDS: '请选择问题类型，并填写 1 至 500 字的描述。',
+};
+const reviewActions = {
+  start: { from: ['pending', 'needs_evidence', 'needs_update'], to: 'reviewing' },
+  needs_evidence: { from: ['reviewing'], to: 'needs_evidence' },
+  needs_update: { from: ['reviewing'], to: 'needs_update' },
+  no_change: { from: ['reviewing'], to: 'resolved' },
+  resolved_by_version: { from: ['reviewing', 'needs_update'], to: 'resolved' },
+};
+
+function boundedText(value, length) {
+  return typeof value === 'string' && value.length <= length && Boolean(value.trim());
+}
+
+function reject(response, status, error_code, message) {
+  return response.status(status).json({ error_code, message });
+}
+
+function jsonError(error, _request, response, next) {
+  if (error.type === 'entity.parse.failed') return reject(response, 400, 'INVALID_JSON', '请求的 JSON 格式无效。');
+  if (error.type === 'entity.too.large') return reject(response, 413, 'BODY_TOO_LARGE', '请求内容过长。');
+  if (error.code?.startsWith?.('ERR_SQLITE')) {
+    return reject(response, 503, 'FEEDBACK_STORE_UNAVAILABLE', '暂时无法读取或保存反馈，请稍后核查。');
+  }
+  return next(error);
+}
+
+function submissionAccess(store, request, key) {
+  const token = request.get('authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
+  return boundedText(key, 72) ? store.authenticate(key, token) : null;
+}
+
+function receipt(row) {
+  const base = { submission_key: row.submission_key, state: row.state };
+  if (row.state === 'saved') return { ...base, feedback_id: row.feedback_id };
+  if (row.state === 'failed') {
+    return { ...base, error_code: row.error_code, message: submitErrors[row.error_code] };
+  }
+  return base;
+}
+
+function snapshotFromResult(context, input) {
+  const itinerary = context.result.candidate_outcomes.find(({ itinerary }) =>
+    itinerary?.itinerary_id === input.itinerary_id)?.itinerary;
+  if (!itinerary) return null;
+  const rides = context.guides?.[itinerary.itinerary_id] ?? [];
+  const ride = input.step_index === undefined && rides.length === 1 ? rides[0]
+    : rides.find(({ step_index }) => step_index === input.step_index);
+  const step = ride && itinerary.steps[ride.step_index];
+  const binding = itinerary.feedback_context;
+  if (!step || step.type !== 'ride' || binding?.plan_id !== itinerary.plan_id
+    || binding?.viewed_version_id !== itinerary.version_id
+    || (input.plan_id !== undefined && input.plan_id !== itinerary.plan_id)
+    || (input.viewed_version_id !== undefined && input.viewed_version_id !== itinerary.version_id)) return null;
+  return {
+    plan_id: itinerary.plan_id,
+    viewed_version_id: itinerary.version_id,
+    line_name: ride.line_name,
+    from_name: ride.from_name,
+    to_name: ride.to_name,
+    service_date: step.service_date,
+    departure_time: step.start_at?.slice(11, 16),
+    trip_id: step.trip_id,
+    sources: context.result.sources.filter((item) => itinerary.source_refs.includes(item.evidence_id))
+      .map(({ title, publisher }) => ({ title, publisher })),
+  };
+}
+
+export function createFeedbackRouter(store) {
+  const router = Router();
+  router.use(['/feedback', '/feedback-submissions'], (_request, response, next) => {
+    response.set('Cache-Control', 'no-store');
+    next();
+  });
+
+  router.post('/feedback-submissions', json({ limit: '8kb' }), (request, response) => {
+    const { body } = request;
+    if (!isObject(body)) return reject(response, 400, 'INVALID_REQUEST', '请提供反馈提交对象。');
+    const previous = body.previous_submission_key;
+    if (previous !== undefined) {
+      const original = submissionAccess(store, request, previous);
+      if (!original) return reject(response, 403, 'INVALID_SUBMISSION_ACCESS', '提交凭据无效。');
+      if (original.state !== 'failed') {
+        return reject(response, 409, 'CHECK_EXISTING_SUBMISSION', '请核查原提交，取得明确结果后再操作。');
+      }
+      return response.status(201).json(store.register(JSON.parse(original.snapshot_json), previous));
+    }
+    if (!boundedText(body.result_id, 128) || !boundedText(body.itinerary_id, 160)
+        || (body.step_index !== undefined && (!Number.isSafeInteger(body.step_index) || body.step_index < 0))) {
+      return reject(response, 400, 'INVALID_REQUEST', '请从本次攻略的乘车段进入反馈。');
+    }
+    const context = getResult(request, response, body.result_id);
+    if (!context) return;
+    const snapshot = snapshotFromResult(context, body);
+    if (!snapshot) return reject(response, 400, 'INVALID_FEEDBACK_CONTEXT', '请重新选择要反馈的攻略乘车段。');
+    return response.status(201).json(store.register(snapshot));
+  });
+
+  router.post('/feedback', json({ limit: '8kb' }), (request, response) => {
+    const { body } = request;
+    if (!isObject(body) || !boundedText(body.submission_key, 72)) {
+      return reject(response, 400, 'INVALID_REQUEST', '请求缺少有效的反馈提交键。');
+    }
+    const access = submissionAccess(store, request, body.submission_key);
+    if (!access) return reject(response, 403, 'INVALID_SUBMISSION_ACCESS', '提交凭据无效。');
+    const contents = {
+      plan_id: typeof body.plan_id === 'string' ? body.plan_id : null,
+      viewed_version_id: typeof body.viewed_version_id === 'string' ? body.viewed_version_id : null,
+      issue_type: typeof body.issue_type === 'string' ? body.issue_type : null,
+      description: typeof body.description === 'string' ? body.description.trim() : null,
+    };
+    let errorCode = null;
+    if (contents.plan_id !== access.plan_id || contents.viewed_version_id !== access.viewed_version_id) {
+      errorCode = 'INVALID_FEEDBACK_CONTEXT';
+    } else if (!Object.hasOwn(issueLabels, contents.issue_type) || !boundedText(contents.description, 500)) {
+      errorCode = 'INVALID_FEEDBACK_FIELDS';
+    }
+    const row = store.submit(body.submission_key, contents, errorCode);
+    if (!row) return reject(response, 409, 'SUBMISSION_CONTENT_CHANGED', '此提交键已用于其他内容，请核查原提交。');
+    if (row.state === 'failed') return response.status(row.error_code === 'INVALID_FEEDBACK_CONTEXT' ? 409 : 400).json(receipt(row));
+    return response.json(receipt(row));
+  });
+
+  router.get('/feedback-submissions/:submission_key', (request, response) => {
+    const row = submissionAccess(store, request, request.params.submission_key);
+    if (!row) return reject(response, 403, 'INVALID_SUBMISSION_ACCESS', '未取得此提交的核查权限。');
+    return response.json(receipt(row));
+  });
+
+  router.use(jsonError);
+  return router;
+}
+
+function withIssueLabel(feedback) {
+  return { ...feedback, issue_label: issueLabels[feedback.issue_type] };
+}
+
+async function currentVersion(feedback) {
+  try {
+    const { found, ...status } = await runCalculation('version', {
+      plan_id: feedback.plan_id, version_id: feedback.viewed_version_id, checked_at: nowInShanghai(),
+    });
+    return found ? status : null;
+  } catch {
+    return null;
+  }
+}
+
+export function createFeedbackReviewRouter({ store, authorizeMaintenance, reviewerFor }) {
+  const router = Router();
+  router.use(authorizeMaintenance, (_request, response, next) => {
+    response.set('Cache-Control', 'no-store');
+    next();
+  });
+  router.get('/', (_request, response) => response.json({ feedback: store.list().map(withIssueLabel) }));
+
+  router.get('/:feedbackId', async (request, response) => {
+    const feedback = store.read(request.params.feedbackId);
+    if (!feedback) return reject(response, 404, 'FEEDBACK_NOT_FOUND', '未找到这条反馈。');
+    return response.json({ feedback: withIssueLabel(feedback), version_status: await currentVersion(feedback) });
+  });
+
+  router.post('/:feedbackId/reviews', json({ limit: '12kb' }), async (request, response) => {
+    const reviewer = reviewerFor(request);
+    if (!reviewer) return reject(response, 403, 'MAINTENANCE_REQUIRED', '需要维护权限。');
+    const { body } = request;
+    const action = Object.hasOwn(reviewActions, body?.action) ? reviewActions[body.action] : null;
+    if (!action || !Number.isSafeInteger(body?.review_revision) || body.review_revision < 0) {
+      return reject(response, 400, 'INVALID_REVIEW', '请求缺少核验动作或核验修订号。');
+    }
+    const feedback = store.read(request.params.feedbackId);
+    if (!feedback) return reject(response, 404, 'FEEDBACK_NOT_FOUND', '未找到这条反馈。');
+    if (body.review_revision !== feedback.review_revision || !action.from.includes(feedback.review_state)) {
+      return reject(response, 409, 'REVIEW_CHANGED', '核验记录已变化，请重新读取。');
+    }
+    const starting = body.action === 'start';
+    if (!starting && (!boundedText(body.evidence, 1000) || !boundedText(body.conclusion, 1000))) {
+      return reject(response, 400, 'INVALID_REVIEW', '请填写核验依据和结论。');
+    }
+    let version = null;
+    if (body.action === 'resolved_by_version') {
+      const status = await currentVersion(feedback);
+      version = status?.current_published_version_id;
+      if (!version || version !== body.resolution_version_id || version === feedback.viewed_version_id) {
+        return reject(response, 409, 'PUBLIC_VERSION_CHANGED', '当前公开版本已变化，请重新核对。');
+      }
+    }
+    const saved = store.review(feedback, {
+      state: action.to,
+      evidence: starting ? feedback.review_evidence : body.evidence.trim(),
+      conclusion: starting ? feedback.review_conclusion : body.conclusion.trim(),
+      version,
+    }, reviewer);
+    if (!saved) return reject(response, 409, 'REVIEW_CHANGED', '核验记录已变化，请重新读取。');
+    return response.json({ feedback: withIssueLabel(saved) });
+  });
+
+  router.use(jsonError);
+  return router;
+}

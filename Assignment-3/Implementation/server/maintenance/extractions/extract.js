@@ -13,7 +13,8 @@ const fieldRules = {
   alighting_point: literal,
   effective_from: dateValue,
   effective_until: dateValue,
-  operating_days: (value, quote) => value === 'daily' && quote.includes('每天'),
+  operating_days: (value, quote) => value === 'daily' && quote.includes('每天')
+    || value === 'weekdays' && /周一(?:至|到|—|–|-)周五|工作日/.test(quote),
   departure_time: clock,
   arrival_time: clock,
   eligibility: (value, quote) => {
@@ -80,7 +81,7 @@ export function createExtractionHandler({ readExtractionSource, model = complete
         || ![source_snapshot_id, extraction_operation_id].every(value => typeof value === 'string' && value.trim())) {
       return response.status(400).json({ error_code: 'INVALID_EXTRACTION_REQUEST' });
     }
-    const source = readExtractionSource(draft_id);
+    const source = await readExtractionSource(draft_id);
     if (!source) return response.status(404).json({ error_code: 'DRAFT_NOT_FOUND' });
     if (source.draft_revision !== draft_revision || source.source_snapshot_id !== source_snapshot_id) {
       return response.status(409).json({ error_code: 'EXTRACTION_SOURCE_CHANGED' });
@@ -92,8 +93,12 @@ export function createExtractionHandler({ readExtractionSource, model = complete
       return response.status(400).json({ error_code: 'INVALID_EXTRACTION_SOURCE' });
     }
     try {
-      const { output } = await model('extract', { paragraphs: source.paragraphs });
-      const current = readExtractionSource(draft_id);
+      const { output } = await model('extract', {
+        plan_id: source.plan_id,
+        direction: source.direction,
+        paragraphs: source.paragraphs,
+      });
+      const current = await readExtractionSource(draft_id);
       if (current?.draft_revision !== draft_revision || current?.source_snapshot_id !== source_snapshot_id) {
         return response.status(409).json({ error_code: 'EXTRACTION_SOURCE_CHANGED' });
       }
