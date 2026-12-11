@@ -24,6 +24,30 @@ function minutes(seconds) {
   return Math.floor(seconds / 60) + ' 分钟' + (seconds % 60 ? ' ' + seconds % 60 + ' 秒' : '');
 }
 
+function diagnosesView(context, form) {
+  const result = context?.response;
+  return (result?.candidate_outcomes ?? []).filter(item => item.diagnosis).map(item => {
+    const diagnosis = item.diagnosis;
+    const adjustment = diagnosis.trial_adjustment;
+    const departure = adjustment?.suggested_departure_at;
+    const courseBlocked = Boolean(departure && form.courseLowerBound && departure < form.courseLowerBound);
+    return {
+      id: item.candidate_id, planId: item.plan_id, version: item.version_id,
+      reasons: item.reasons || [], leg: diagnosis.blocked_leg_id,
+      earliest: diagnosis.earliest_possible_arrival ? displayTime(diagnosis.earliest_possible_arrival) : '',
+      evidence: (diagnosis.earliest_arrival_trip_ids || []).join('、'),
+      delay: Number.isFinite(diagnosis.shortfall_s) ? minutes(diagnosis.shortfall_s) : '',
+      suggested: departure ? displayTime(departure) : '',
+      oldDeparture: adjustment?.original_conditions?.departure_at ? displayTime(adjustment.original_conditions.departure_at) : '',
+      trialArrival: adjustment?.verification?.itinerary?.arrive_at ? displayTime(adjustment.verification.itinerary.arrive_at) : '',
+      trialTrips: (adjustment?.verification?.itinerary?.selected_trips || []).join('、'),
+      issues: (result.adjustment_issues || []).filter(issue => issue.candidate_id === item.candidate_id).map(issue => issue.message)
+        .concat(courseBlocked ? ['建议早于课程最早可离开时间。'] : []),
+      canApply: Boolean(result.adjustment_options?.includes(item.candidate_id) && adjustment?.verified && !courseBlocked),
+    };
+  });
+}
+
 function distance(meters) {
   return meters < 1000 ? meters + ' 米' : meters / 1000 + ' 千米';
 }
@@ -48,12 +72,12 @@ function showConditions(context) {
   const actual = context.response?.conditions;
   const conditions = actual || context.request.conditions;
   const preferenceNotes = (context.preferenceNotes || []).map((item) => preferenceLabels[item]).join('、');
-  const precision = context.request.interaction_context.place_precision;
+  const precision = context.request.interaction_context?.place_precision;
   return {
     route: conditions.origin.name + ' → ' + conditions.destination.name,
     departure: displayTime(conditions.departure_at),
     intent: conditions.departure_mode === 'earliest' ? '最早可离开' :
-      context.request.interaction_context.departure_intent === 'now' ? '现在出发' : '指定时间',
+      context.request.interaction_context?.departure_intent === 'now' ? '现在出发' : '指定时间',
     arrivalLimit: conditions.latest_arrival_at ? displayTime(conditions.latest_arrival_at) : '',
     inputSource: context.inputSource || '',
     identity: identities.find((item) => item.value === conditions.identity_category)?.label || conditions.identity_category,
@@ -147,4 +171,4 @@ function guideView(context) {
   };
 }
 
-module.exports = { resultsView, guideView };
+module.exports = { resultsView, guideView, diagnosesView };

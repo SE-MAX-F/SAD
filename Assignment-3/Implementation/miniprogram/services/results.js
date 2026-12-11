@@ -20,6 +20,13 @@ function guides(result, itineraryId) {
     'GET', undefined, result.result_access.token);
 }
 
+function guideAnswer(result, itineraryId, stepIndex, operationId, question) {
+  return call(resultPath(result) + '/guide-answers', 'POST', {
+    query_id: result.query_id, request_revision: result.request_revision, itinerary_id: itineraryId,
+    step_index: stepIndex, guide_operation_id: operationId, question,
+  }, result.result_access.token);
+}
+
 function registerFeedback(result, itineraryId, stepIndex, previous) {
   const body = previous ? { previous_submission_key: previous.submission_key } : {
     result_id: result.result_id, itinerary_id: itineraryId, step_index: stepIndex,
@@ -38,4 +45,4 @@ function checkFeedback(submission) {
     'GET', undefined, submission.submission_access.token);
 }
 
-module.exports = { explain, versionStatus, guides, registerFeedback, saveFeedback, checkFeedback };
+module.exports = { explain, versionStatus, guides, guideAnswer, registerFeedback, saveFeedback, checkFeedback };

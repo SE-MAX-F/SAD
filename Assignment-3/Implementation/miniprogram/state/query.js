@@ -45,6 +45,32 @@ function createQueryState() {
     return { request };
   }
 
+  function startAdjustment(candidateId) {
+    const previous = current;
+    const response = previous?.response;
+    if (!response?.adjustment_options?.includes(candidateId)) return {};
+    const adjustment = response.candidate_outcomes.find(item => item.candidate_id === candidateId)?.diagnosis?.trial_adjustment;
+    const conditions = adjustment?.adjusted_conditions;
+    const requestedAt = adjustment?.suggested_departure_at;
+    if (!adjustment?.verified || !requestedAt || conditions?.departure_at !== requestedAt ||
+        (form.courseLowerBound && requestedAt < form.courseLowerBound) ||
+        conditions.latest_arrival_at !== response.conditions.latest_arrival_at) return {};
+    revision = Math.max(revision, previous.request.request_revision);
+    const { request } = start(previous.inputSource, {
+      conditions,
+      interaction_context: { ...previous.request.interaction_context, departure_intent: 'scheduled' },
+      adjustment_selection: { result_id: response.result_id, candidate_id: candidateId },
+    });
+    if (request) current = { ...current, previous };
+    return { request };
+  }
+
+  function restoreAdjustment(request) {
+    if (current?.request !== request || !current.previous) return false;
+    current = current.previous;
+    return true;
+  }
+
   function claim(request) {
     if (current?.request !== request || current.status !== 'loading' || current.dispatched) return false;
     current = { ...current, dispatched: true };
@@ -66,7 +92,13 @@ function createQueryState() {
     if (response.overall_state === 'results' && !hasResultPlans(response)) {
       return fail(request, '接口缺少当前查询的方案或步骤，请重试。');
     }
-    current = { ...current, status: 'complete', response };
+    if (current.previous && response.adjustment_confirmation?.applied) {
+      const at = response.conditions.departure_at;
+      form = editForm(form, { date: at.slice(0, 10), time: at.slice(11, 16),
+        departureIntent: 'scheduled', departureCleared: false, departureOrigin: 'user' });
+    }
+    const { previous, ...context } = current;
+    current = { ...context, status: 'complete', response };
     return true;
   }
 
@@ -87,7 +119,7 @@ function createQueryState() {
     if (current?.request === request && current.status === 'loading') current = null;
   }
 
-  return { read, readForm, readRevision, edit, start, claim, complete, fail, select, cancel };
+  return { read, readForm, readRevision, edit, start, startAdjustment, restoreAdjustment, claim, complete, fail, select, cancel };
 }
 
 module.exports = { createQueryState, queryState: createQueryState() };

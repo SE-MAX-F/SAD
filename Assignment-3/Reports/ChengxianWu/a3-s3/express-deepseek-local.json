@@ -1,0 +1,1835 @@
+[
+  {
+    "case": "health",
+    "http": 200,
+    "elapsed_ms": 20,
+    "request": null,
+    "response": {
+      "status": "ok"
+    }
+  },
+  {
+    "case": "完整需求",
+    "http": 200,
+    "elapsed_ms": 1133,
+    "request": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 1,
+      "parse_operation_id": "parse-bf44e091f39a491e994956727d275e3a",
+      "text": "2026年11月6日上午9点40分从嘉定校区出发去四平路校区，我是学生，下午两点之前到。"
+    },
+    "response": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 1,
+      "parse_operation_id": "parse-bf44e091f39a491e994956727d275e3a",
+      "state": "query_ready",
+      "intent": "route_query",
+      "form_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-11-06",
+        "departure_time": "09:40",
+        "latest_arrival_time": "14:00",
+        "identity_category": "student"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user",
+        "departure_time": "user",
+        "latest_arrival_time": "user",
+        "identity_category": "user"
+      },
+      "departure_intent": "scheduled",
+      "query_request": {
+        "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "departure_at": "2026-11-06T09:40:00+08:00",
+          "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+        },
+        "interaction_context": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "departure_date": "user",
+            "departure_time": "user",
+            "latest_arrival_time": "user",
+            "identity_category": "user"
+          },
+          "departure_intent": "scheduled"
+        }
+      },
+      "clarification": null,
+      "unsupported_conditions": []
+    }
+  },
+  {
+    "case": "完整需求的普通查询",
+    "http": 200,
+    "elapsed_ms": 155,
+    "request": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 1,
+      "conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "interaction_context": {
+        "condition_origins": {
+          "origin": "user",
+          "destination": "user",
+          "departure_date": "user",
+          "departure_time": "user",
+          "latest_arrival_time": "user",
+          "identity_category": "user"
+        },
+        "departure_intent": "scheduled"
+      }
+    },
+    "response": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 1,
+      "result_id": "R-e3e45d80-13ab-4296-bf12-9172d3eb4d4e",
+      "overall_state": "results",
+      "conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "coverage_complete": true,
+      "field_issues": [],
+      "version_refs": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1"
+        }
+      ],
+      "candidate_outcomes": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+            "plan_id": "P-JD-SP-SHUTTLE",
+            "version_id": "V-JD-SP-SHUTTLE-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-11-06T09:40:00+08:00",
+                "end_at": "2026-11-06T09:46:00+08:00",
+                "duration_s": 360,
+                "distance_m": 450,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-GUANGLOU",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-GUANGLOU"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-11-06T09:46:00+08:00",
+                "end_at": "2026-11-06T12:15:00+08:00",
+                "duration_s": 8940,
+                "from": "STOP-JD-GUANGLOU",
+                "to": "STOP-JD-GUANGLOU",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-11-06T12:15:00+08:00",
+                "end_at": "2026-11-06T13:10:00+08:00",
+                "duration_s": 3300,
+                "leg_id": "LEG-JD-SP-SHUTTLE",
+                "trip_id": "JD-SP-DB-1215",
+                "service_date": "2026-11-06",
+                "from": "STOP-JD-GUANGLOU",
+                "to": "STOP-SP-CHIFENG200",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-11-06T13:10:00+08:00",
+                "end_at": "2026-11-06T13:15:00+08:00",
+                "duration_s": 300,
+                "distance_m": 350,
+                "from": "STOP-SP-CHIFENG200",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-CHIFENG200"
+              }
+            ],
+            "selected_trips": [
+              "JD-SP-DB-1215"
+            ],
+            "arrive_at": "2026-11-06T13:15:00+08:00",
+            "duration_s": 12900,
+            "walk_distance_m": 800,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-SHUTTLE",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-SHUTTLE"
+                ],
+                "state": "known",
+                "amount_fen": 500,
+                "note": "学生、进修生、学校聘用人员单程 5 元（刷一卡通，不收现金）；在职及退休教职工按教师班车须知刷一卡通 2 元。"
+              }
+            ],
+            "known_fare_subtotal_fen": 500,
+            "total_fare_fen": 500,
+            "fare_complete": true,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-SHUTTLE-1",
+            "source_refs": [
+              "E-TJ-STUDENT-BUS-202605",
+              "E-TJ-TEACHER-BUS-202609",
+              "E-TJ-HOLIDAY-202610-STUDENT"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-SHUTTLE",
+              "viewed_version_id": "V-JD-SP-SHUTTLE-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-SHUTTLE"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+            "plan_id": "P-JD-SP-TEACHER",
+            "version_id": "V-JD-SP-TEACHER-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-11-06T09:40:00+08:00",
+                "end_at": "2026-11-06T09:45:00+08:00",
+                "duration_s": 300,
+                "distance_m": 380,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-F-SOUTH",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-F-SOUTH"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-11-06T09:45:00+08:00",
+                "end_at": "2026-11-06T10:00:00+08:00",
+                "duration_s": 900,
+                "from": "STOP-JD-F-SOUTH",
+                "to": "STOP-JD-F-SOUTH",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-11-06T10:00:00+08:00",
+                "end_at": "2026-11-06T10:55:00+08:00",
+                "duration_s": 3300,
+                "leg_id": "LEG-JD-SP-TEACHER",
+                "trip_id": "JD-SP-JS-1000",
+                "service_date": "2026-11-06",
+                "from": "STOP-JD-F-SOUTH",
+                "to": "STOP-SP-CHIFENG200",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-11-06T10:55:00+08:00",
+                "end_at": "2026-11-06T11:00:00+08:00",
+                "duration_s": 300,
+                "distance_m": 350,
+                "from": "STOP-SP-CHIFENG200",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-CHIFENG200"
+              }
+            ],
+            "selected_trips": [
+              "JD-SP-JS-1000"
+            ],
+            "arrive_at": "2026-11-06T11:00:00+08:00",
+            "duration_s": 4800,
+            "walk_distance_m": 730,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-TEACHER",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-TEACHER"
+                ],
+                "state": "known",
+                "amount_fen": 500,
+                "note": "在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。"
+              }
+            ],
+            "known_fare_subtotal_fen": 500,
+            "total_fare_fen": 500,
+            "fare_complete": true,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-TEACHER-1",
+            "source_refs": [
+              "E-TJ-TEACHER-BUS-202609",
+              "E-TJ-HOLIDAY-202610-TEACHER"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-TEACHER",
+              "viewed_version_id": "V-JD-SP-TEACHER-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-TEACHER"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+            "plan_id": "P-JD-SP-BEIAN",
+            "version_id": "V-JD-SP-BEIAN-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-11-06T09:40:00+08:00",
+                "end_at": "2026-11-06T09:50:00+08:00",
+                "duration_s": 600,
+                "distance_m": 780,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-SOUTH-GATE-EAST",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-SOUTH-GATE"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-11-06T09:50:00+08:00",
+                "end_at": "2026-11-06T10:10:00+08:00",
+                "duration_s": 1200,
+                "from": "STOP-JD-SOUTH-GATE-EAST",
+                "to": "STOP-JD-SOUTH-GATE-EAST",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-11-06T10:10:00+08:00",
+                "end_at": "2026-11-06T11:25:00+08:00",
+                "duration_s": 4500,
+                "leg_id": "LEG-JD-SP-BEIAN",
+                "trip_id": "BEIAN-JD-SP-1010",
+                "service_date": "2026-11-06",
+                "from": "STOP-JD-SOUTH-GATE-EAST",
+                "to": "STOP-SP-GUOKANG",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-11-06T11:25:00+08:00",
+                "end_at": "2026-11-06T11:31:00+08:00",
+                "duration_s": 360,
+                "distance_m": 480,
+                "from": "STOP-SP-GUOKANG",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-GUOKANG"
+              }
+            ],
+            "selected_trips": [
+              "BEIAN-JD-SP-1010"
+            ],
+            "arrive_at": "2026-11-06T11:31:00+08:00",
+            "duration_s": 6660,
+            "walk_distance_m": 1260,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-BEIAN",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-BEIAN"
+                ],
+                "state": "unknown",
+                "amount_fen": null,
+                "note": "同济嘉定校区管委办 2026年5月学生班车海报未标注北安跨线票价，以公交公司现场公布为准；按费用排序时归入缺项组（unranked）。"
+              }
+            ],
+            "known_fare_subtotal_fen": 0,
+            "total_fare_fen": null,
+            "fare_complete": false,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-BEIAN-1",
+            "source_refs": [
+              "E-TJ-STUDENT-BUS-202605"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-BEIAN",
+              "viewed_version_id": "V-JD-SP-BEIAN-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-BEIAN"
+        }
+      ],
+      "ranking": {
+        "preferences_used": [
+          "duration_s"
+        ],
+        "ranked": [
+          "I-JD-SP-TEACHER-1",
+          "I-JD-SP-BEIAN-1",
+          "I-JD-SP-SHUTTLE-1"
+        ],
+        "unranked": []
+      },
+      "sources": [
+        {
+          "evidence_id": "E-TJ-STUDENT-BUS-202605",
+          "kind": "official_web",
+          "title": "同济大学嘉定校区学生班车时刻表",
+          "reference": "https://jiading.tongji.edu.cn/83/8a/c5916a295818/page.htm",
+          "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/f0/eb/9b60eb9f4049a6d8981872c57525/dc6480c9-6ecc-44f9-a200-58c8c5075e6c_d.jpg",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": "2025-09-15T00:00:00+08:00",
+          "poster_date": "2026-05",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "contact": "021-69589255"
+        },
+        {
+          "evidence_id": "E-TJ-TEACHER-BUS-202609",
+          "kind": "official_web",
+          "title": "嘉定校区教师班车时刻表",
+          "reference": "https://jiading.tongji.edu.cn/83/86/c5916a295814/page.htm",
+          "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/df/04/adebbccc4c6982a418c045e01a72/10229ba9-ea87-43bb-8e9e-969bc961358d_d.jpg",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": "2024-05-05T00:00:00+08:00",
+          "poster_date": "2026-09",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "contact": "021-69589255"
+        },
+        {
+          "evidence_id": "E-TJ-HOLIDAY-202610-STUDENT",
+          "kind": "official_web",
+          "title": "关于2026年国庆节期间嘉定校区学生班车安排的通知",
+          "reference": "https://jiading.tongji.edu.cn/d4/e4/c5453a382180/page.htm",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": null,
+          "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-20",
+          "valid_to": "2026-10-10"
+        },
+        {
+          "evidence_id": "E-TJ-HOLIDAY-202610-TEACHER",
+          "kind": "official_web",
+          "title": "关于2026年国庆节期间嘉定校区教师班车安排的通知",
+          "reference": "https://jiading.tongji.edu.cn/d4/e5/c5453a382181/page.htm",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": null,
+          "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-20",
+          "valid_to": "2026-10-10"
+        }
+      ],
+      "explanation": {
+        "state": "not_requested",
+        "result_id": "R-e3e45d80-13ab-4296-bf12-9172d3eb4d4e",
+        "text": null
+      },
+      "recovery": {
+        "action": "none",
+        "stage": null
+      },
+      "adjustment_options": [],
+      "adjustment_issues": []
+    }
+  },
+  {
+    "case": "首条方案解释",
+    "http": 200,
+    "elapsed_ms": 986,
+    "request": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 1,
+      "itinerary_id": "I-JD-SP-TEACHER-1",
+      "explanation_operation_id": "explain-live"
+    },
+    "response": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 1,
+      "explanation_operation_id": "explain-live",
+      "explanation": {
+        "state": "ready",
+        "result_id": "R-e3e45d80-13ab-4296-bf12-9172d3eb4d4e",
+        "text": "该方案于 11:00 到达，耗时 80 分 0 秒，换乘 0 次。"
+      }
+    }
+  },
+  {
+    "case": "首条方案攻略",
+    "http": 200,
+    "elapsed_ms": 3,
+    "request": null,
+    "response": {
+      "state": "ready",
+      "itinerary_id": "I-JD-SP-TEACHER-1",
+      "step_index": 2,
+      "plan_id": "P-JD-SP-TEACHER",
+      "version_id": "V-JD-SP-TEACHER-1",
+      "boarding_point": {
+        "place_id": "STOP-JD-F-SOUTH",
+        "name": "F楼南侧",
+        "address": null,
+        "coordinates": {
+          "longitude": 121.215702,
+          "latitude": 31.28573,
+          "coordinate_system": "GCJ-02"
+        }
+      },
+      "reservation": {
+        "status": "required",
+        "channel": "微信「同济大学移动门户」小程序「班车预约」",
+        "deadline_rule": "每天 6:00 开始可预约第二天所有班次的班车，所乘班车车次必须与预约班次相符（教职工及持校医院转诊单学生无需预约）。"
+      },
+      "missing_fields": [],
+      "source_refs": [
+        "E-TJ-TEACHER-BUS-202609",
+        "E-TJ-HOLIDAY-202610-TEACHER"
+      ]
+    }
+  },
+  {
+    "case": "修改出发时间",
+    "http": 200,
+    "elapsed_ms": 954,
+    "request": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 2,
+      "parse_operation_id": "parse-697d9f118d1649eabb33912b75a12053",
+      "text": "改为上午10点出发。",
+      "known_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-11-06",
+        "departure_time": "09:40",
+        "latest_arrival_time": "14:00",
+        "identity_category": "student"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user",
+        "departure_time": "user",
+        "latest_arrival_time": "user",
+        "identity_category": "user"
+      },
+      "pending_question": null
+    },
+    "response": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 2,
+      "parse_operation_id": "parse-697d9f118d1649eabb33912b75a12053",
+      "state": "query_ready",
+      "intent": "modify_query",
+      "form_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-11-06",
+        "departure_time": "10:00",
+        "latest_arrival_time": "14:00",
+        "identity_category": "student"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user",
+        "departure_time": "user",
+        "latest_arrival_time": "user",
+        "identity_category": "user"
+      },
+      "departure_intent": "scheduled",
+      "query_request": {
+        "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+        "request_revision": 2,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "departure_at": "2026-11-06T10:00:00+08:00",
+          "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+        },
+        "interaction_context": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "departure_date": "user",
+            "departure_time": "user",
+            "latest_arrival_time": "user",
+            "identity_category": "user"
+          },
+          "departure_intent": "scheduled"
+        }
+      },
+      "clarification": null,
+      "unsupported_conditions": []
+    }
+  },
+  {
+    "case": "修改后的普通查询",
+    "http": 200,
+    "elapsed_ms": 212,
+    "request": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 2,
+      "conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "departure_at": "2026-11-06T10:00:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "interaction_context": {
+        "condition_origins": {
+          "origin": "user",
+          "destination": "user",
+          "departure_date": "user",
+          "departure_time": "user",
+          "latest_arrival_time": "user",
+          "identity_category": "user"
+        },
+        "departure_intent": "scheduled"
+      }
+    },
+    "response": {
+      "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+      "request_revision": 2,
+      "result_id": "R-a1ce5982-a450-4c75-948d-e282082bf9ac",
+      "overall_state": "results",
+      "conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "departure_at": "2026-11-06T10:00:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "coverage_complete": true,
+      "field_issues": [],
+      "version_refs": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1"
+        }
+      ],
+      "candidate_outcomes": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+            "plan_id": "P-JD-SP-SHUTTLE",
+            "version_id": "V-JD-SP-SHUTTLE-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-11-06T10:00:00+08:00",
+                "end_at": "2026-11-06T10:06:00+08:00",
+                "duration_s": 360,
+                "distance_m": 450,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-GUANGLOU",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-GUANGLOU"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-11-06T10:06:00+08:00",
+                "end_at": "2026-11-06T12:15:00+08:00",
+                "duration_s": 7740,
+                "from": "STOP-JD-GUANGLOU",
+                "to": "STOP-JD-GUANGLOU",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-11-06T12:15:00+08:00",
+                "end_at": "2026-11-06T13:10:00+08:00",
+                "duration_s": 3300,
+                "leg_id": "LEG-JD-SP-SHUTTLE",
+                "trip_id": "JD-SP-DB-1215",
+                "service_date": "2026-11-06",
+                "from": "STOP-JD-GUANGLOU",
+                "to": "STOP-SP-CHIFENG200",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-11-06T13:10:00+08:00",
+                "end_at": "2026-11-06T13:15:00+08:00",
+                "duration_s": 300,
+                "distance_m": 350,
+                "from": "STOP-SP-CHIFENG200",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-CHIFENG200"
+              }
+            ],
+            "selected_trips": [
+              "JD-SP-DB-1215"
+            ],
+            "arrive_at": "2026-11-06T13:15:00+08:00",
+            "duration_s": 11700,
+            "walk_distance_m": 800,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-SHUTTLE",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-SHUTTLE"
+                ],
+                "state": "known",
+                "amount_fen": 500,
+                "note": "学生、进修生、学校聘用人员单程 5 元（刷一卡通，不收现金）；在职及退休教职工按教师班车须知刷一卡通 2 元。"
+              }
+            ],
+            "known_fare_subtotal_fen": 500,
+            "total_fare_fen": 500,
+            "fare_complete": true,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-SHUTTLE-1",
+            "source_refs": [
+              "E-TJ-STUDENT-BUS-202605",
+              "E-TJ-TEACHER-BUS-202609",
+              "E-TJ-HOLIDAY-202610-STUDENT"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-SHUTTLE",
+              "viewed_version_id": "V-JD-SP-SHUTTLE-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-SHUTTLE"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+            "plan_id": "P-JD-SP-TEACHER",
+            "version_id": "V-JD-SP-TEACHER-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-11-06T10:00:00+08:00",
+                "end_at": "2026-11-06T10:05:00+08:00",
+                "duration_s": 300,
+                "distance_m": 380,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-F-SOUTH",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-F-SOUTH"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-11-06T10:05:00+08:00",
+                "end_at": "2026-11-06T12:15:00+08:00",
+                "duration_s": 7800,
+                "from": "STOP-JD-F-SOUTH",
+                "to": "STOP-JD-F-SOUTH",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-11-06T12:15:00+08:00",
+                "end_at": "2026-11-06T13:20:00+08:00",
+                "duration_s": 3900,
+                "leg_id": "LEG-JD-SP-TEACHER",
+                "trip_id": "JD-SP-JS-1215",
+                "service_date": "2026-11-06",
+                "from": "STOP-JD-F-SOUTH",
+                "to": "STOP-SP-CHIFENG200",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-11-06T13:20:00+08:00",
+                "end_at": "2026-11-06T13:25:00+08:00",
+                "duration_s": 300,
+                "distance_m": 350,
+                "from": "STOP-SP-CHIFENG200",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-CHIFENG200"
+              }
+            ],
+            "selected_trips": [
+              "JD-SP-JS-1215"
+            ],
+            "arrive_at": "2026-11-06T13:25:00+08:00",
+            "duration_s": 12300,
+            "walk_distance_m": 730,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-TEACHER",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-TEACHER"
+                ],
+                "state": "known",
+                "amount_fen": 500,
+                "note": "在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。"
+              }
+            ],
+            "known_fare_subtotal_fen": 500,
+            "total_fare_fen": 500,
+            "fare_complete": true,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-TEACHER-1",
+            "source_refs": [
+              "E-TJ-TEACHER-BUS-202609",
+              "E-TJ-HOLIDAY-202610-TEACHER"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-TEACHER",
+              "viewed_version_id": "V-JD-SP-TEACHER-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-TEACHER"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-80b081e473ea49b1bf7e4a982d9eb92a",
+            "plan_id": "P-JD-SP-BEIAN",
+            "version_id": "V-JD-SP-BEIAN-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-11-06T10:00:00+08:00",
+                "end_at": "2026-11-06T10:10:00+08:00",
+                "duration_s": 600,
+                "distance_m": 780,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-SOUTH-GATE-EAST",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-SOUTH-GATE"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-11-06T10:10:00+08:00",
+                "end_at": "2026-11-06T10:10:00+08:00",
+                "duration_s": 0,
+                "from": "STOP-JD-SOUTH-GATE-EAST",
+                "to": "STOP-JD-SOUTH-GATE-EAST",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-11-06T10:10:00+08:00",
+                "end_at": "2026-11-06T11:25:00+08:00",
+                "duration_s": 4500,
+                "leg_id": "LEG-JD-SP-BEIAN",
+                "trip_id": "BEIAN-JD-SP-1010",
+                "service_date": "2026-11-06",
+                "from": "STOP-JD-SOUTH-GATE-EAST",
+                "to": "STOP-SP-GUOKANG",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-11-06T11:25:00+08:00",
+                "end_at": "2026-11-06T11:31:00+08:00",
+                "duration_s": 360,
+                "distance_m": 480,
+                "from": "STOP-SP-GUOKANG",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-GUOKANG"
+              }
+            ],
+            "selected_trips": [
+              "BEIAN-JD-SP-1010"
+            ],
+            "arrive_at": "2026-11-06T11:31:00+08:00",
+            "duration_s": 5460,
+            "walk_distance_m": 1260,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-BEIAN",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-BEIAN"
+                ],
+                "state": "unknown",
+                "amount_fen": null,
+                "note": "同济嘉定校区管委办 2026年5月学生班车海报未标注北安跨线票价，以公交公司现场公布为准；按费用排序时归入缺项组（unranked）。"
+              }
+            ],
+            "known_fare_subtotal_fen": 0,
+            "total_fare_fen": null,
+            "fare_complete": false,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-BEIAN-1",
+            "source_refs": [
+              "E-TJ-STUDENT-BUS-202605"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-BEIAN",
+              "viewed_version_id": "V-JD-SP-BEIAN-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-BEIAN"
+        }
+      ],
+      "ranking": {
+        "preferences_used": [
+          "duration_s"
+        ],
+        "ranked": [
+          "I-JD-SP-BEIAN-1",
+          "I-JD-SP-SHUTTLE-1",
+          "I-JD-SP-TEACHER-1"
+        ],
+        "unranked": []
+      },
+      "sources": [
+        {
+          "evidence_id": "E-TJ-STUDENT-BUS-202605",
+          "kind": "official_web",
+          "title": "同济大学嘉定校区学生班车时刻表",
+          "reference": "https://jiading.tongji.edu.cn/83/8a/c5916a295818/page.htm",
+          "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/f0/eb/9b60eb9f4049a6d8981872c57525/dc6480c9-6ecc-44f9-a200-58c8c5075e6c_d.jpg",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": "2025-09-15T00:00:00+08:00",
+          "poster_date": "2026-05",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "contact": "021-69589255"
+        },
+        {
+          "evidence_id": "E-TJ-TEACHER-BUS-202609",
+          "kind": "official_web",
+          "title": "嘉定校区教师班车时刻表",
+          "reference": "https://jiading.tongji.edu.cn/83/86/c5916a295814/page.htm",
+          "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/df/04/adebbccc4c6982a418c045e01a72/10229ba9-ea87-43bb-8e9e-969bc961358d_d.jpg",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": "2024-05-05T00:00:00+08:00",
+          "poster_date": "2026-09",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "contact": "021-69589255"
+        },
+        {
+          "evidence_id": "E-TJ-HOLIDAY-202610-STUDENT",
+          "kind": "official_web",
+          "title": "关于2026年国庆节期间嘉定校区学生班车安排的通知",
+          "reference": "https://jiading.tongji.edu.cn/d4/e4/c5453a382180/page.htm",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": null,
+          "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-20",
+          "valid_to": "2026-10-10"
+        },
+        {
+          "evidence_id": "E-TJ-HOLIDAY-202610-TEACHER",
+          "kind": "official_web",
+          "title": "关于2026年国庆节期间嘉定校区教师班车安排的通知",
+          "reference": "https://jiading.tongji.edu.cn/d4/e5/c5453a382181/page.htm",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": null,
+          "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-20",
+          "valid_to": "2026-10-10"
+        }
+      ],
+      "explanation": {
+        "state": "not_requested",
+        "result_id": "R-a1ce5982-a450-4c75-948d-e282082bf9ac",
+        "text": null
+      },
+      "recovery": {
+        "action": "none",
+        "stage": null
+      },
+      "adjustment_options": [],
+      "adjustment_issues": []
+    }
+  },
+  {
+    "case": "未来日期缺时刻",
+    "http": 200,
+    "elapsed_ms": 976,
+    "request": {
+      "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+      "request_revision": 1,
+      "parse_operation_id": "parse-c6a62c3dc3b74ca5a564cb27439a33a6",
+      "text": "2026-12-14从嘉定校区去四平路校区，我是学生。"
+    },
+    "response": {
+      "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+      "request_revision": 1,
+      "parse_operation_id": "parse-c6a62c3dc3b74ca5a564cb27439a33a6",
+      "state": "needs_input",
+      "intent": "route_query",
+      "form_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-12-14",
+        "identity_category": "student"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user",
+        "identity_category": "user"
+      },
+      "departure_intent": "scheduled",
+      "query_request": null,
+      "clarification": {
+        "field": "departure_time",
+        "question": "请补充出发时刻。",
+        "options": []
+      },
+      "unsupported_conditions": []
+    }
+  },
+  {
+    "case": "补问续轮",
+    "http": 200,
+    "elapsed_ms": 1049,
+    "request": {
+      "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+      "request_revision": 2,
+      "parse_operation_id": "parse-0b66506792d0434b9c5c5ccb456edb1c",
+      "text": "早上9点40分出发",
+      "known_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-12-14",
+        "identity_category": "student"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user",
+        "identity_category": "user"
+      },
+      "pending_question": {
+        "field": "departure_time",
+        "question": "请补充出发时刻。",
+        "options": []
+      }
+    },
+    "response": {
+      "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+      "request_revision": 2,
+      "parse_operation_id": "parse-0b66506792d0434b9c5c5ccb456edb1c",
+      "state": "query_ready",
+      "intent": "modify_query",
+      "form_conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_date": "2026-12-14",
+        "identity_category": "student",
+        "departure_time": "09:40"
+      },
+      "condition_origins": {
+        "origin": "user",
+        "destination": "user",
+        "departure_date": "user",
+        "identity_category": "user",
+        "departure_time": "user"
+      },
+      "departure_intent": "scheduled",
+      "query_request": {
+        "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+        "request_revision": 2,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "departure_at": "2026-12-14T09:40:00+08:00"
+        },
+        "interaction_context": {
+          "condition_origins": {
+            "origin": "user",
+            "destination": "user",
+            "departure_date": "user",
+            "identity_category": "user",
+            "departure_time": "user"
+          },
+          "departure_intent": "scheduled"
+        }
+      },
+      "clarification": null,
+      "unsupported_conditions": []
+    }
+  },
+  {
+    "case": "补齐时刻后的普通查询",
+    "http": 200,
+    "elapsed_ms": 174,
+    "request": {
+      "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+      "request_revision": 2,
+      "conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "departure_at": "2026-12-14T09:40:00+08:00"
+      },
+      "interaction_context": {
+        "condition_origins": {
+          "origin": "user",
+          "destination": "user",
+          "departure_date": "user",
+          "identity_category": "user",
+          "departure_time": "user"
+        },
+        "departure_intent": "scheduled"
+      }
+    },
+    "response": {
+      "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+      "request_revision": 2,
+      "result_id": "R-83a129cc-9f3e-4d85-8990-ba98b29b1443",
+      "overall_state": "results",
+      "conditions": {
+        "origin": {
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "timezone": "Asia/Shanghai",
+        "identity_category": "student",
+        "departure_at": "2026-12-14T09:40:00+08:00"
+      },
+      "coverage_complete": true,
+      "field_issues": [],
+      "version_refs": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1"
+        }
+      ],
+      "candidate_outcomes": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+            "plan_id": "P-JD-SP-SHUTTLE",
+            "version_id": "V-JD-SP-SHUTTLE-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-12-14T09:40:00+08:00",
+                "end_at": "2026-12-14T09:46:00+08:00",
+                "duration_s": 360,
+                "distance_m": 450,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-GUANGLOU",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-GUANGLOU"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-12-14T09:46:00+08:00",
+                "end_at": "2026-12-14T12:15:00+08:00",
+                "duration_s": 8940,
+                "from": "STOP-JD-GUANGLOU",
+                "to": "STOP-JD-GUANGLOU",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-12-14T12:15:00+08:00",
+                "end_at": "2026-12-14T13:10:00+08:00",
+                "duration_s": 3300,
+                "leg_id": "LEG-JD-SP-SHUTTLE",
+                "trip_id": "JD-SP-DB-1215",
+                "service_date": "2026-12-14",
+                "from": "STOP-JD-GUANGLOU",
+                "to": "STOP-SP-CHIFENG200",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-12-14T13:10:00+08:00",
+                "end_at": "2026-12-14T13:15:00+08:00",
+                "duration_s": 300,
+                "distance_m": 350,
+                "from": "STOP-SP-CHIFENG200",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-CHIFENG200"
+              }
+            ],
+            "selected_trips": [
+              "JD-SP-DB-1215"
+            ],
+            "arrive_at": "2026-12-14T13:15:00+08:00",
+            "duration_s": 12900,
+            "walk_distance_m": 800,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-SHUTTLE",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-SHUTTLE"
+                ],
+                "state": "known",
+                "amount_fen": 500,
+                "note": "学生、进修生、学校聘用人员单程 5 元（刷一卡通，不收现金）；在职及退休教职工按教师班车须知刷一卡通 2 元。"
+              }
+            ],
+            "known_fare_subtotal_fen": 500,
+            "total_fare_fen": 500,
+            "fare_complete": true,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-SHUTTLE-1",
+            "source_refs": [
+              "E-TJ-STUDENT-BUS-202605",
+              "E-TJ-TEACHER-BUS-202609",
+              "E-TJ-HOLIDAY-202610-STUDENT"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-SHUTTLE",
+              "viewed_version_id": "V-JD-SP-SHUTTLE-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-SHUTTLE"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+            "plan_id": "P-JD-SP-TEACHER",
+            "version_id": "V-JD-SP-TEACHER-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-12-14T09:40:00+08:00",
+                "end_at": "2026-12-14T09:45:00+08:00",
+                "duration_s": 300,
+                "distance_m": 380,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-F-SOUTH",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-F-SOUTH"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-12-14T09:45:00+08:00",
+                "end_at": "2026-12-14T10:00:00+08:00",
+                "duration_s": 900,
+                "from": "STOP-JD-F-SOUTH",
+                "to": "STOP-JD-F-SOUTH",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-12-14T10:00:00+08:00",
+                "end_at": "2026-12-14T10:55:00+08:00",
+                "duration_s": 3300,
+                "leg_id": "LEG-JD-SP-TEACHER",
+                "trip_id": "JD-SP-JS-1000",
+                "service_date": "2026-12-14",
+                "from": "STOP-JD-F-SOUTH",
+                "to": "STOP-SP-CHIFENG200",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-12-14T10:55:00+08:00",
+                "end_at": "2026-12-14T11:00:00+08:00",
+                "duration_s": 300,
+                "distance_m": 350,
+                "from": "STOP-SP-CHIFENG200",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-CHIFENG200"
+              }
+            ],
+            "selected_trips": [
+              "JD-SP-JS-1000"
+            ],
+            "arrive_at": "2026-12-14T11:00:00+08:00",
+            "duration_s": 4800,
+            "walk_distance_m": 730,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-TEACHER",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-TEACHER"
+                ],
+                "state": "known",
+                "amount_fen": 500,
+                "note": "在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。"
+              }
+            ],
+            "known_fare_subtotal_fen": 500,
+            "total_fare_fen": 500,
+            "fare_complete": true,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-TEACHER-1",
+            "source_refs": [
+              "E-TJ-TEACHER-BUS-202609",
+              "E-TJ-HOLIDAY-202610-TEACHER"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-TEACHER",
+              "viewed_version_id": "V-JD-SP-TEACHER-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-TEACHER"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1",
+          "state": "applicable",
+          "reasons": [
+            "适用"
+          ],
+          "itinerary": {
+            "query_id": "Q-LIVE-4766a2b3850b4d73b4f01ae2fd7e4b45",
+            "plan_id": "P-JD-SP-BEIAN",
+            "version_id": "V-JD-SP-BEIAN-1",
+            "steps": [
+              {
+                "sequence": 1,
+                "type": "walk",
+                "start_at": "2026-12-14T09:40:00+08:00",
+                "end_at": "2026-12-14T09:50:00+08:00",
+                "duration_s": 600,
+                "distance_m": 780,
+                "from": "CAMPUS-JD",
+                "to": "STOP-JD-SOUTH-GATE-EAST",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-JD-SOUTH-GATE"
+              },
+              {
+                "sequence": 2,
+                "type": "wait",
+                "start_at": "2026-12-14T09:50:00+08:00",
+                "end_at": "2026-12-14T10:10:00+08:00",
+                "duration_s": 1200,
+                "from": "STOP-JD-SOUTH-GATE-EAST",
+                "to": "STOP-JD-SOUTH-GATE-EAST",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 3,
+                "type": "ride",
+                "start_at": "2026-12-14T10:10:00+08:00",
+                "end_at": "2026-12-14T11:25:00+08:00",
+                "duration_s": 4500,
+                "leg_id": "LEG-JD-SP-BEIAN",
+                "trip_id": "BEIAN-JD-SP-1010",
+                "service_date": "2026-12-14",
+                "from": "STOP-JD-SOUTH-GATE-EAST",
+                "to": "STOP-SP-GUOKANG",
+                "walk_estimate_id": null
+              },
+              {
+                "sequence": 4,
+                "type": "walk",
+                "start_at": "2026-12-14T11:25:00+08:00",
+                "end_at": "2026-12-14T11:31:00+08:00",
+                "duration_s": 360,
+                "distance_m": 480,
+                "from": "STOP-SP-GUOKANG",
+                "to": "CAMPUS-SP",
+                "leg_id": null,
+                "trip_id": null,
+                "service_date": null,
+                "walk_estimate_id": "WE-SP-GUOKANG"
+              }
+            ],
+            "selected_trips": [
+              "BEIAN-JD-SP-1010"
+            ],
+            "arrive_at": "2026-12-14T11:31:00+08:00",
+            "duration_s": 6660,
+            "walk_distance_m": 1260,
+            "transfer_count": 0,
+            "fare_components": [
+              {
+                "fare_id": "FARE-JD-SP-BEIAN",
+                "covered_leg_ids": [
+                  "LEG-JD-SP-BEIAN"
+                ],
+                "state": "unknown",
+                "amount_fen": null,
+                "note": "同济嘉定校区管委办 2026年5月学生班车海报未标注北安跨线票价，以公交公司现场公布为准；按费用排序时归入缺项组（unranked）。"
+              }
+            ],
+            "known_fare_subtotal_fen": 0,
+            "total_fare_fen": null,
+            "fare_complete": false,
+            "reservation_missing_fields": [],
+            "itinerary_id": "I-JD-SP-BEIAN-1",
+            "source_refs": [
+              "E-TJ-STUDENT-BUS-202605"
+            ],
+            "feedback_context": {
+              "plan_id": "P-JD-SP-BEIAN",
+              "viewed_version_id": "V-JD-SP-BEIAN-1"
+            }
+          },
+          "candidate_id": "C-JD-SP-BEIAN"
+        }
+      ],
+      "ranking": {
+        "preferences_used": [
+          "duration_s"
+        ],
+        "ranked": [
+          "I-JD-SP-TEACHER-1",
+          "I-JD-SP-BEIAN-1",
+          "I-JD-SP-SHUTTLE-1"
+        ],
+        "unranked": []
+      },
+      "sources": [
+        {
+          "evidence_id": "E-TJ-STUDENT-BUS-202605",
+          "kind": "official_web",
+          "title": "同济大学嘉定校区学生班车时刻表",
+          "reference": "https://jiading.tongji.edu.cn/83/8a/c5916a295818/page.htm",
+          "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/f0/eb/9b60eb9f4049a6d8981872c57525/dc6480c9-6ecc-44f9-a200-58c8c5075e6c_d.jpg",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": "2025-09-15T00:00:00+08:00",
+          "poster_date": "2026-05",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "contact": "021-69589255"
+        },
+        {
+          "evidence_id": "E-TJ-TEACHER-BUS-202609",
+          "kind": "official_web",
+          "title": "嘉定校区教师班车时刻表",
+          "reference": "https://jiading.tongji.edu.cn/83/86/c5916a295814/page.htm",
+          "image_url": "https://jiading.tongji.edu.cn/_upload/article/images/df/04/adebbccc4c6982a418c045e01a72/10229ba9-ea87-43bb-8e9e-969bc961358d_d.jpg",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": "2024-05-05T00:00:00+08:00",
+          "poster_date": "2026-09",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "contact": "021-69589255"
+        },
+        {
+          "evidence_id": "E-TJ-HOLIDAY-202610-STUDENT",
+          "kind": "official_web",
+          "title": "关于2026年国庆节期间嘉定校区学生班车安排的通知",
+          "reference": "https://jiading.tongji.edu.cn/d4/e4/c5453a382180/page.htm",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": null,
+          "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-20",
+          "valid_to": "2026-10-10"
+        },
+        {
+          "evidence_id": "E-TJ-HOLIDAY-202610-TEACHER",
+          "kind": "official_web",
+          "title": "关于2026年国庆节期间嘉定校区教师班车安排的通知",
+          "reference": "https://jiading.tongji.edu.cn/d4/e5/c5453a382181/page.htm",
+          "publisher": "同济大学嘉定校区管委办",
+          "published_at": null,
+          "published_note": "原文落款 2026年9月，未标注具体日期时刻",
+          "checked_at": "2026-12-03T10:15:00+08:00",
+          "valid_from": "2026-09-20",
+          "valid_to": "2026-10-10"
+        }
+      ],
+      "explanation": {
+        "state": "not_requested",
+        "result_id": "R-83a129cc-9f3e-4d85-8990-ba98b29b1443",
+        "text": null
+      },
+      "recovery": {
+        "action": "none",
+        "stage": null
+      }
+    }
+  }
+]

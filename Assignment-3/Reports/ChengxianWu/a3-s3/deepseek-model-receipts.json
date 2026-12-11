@@ -1,0 +1,32 @@
+{
+  "parse": {
+    "model": "deepseek-flash",
+    "http_status": 200,
+    "elapsed_ms": 900.5,
+    "usage": {
+      "prompt_tokens": 1024,
+      "completion_tokens": 93,
+      "total_tokens": 1117,
+      "prompt_tokens_details": {
+        "cached_tokens": 768
+      },
+      "prompt_cache_hit_tokens": 768,
+      "prompt_cache_miss_tokens": 256
+    }
+  },
+  "explain": {
+    "model": "deepseek-flash",
+    "http_status": 200,
+    "elapsed_ms": 767.8,
+    "usage": {
+      "prompt_tokens": 200,
+      "completion_tokens": 50,
+      "total_tokens": 250,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 200
+    }
+  }
+}

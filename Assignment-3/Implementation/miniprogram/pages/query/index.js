@@ -7,6 +7,8 @@ const { courseLabel } = require('../../domain/timetable');
 const { createNaturalFlow } = require('../../state/natural');
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
+const timetableService = require('../../services/timetables');
+const hasCredential = (text) => /\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24,})\b/i.test(text);
 
 const preferenceOptions = Object.entries(preferenceLabels).map(([key, label]) => ({ key, label }));
 const courseFields = { date: '上课日期', start_time: '上课时间', end_time: '下课时间', campus_code: '校区' };
@@ -39,6 +41,10 @@ Page({
     naturalError: '',
     timeChoice: null,
     courses: [],
+    courseBusy: false,
+    courseMode: '',
+    courseJson: '',
+    importIssues: [],
     courseOptions: [],
     previousIndex: 0,
     targetIndex: 0,
@@ -64,6 +70,8 @@ Page({
     this.natural?.cancel();
     this.healthOperation = null;
     this.intentOperation = null;
+    this.timetableOperation = null;
+    this.courseConversion = null;
   },
 
   syncForm(data = {}) {
@@ -233,11 +241,19 @@ Page({
 
   changeNaturalText(event) {
     this.cancelNatural();
+    if (hasCredential(event.detail.value)) {
+      this.setData({ naturalText: '', naturalError: '输入中包含访问凭据，已清除。请填写出行需求。' });
+      return;
+    }
     this.setData({ naturalText: event.detail.value });
   },
 
   changeAnswer(event) {
     this.natural?.reviseAnswer();
+    if (hasCredential(event.detail.value)) {
+      this.setData({ answer: '', parsing: false, naturalError: '输入中包含访问凭据，已清除。' });
+      return;
+    }
     this.setData({ answer: event.detail.value, parsing: false, naturalError: '' });
   },
 
@@ -245,6 +261,11 @@ Page({
     if (!this.natural || this.data.parsing || this.data.opening || this.data.timeChoice) return;
     const text = (this.data.question ? this.data.answer : this.data.naturalText).trim();
     if (!text) return;
+    if (hasCredential(text)) {
+      this.cancelNatural();
+      this.setData({ naturalText: '', naturalError: '输入中包含访问凭据，已清除。' });
+      return;
+    }
     this.intentOperation = null;
     this.setData({ parsing: true, naturalError: '' });
     const source = this.data.naturalEnabled ? naturalInput.source : apiNaturalSource;
@@ -271,8 +292,12 @@ Page({
 
   loadCourses(event) {
     this.cancelNatural();
+    this.timetableOperation = null;
+    this.timetable = null;
+    this.pendingOfficialCourse = false;
     const courses = courseInput.load(event.currentTarget.dataset.sample);
     this.setData({
+      courseMode: 'fixture', importIssues: [],
       courses, courseOptions: [{ label: '请选择' }, ...courses.map((course) => ({ label: courseLabel(course) }))],
       previousIndex: 0, targetIndex: 0,
     });
@@ -280,8 +305,57 @@ Page({
   },
 
   clearPreview() {
+    this.courseConversion = null;
     this.courseDraft = null;
-    this.setData({ coursePreview: null, courseMissing: [], courseError: '' });
+    this.setData({ coursePreview: null, courseMissing: [], courseError: '', courseBusy: Boolean(this.timetableOperation) });
+  },
+
+  changeCourseJson(event) {
+    this.setData({ courseJson: event.detail.value, importIssues: [] });
+  },
+
+  async importOfficialCourses(event) {
+    if (this.timetableOperation) return;
+    this.cancelNatural();
+    this.clearPreview();
+    const operation = {};
+    this.timetableOperation = operation;
+    this.pendingOfficialCourse = false;
+    this.setData({ courseBusy: true, importIssues: [] });
+    try {
+      let courses;
+      if (event.currentTarget.dataset.sample) courses = courseInput.load('complete');
+      else {
+        try {
+          courses = JSON.parse(this.data.courseJson);
+        } catch {
+          throw new Error('请输入由课次对象组成的 JSON 数组。');
+        }
+      }
+      if (!Array.isArray(courses) || !courses.length) throw new Error('请输入至少一条规范化课次。');
+      const fields = ['date', 'start_time', 'end_time', 'campus', 'campus_code', 'room', 'course_name'];
+      const requestCourses = courses.map(course => Object.fromEntries(fields.map(field => [field, course?.[field]])));
+      const timetable = await timetableService.importCourses(requestCourses);
+      if (this.timetableOperation !== operation) return;
+      if (!timetable.timetable_id || !timetable.timetable_access?.token || !Array.isArray(timetable.courses)) {
+        throw new Error('接口未返回有效课表，请重新导入。');
+      }
+      this.timetable = timetable;
+      this.setData({
+        courseMode: 'official', courses: timetable.courses, previousIndex: 0, targetIndex: 0,
+        courseOptions: [{ label: '请选择' }, ...timetable.courses.map(course => ({ label: courseLabel(course) }))],
+        importIssues: (timetable.field_issues || []).map(issue => issue.field + ' · ' + issue.message),
+      });
+    } catch (error) {
+      if (this.timetableOperation !== operation) return;
+      this.setData({ courseError: error.message, importIssues: (error.body?.field_issues || [])
+        .map(issue => issue.field + ' · ' + issue.message) });
+    } finally {
+      if (this.timetableOperation === operation) {
+        this.timetableOperation = null;
+        this.setData({ courseBusy: false });
+      }
+    }
   },
 
   changeCourse(event) {
@@ -290,8 +364,12 @@ Page({
   },
 
   buildCoursePreview() {
+    if (this.data.courseBusy) return;
     this.clearPreview();
     const { targetIndex, previousIndex, courses } = this.data;
+    if (this.data.courseMode === 'official') {
+      return this.convertOfficialCourses(courses[previousIndex - 1], courses[targetIndex - 1]);
+    }
     const previousId = courses[previousIndex - 1]?.course_session_id;
     const targetId = courses[targetIndex - 1]?.course_session_id;
     const { draft, error, missing, queryError } = courseInput.generate(courses, previousId, targetId, queryState.readForm());
@@ -304,7 +382,44 @@ Page({
       });
       return;
     }
-    this.courseDraft = { form: draft, revision: queryState.readRevision(), queryError };
+    this.showCoursePreview(draft, queryError);
+  },
+
+  async convertOfficialCourses(previous, target) {
+    const timetable = this.timetable;
+    if (!timetable) {
+      this.setData({ courseError: '课表访问已失效，请重新导入。' });
+      return;
+    }
+    const revision = queryState.readRevision();
+    const operation = {};
+    this.courseConversion = operation;
+    this.setData({ courseBusy: true });
+    try {
+      const response = await timetableService.convert(timetable, queryState.readForm(), previous, target, {
+        query_id: 'Q-COURSE-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+        request_revision: revision + 1,
+      });
+      if (this.courseConversion !== operation || queryState.readRevision() !== revision) return;
+      this.showCoursePreview(response.draft, response.queryError, response.request, response.source);
+    } catch (error) {
+      if (this.courseConversion !== operation) return;
+      if ([403, 410].includes(error.status)) {
+        this.timetable = null;
+        this.setData({ courses: [], courseOptions: [], previousIndex: 0, targetIndex: 0,
+          courseError: '课表访问已失效，请重新导入。' });
+      } else this.setData({ courseError: error.message });
+    } finally {
+      if (this.courseConversion === operation) {
+        this.courseConversion = null;
+        this.setData({ courseBusy: false });
+      }
+    }
+  },
+
+  showCoursePreview(draft, queryError, request, source = courseInput.source) {
+    const { targetIndex, previousIndex, courses } = this.data;
+    this.courseDraft = { form: draft, revision: queryState.readRevision(), queryError, request, source };
     this.setData({ courseError: queryError || '', coursePreview: {
       route: (places[draft.originIndex]?.name || '待选起点') + ' → ' + places[draft.destinationIndex].name,
       departure: draft.departureIntent === 'now' ? '现在出发' : [draft.date, draft.time].filter(Boolean).join(' ') || '待补出发时间',
@@ -334,20 +449,25 @@ Page({
     const draft = this.courseDraft;
     if (!draft || this.data.opening || draft.revision !== queryState.readRevision()) return;
     this.edit(draft.form);
-    if (!draft.queryError) this.openResults(courseInput.source);
+    this.pendingOfficialCourse = Boolean(draft.queryError && draft.source === timetableService.source);
+    if (!draft.queryError) this.openResults(draft.source, draft.request);
     else this.setData({ error: draft.queryError });
   },
 
   submit() {
     if (this.data.timeChoice) return;
     this.cancelNatural();
+    if (this.pendingOfficialCourse && queryState.readForm().courseSources.destination && this.data.targetIndex) {
+      this.buildCoursePreview();
+      return;
+    }
     this.openResults();
   },
 
   openResults(inputSource, parsedRequest) {
     if (this.data.opening) return;
     const form = queryState.readForm();
-    const source = inputSource || (Object.keys(form.courseSources).length ? courseInput.source : '');
+    const source = inputSource || (Object.keys(form.courseSources).length ? form.timetableSource || courseInput.source : '');
     const { request, error, duplicate } = queryState.start(source, parsedRequest);
     if (duplicate) return;
     if (error) {

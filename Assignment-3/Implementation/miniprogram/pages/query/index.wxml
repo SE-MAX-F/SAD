@@ -56,11 +56,17 @@
 
   <view wx:if="{{mode === 'API'}}" class="card">
     <view class="heading">从课表带入</view>
-    <view class="muted stack">正式课表接口尚未接通。{{courseVersion}} 提供合成课次，Express 按校区范围查询。</view>
+    <button class="primary stack" data-sample="complete" disabled="{{courseBusy}}" bindtap="importOfficialCourses">导入团队演示课表</button>
+    <textarea class="control field" auto-height value="{{courseJson}}" placeholder="或粘贴规范化课次 JSON 数组" bindinput="changeCourseJson" />
+    <button class="secondary stack" disabled="{{courseBusy}}" bindtap="importOfficialCourses">导入填写的课次</button>
+    <view wx:for="{{importIssues}}" wx:key="*this" class="callout stack">{{item}}。修改对应字段后重新导入。</view>
     <view class="actions">
-      <button class="secondary" data-sample="complete" bindtap="loadCourses">载入课次样例</button>
-      <button class="secondary" data-sample="missing" bindtap="loadCourses">载入缺项样例</button>
+      <button class="secondary" data-sample="complete" bindtap="loadCourses">合成回归样例</button>
+      <button class="secondary" data-sample="missing" bindtap="loadCourses">合成缺项样例</button>
     </view>
+    <view wx:if="{{courseMode === 'official'}}" class="muted stack">以下课次由正式服务返回。</view>
+    <view wx:elif="{{courseMode === 'fixture'}}" class="muted stack">{{courseVersion}} 合成课次</view>
+    <view wx:if="{{courseError}}" class="callout error stack">{{courseError}}</view>
     <block wx:if="{{courses.length}}">
       <picker class="field" range="{{courseOptions}}" range-key="label" value="{{previousIndex}}" data-field="previousIndex" bindchange="changeCourse">
         <view class="control">前一门课（选填）<view class="muted">{{courseOptions[previousIndex].label}}</view></view>
@@ -68,7 +74,7 @@
       <picker class="field" range="{{courseOptions}}" range-key="label" value="{{targetIndex}}" data-field="targetIndex" bindchange="changeCourse">
         <view class="control">要前往的课程<view class="muted">{{courseOptions[targetIndex].label}}</view></view>
       </picker>
-      <button class="secondary stack" bindtap="buildCoursePreview">生成出行条件</button>
+      <button class="secondary stack" loading="{{courseBusy}}" disabled="{{courseBusy}}" bindtap="buildCoursePreview">生成出行条件</button>
       <view wx:for="{{courseMissing}}" wx:key="key" class="callout stack">
         <view>{{item.course}}缺少{{item.label}}</view>
         <picker wx:if="{{item.field === 'campus_code'}}" range="{{courseCampuses}}" range-key="name" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
@@ -78,7 +84,6 @@
           <view class="control field">补填{{item.label}} ›</view>
         </picker>
       </view>
-      <view wx:if="{{courseError}}" class="callout error stack">{{courseError}}</view>
       <view wx:if="{{coursePreview}}" class="callout stack">
         <view class="heading">{{coursePreview.route}}</view>
         <view>{{coursePreview.departureLabel}} {{coursePreview.departure}}</view>

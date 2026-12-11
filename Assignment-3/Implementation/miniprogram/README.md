@@ -39,12 +39,18 @@ node --test tests/query.test.cjs tests/http-integration.test.cjs
 
 HTTP 测试用 Node 替身调用页面逻辑和发起真实 HTTP 请求。微信平台实际编译及 `wx.request` 证据按操作手册采集。 [阶段报告](../../Reports/ChengxianWu/a3-s0-s1/stage-report.md)
 
-## 运行 S3 合成输入
+## 正式用户端联调
 
-保持 `config/runtime.js` 的 `MODE: 'API'`。普通查询继续由 Express 计算。正式解析和课表接口交接前，P01 提供两个显式的合成输入入口。
+P01 的自然语言文本框默认调用正式解析。课表区点「导入团队演示课表」，或填写包含 `date`、`start_time`、`end_time`、`campus`、`room` 的规范化课次 JSON。缺项按服务返回的字段补齐后重新导入。选择课程、生成条件、核对时间窗口并确认后进入 P03。课表过期时重新导入。
+
+P03 显示受阻路段、迟到时长及试算依据。可采纳项需要再次确认才会重新查询。P04 的乘车段追问显示正式资料模板回答，依据来自原攻略版本。 [首轮集成与测试命令](../../Reports/ChengxianWu/a3-s3/A3-INTEGRATION-01.md)
+
+## 运行 S3 合成回归
+
+保持 `config/runtime.js` 的 `MODE: 'API'`。P01 的合成入口用于回归，普通查询继续由 Express 计算。
 
 1. **自然语言。** 用默认 normal 后端启动项目，点「启用 natural-v1 合成输入」→「完整需求」→「发送需求」。应直接进入 P03，看到 19:25 到达及解释状态。从空白表单发送「缺出发时间」，输入「17:50出发」后应自动续查。返回 P01，可用「修改出发时间」或「修改目的地」验证只更新对应字段。四类样例文本由按钮填入。
-2. **课表。** 在启动 Express 的当前终端，把 `JISHICHUFA_PLAN_DATA` 指向 `query-design/data/demo-route.json` 的绝对路径。加载课次样例。填「学生」，选择嘉定前课与四平后课，预览后确认。P03 应显示 11:00、11:31、13:15 到达。只选后课时，先在 P01 选择嘉定起点并设置 2026-11-06 12:30 出发，确认预览保留该出发条件。加载缺项样例后，可给后课手动补填 14:00。
+2. **课表。** Express 使用 `query-design/data/demo-route.json`。点「合成回归样例」，填「学生」，选择嘉定前课与四平后课，预览后确认。P03 应显示 11:00、11:31、13:15 到达。只选后课时，先在 P01 选择嘉定起点并设置 2026-11-06 12:30 出发，确认预览保留该出发条件。「合成缺项样例」用于给后课手动补填 14:00。
 3. **检查。** `node --test tests/query.test.cjs tests/s3.test.cjs` 执行离线检查。完整 HTTP 检查须同时启动 normal 与演示资料两个 Express 进程，各自设置 `PORT`。在小程序目录运行以下命令，按实际端口填写地址。
 
 ```powershell

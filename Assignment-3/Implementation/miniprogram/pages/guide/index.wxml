@@ -54,6 +54,23 @@
       </block>
       <button wx:elif="{{liveGuide}}" class="secondary stack" data-step="{{liveGuide.step_index}}" bindtap="feedback">反馈本次攻略</button>
     </view>
+    <view wx:if="{{liveGuide}}" class="card">
+      <view class="heading">乘车段追问</view>
+      <button wx:for="{{liveGuide.segment_options}}" wx:key="step_index" data-step="{{item.step_index}}" bindtap="pickAskStep"
+        class="{{stepIndex === item.step_index ? 'primary' : 'secondary'}} stack">{{item.line_name}} · {{item.from_name}} → {{item.to_name}}</button>
+      <view class="actions">
+        <button class="secondary" disabled="{{asking}}" data-question="在哪上车？" bindtap="ask">在哪上车？</button>
+        <button class="secondary" disabled="{{asking}}" data-question="要预约吗？" bindtap="ask">要预约吗？</button>
+      </view>
+      <view wx:if="{{asking}}" class="muted">正在获取当前乘车段回答…</view>
+      <view wx:if="{{answerError}}" class="callout error stack">{{answerError}}</view>
+      <view wx:if="{{answer}}" class="callout stack">
+        <view wx:if="{{answer.mode === 'template'}}" class="muted">攻略资料模板回答</view>
+        <view>{{answer.text}}</view>
+        <view wx:for="{{answer.missing}}" wx:key="*this" class="muted">资料缺项 · {{item}}</view>
+        <view wx:for="{{answer.sources}}" wx:key="evidence_id" class="muted">依据 · {{item.title}}</view>
+      </view>
+    </view>
     <view class="card wrap">
       <view class="heading">资料来源</view>
       <view class="muted stack">方案 {{guide.planId}} · 版本 {{guide.version}}</view>

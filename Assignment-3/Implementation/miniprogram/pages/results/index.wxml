@@ -44,6 +44,21 @@
       <button class="primary stack" hover-class="primary-hover" data-id="{{item.id}}" bindtap="openGuide">查看此方案攻略</button>
     </view>
   </block>
+  <view wx:if="{{diagnoses.length}}" class="card">
+    <view class="heading">受阻方案与调整</view>
+    <view wx:for="{{diagnoses}}" wx:key="id" wx:for-item="diagnosis" class="callout stack">
+      <view>{{diagnosis.planId}} · {{diagnosis.version}}</view>
+      <view wx:for="{{diagnosis.reasons}}" wx:key="*this" class="muted">{{item}}</view>
+      <view wx:if="{{diagnosis.leg}}">受阻路段 {{diagnosis.leg}}</view>
+      <view wx:if="{{diagnosis.delay}}">预计迟到 {{diagnosis.delay}}，最早 {{diagnosis.earliest}} 到达</view>
+      <view wx:if="{{diagnosis.evidence}}" class="muted">依据班次 {{diagnosis.evidence}}</view>
+      <view wx:if="{{diagnosis.suggested}}">试算出发 {{diagnosis.suggested}} · 到达 {{diagnosis.trialArrival}}</view>
+      <view wx:if="{{diagnosis.trialTrips}}" class="muted">试算班次 {{diagnosis.trialTrips}}</view>
+      <view wx:for="{{diagnosis.issues}}" wx:key="*this" class="muted">{{item}}</view>
+      <button wx:if="{{diagnosis.canApply}}" class="primary stack" data-id="{{diagnosis.id}}" bindtap="confirmAdjustment">确认采纳并重新查询</button>
+    </view>
+  </view>
+  <view wx:if="{{adjustmentMessage}}" class="callout">{{adjustmentMessage}}</view>
   <view wx:if="{{navigationError}}" class="callout error">{{navigationError}}</view>
   <view class="actions">
     <button class="secondary" hover-class="secondary-hover" bindtap="edit">返回修改条件</button>
