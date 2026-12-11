@@ -1,3 +1,5 @@
+const { identities, preferenceLabels } = require('./conditions');
+
 const states = {
   needs_input: ['请补充查询条件', '补齐下列条件后再查询。'],
   invalid_input: ['查询条件有误', '请修正下列条件。'],
@@ -9,9 +11,6 @@ const states = {
 };
 const stages = { data: '资料读取', calculation: '行程计算', walking: '步行计算', walk: '步行计算' };
 const stepTypes = { walk: '步行', wait: '候车', ride: '乘车' };
-const preferenceLabels = {
-  duration_s: '总耗时', total_fare_fen: '费用', walk_distance_m: '步行距离', transfer_count: '换乘次数',
-};
 
 function displayTime(value) {
   return value ? value.slice(0, 10) + ' ' + value.slice(11, 16) + '（上海时间）' : '由服务端取时';
@@ -48,10 +47,21 @@ function metrics(itinerary) {
 function showConditions(context) {
   const actual = context.response?.conditions;
   const conditions = actual || context.request.conditions;
+  const preferenceNotes = (context.preferenceNotes || []).map((item) => preferenceLabels[item]).join('、');
+  const precision = context.request.interaction_context.place_precision;
   return {
     route: conditions.origin.name + ' → ' + conditions.destination.name,
     departure: displayTime(conditions.departure_at),
-    intent: context.request.interaction_context.departure_intent === 'now' ? '现在出发' : '指定时间',
+    intent: conditions.departure_mode === 'earliest' ? '最早可离开' :
+      context.request.interaction_context.departure_intent === 'now' ? '现在出发' : '指定时间',
+    arrivalLimit: conditions.latest_arrival_at ? displayTime(conditions.latest_arrival_at) : '',
+    inputSource: context.inputSource || '',
+    identity: identities.find((item) => item.value === conditions.identity_category)?.label || conditions.identity_category,
+    luggage: conditions.luggage || '',
+    preferences: (conditions.preferences || []).map((item) => preferenceLabels[item]).join(' → '),
+    preferenceNotes,
+    campusScope: [precision?.origin === 'campus' ? '起点' : '', precision?.destination === 'campus' ? '终点' : '']
+      .filter(Boolean).join('、'),
   };
 }
 
@@ -90,6 +100,8 @@ function resultsView(context) {
   });
   return {
     ...base, status, title: '可选方案', plans, issues: Array.from(new Set(reasons)),
+    explanationNote: context.inputSource?.startsWith('自然语言') && response.explanation?.state === 'not_requested'
+      ? '本次查询未生成 AI 解释。' : '',
     sort: ranking.preferences_used.map((key) => preferenceLabels[key] || key).join('、'),
     canRetry: !response.coverage_complete,
     detail: response.coverage_complete ? '' : '部分收录方案未能完成判断。',
@@ -127,7 +139,10 @@ function guideView(context) {
       legId: step.leg_id,
       measure: minutes(step.duration_s) + (Number.isFinite(step.distance_m) ? ' · ' + distance(step.distance_m) : ''),
     })),
-    reservationMissing: itinerary.reservation_missing_fields?.includes('reservation_channel'),
+    reservationNote: itinerary.reservation_missing_fields?.includes('reservation_channel') ?
+      '查询响应未提供预约状态，预约渠道缺项。' : '查询响应未提供预约状态。',
+    boardingNote: itinerary.steps.some((step) => step.type === 'ride') ?
+      '查询响应提供乘车点标识，站点名称、地址和坐标缺项。' : '',
     sources: (response.sources || []).filter((source) => (itinerary.source_refs || []).includes(source.evidence_id)),
   };
 }

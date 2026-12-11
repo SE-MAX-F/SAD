@@ -2,7 +2,95 @@
   <view class="hero">
     <text class="badge">{{mode === 'MOCK' ? 'MOCK · 固定样例' : 'API · Express 查询'}}</text>
     <view class="title">查找出行方案</view>
-    <view class="muted stack">本轮使用 normal 合成线路联调。</view>
+    <view class="muted stack">当前地点目录来自 normal 与跨校区演示样例。</view>
+  </view>
+
+  <view wx:if="{{mode === 'API'}}" class="card">
+    <view class="heading">自然语言查询</view>
+    <view wx:if="{{!naturalEnabled}}" class="stack">
+      <view class="secondary stack natural-enable" role="button" catch:tap="enableNatural">启用 {{naturalVersion}} 合成输入</view>
+    </view>
+    <block wx:else>
+      <view class="muted stack">已启用 {{naturalVersion}} 合成输入。行程由 Express 查询。</view>
+      <view class="natural-examples">
+        <button wx:for="{{naturalExamples}}" wx:key="key" class="secondary natural-example" data-key="{{item.key}}" bindtap="chooseExample">{{item.label}}</button>
+      </view>
+      <button class="secondary stack" bindtap="enableApiNatural">切回正式解析</button>
+    </block>
+    <block>
+      <textarea class="control field" maxlength="500" auto-height value="{{naturalText}}" placeholder="{{naturalEnabled ? '输入上方样例中的出行需求' : '输入出发地点、目的地和时间'}}" bindinput="changeNaturalText" />
+      <view wx:if="{{question}}" class="callout stack">
+        <view>{{question}}</view>
+        <input class="control field" confirm-type="send" value="{{answer}}" placeholder="例如 17:50出发" bindinput="changeAnswer" bindconfirm="sendNatural" />
+        <button class="secondary stack" bindtap="cancelNatural">继续手动填写</button>
+      </view>
+      <view wx:if="{{naturalError}}" class="callout error stack">{{naturalError}}</view>
+      <button class="primary stack" loading="{{parsing}}" disabled="{{parsing || opening || timeChoice}}" bindtap="sendNatural">{{question ? '回答并继续' : '发送需求'}}</button>
+    </block>
+  </view>
+
+  <view wx:if="{{timeChoice}}" class="time-overlay">
+    <view class="card time-dialog">
+      <view class="heading">确认出发条件</view>
+      <view wx:if="{{timeChoice.conflict === 'earliest'}}" class="stack">现在出发与最早可离开条件冲突。可保留原条件，或明确修改出发时间。</view>
+      <view wx:else class="stack">确认切换后，查询使用服务端当前时间。指定时刻保留在草稿。</view>
+      <view wx:if="{{timeChoice.lowerBound}}" class="muted stack">课程最早可离开 {{timeChoice.lowerBound}}</view>
+      <view wx:if="{{timeChoice.arrival}}" class="muted">最晚到达 {{timeChoice.arrival}}</view>
+      <view wx:if="{{!timeChoice.editing}}" class="muted">已填出发时间 {{timeChoice.date}} {{timeChoice.time}}</view>
+      <block wx:if="{{timeChoice.editing}}">
+        <view class="date-row">
+          <picker mode="date" value="{{timeChoice.date}}" data-field="date" bindchange="editTimeChoice"><view class="control">{{timeChoice.date || '选择日期'}} ›</view></picker>
+          <picker mode="time" value="{{timeChoice.time}}" data-field="time" bindchange="editTimeChoice"><view class="control">{{timeChoice.time || '选择时间'}} ›</view></picker>
+        </view>
+        <view wx:if="{{timeChoice.error}}" class="callout error stack">{{timeChoice.error}}</view>
+        <button class="primary stack" data-action="save" bindtap="resolveTimeChoice">保存出发条件</button>
+      </block>
+      <block wx:else>
+        <button class="primary stack" data-action="keep" bindtap="resolveTimeChoice">保留原条件</button>
+        <button wx:if="{{timeChoice.conflict === 'earliest'}}" class="secondary stack" data-action="edit" bindtap="resolveTimeChoice">修改出发时间</button>
+        <button wx:else class="secondary stack" data-action="now" bindtap="resolveTimeChoice">确认现在出发</button>
+      </block>
+      <button class="secondary stack" data-action="cancel" bindtap="resolveTimeChoice">取消本次切换</button>
+    </view>
+  </view>
+
+  <view wx:if="{{mode === 'API'}}" class="card">
+    <view class="heading">从课表带入</view>
+    <view class="muted stack">正式课表接口尚未接通。{{courseVersion}} 提供合成课次，Express 按校区范围查询。</view>
+    <view class="actions">
+      <button class="secondary" data-sample="complete" bindtap="loadCourses">载入课次样例</button>
+      <button class="secondary" data-sample="missing" bindtap="loadCourses">载入缺项样例</button>
+    </view>
+    <block wx:if="{{courses.length}}">
+      <picker class="field" range="{{courseOptions}}" range-key="label" value="{{previousIndex}}" data-field="previousIndex" bindchange="changeCourse">
+        <view class="control">前一门课（选填）<view class="muted">{{courseOptions[previousIndex].label}}</view></view>
+      </picker>
+      <picker class="field" range="{{courseOptions}}" range-key="label" value="{{targetIndex}}" data-field="targetIndex" bindchange="changeCourse">
+        <view class="control">要前往的课程<view class="muted">{{courseOptions[targetIndex].label}}</view></view>
+      </picker>
+      <button class="secondary stack" bindtap="buildCoursePreview">生成出行条件</button>
+      <view wx:for="{{courseMissing}}" wx:key="key" class="callout stack">
+        <view>{{item.course}}缺少{{item.label}}</view>
+        <picker wx:if="{{item.field === 'campus_code'}}" range="{{courseCampuses}}" range-key="name" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
+          <view class="control field">选择校区 ›</view>
+        </picker>
+        <picker wx:else mode="{{item.field === 'date' ? 'date' : 'time'}}" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
+          <view class="control field">补填{{item.label}} ›</view>
+        </picker>
+      </view>
+      <view wx:if="{{courseError}}" class="callout error stack">{{courseError}}</view>
+      <view wx:if="{{coursePreview}}" class="callout stack">
+        <view class="heading">{{coursePreview.route}}</view>
+        <view>{{coursePreview.departureLabel}} {{coursePreview.departure}}</view>
+        <view>最晚到达 {{coursePreview.arrival}}</view>
+        <view>{{coursePreview.identity}} · {{coursePreview.luggage || '行李未填写'}} · 偏好 {{coursePreview.preference}}</view>
+        <view wx:if="{{coursePreview.previous}}" class="muted stack">前课 {{coursePreview.previous}}</view>
+        <view class="muted">目标课 {{coursePreview.target}}</view>
+        <view class="muted">课程地点按校区范围计算</view>
+        <button class="primary stack" disabled="{{opening}}" bindtap="applyCourse">{{coursePreview.canQuery ? '确认条件并查询' : '应用条件并补齐'}}</button>
+        <button class="secondary stack" bindtap="clearPreview">取消</button>
+      </view>
+    </block>
   </view>
 
   <view class="card">
@@ -10,9 +98,11 @@
     <picker class="field" range="{{placeOptions}}" range-key="name" value="{{form.originIndex + 1}}" data-field="originIndex" bindchange="changePlace">
       <view class="row control"><text class="muted">出发地</text><text>{{placeOptions[form.originIndex + 1].name}} ›</text></view>
     </picker>
+    <view wx:if="{{form.courseSources.origin}}" class="muted">课程来源 · {{form.courseSources.origin}}</view>
     <picker class="field" range="{{placeOptions}}" range-key="name" value="{{form.destinationIndex + 1}}" data-field="destinationIndex" bindchange="changePlace">
       <view class="row control"><text class="muted">目的地</text><text>{{placeOptions[form.destinationIndex + 1].name}} ›</text></view>
     </picker>
+    <view wx:if="{{form.courseSources.destination}}" class="muted">课程来源 · {{form.courseSources.destination}}</view>
   </view>
 
   <view class="card">
@@ -22,12 +112,25 @@
       <button class="{{form.departureIntent === 'scheduled' ? 'primary' : 'secondary'}}" data-intent="scheduled" bindtap="changeIntent">指定时间</button>
     </view>
     <block wx:if="{{form.departureIntent === 'scheduled'}}">
+      <view class="actions">
+        <button class="{{form.departureMode === 'fixed' ? 'primary' : 'secondary'}}" data-mode="fixed" bindtap="changeDepartureMode">固定出发</button>
+        <button class="{{form.departureMode === 'earliest' ? 'primary' : 'secondary'}}" data-mode="earliest" bindtap="changeDepartureMode">最早可离开</button>
+      </view>
       <view class="date-row">
         <picker mode="date" value="{{form.date}}" data-field="date" bindchange="changeTime"><view class="control">{{form.date || '选择日期'}} ›</view></picker>
         <picker mode="time" value="{{form.time}}" data-field="time" bindchange="changeTime"><view class="control">{{form.time || '选择时间'}} ›</view></picker>
       </view>
+      <button wx:if="{{form.courseLowerBound ? false : form.time}}" class="secondary stack" bindtap="clearDeparture">清空出发时间</button>
     </block>
     <view wx:else class="muted">按查询时的上海时间出发。</view>
+    <view wx:if="{{form.courseSources.departure_at}}" class="muted">课程来源 · {{form.courseSources.departure_at}}</view>
+    <view class="heading stack">最晚到达（选填）</view>
+    <view class="date-row">
+      <picker mode="date" value="{{form.arrivalDate}}" data-field="arrivalDate" bindchange="changeTime"><view class="control">{{form.arrivalDate || '选择日期'}} ›</view></picker>
+      <picker mode="time" value="{{form.arrivalTime}}" data-field="arrivalTime" bindchange="changeTime"><view class="control">{{form.arrivalTime || '选择时间'}} ›</view></picker>
+    </view>
+    <view wx:if="{{form.courseSources.latest_arrival_at}}" class="muted">课程来源 · {{form.courseSources.latest_arrival_at}}</view>
+    <button wx:if="{{form.arrivalDate || form.arrivalTime}}" class="secondary stack" bindtap="clearArrival">清除到达限制</button>
   </view>
 
   <view class="card">
@@ -36,14 +139,18 @@
       <view class="row control"><text class="muted">身份类别</text><text>{{identities[form.identityIndex].label}} ›</text></view>
     </picker>
     <view class="control field"><input value="{{form.luggage}}" placeholder="行李说明（选填）" bindinput="changeLuggage" /></view>
+    <view class="heading stack">出行偏好</view>
+    <view class="muted">{{preferenceSummary}}{{form.preferenceNotes.length ? '（未指定先后，按耗时排序）' : ''}}</view>
+    <view class="actions">
+      <button wx:for="{{preferenceOptions}}" wx:key="key" class="secondary" data-key="{{item.key}}" bindtap="togglePreference">{{item.label}}</button>
+    </view>
   </view>
 
   <view wx:if="{{error}}" class="callout error stack">{{error}}</view>
-  <button class="primary stack" hover-class="primary-hover" loading="{{opening}}" disabled="{{opening}}" bindtap="submit">查询方案</button>
+  <button class="primary stack" hover-class="primary-hover" loading="{{opening}}" disabled="{{opening || timeChoice}}" bindtap="submit">查询方案</button>
   <view class="actions">
     <button class="secondary" hover-class="secondary-hover" bindtap="loadNormal">载入 normal 样例</button>
     <button wx:if="{{mode === 'API'}}" class="secondary" hover-class="secondary-hover" loading="{{checkingHealth}}" disabled="{{checkingHealth}}" bindtap="checkHealth">检查服务连接</button>
   </view>
   <view wx:if="{{healthMessage}}" class="muted">{{healthMessage}}</view>
-  <view class="muted">自然语言查询和选课将在后续接入。</view>
 </view>

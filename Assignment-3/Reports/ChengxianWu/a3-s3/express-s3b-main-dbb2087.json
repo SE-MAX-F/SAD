@@ -1,0 +1,119 @@
+{
+  "commit": "dbb2087",
+  "import": {
+    "http": 201,
+    "campuses": [
+      "嘉定校区",
+      "四平路校区"
+    ]
+  },
+  "conversion": {
+    "http": 200,
+    "state": "query_ready",
+    "request": {
+      "query_id": "s3b-feedback-isolated",
+      "request_revision": 1,
+      "conditions": {
+        "preferences": [
+          "duration_s"
+        ],
+        "identity_category": "student",
+        "timezone": "Asia/Shanghai",
+        "origin": {
+          "campus_code": "3",
+          "campus_name": "嘉定校区",
+          "room": "A101",
+          "place_id": "CAMPUS-JD",
+          "name": "同济大学嘉定校区",
+          "address": "上海市嘉定区曹安公路4800号",
+          "longitude": 121.21416,
+          "latitude": 31.286012,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "destination": {
+          "campus_code": "1",
+          "campus_name": "四平路校区",
+          "room": "3102",
+          "place_id": "CAMPUS-SP",
+          "name": "同济大学四平路校区",
+          "address": "上海市杨浦区四平路1239号",
+          "longitude": 121.50225,
+          "latitude": 31.282587,
+          "coordinate_system": "GCJ-02",
+          "selection_source": "manual"
+        },
+        "departure_mode": "earliest",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00"
+      },
+      "interaction_context": {
+        "condition_origins": {
+          "origin": "course",
+          "departure_at": "course",
+          "departure_mode": "course",
+          "destination": "course",
+          "latest_arrival_at": "course"
+        },
+        "departure_intent": "scheduled",
+        "place_precision": {
+          "origin": "campus",
+          "destination": "campus"
+        }
+      }
+    }
+  },
+  "query": {
+    "http": 200,
+    "state": "results",
+    "resultAccessIssued": true,
+    "ranking": {
+      "preferences_used": [
+        "duration_s"
+      ],
+      "ranked": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "unranked": []
+    },
+    "adjustmentOptions": []
+  },
+  "guide": {
+    "http": 200,
+    "state": "ready",
+    "reservation": {
+      "status": "required",
+      "channel": "微信「同济大学移动门户」小程序「班车预约」",
+      "deadline_rule": "每天 6:00 开始可预约第二天所有班次的班车，所乘班车车次必须与预约班次相符（教职工及持校医院转诊单学生无需预约）。"
+    },
+    "missing": []
+  },
+  "guideAnswer": {
+    "http": 200,
+    "answerMode": "template",
+    "text": "此方案有预约要求。预约渠道为微信「同济大学移动门户」小程序「班车预约」。每天 6:00 开始可预约第二天所有班次的班车，所乘班车车次必须与预约班次相符（教职工及持校医院转诊单学生无需预约）。"
+  },
+  "explanation": {
+    "http": 502,
+    "state": "failed",
+    "error": null
+  },
+  "parse": {
+    "http": 502,
+    "error": "PARSE_UNAVAILABLE"
+  },
+  "version": {
+    "http": 200,
+    "usable": true
+  },
+  "feedback": {
+    "registerHttp": 201,
+    "saveHttp": 200,
+    "saveState": "saved",
+    "checkHttp": 200,
+    "checkState": "saved",
+    "sameReceipt": true
+  }
+}

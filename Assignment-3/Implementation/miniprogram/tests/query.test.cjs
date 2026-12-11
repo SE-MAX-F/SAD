@@ -29,10 +29,10 @@ const runMock = async (store) => {
   return { request, response };
 };
 
-test('S1-01 三个原生页面及配置完整，WXML 事件已绑定', () => {
+test('S1-01 原生页面及配置完整，WXML 事件已绑定', () => {
   assert.equal(json(join(root, 'project.config.json')).compileType, 'miniprogram');
   const pages = json(join(root, 'app.json')).pages;
-  assert.deepEqual(pages, ['pages/query/index', 'pages/results/index', 'pages/guide/index']);
+  assert.deepEqual(pages, ['pages/query/index', 'pages/results/index', 'pages/guide/index', 'pages/feedback/index']);
   try {
     for (const path of pages) {
       json(join(root, path + '.json'));
@@ -194,7 +194,7 @@ test('S1-10 选择当前方案，攻略保留同次结果、版本、时间和�
     [step.tripId, step.from, step.to]), [['A1810', 'S1', 'S2'], ['B1855', 'S3', 'S4']]);
   assert.equal(guide.steps[2].serviceDate, '2026-11-02');
   assert.equal(guide.sources[0].evidence_id, 'E-DEMO-01');
-  assert.equal(guide.reservationMissing, true);
+  assert.match(guide.reservationNote, /预约渠道缺项/);
   store.edit({ luggage: '携带背包' });
   assert.equal(guideView(store.read()), null);
 });

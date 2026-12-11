@@ -1,0 +1,14 @@
+<view class="screen">
+  <view wx:if="{{plan}}" class="card">
+    <view class="heading">反馈 {{plan}}</view>
+    <view class="muted stack">查看版本 {{version}}</view>
+    <picker mode="selector" range="{{types}}" range-key="label" value="{{typeIndex}}" disabled="{{busy || state === 'unknown' || state === 'saved'}}" bindchange="selectType">
+      <view class="control field">{{types[typeIndex].label}} ›</view>
+    </picker>
+    <textarea class="control field" maxlength="500" disabled="{{busy || state === 'unknown' || state === 'saved'}}" value="{{description}}" placeholder="说明攻略中的问题" bindinput="describe" />
+    <view wx:if="{{message}}" class="callout stack">{{message}}</view>
+    <button wx:if="{{state === 'unknown'}}" class="primary stack" loading="{{busy}}" disabled="{{busy}}" bindtap="check">核查同次提交</button>
+    <button wx:elif="{{state !== 'saved'}}" class="primary stack" loading="{{busy}}" disabled="{{busy}}" bindtap="submit">{{state === 'failed' ? '重新提交' : '提交反馈'}}</button>
+  </view>
+  <view wx:else class="card">请从当前攻略的乘车段进入反馈。</view>
+</view>

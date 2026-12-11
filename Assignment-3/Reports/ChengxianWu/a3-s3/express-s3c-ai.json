@@ -1,0 +1,40 @@
+[
+  {
+    "request": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-1",
+      "text": "2026年11月6日上午9点40分从嘉定校区出发去四平路校区，我是学生，下午两点之前到。"
+    },
+    "localHttp": 502,
+    "case": "parse",
+    "teamRecordedState": "query_ready",
+    "localResponse": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-1",
+      "error_code": "PARSE_UNAVAILABLE",
+      "recovery": "manual_form",
+      "message": "解析服务暂不可用，请重试或使用手动表单。"
+    }
+  },
+  {
+    "request": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-2",
+      "text": "明天从嘉定校区去四平路校区"
+    },
+    "localHttp": 502,
+    "case": "clarification",
+    "teamRecordedState": "needs_input",
+    "localResponse": {
+      "query_id": "Q-AI-DEMO",
+      "request_revision": 1,
+      "parse_operation_id": "PARSE-2",
+      "error_code": "PARSE_UNAVAILABLE",
+      "recovery": "manual_form",
+      "message": "解析服务暂不可用，请重试或使用手动表单。"
+    }
+  }
+]

@@ -1,4 +1,4 @@
-const { initialForm, prepareConditions } = require('../domain/conditions');
+const { initialForm, prepareConditions, editForm } = require('../domain/conditions');
 
 function hasMatchingItinerary(candidate, response) {
   const itinerary = candidate.itinerary;
@@ -24,21 +24,31 @@ function createQueryState() {
   const session = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
   const read = () => current;
   const readForm = () => form;
+  const readRevision = () => revision;
 
   function edit(patch) {
-    form = { ...form, ...patch };
+    form = editForm(form, patch);
     revision += 1;
     current = null;
   }
 
-  function start() {
+  function start(inputSource = '', parsedRequest) {
     if (current?.status === 'loading') return { duplicate: true };
-    const payload = prepareConditions(form);
+    const payload = parsedRequest || prepareConditions(form);
     if (payload.error) return payload;
     revision += 1;
     const request = { query_id: 'Q-' + session + '-' + revision, request_revision: revision, ...payload };
-    current = { request, status: 'loading', response: null, selection: null };
+    current = {
+      request, inputSource, preferenceNotes: form.preferenceNotes.slice(),
+      status: 'loading', response: null, selection: null, dispatched: false,
+    };
     return { request };
+  }
+
+  function claim(request) {
+    if (current?.request !== request || current.status !== 'loading' || current.dispatched) return false;
+    current = { ...current, dispatched: true };
+    return true;
   }
 
   function fail(request, error) {
@@ -77,7 +87,7 @@ function createQueryState() {
     if (current?.request === request && current.status === 'loading') current = null;
   }
 
-  return { read, readForm, edit, start, complete, fail, select, cancel };
+  return { read, readForm, readRevision, edit, start, claim, complete, fail, select, cancel };
 }
 
 module.exports = { createQueryState, queryState: createQueryState() };

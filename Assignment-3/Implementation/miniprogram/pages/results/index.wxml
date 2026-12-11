@@ -7,6 +7,12 @@
   <view wx:if="{{view.route}}" class="card">
     <view class="heading">{{view.route}}</view>
     <view class="muted stack">{{view.intent}} · {{view.departure}}</view>
+    <view wx:if="{{view.arrivalLimit}}" class="muted">最晚到达 · {{view.arrivalLimit}}</view>
+    <view wx:if="{{view.campusScope}}" class="muted">{{view.campusScope}}按校区范围计算</view>
+    <view wx:if="{{view.identity || view.luggage}}" class="muted">{{view.identity || '身份未填写'}} · {{view.luggage || '行李未填写'}}</view>
+    <view wx:if="{{view.preferences}}" class="muted">偏好 · {{view.preferences}}</view>
+    <view wx:if="{{view.preferenceNotes}}" class="muted">偏好 · {{view.preferenceNotes}}（未指定先后，按耗时排序）</view>
+    <view wx:if="{{view.inputSource}}" class="muted">{{view.inputSource}}</view>
   </view>
 
   <view wx:if="{{view.status !== 'results'}}" class="card">
@@ -17,7 +23,8 @@
   </view>
 
   <block wx:else>
-    <view class="muted">合成线路 · {{view.sort ? '按' + view.sort + '排序' : '可选方案'}}</view>
+    <view wx:if="{{explanation || view.explanationNote}}" class="muted">{{explanation || view.explanationNote}}</view>
+    <view class="muted">{{view.sort ? '按' + view.sort + '排序' : '可选方案'}}</view>
     <view wx:if="{{view.detail}}" class="callout stack">
       <view>{{view.detail}}</view>
       <view wx:for="{{view.issues}}" wx:key="*this" class="small">{{item}}</view>
@@ -33,7 +40,7 @@
         <view class="metric"><view class="muted">步行</view><view class="value">{{item.walk}}</view></view>
         <view class="metric"><view class="muted">换乘</view><view class="value">{{item.transfers}}</view></view>
       </view>
-      <view class="muted wrap">资料版本 {{item.version}}</view>
+      <view class="muted wrap">方案 {{item.planId}} · 资料版本 {{item.version}}</view>
       <button class="primary stack" hover-class="primary-hover" data-id="{{item.id}}" bindtap="openGuide">查看此方案攻略</button>
     </view>
   </block>

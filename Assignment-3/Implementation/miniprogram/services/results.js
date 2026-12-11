@@ -1,0 +1,41 @@
+const config = require('../config/runtime');
+const { requestJson } = require('./http');
+
+const call = (path, method, data, token) => requestJson(wx, config, '/api/v1' + path, method, data, token);
+const resultPath = (result) => '/results/' + encodeURIComponent(result.result_id);
+
+function explain(result, itineraryId, operationId) {
+  return call(resultPath(result) + '/explanations', 'POST', {
+    query_id: result.query_id, request_revision: result.request_revision,
+    itinerary_id: itineraryId, explanation_operation_id: operationId,
+  }, result.result_access.token);
+}
+
+function versionStatus(planId, versionId) {
+  return call('/plans/' + encodeURIComponent(planId) + '/versions/' + encodeURIComponent(versionId) + '/status');
+}
+
+function guides(result, itineraryId) {
+  return call(resultPath(result) + '/guides?itinerary_id=' + encodeURIComponent(itineraryId),
+    'GET', undefined, result.result_access.token);
+}
+
+function registerFeedback(result, itineraryId, stepIndex, previous) {
+  const body = previous ? { previous_submission_key: previous.submission_key } : {
+    result_id: result.result_id, itinerary_id: itineraryId, step_index: stepIndex,
+  };
+  return call('/feedback-submissions', 'POST', body,
+    previous ? previous.submission_access.token : result.result_access.token);
+}
+
+function saveFeedback(submission, data) {
+  return call('/feedback', 'POST', { ...data, submission_key: submission.submission_key },
+    submission.submission_access.token);
+}
+
+function checkFeedback(submission) {
+  return call('/feedback-submissions/' + encodeURIComponent(submission.submission_key),
+    'GET', undefined, submission.submission_access.token);
+}
+
+module.exports = { explain, versionStatus, guides, registerFeedback, saveFeedback, checkFeedback };
