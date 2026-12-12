@@ -1,0 +1,21 @@
+{
+  "old": {
+    "resultId": "R-4520c924-dacb-4238-89e8-421716792346",
+    "plan": "P-JD-SP-SHUTTLE",
+    "version": "V-JD-SP-SHUTTLE-1",
+    "trip": "JD-SP-DB-1630"
+  },
+  "feedback": {
+    "id": "F-2a52d3d1-d467-494e-b9a7-80d5858c8f2e",
+    "viewedVersion": "V-JD-SP-SHUTTLE-1"
+  },
+  "published": {
+    "version": "V-JD-SP-SHUTTLE-2",
+    "departure": "16:40"
+  },
+  "queryAfter": {
+    "trip": "JD-SP-DB-1640",
+    "arrival": "2026-12-04T17:40:00+08:00"
+  },
+  "oldGuideNotice": "资料已变化。原攻略版本 V-JD-SP-SHUTTLE-1，当前版本 V-JD-SP-SHUTTLE-2。"
+}

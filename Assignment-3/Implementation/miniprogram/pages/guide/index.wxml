@@ -7,20 +7,24 @@
   <block wx:if="{{guide}}">
     <view class="card">
       <view class="heading">{{guide.route}}</view>
-      <view class="muted stack">出发 · {{guide.departure}}</view>
+      <view class="muted stack">{{guide.intent}} · {{guide.departure}}</view>
+      <view wx:if="{{guide.arrivalLimit}}" class="muted">最晚到达 · {{guide.arrivalLimit}}</view>
+      <view wx:if="{{guide.campusScope}}" class="muted">{{guide.campusScope}}按校区范围计算</view>
+      <view wx:if="{{guide.inputSource}}" class="muted">{{guide.inputSource}}</view>
       <view class="muted">到达 · {{guide.arrivalFull}}</view>
       <view class="stack">耗时 {{guide.duration}} · 换乘 {{guide.transfers}}</view>
       <view>步行 {{guide.walk}} · {{guide.fare}}</view>
       <view wx:if="{{guide.fareSubtotal}}" class="muted">{{guide.fareSubtotal}}</view>
-      <view wx:if="{{guide.reservationMissing}}" class="callout stack">现有资料缺少预约渠道。</view>
+      <view wx:if="{{!liveGuide.reservation}}" class="callout stack">{{guide.reservationNote}}</view>
     </view>
 
     <view class="card">
       <view class="heading">行程步骤</view>
+      <view wx:if="{{guide.boardingNote}}" class="muted stack">{{guide.boardingNote}}</view>
       <view wx:for="{{guide.steps}}" wx:key="id" class="step">
         <view class="row"><text class="step-title">{{item.title}} {{item.tripId || ''}}</text><text class="muted">{{item.measure}}</text></view>
         <block wx:if="{{item.ride}}">
-          <view>上车点 {{item.from}} · 下车点 {{item.to}}</view>
+          <view>上车点标识 {{item.from}} · 下车点标识 {{item.to}}</view>
           <view class="muted">路段 {{item.legId}} · 班次服务日期 {{item.serviceDate}}</view>
         </block>
         <view wx:elif="{{item.wait}}">候车点 {{item.from}}</view>
@@ -30,6 +34,43 @@
       </view>
     </view>
 
+    <view wx:if="{{versionNotice}}" class="card">
+      <view>{{versionNotice}}</view>
+      <button wx:if="{{versionChanged}}" class="secondary stack" bindtap="requery">返回条件页重新查询</button>
+    </view>
+    <view wx:if="{{feedbackAvailable}}" class="card">
+      <button class="secondary stack" bindtap="refreshDetails">{{detailError ? '重试攻略详情及版本核查' : '核查资料版本'}}</button>
+      <view wx:if="{{detailError}}" class="muted">{{detailError}}</view>
+      <view wx:if="{{liveGuide && liveGuide.reservation}}" class="stack">
+        <view wx:if="{{liveGuide.boarding_point.name}}">上车点 {{liveGuide.boarding_point.name}}</view>
+        <view wx:if="{{liveGuide.reservation.status === 'required'}}">需要预约 · {{liveGuide.reservation.channel || '预约渠道缺项'}}</view>
+        <view wx:elif="{{liveGuide.reservation.status === 'not_required'}}">无需预约</view>
+        <view wx:else>资料未说明是否需要预约。</view>
+        <view>{{liveGuide.reservation.deadline_rule}}</view>
+      </view>
+      <block wx:if="{{liveGuide.state === 'needs_selection'}}">
+        <view>选择要反馈的乘车段</view>
+        <button wx:for="{{liveGuide.segment_options}}" wx:key="step_index" data-step="{{item.step_index}}" class="secondary stack" bindtap="feedback">反馈 {{item.line_name}} · {{item.from_name}} → {{item.to_name}}</button>
+      </block>
+      <button wx:elif="{{liveGuide}}" class="secondary stack" data-step="{{liveGuide.step_index}}" bindtap="feedback">反馈本次攻略</button>
+    </view>
+    <view wx:if="{{liveGuide}}" class="card">
+      <view class="heading">乘车段追问</view>
+      <button wx:for="{{liveGuide.segment_options}}" wx:key="step_index" data-step="{{item.step_index}}" bindtap="pickAskStep"
+        class="{{stepIndex === item.step_index ? 'primary' : 'secondary'}} stack">{{item.line_name}} · {{item.from_name}} → {{item.to_name}}</button>
+      <view class="actions">
+        <button class="secondary" disabled="{{asking}}" data-question="在哪上车？" bindtap="ask">在哪上车？</button>
+        <button class="secondary" disabled="{{asking}}" data-question="要预约吗？" bindtap="ask">要预约吗？</button>
+      </view>
+      <view wx:if="{{asking}}" class="muted">正在获取当前乘车段回答…</view>
+      <view wx:if="{{answerError}}" class="callout error stack">{{answerError}}</view>
+      <view wx:if="{{answer}}" class="callout stack">
+        <view wx:if="{{answer.mode === 'template'}}" class="muted">攻略资料模板回答</view>
+        <view>{{answer.text}}</view>
+        <view wx:for="{{answer.missing}}" wx:key="*this" class="muted">资料缺项 · {{item}}</view>
+        <view wx:for="{{answer.sources}}" wx:key="evidence_id" class="muted">依据 · {{item.title}}</view>
+      </view>
+    </view>
     <view class="card wrap">
       <view class="heading">资料来源</view>
       <view class="muted stack">方案 {{guide.planId}} · 版本 {{guide.version}}</view>

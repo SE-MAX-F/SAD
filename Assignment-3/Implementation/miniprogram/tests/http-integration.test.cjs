@@ -78,10 +78,18 @@ test('真实 Express HTTP 与小程序页面模块联调', { skip: !baseUrl }, a
   global.Page = (definition) => { pageDefinition = definition; };
   global.wx = {
     request(options) {
-      const path = new URL(options.url).pathname;
-      const name = path === '/health' ? 'pageHealth' : 'pageQuery';
+      const url = new URL(options.url);
+      const path = url.pathname + url.search;
+      const name = url.pathname === '/health' ? 'pageHealth'
+        : url.pathname === '/api/v1/queries' ? 'pageQuery' : null;
       const requestOptions = { method: options.method, headers: options.header };
       if (options.data) requestOptions.body = JSON.stringify(options.data);
+      if (!name) {
+        fetch(new URL(path, baseUrl), requestOptions).then(async (res) => {
+          options.success({ statusCode: res.status, data: await res.json() });
+        }).catch((error) => options.fail({ errMsg: error.message }));
+        return;
+      }
       const pending = send(name, path, requestOptions)
         .then((body) => options.success({ statusCode: evidence.requests[name].status, data: body }));
       if (name === 'pageQuery') pageQuery = pending;
@@ -134,6 +142,7 @@ test('真实 Express HTTP 与小程序页面模块联调', { skip: !baseUrl }, a
   }
 
   if (process.env.JIGO_HTTP_EVIDENCE) {
-    writeFileSync(process.env.JIGO_HTTP_EVIDENCE, JSON.stringify(evidence, null, 2) + '\n');
+    writeFileSync(process.env.JIGO_HTTP_EVIDENCE,
+      JSON.stringify(evidence, (key, value) => key === 'result_access' ? undefined : value, 2) + '\n');
   }
 });

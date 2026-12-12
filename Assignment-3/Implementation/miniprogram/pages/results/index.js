@@ -1,10 +1,25 @@
 const config = require('../../config/runtime');
-const { resultsView } = require('../../domain/presentation');
+const { resultsView, diagnosesView } = require('../../domain/presentation');
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
+const { explain } = require('../../services/results');
+
+const expiredExplanation = '查询结果已过期，请重新查询后再获取解释。';
+const explanationAccessErrors = {
+  RESULT_EXPIRED: expiredExplanation,
+  INVALID_RESULT_ACCESS: '结果访问凭据无效，请重新查询。',
+  EXPLANATION_ATTEMPTS_EXHAUSTED: '本次结果的解释次数已用完，请重新查询。',
+};
+
+function explanationItinerary(context) {
+  const ranking = context?.response?.ranking;
+  return context?.selection?.candidate.itinerary.itinerary_id ?? ranking?.ranked?.[0] ?? ranking?.unranked?.[0];
+}
 
 Page({
-  data: { mode: config.MODE, view: resultsView(null), navigationError: '' },
+  data: { mode: config.MODE, view: resultsView(null), navigationError: '', explanation: '',
+    explanationAction: '', explanationLoading: false,
+    diagnoses: [], adjustmentMessage: '' },
 
   onLoad() {
     this.refresh();
@@ -20,25 +35,137 @@ Page({
   onUnload() {
     queryState.cancel(this.request);
     this.request = null;
+    this.explanationTarget = null;
+    this.explanationOperation = null;
   },
 
   refresh() {
-    this.setData({ view: resultsView(queryState.read()) });
+    const context = queryState.read();
+    this.setData({ view: resultsView(context), diagnoses: diagnosesView(context, queryState.readForm()) });
+    this.refreshExplanation(context);
+  },
+
+  refreshExplanation(context) {
+    const response = context?.response;
+    const itineraryId = explanationItinerary(context);
+    const target = this.explanationTarget;
+    if (target?.response !== response || target?.itineraryId !== itineraryId) {
+      if (target?.response !== response) this.explanationAccessFailure = '';
+      this.explanationTarget = response?.result_access?.token && itineraryId ? { response, itineraryId } : null;
+      this.explanationOperation = null;
+      this.setData({ explanation: '', explanationLoading: false,
+        explanationAction: this.explanationTarget ? 'request' : '' });
+    }
+    if (!this.explanationTarget) return;
+    const accessFailure = this.explanationAccessFailure ||
+      (Date.parse(response.result_access.expires_at) <= Date.now() ? expiredExplanation : '');
+    if (accessFailure) this.requireExplanationRequery(accessFailure);
+  },
+
+  requireExplanationRequery(message) {
+    if (this.explanationAccessFailure === message && this.data.explanationAction === 'requery') return;
+    this.explanationAccessFailure = message;
+    this.explanationOperation = null;
+    const readyText = this.data.explanationAction === '' && this.data.explanation;
+    this.setData({ explanation: readyText ? readyText + '\n' + message : message,
+      explanationAction: 'requery', explanationLoading: false });
   },
 
   async run(request) {
+    if (!queryState.claim(request)) return;
     this.request = request;
     try {
       const response = await queryService().query(request);
-      if (queryState.complete(request, response)) this.refresh();
+      if (request.adjustment_selection && !response.adjustment_confirmation?.applied) {
+        throw new Error('服务未确认采纳，请保留原结果并重新查询。');
+      }
+      if (queryState.complete(request, response)) {
+        if (request.adjustment_selection && queryState.read()?.status === 'failed') {
+          throw new Error(queryState.read().error);
+        }
+        this.refresh();
+        if (request.adjustment_selection) this.setData({ adjustmentMessage: '已采纳建议并重新计算。' });
+        if (queryState.read()?.status === 'complete' && response.result_access?.token &&
+            queryState.read().inputSource === '自然语言 · 正式解析') this.loadExplanation();
+      }
     } catch (error) {
-      if (queryState.fail(request, error.message)) this.refresh();
+      if (request.adjustment_selection && queryState.restoreAdjustment(request)) {
+        this.setData({ adjustmentMessage: error.body?.issues?.[0]?.message || error.message });
+        this.refresh();
+      } else if (queryState.fail(request, error.message)) this.refresh();
+    }
+  },
+
+  confirmAdjustment(event) {
+    const context = queryState.read();
+    const id = event.currentTarget.dataset.id;
+    const item = this.data.diagnoses.find(candidate => candidate.id === id && candidate.canApply);
+    if (!item || this.confirmingAdjustment) return;
+    this.confirmingAdjustment = true;
+    wx.showModal({
+      title: '确认调整出发时刻',
+      content: '由 ' + item.oldDeparture + ' 改为 ' + item.suggested + '。最晚到达期限继续生效。',
+      confirmText: '采纳重查',
+      success: ({ confirm }) => {
+        if (!confirm || queryState.read() !== context) return;
+        const { request } = queryState.startAdjustment(id);
+        if (!request) return;
+        this.setData({ adjustmentMessage: '' });
+        this.refresh();
+        this.run(request);
+      },
+      complete: () => { this.confirmingAdjustment = false; },
+    });
+  },
+
+  async loadExplanation() {
+    this.refreshExplanation(queryState.read());
+    const target = this.explanationTarget;
+    if (!target || this.explanationOperation || !['request', 'retry'].includes(this.data.explanationAction)) return;
+    const { response, itineraryId } = target;
+    const candidate = response.candidate_outcomes.find(item => item.itinerary?.itinerary_id === itineraryId);
+    const operation = 'explain-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    this.explanationOperation = operation;
+    const current = () => {
+      const context = queryState.read();
+      return this.explanationOperation === operation && context?.response === response &&
+        explanationItinerary(context) === itineraryId;
+    };
+    this.setData({ explanation: '正在获取方案解释。', explanationLoading: true });
+    try {
+      const answer = await explain(response, itineraryId, operation);
+      if (!current()) return;
+      if (answer.query_id !== response.query_id || answer.request_revision !== response.request_revision ||
+          answer.explanation_operation_id !== operation || answer.explanation?.result_id !== response.result_id ||
+          answer.explanation.state !== 'ready' || typeof answer.explanation.text !== 'string') {
+        throw new Error('解释未返回。');
+      }
+      this.setData({ explanation: candidate.plan_id + ' · ' + candidate.version_id + '。' + answer.explanation.text,
+        explanationAction: '' });
+    } catch (error) {
+      if (!current()) return;
+      const code = error.body?.error_code;
+      const accessFailure = Object.hasOwn(explanationAccessErrors, code) ? explanationAccessErrors[code] : '';
+      if (accessFailure) this.requireExplanationRequery(accessFailure);
+      else this.setData({ explanation: 'AI 解释暂不可用。', explanationAction: 'retry' });
+    } finally {
+      if (current()) {
+        this.explanationOperation = null;
+        this.setData({ explanationLoading: false });
+        this.refreshExplanation(queryState.read());
+      }
     }
   },
 
   retry() {
-    const { request } = queryState.start();
+    const previous = queryState.read();
+    const previousRequest = previous?.request;
+    const payload = previousRequest && {
+      conditions: previousRequest.conditions, interaction_context: previousRequest.interaction_context,
+    };
+    const { request } = queryState.start(previous?.inputSource, payload);
     if (!request) return;
+    this.setData({ adjustmentMessage: '' });
     this.refresh();
     this.run(request);
   },
@@ -52,6 +179,7 @@ Page({
   openGuide(event) {
     if (this.openingGuide || !queryState.select(event.currentTarget.dataset.id)) return;
     this.openingGuide = true;
+    this.refresh();
     this.setData({ navigationError: '' });
     wx.navigateTo({
       url: '/pages/guide/index',
