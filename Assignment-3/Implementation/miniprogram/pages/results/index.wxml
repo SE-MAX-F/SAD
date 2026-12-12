@@ -24,6 +24,9 @@
 
   <block wx:else>
     <view wx:if="{{explanation || view.explanationNote}}" class="muted">{{explanation || view.explanationNote}}</view>
+    <button wx:if="{{explanationAction === 'request' || explanationAction === 'retry'}}" class="secondary stack"
+      loading="{{explanationLoading}}" disabled="{{explanationLoading}}" bindtap="loadExplanation">{{explanationAction === 'retry' ? '重试解释' : '获取 AI 解释'}}</button>
+    <button wx:elif="{{explanationAction === 'requery'}}" class="secondary stack" bindtap="retry">重新查询</button>
     <view class="muted">{{view.sort ? '按' + view.sort + '排序' : '可选方案'}}</view>
     <view wx:if="{{view.detail}}" class="callout stack">
       <view>{{view.detail}}</view>
