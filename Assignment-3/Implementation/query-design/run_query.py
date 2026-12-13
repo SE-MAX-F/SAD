@@ -1165,6 +1165,12 @@ def _guide_snapshot(result, plan_data):
         if not itinerary:
             continue
         plan = plans[outcome['plan_id']]
+        if result['conditions'].get('identity_category') in plan.get('reservation_exempt_identities', []):
+            reservation = dict(status='not_required', channel=None, deadline_rule=None)
+        else:
+            reservation = dict(status=plan.get('reservation_state') or 'unspecified',
+                               channel=plan.get('reservation_channel'),
+                               deadline_rule=plan.get('reservation_deadline_rule'))
         rides = []
         for index, step in enumerate(itinerary['steps']):
             if step['type'] != 'ride':
@@ -1180,10 +1186,7 @@ def _guide_snapshot(result, plan_data):
                     coordinates=dict(longitude=stop.get('longitude'), latitude=stop.get('latitude'),
                                      coordinate_system=stop.get('coordinate_system')),
                 ),
-                reservation=dict(status=plan.get('reservation_state') or 'unspecified',
-                                 channel=plan.get('reservation_channel'),
-                                 deadline_rule=plan.get('reservation_deadline_rule')),
-                missing_fields=plan.get('reservation_missing_fields', []),
+                reservation=reservation, missing_fields=itinerary['reservation_missing_fields'],
             ))
         guides[itinerary['itinerary_id']] = rides
     return guides

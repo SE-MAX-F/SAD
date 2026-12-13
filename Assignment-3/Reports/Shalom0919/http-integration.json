@@ -1,0 +1,557 @@
+{
+  "checked_at": "2026-12-13T00:29:27+08:00",
+  "node": "v22.23.5",
+  "python": "3.13.9",
+  "page_multi_plan": {
+    "duration": {
+      "http_status": 200,
+      "query_id": "Q-mxkmqz3m-dcj2lh40j3-2",
+      "request_revision": 2,
+      "result_id": "R-e8b95987-79de-4b3d-b52e-430eee7d8133",
+      "overall_state": "results",
+      "conditions": {"identity_category": "student", "departure_at": "2026-11-02T17:50:00+08:00", "preferences": ["duration_s"]},
+      "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-DEMO-A1", "I-DEMO-C1", "I-DEMO-B1"], "unranked": []},
+      "candidate_outcomes": [
+        {
+          "plan_id": "P-DEMO-A",
+          "version_id": "V-DEMO-A1",
+          "state": "applicable",
+          "itinerary_id": "I-DEMO-A1",
+          "selected_trips": ["A1810", "B1855"],
+          "arrive_at": "2026-11-02T19:25:00+08:00",
+          "duration_s": 5700,
+          "walk_distance_m": 1650,
+          "transfer_count": 1,
+          "known_fare_subtotal_fen": 1000,
+          "total_fare_fen": 1000
+        },
+        {
+          "plan_id": "P-DEMO-B",
+          "version_id": "V-DEMO-B1",
+          "state": "applicable",
+          "itinerary_id": "I-DEMO-B1",
+          "selected_trips": ["D1815"],
+          "arrive_at": "2026-11-02T19:32:00+08:00",
+          "duration_s": 6120,
+          "walk_distance_m": 1200,
+          "transfer_count": 0,
+          "known_fare_subtotal_fen": 800,
+          "total_fare_fen": 800
+        },
+        {
+          "plan_id": "P-DEMO-C",
+          "version_id": "V-DEMO-C1",
+          "state": "applicable",
+          "itinerary_id": "I-DEMO-C1",
+          "selected_trips": ["C1810", "C1858"],
+          "arrive_at": "2026-11-02T19:28:00+08:00",
+          "duration_s": 5880,
+          "walk_distance_m": 1500,
+          "transfer_count": 1,
+          "known_fare_subtotal_fen": 600,
+          "total_fare_fen": null
+        }
+      ]
+    },
+    "fare": {
+      "http_status": 200,
+      "query_id": "Q-mxkmqz3m-dcj2lh40j3-5",
+      "request_revision": 5,
+      "result_id": "R-99650bef-1c83-4d5d-8648-630c35d7e1b1",
+      "overall_state": "results",
+      "conditions": {"identity_category": "student", "departure_at": "2026-11-02T17:50:00+08:00", "preferences": ["total_fare_fen"]},
+      "ranking": {"preferences_used": ["total_fare_fen"], "ranked": ["I-DEMO-B1", "I-DEMO-A1"], "unranked": ["I-DEMO-C1"]}
+    }
+  },
+  "multi_visitor": {
+    "http_status": 200,
+    "query_id": "Q-MULTI-visitor",
+    "request_revision": 1,
+    "result_id": "R-9be89e56-354d-4ef6-bec3-3d64e088c46a",
+    "overall_state": "results",
+    "conditions": {"identity_category": "visitor", "departure_at": "2026-11-02T17:50:00+08:00", "preferences": ["duration_s"]},
+    "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-DEMO-C1", "I-DEMO-B1"], "unranked": []}
+  },
+  "multi_missing_identity": {
+    "http_status": 200,
+    "query_id": "Q-MULTI-missing",
+    "request_revision": 1,
+    "result_id": "R-8a22125e-0997-4551-b073-6284e4ea3af8",
+    "overall_state": "needs_input",
+    "conditions": {"identity_category": null, "departure_at": "2026-11-02T17:50:00+08:00", "preferences": ["duration_s"]},
+    "ranking": {"preferences_used": [], "ranked": [], "unranked": []},
+    "field_issues": [{"field": "identity_category", "code": "required", "message": "补填资格判断所需身份"}]
+  },
+  "page_cross_campus": {
+    "duration": {
+      "http_status": 200,
+      "query_id": "Q-mxkmqrt7-ctknz0qjnw5-60",
+      "request_revision": 60,
+      "result_id": "R-1f6f5e1b-0a1a-4214-8a01-afe613a918e3",
+      "overall_state": "results",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "departure_mode": "earliest",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"], "unranked": []},
+      "adjustment_options": [],
+      "adjustment_issues": []
+    },
+    "fare": {
+      "http_status": 200,
+      "query_id": "Q-mxkmqrt7-ctknz0qjnw5-63",
+      "request_revision": 63,
+      "result_id": "R-43766075-47bf-40d5-b830-d97119c9a064",
+      "overall_state": "results",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "departure_mode": "earliest",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+        "preferences": ["total_fare_fen"]
+      },
+      "ranking": {"preferences_used": ["total_fare_fen"], "ranked": ["I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"], "unranked": ["I-JD-SP-BEIAN-1"]},
+      "adjustment_options": [],
+      "adjustment_issues": []
+    }
+  },
+  "timetable": {
+    "single": {
+      "http_status": 200,
+      "query_id": "Q-TT-SINGLE",
+      "request_revision": 1,
+      "result_id": "R-c49b6ae3-8020-4c4a-9043-245b7fb81978",
+      "overall_state": "results",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"], "unranked": []},
+      "adjustment_options": [],
+      "adjustment_issues": []
+    },
+    "pair": {
+      "http_status": 200,
+      "query_id": "Q-TT-PAIR",
+      "request_revision": 2,
+      "result_id": "R-db4f2130-0c8b-4621-b00f-bb5932d4acc3",
+      "overall_state": "results",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-11-06T09:40:00+08:00",
+        "departure_mode": "earliest",
+        "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"], "unranked": []},
+      "candidate_outcomes": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1",
+          "state": "applicable",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "selected_trips": ["JD-SP-DB-1215"],
+          "arrive_at": "2026-11-06T13:15:00+08:00",
+          "duration_s": 12900,
+          "walk_distance_m": 800,
+          "transfer_count": 0,
+          "known_fare_subtotal_fen": 500,
+          "total_fare_fen": 500
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1",
+          "state": "applicable",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "selected_trips": ["JD-SP-JS-1000"],
+          "arrive_at": "2026-11-06T11:00:00+08:00",
+          "duration_s": 4800,
+          "walk_distance_m": 730,
+          "transfer_count": 0,
+          "known_fare_subtotal_fen": 500,
+          "total_fare_fen": 500
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1",
+          "state": "applicable",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "selected_trips": ["BEIAN-JD-SP-1010"],
+          "arrive_at": "2026-11-06T11:31:00+08:00",
+          "duration_s": 6660,
+          "walk_distance_m": 1260,
+          "transfer_count": 0,
+          "known_fare_subtotal_fen": 0,
+          "total_fare_fen": null
+        }
+      ],
+      "adjustment_options": [],
+      "adjustment_issues": []
+    },
+    "place_precision": {"origin": "campus", "destination": "campus"},
+    "rooms": ["A101", "3102"]
+  },
+  "guide_student": {
+    "result_id": "R-db4f2130-0c8b-4621-b00f-bb5932d4acc3",
+    "step_index": 2,
+    "version_id": "V-JD-SP-TEACHER-1",
+    "source_refs": ["E-TJ-TEACHER-BUS-202609", "E-TJ-HOLIDAY-202610-TEACHER"],
+    "text": "上车点为F楼南侧。此方案有预约要求。预约渠道为微信「同济大学移动门户」小程序「班车预约」。每天 6:00 开放次日班次预约，所乘班次须与预约班次一致。学生须出示预约成功凭证，持校医院转诊单可免预约乘坐一次。"
+  },
+  "staff": {
+    "http_status": 200,
+    "query_id": "Q-STAFF",
+    "request_revision": 1,
+    "result_id": "R-f36c48cc-7170-4afa-9dbd-04bd0ee0c4ba",
+    "overall_state": "results",
+    "conditions": {
+      "identity_category": "staff",
+      "departure_at": "2026-11-06T09:40:00+08:00",
+      "departure_mode": "earliest",
+      "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+      "preferences": ["duration_s"]
+    },
+    "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"], "unranked": []},
+    "candidate_outcomes": [
+      {
+        "plan_id": "P-JD-SP-SHUTTLE",
+        "version_id": "V-JD-SP-SHUTTLE-1",
+        "state": "applicable",
+        "itinerary_id": "I-JD-SP-SHUTTLE-1",
+        "selected_trips": ["JD-SP-DB-1215"],
+        "arrive_at": "2026-11-06T13:15:00+08:00",
+        "duration_s": 12900,
+        "walk_distance_m": 800,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 200,
+        "total_fare_fen": 200
+      },
+      {
+        "plan_id": "P-JD-SP-TEACHER",
+        "version_id": "V-JD-SP-TEACHER-1",
+        "state": "applicable",
+        "itinerary_id": "I-JD-SP-TEACHER-1",
+        "selected_trips": ["JD-SP-JS-1000"],
+        "arrive_at": "2026-11-06T11:00:00+08:00",
+        "duration_s": 4800,
+        "walk_distance_m": 730,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 200,
+        "total_fare_fen": 200
+      },
+      {
+        "plan_id": "P-JD-SP-BEIAN",
+        "version_id": "V-JD-SP-BEIAN-1",
+        "state": "applicable",
+        "itinerary_id": "I-JD-SP-BEIAN-1",
+        "selected_trips": ["BEIAN-JD-SP-1010"],
+        "arrive_at": "2026-11-06T11:31:00+08:00",
+        "duration_s": 6660,
+        "walk_distance_m": 1260,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 0,
+        "total_fare_fen": null
+      }
+    ],
+    "adjustment_options": [],
+    "adjustment_issues": []
+  },
+  "guide_staff": {
+    "result_id": "R-f36c48cc-7170-4afa-9dbd-04bd0ee0c4ba",
+    "step_index": 2,
+    "version_id": "V-JD-SP-TEACHER-1",
+    "source_refs": ["E-TJ-TEACHER-BUS-202609", "E-TJ-HOLIDAY-202610-TEACHER"],
+    "text": "上车点为F楼南侧。此乘车段无需预约。"
+  },
+  "campus_visitor": {
+    "http_status": 200,
+    "query_id": "Q-DEMO-SP-03-VISITOR",
+    "request_revision": 1,
+    "result_id": "R-928a8d3e-9186-41ff-aa77-81dafcffd09f",
+    "overall_state": "results",
+    "conditions": {
+      "identity_category": "visitor",
+      "departure_at": "2026-12-04T09:40:00+08:00",
+      "departure_mode": "fixed",
+      "preferences": ["duration_s"]
+    },
+    "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-BEIAN-1"], "unranked": []}
+  },
+  "hongqiao": {
+    "http_status": 200,
+    "query_id": "Q-HQ",
+    "request_revision": 1,
+    "result_id": "R-2c1cb482-d416-42ff-b141-fd6b08630acb",
+    "overall_state": "results",
+    "conditions": {
+      "identity_category": "student",
+      "departure_at": "2026-12-04T15:55:00+08:00",
+      "departure_mode": "fixed",
+      "preferences": ["duration_s"]
+    },
+    "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-HQ-L11-METRO-1", "I-JD-HQ-DZ1-METRO-1"], "unranked": []}
+  },
+  "controlled_clock": {
+    "fixed": {
+      "http_status": 200,
+      "query_id": "Q-DEMO-SP-02B",
+      "request_revision": 1,
+      "result_id": "R-620f2020-9e70-4084-b404-93f7dd0a9db7",
+      "overall_state": "no_match",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-12-04T12:25:00+08:00",
+        "departure_mode": "fixed",
+        "latest_arrival_at": "2026-12-04T13:45:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": [], "unranked": []},
+      "candidate_outcomes": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1",
+          "state": "ineligible",
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "LEG-JD-SP-SHUTTLE",
+          "shortfall_s": 13500,
+          "earliest_possible_arrival": "2026-12-04T17:30:00+08:00",
+          "earliest_arrival_trip_ids": ["JD-SP-DB-1630"],
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-12-04T12:09:00+08:00",
+          "verified_arrival": "2026-12-04T13:15:00+08:00",
+          "arrival_margin_s": 1800
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1",
+          "state": "ineligible",
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "LEG-JD-SP-TEACHER",
+          "shortfall_s": 4500,
+          "earliest_possible_arrival": "2026-12-04T15:00:00+08:00",
+          "earliest_arrival_trip_ids": ["JD-SP-JS-1400"],
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-12-04T12:10:00+08:00",
+          "verified_arrival": "2026-12-04T13:25:00+08:00",
+          "arrival_margin_s": 1200
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1",
+          "state": "ineligible",
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "LEG-JD-SP-BEIAN",
+          "shortfall_s": 3960,
+          "earliest_possible_arrival": "2026-12-04T14:51:00+08:00",
+          "earliest_arrival_trip_ids": ["BEIAN-JD-SP-1330"],
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-12-04T11:10:00+08:00",
+          "verified_arrival": "2026-12-04T12:41:00+08:00",
+          "arrival_margin_s": 3840
+        }
+      ],
+      "adjustment_options": ["C-JD-SP-SHUTTLE", "C-JD-SP-TEACHER"],
+      "adjustment_issues": [{"candidate_id": "C-JD-SP-BEIAN", "code": "departure_in_past"}]
+    },
+    "earliest": {
+      "http_status": 200,
+      "query_id": "Q-HARD-BOUND",
+      "request_revision": 1,
+      "result_id": "R-daf243cb-7b10-4be7-ba18-f905b2f5278e",
+      "overall_state": "no_match",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-12-04T12:25:00+08:00",
+        "departure_mode": "earliest",
+        "latest_arrival_at": "2026-12-04T13:45:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": [], "unranked": []},
+      "adjustment_options": [],
+      "adjustment_issues": [
+        {"candidate_id": "C-JD-SP-SHUTTLE", "code": "before_earliest_departure"},
+        {"candidate_id": "C-JD-SP-TEACHER", "code": "before_earliest_departure"},
+        {"candidate_id": "C-JD-SP-BEIAN", "code": "before_earliest_departure"},
+        {"candidate_id": "C-JD-SP-BEIAN", "code": "departure_in_past"}
+      ]
+    },
+    "confirmed": {
+      "http_status": 200,
+      "query_id": "Q-ADJUST",
+      "request_revision": 2,
+      "result_id": "R-51230995-af38-4b7c-bbfd-63999ecb4a37",
+      "overall_state": "results",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-12-04T12:10:00+08:00",
+        "departure_mode": "fixed",
+        "latest_arrival_at": "2026-12-04T13:45:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-TEACHER-1"], "unranked": []},
+      "candidate_outcomes": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "version_id": "V-JD-SP-SHUTTLE-1",
+          "state": "ineligible",
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "LEG-JD-SP-SHUTTLE",
+          "shortfall_s": 13500,
+          "earliest_possible_arrival": "2026-12-04T17:30:00+08:00",
+          "earliest_arrival_trip_ids": ["JD-SP-DB-1630"],
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-12-04T12:09:00+08:00",
+          "verified_arrival": "2026-12-04T13:15:00+08:00",
+          "arrival_margin_s": 1800
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "version_id": "V-JD-SP-TEACHER-1",
+          "state": "applicable",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "selected_trips": ["JD-SP-JS-1215"],
+          "arrive_at": "2026-12-04T13:25:00+08:00",
+          "duration_s": 4500,
+          "walk_distance_m": 730,
+          "transfer_count": 0,
+          "known_fare_subtotal_fen": 500,
+          "total_fare_fen": 500
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "version_id": "V-JD-SP-BEIAN-1",
+          "state": "ineligible",
+          "reason_code": "arrival_deadline_exceeded",
+          "blocked_leg_id": "LEG-JD-SP-BEIAN",
+          "shortfall_s": 360,
+          "earliest_possible_arrival": "2026-12-04T13:51:00+08:00",
+          "earliest_arrival_trip_ids": ["BEIAN-JD-SP-1230"],
+          "trial_status": "verified",
+          "suggested_departure_at": "2026-12-04T11:10:00+08:00",
+          "verified_arrival": "2026-12-04T12:41:00+08:00",
+          "arrival_margin_s": 3840
+        }
+      ],
+      "adjustment_confirmation": {
+        "confirmed_at": "2026-12-04T12:08:00+08:00",
+        "trial_decision": "applied",
+        "changed_fields": ["departure_at"],
+        "current_version_id": "V-JD-SP-TEACHER-1"
+      }
+    },
+    "expired": {"status": 409, "code": "departure_in_past", "confirmed_at": "2026-12-04T12:12:00+08:00"}
+  },
+  "server_clock": {
+    "fixed": {
+      "http_status": 200,
+      "query_id": "Q-REAL-FRIDAY",
+      "request_revision": 1,
+      "result_id": "R-fe7764ea-8bea-41bc-a778-640e5fd6e7de",
+      "overall_state": "no_match",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-12-18T12:25:00+08:00",
+        "departure_mode": "fixed",
+        "latest_arrival_at": "2026-12-18T13:45:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": [], "unranked": []},
+      "adjustment_options": ["C-JD-SP-SHUTTLE", "C-JD-SP-TEACHER", "C-JD-SP-BEIAN"],
+      "adjustment_issues": []
+    },
+    "confirmed": {
+      "http_status": 200,
+      "query_id": "Q-FRIDAY-ADJUST",
+      "request_revision": 2,
+      "result_id": "R-caf293b4-d806-42e7-a61f-73aacdde4a0f",
+      "overall_state": "results",
+      "conditions": {
+        "identity_category": "student",
+        "departure_at": "2026-12-18T12:10:00+08:00",
+        "departure_mode": "fixed",
+        "latest_arrival_at": "2026-12-18T13:45:00+08:00",
+        "preferences": ["duration_s"]
+      },
+      "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-TEACHER-1"], "unranked": []},
+      "adjustment_confirmation": {
+        "confirmed_at": "2026-12-13T00:29:27+08:00",
+        "trial_decision": "applied",
+        "changed_fields": ["departure_at"],
+        "current_version_id": "V-JD-SP-TEACHER-1"
+      }
+    }
+  },
+  "publication": {
+    "old": {
+      "resultId": "R-9a9f5626-739c-4738-8e7d-ab04da44cd22",
+      "plan": "P-JD-SP-SHUTTLE",
+      "version": "V-JD-SP-SHUTTLE-1",
+      "trip": "JD-SP-DB-1630"
+    },
+    "feedback": {"id": "F-aa165839-1743-4340-b1e2-d11b677562b3", "viewedVersion": "V-JD-SP-SHUTTLE-1"},
+    "published": {"version": "V-JD-SP-SHUTTLE-2", "departure": "16:40"},
+    "queryAfter": {"trip": "JD-SP-DB-1640", "arrival": "2026-12-04T17:40:00+08:00"},
+    "oldGuideNotice": "资料已变化。原攻略版本 V-JD-SP-SHUTTLE-1，当前版本 V-JD-SP-SHUTTLE-2。"
+  },
+  "updated": {
+    "http_status": 200,
+    "query_id": "Q-PUB-AFTER",
+    "request_revision": 1,
+    "result_id": "R-27fd5308-5e19-4dca-acc3-bf668a8d620c",
+    "overall_state": "results",
+    "conditions": {
+      "identity_category": "student",
+      "departure_at": "2026-12-04T16:26:00+08:00",
+      "departure_mode": "fixed",
+      "preferences": ["duration_s"]
+    },
+    "ranking": {"preferences_used": ["duration_s"], "ranked": ["I-JD-SP-SHUTTLE-2", "I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1"], "unranked": []},
+    "candidate_outcomes": [
+      {
+        "plan_id": "P-JD-SP-SHUTTLE",
+        "version_id": "V-JD-SP-SHUTTLE-2",
+        "state": "applicable",
+        "itinerary_id": "I-JD-SP-SHUTTLE-2",
+        "selected_trips": ["JD-SP-DB-1640"],
+        "arrive_at": "2026-12-04T17:40:00+08:00",
+        "duration_s": 4440,
+        "walk_distance_m": 800,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 500,
+        "total_fare_fen": 500
+      },
+      {
+        "plan_id": "P-JD-SP-TEACHER",
+        "version_id": "V-JD-SP-TEACHER-1",
+        "state": "applicable",
+        "itinerary_id": "I-JD-SP-TEACHER-1",
+        "selected_trips": ["JD-SP-JS-1720"],
+        "arrive_at": "2026-12-04T18:20:00+08:00",
+        "duration_s": 6840,
+        "walk_distance_m": 730,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 500,
+        "total_fare_fen": 500
+      },
+      {
+        "plan_id": "P-JD-SP-BEIAN",
+        "version_id": "V-JD-SP-BEIAN-1",
+        "state": "applicable",
+        "itinerary_id": "I-JD-SP-BEIAN-1",
+        "selected_trips": ["BEIAN-JD-SP-1740"],
+        "arrive_at": "2026-12-04T19:01:00+08:00",
+        "duration_s": 9300,
+        "walk_distance_m": 1260,
+        "transfer_count": 0,
+        "known_fare_subtotal_fen": 0,
+        "total_fare_fen": null
+      }
+    ]
+  },
+  "updated_staff_fare_fen": 200
+}

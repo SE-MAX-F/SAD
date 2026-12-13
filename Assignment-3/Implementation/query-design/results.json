@@ -1,9 +1,9 @@
 {
-  "executed_at_utc": "2026-11-14T11:59:36.182490+00:00",
+  "executed_at_utc": "2026-12-12T16:29:07.069275+00:00",
   "scope": "离线合成算例；不含 API、持久存储、并发、微信或性能验收",
   "source_sha256": {
     "fixtures.json": "7cd858cef93219a23133e8ee064de1c63caa5ef4413eca025b87de97a6d6ccc4",
-    "calculator.py": "183a0e7fd882f0a99b3f784a4012aa528a75fc269d9a1c465a8bad4a73abbec7",
+    "calculator.py": "55e2a6f9e29873843e14a5a8a99ec5a099131aca91c9037e91fa8df50839fa50",
     "check_examples.py": "a2e85e1fdfe52002e3155e55a6395a6187e6459b759134ce91b9e34789d43b13"
   },
   "passed": 47,

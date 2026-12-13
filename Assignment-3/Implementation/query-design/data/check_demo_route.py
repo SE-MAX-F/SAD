@@ -12,7 +12,7 @@ IMPL_DIR = QUERY_DESIGN_DIR.parent
 if str(QUERY_DESIGN_DIR) not in sys.path:
     sys.path.insert(0, str(QUERY_DESIGN_DIR))
 
-from run_query import load_plan_data, run_query, run_timetable  # noqa: E402
+from run_query import _guide_snapshot, load_plan_data, run_query, run_timetable  # noqa: E402
 
 
 def load_json(path):
@@ -219,7 +219,50 @@ def main():
                ranked=['I-JD-SP-SHUTTLE-1', 'I-JD-SP-TEACHER-1'],
                unranked=['I-JD-SP-BEIAN-1']))
 
-    # 4. 身份切换：校外访客仅北安跨线适用
+    # 4. 同一份公开资料切换身份，核对计费明细、攻略预约及试算依据。
+    req_staff = deepcopy(req_fare)
+    req_staff['query_id'] = 'Q-DEMO-STAFF'
+    req_staff['conditions']['identity_category'] = 'staff'
+    for request, fare, channel in [(req_staff, 200, None), (req_fare, 500, '微信「同济大学移动门户」小程序「班车预约」')]:
+        result = run_query(request, demo)
+        identity = result['conditions']['identity_category']
+        itineraries = {c['plan_id']: c['itinerary'] for c in result['candidate_outcomes']}
+        check(checks, f'{identity} 两条校车的分项、小计和总价按本次身份计费',
+              [(it['fare_components'][0]['amount_fen'], it['known_fare_subtotal_fen'], it['total_fare_fen'])
+               for it in (itineraries['P-JD-SP-SHUTTLE'], itineraries['P-JD-SP-TEACHER'])],
+              [(fare, fare, fare)] * 2)
+        check(checks, f'{identity} 北安跨线总价仍为空且不参与比价',
+              [itineraries['P-JD-SP-BEIAN']['total_fare_fen'], result['ranking']], [None, res_fare['ranking']])
+        guide = _guide_snapshot(result, demo)['I-JD-SP-TEACHER-1'][0]
+        reservation = guide['reservation']
+        check(checks, f'{identity} 教师班车上车点及预约提示与身份一致',
+              [guide['boarding_point']['name'], reservation['status'], reservation['channel'],
+               bool(reservation['deadline_rule'])],
+              ['F楼南侧', 'required' if channel else 'not_required', channel, bool(channel)])
+    blocked = run_query(make_jd_sp_request(
+        'Q-DEMO-STAFF-TRIAL', '2026-12-04T12:25:00+08:00', identity_category='staff',
+        latest_arrival_at='2026-12-04T13:45:00+08:00'), demo)
+    check(checks, '教职工提前出发的试算行程沿用本人票价',
+          {c['plan_id']: c['diagnosis']['trial_adjustment']['verification']['itinerary']['total_fare_fen']
+           for c in blocked['candidate_outcomes']},
+          {'P-JD-SP-SHUTTLE': 200, 'P-JD-SP-TEACHER': 200, 'P-JD-SP-BEIAN': None})
+
+    # 只破坏教师班车的资料，其他方案仍应可查。
+    base_fare = plans_by_id['P-JD-SP-TEACHER']['fare_components'][0]
+    for label, change in [
+        ('免预约名单格式错误', {'reservation_exempt_identities': 'staff'}),
+        ('身份票价表格式错误', {'fare_components': [dict(base_fare, amount_fen_by_identity=200)]}),
+        ('身份票价不是整数金额', {'fare_components': [dict(base_fare, amount_fen_by_identity={'staff': True})]}),
+    ]:
+        invalid = deepcopy(demo)
+        teacher = next(p for p in invalid['plans'] if p['plan_id'] == 'P-JD-SP-TEACHER')
+        teacher.update(change)
+        partial = run_query(req_staff, invalid)
+        check(checks, label, [partial['overall_state'], partial['coverage_complete'],
+              {c['plan_id']: c['state'] for c in partial['candidate_outcomes']}],
+              ['results', False, {'P-JD-SP-TEACHER': 'data_insufficient', 'P-JD-SP-SHUTTLE': 'applicable',
+                                  'P-JD-SP-BEIAN': 'applicable'}])
+
     req_visitor = make_jd_sp_request('Q-DEMO-VISITOR', '2026-12-04T09:40:00+08:00', identity_category='visitor')
     res_visitor = run_query(req_visitor, demo)
     check(checks, 'visitor 身份仅社会公交北安跨线适用',

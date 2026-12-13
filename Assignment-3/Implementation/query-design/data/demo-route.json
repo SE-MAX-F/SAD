@@ -371,6 +371,7 @@
           "covered_leg_ids": ["LEG-JD-SP-SHUTTLE"],
           "state": "known",
           "amount_fen": 500,
+          "amount_fen_by_identity": {"staff": 200},
           "note": "学生、进修生、学校聘用人员单程 5 元（刷一卡通，不收现金）；在职及退休教职工按教师班车须知刷一卡通 2 元。"
         }
       ]
@@ -393,8 +394,9 @@
       "allowed_identity_categories": ["student", "staff"],
       "credential_note": "在职（含校聘）及退休教职工刷一卡通 2 元；在校学生须在微信「同济大学移动门户」小程序提前预约并出示预约成功凭证后刷一卡通 5 元（持校医院转诊单免预约乘一次）；现场不售票、不接受现金。",
       "reservation_state": "required",
+      "reservation_exempt_identities": ["staff"],
       "reservation_channel": "微信「同济大学移动门户」小程序「班车预约」",
-      "reservation_deadline_rule": "每天 6:00 开始可预约第二天所有班次的班车，所乘班车车次必须与预约班次相符（教职工及持校医院转诊单学生无需预约）。",
+      "reservation_deadline_rule": "每天 6:00 开放次日班次预约，所乘班次须与预约班次一致。学生须出示预约成功凭证，持校医院转诊单可免预约乘坐一次。",
       "reservation_missing_fields": [],
       "reservation_blocks_eligibility": false,
       "source_refs": [
@@ -602,6 +604,7 @@
           "covered_leg_ids": ["LEG-JD-SP-TEACHER"],
           "state": "known",
           "amount_fen": 500,
+          "amount_fen_by_identity": {"staff": 200},
           "note": "在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。"
         }
       ]

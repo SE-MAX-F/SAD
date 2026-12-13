@@ -90,6 +90,16 @@ python -B query-design/data/expected/check_demo_expected.py
 python -B query-design/samples/normal/check_normal.py
 ```
 
+### 4. 核对小程序查询与共用服务
+
+使用 Node.js 22.23.5 和 Python 3.13，从 `Assignment-3/Implementation` 运行。首次使用先在 `server` 目录执行 `npm ci`。
+
+```powershell
+python -B query-design/check_http.py
+```
+
+[联调检查](check_http.py)自动启动本机 Express，使用临时反馈库，结束时关闭服务。它先让 `multi-plan` 分别按耗时和费用排序，再用演示资料重放[小程序页面模块的两次双课请求](../../Reports/ChengxianWu/a3-s3/express-s3b.json)，核对班次、指标、来源、版本和排序。最后调用课表导入、条件生成、查询、攻略与追问接口，检查师生票价、预约要求及最早离开限制。脚本只输出查询关联和核对结果。历史时刻的采纳与过期边界由 `data/expected/check_demo_expected.py` 使用固定确认时间复现。
+
 ## 维护后台发布入口（`run_publish.py`）
 
 维护后台通过子进程执行 `python -B Assignment-3/Implementation/query-design/run_publish.py`，与查询入口读写同一个 SQLite 公开版本库。库路径取 `--db`，省略时读取 `JISHICHUFA_PLAN_DATA`，Express 设置一次即可同时供查询和发布使用。stdin 传入带 `action` 的 UTF-8 JSON，stdout 返回结果 JSON。请求包含未列出的字段时返回 `INVALID_REQUEST`。

@@ -2,9 +2,9 @@
 
 ## 结论
 
-Shalom0919 在作业 2 至作业 3 中独立负责「出行资料与行程计算」模块，涵盖行程计算核心引擎、课表字段转换组件、运行日历与频率窗口展开模块、统一 CLI 与 SQLite 公开版本库适配、维护后台发布入口，以及期末演示双方向真实官方资料与预期结果基准包。开发过程中使用 AI 辅助代码骨架生成、自动化回归脚本构建、官方原始页面/原图/接口抓取与对照，并对所有输出执行人工源头核对与多轮回归测试修正；全部实测通过的 12 组 Python 校验脚本共计 471 项断言。
+Shalom0919 负责出行资料、行程计算、课表字段转换、运行日历、查询与发布入口及公开版本读取。12 月 13 日使用 Codex 核对小程序保存的实际响应，补充师生身份对照并修正教职工票价和预约提示。[模块报告](module-validation-report.md)与[HTTP 记录](http-integration.json)列出当次结果。
 
-## 一、个人实际贡献清单（按仓库提交记录）
+## 一、个人贡献与交付记录
 
 | 阶段 / 提交 | 完成工作与交付物 | 校验结果 |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ Shalom0919 在作业 2 至作业 3 中独立负责「出行资料与行程计算
 | SQLite 公开版本库与查询适配（PR #26：`eda2ca6`） | 新增 `published_store.py`（`published_snapshots` 与 `published_plan_versions` 两张 `STRICT` 表）并在 `run_query.py` 支持 `.sqlite`/`.sqlite3`/`.db` 读取；新增 `check_published_store.py` 核验草稿隔离、`V1→V2` 发布切换与版本冲突 | 11 组 Python 脚本（433/433 断言）+ Node.js SQLite 发布前后切换子进程检查通过 |
 | 第 13 周联调前自查（`2026-12-08`） | 用 AI 复跑全部离线检查，直接调用共用 Express 的 `handleQuery` 复测演示线路与 SQLite 发布前后切换，逐日查询 `2026-12-14` 至 `2027-01-01` 主线；把新增的 8 个检查脚本接入 CI 与实现开发约定的本地检查表；修正 `query-design` 与实现目录说明中过期的范围描述，把联调补录表改为带合格结果的验收表 | 11 组 Python 脚本在 Python 3.12 与 3.14 下 433/433 断言通过；`handleQuery` 实跑结果与场景 A、D 预期一致 |
 | 维护后台发布入口（`2026-12-08`） | 用 AI 编写 `run_publish.py`（`init`、`read`、`check`、`publish`）与 `check_run_publish.py`，沿用查询入口的 stdin/stdout 与退出码约定；按维护后台的调用方式用 Node.js `execFile` 实跑 16:30 改 16:40；补充发布入口说明、CI 与本地检查表 | 12 组 Python 脚本 471/471 断言通过（新增 38 项，Python 3.12 与 3.14）；Node.js 发布前后查询与 04 样例一致 |
+| 首轮共用服务联调（`2026-12-13`） | 复核 ChengxianWu 保存的双课耗时和费用查询，补充 [HTTP 检查](../../Implementation/query-design/check_http.py)。修正两条校车对教职工的计费及教师班车预约提示，复测提前建议、下课限制和发布后读取新版 | 12 组离线检查 481/481，小程序页面模块 43/43，维护与反馈 7/7。独立 HTTP 检查通过 |
 
 ## 二、AI 辅助开发步骤、人工核对与修正实例
 
@@ -25,6 +26,11 @@ Shalom0919 在作业 2 至作业 3 中独立负责「出行资料与行程计算
 | 3. 日历与多段频率展开性能修正 | AI 设计并编写 `calendar_expand.py` 中的 `calendar_id` 与 `trip_windows` 展开逻辑 | 初期实现直接将两条高频地铁全天窗口乘积喂给回溯搜索，实测导致多段换乘与受阻试算搜索组合膨胀；经共同分析改为：对仅使用 `trip_windows` 且耗时恒定的下游地铁段，按前序到达时刻加换乘步行耗时做 `bisect_left` 最早衔接剪枝，保持计算结果严格等价的同时将单次查询与受阻试算压至 `4–10ms` | 在 [check_calendar.py](../../Implementation/query-design/check_calendar.py) 与 [check_demo_route.py](../../Implementation/query-design/data/check_demo_route.py) 实跑验证，速度与结果均符合预期 |
 | 4. 受阻试算确认边界与接口规范修正 | AI 辅助编写 `run_query.py --mode trial` 与 5 份主线预期结果验证探针 | 首次探针测试发现：`02-deadline-diagnosis-trial.json` 若设 `departure_mode="earliest"`，`run_trial` 会自动将 `departure_at`（`12:25`）作为最早可离开下界并拒绝 `12:10` 的提前建议；人工核查规则后明确区分 `fixed`（允许提前采纳）与 `earliest`（下界保护拒绝 `before_earliest_departure`）两组对照用例 | 在 [check_demo_expected.py](../../Implementation/query-design/data/expected/check_demo_expected.py) 中全部跑通 28 项断言 |
 | 5. 站点坐标核查与规范检查自动化 | AI 通过 OpenStreetMap 实体查询脚本获取同济嘉定/四平校园建筑物、公交站台与地铁站 WGS-84 坐标并转换为 GCJ-02 | 人工剔除同济周边重名干扰站点（如同名「松江大学城汽车站」或跨路口对向站台），逐一核对广楼/G楼、复楼/F楼、七号楼短驳车点、曹安公路绿苑路南门站牌、四平西南门及国康路站台坐标归属，并在 `demo-route.json` 中以 `osm_wgs84_to_gcj02` 明确区分高德中心点与 OSM 换算坐标 | 全部 16 个地点坐标范围校验、文档相对链接与 `AGENTS.md` 写作规范脚本检查全部通过 |
+
+### 首轮联调中的两次修正
+
+1. Codex 按[演示线路资料](../../Implementation/query-design/data/README.md)切换身份，在相同时间窗下复现教职工票价分项、小计和总价均为 500 分。增加回归断言后，先记录失败，再在方案资料中写入按身份计费及免预约规则。用同一份资料连续查询教职工和学生，分别得到 200 分和 500 分，调整试算沿用本次身份。公开版本保留原有计费规则，返回的行程只带本次金额。
+2. 首版检查按整句是否含「无需预约」判断学生预约状态，把转诊单例外也算入普通学生。修正后先核对攻略的 `reservation.status` 和查询版本，再检查学生预约渠道、开放时间和转诊单限一次的说明。教职工另核对免预约及渠道为空。验证使用了[同次攻略的实际响应](http-integration.json)，未把模板追问计作模型调用。
 
 ## 三、AI 工具评价（有效做法与局限）
 

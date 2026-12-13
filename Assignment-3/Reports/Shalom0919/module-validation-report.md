@@ -2,7 +2,9 @@
 
 ## 结论
 
-截至 `2026-12-08`，Shalom0919 负责的「出行资料与行程计算」模块已完成全部离线能力开发、SQLite 公开版本库读写与草稿隔离适配、维护后台发布入口、双方向官方交通资料核验（含全部 16 个地点节点 GCJ-02 坐标）、同日跨校区课表联动样例包与主线预期结果基准包建设，并已通过 12 组 Python 离线回归检查（共 471/471 项断言）与 Node.js 双方向及 SQLite 发布切换子进程调用检查。`2026-12-08` 直接调用共用 Express 的 `handleQuery`，用 `demo-route.json` 与 SQLite 公开版本库复测主线、虹桥补充线及发布前后切换；按维护后台的调用方式用 Node.js `execFile` 调用发布入口完成 16:30 改 16:40，结果与预期一致。共用 Express 的 `timetable`、`trial` 路由，维护后台改用发布入口及小程序页面联调按 12 月 13 日节点接通，验收指标见第四节联调验收表。
+12 月 13 日完成出行计算首轮 HTTP 核对。两次双课查询的班次、资格、行程指标、版本与排序均与仓库样例一致。修正了教职工被计为 5 元和被提示预约的问题。受阻试算、采纳重查、旧攻略与新版班次已在隔离环境复测。
+
+12 组 Python 离线检查通过 481/481 项。小程序页面模块通过 43/43 项，维护和反馈服务通过 7/7 项。[联调步骤与实测结果](#四第-13-周共用服务联调) · [HTTP 记录](http-integration.json)
 
 ## 一、模块范围与相对作业 2 的设计演进
 
@@ -42,11 +44,11 @@
 | 场景 D：后台 P07 改班次发布前后对比（JSON + SQLite） | 周五 `16:26` 出发查定班车：同库写入 `maintenance_drafts` 草稿后查 `V1`（`16:30`） vs 调用 `publish_plan_version` 发布 `V2`（`16:40`） | 草稿保存不泄漏到公开查询；发布新版后命中 `JD-SP-DB-1640` 于 `17:40` 到达（74 分钟）排第 1 位，旧版 `V-JD-SP-SHUTTLE-1` 保留历史留存且 `trial` 检出 `version_changed=true` | 实测 `JISHICHUFA_PLAN_DATA` 指向 SQLite 时草稿态保持 `V1`（`ineligible`）；发布后切为 `V2`（`4440s`、`ranked` 首位为 `I-JD-SP-SHUTTLE-2`），过期基线重复发布抛出 `VersionConflictError` | [04-publish-version-update.json](../../Implementation/query-design/data/expected/04-publish-version-update.json) · [check_published_store.py](../../Implementation/query-design/check_published_store.py) |
 | 场景 E：补充线「嘉定 → 虹桥火车站」及边界 | 周五 `15:55`、周四 `15:55`、周五 `16:00` 访客、国庆 `10-01` 及未消歧「虹桥」 | 周五 `15:55` 命中周五增开 `16:00` 短驳车（`17:46` 到达）；周四由 DZ1 线排第一（快 32 分钟）；`total_fare_fen` 下 DZ1+地铁 `1000` 分排第一；未消歧「虹桥」返回 `out_of_scope` | 实测全部命中预期分支；三段换乘受阻诊断试算与费用缺项小计（`known_fare_subtotal_fen=1000`）全部通过 | [check_demo_route.py](../../Implementation/query-design/data/check_demo_route.py) |
 
-### 2. 离线回归检查结果汇总（`2026-12-08` 执行于 `Assignment-3/Implementation`）
+### 2. 离线回归检查结果汇总（`2026-12-13` 执行于 `Assignment-3/Implementation`）
 
 | 检查脚本 | 覆盖范围 | 执行命令 | 实测通过数 |
 | --- | --- | --- | --- |
-| [check_demo_route.py](../../Implementation/query-design/data/check_demo_route.py) | 5 条真实方案时刻、16 个地点 GCJ-02 坐标、引用完整性、主线与虹桥线全场景与 CLI | `python -B query-design/data/check_demo_route.py` | `40/40` |
+| [check_demo_route.py](../../Implementation/query-design/data/check_demo_route.py) | 5 条方案、16 个地点、身份票价、预约、资料异常及命令行查询 | `python -B query-design/data/check_demo_route.py` | `50/50` |
 | [check_demo_expected.py](../../Implementation/query-design/data/expected/check_demo_expected.py) | 主线选课跨校区、受阻诊断试算、费用缺项与访客、P07 版本切换及 5 类 AI 解释事实基准 | `python -B query-design/data/expected/check_demo_expected.py` | `28/28` |
 | [check_calendar.py](../../Implementation/query-design/check_calendar.py) | 日历展开、跨午夜独立服务日、冲突例外隔离、`calendar_id` 与 `trip_windows` 展开 | `python -B query-design/check_calendar.py` | `29/29` |
 | [check_published_store.py](../../Implementation/query-design/check_published_store.py) | SQLite 公开版初始化、未发布草稿隔离、`V1→V2` 发布切换、版本冲突、历史回溯与损坏库错误码 `3` | `python -B query-design/check_published_store.py` | `17/17` |
@@ -63,22 +65,63 @@
 - **共用 Express 查询处理函数复测（`2026-12-08`）**：在 Node.js `24.19.0` 下直接调用 [server/query.js](../../Implementation/server/query.js) 的 `handleQuery`，不经 HTTP 层。`JISHICHUFA_PLAN_DATA` 指向 `demo-route.json` 时，场景 A 条件返回 `results`，排序为 `I-JD-SP-TEACHER-1`、`I-JD-SP-BEIAN-1`、`I-JD-SP-SHUTTLE-1`；虹桥补充线周五 `15:55` 返回 `results`，排序为 `I-JD-HQ-L11-METRO-1`（`17:46` 到达）、`I-JD-HQ-DZ1-METRO-1`（`17:50` 到达）。指向临时 SQLite 公开版本库时，场景 D 条件发布前返回 `V-JD-SP-SHUTTLE-1`（`ineligible`）与两条排序方案；用 `apply_departure_time_update` 与 `publish_plan_version` 发布 `V-JD-SP-SHUTTLE-2` 后，同一条件排序首位为 `I-JD-SP-SHUTTLE-2`。演示期 `2026-12-14` 至 `2027-01-01` 逐日按 `09:40` 和 `16:26` 出发查询主线，均返回 `results`。
 - **维护后台发布流程实跑（`2026-12-08`）**：按维护后台的调用方式，用 Node.js `execFile` 依次调用 `run_publish.py` 的 `init`、`read`、`check`、`publish`，查询走 `handleQuery`，两者共用 `JISHICHUFA_PLAN_DATA` 指向的临时 SQLite。`read` 返回 `V-JD-SP-SHUTTLE-1` 的 `16:30` 班次（`17:25` 到达，广楼南侧 → 赤峰路200号停车场）；`16:26` 出发查询定班车为 `ineligible`。`check` 通过并预览 `V-JD-SP-SHUTTLE-2`、`JD-SP-DB-1640`、`17:35` 到达，提示到达时刻按 55 分钟行车时长推算。`publish` 后同一条件查询排序首位为 `I-JD-SP-SHUTTLE-2`，`17:40` 到达；按版本号读取 `V-JD-SP-SHUTTLE-1` 仍为 `16:30`；以过期基线再发布 `16:45` 返回 `version_conflict`。全程约 1.2 秒。Windows PowerShell 5.1 按 [发布入口说明](../../Implementation/query-design/README.md#维护后台发布入口run_publishpy)中的命令完成同一发布，中文变更摘要原样保存。
 
-## 四、已验证范围与面向生产的缺口
+## 四、第 13 周共用服务联调
 
-- **已验证范围**：Python 核心计算引擎、运行日历/频率展开模块、SQLite 公开版本库与草稿隔离模块、课表字段转换组件、`demo-route.json` 官方资料结构与全部 16 个地点 GCJ-02 坐标、命令行协议均已完成离线回归与自动化断言验证。Node.js 调用路径经 `execFile` 与 `handleQuery` 实跑核对。上述 12 个检查脚本已接入[实现开发约定](../../Implementation/AGENTS.md#本地检查)和[作业 3 离线检查 CI](../../../.github/workflows/assignment-3-ci.yml)。
-- **当前缺口与生产差距**：
-  1. 地面班车与北安跨线官方时刻表未发布到站秒级时刻，当前使用参考行车时长计算。
-  2. 首末段步行耗时及站内外接驳步行使用离线固定值，未接入高德步行路径服务。13 个 OSM 换算坐标在第 14 周真机试验中随攻略地图入口核对（ChengxianWu）。
-  3. 共用 Express 当前挂载 `/health` 与 `POST /api/v1/queries`（`--mode query`，默认读取 `normal` 样例），`--mode timetable` 与 `--mode trial` 没有 HTTP 路由。
-  4. 维护后台草稿预览读取作业 2 原型的合成班次（`P-DEMO-JD-SP`，`17:10` 改 `17:15`），草稿表记录 `plan_id` 与发车时间，没有 `trip_id`。场景 D 需要 SE-MAX-F 把 `readDraftBase` 改为调用发布入口的 `read`，草稿补记 `trip_id`，确认发布时调用 `publish`；演示编号按 [04 样例](../../Implementation/query-design/data/expected/04-publish-version-update.json)使用 `P-JD-SP-SHUTTLE` / `V-JD-SP-SHUTTLE-1` / `JD-SP-DB-1630`。
-  5. 公开版本表不记录操作者和操作标识，维护操作记录由维护后台保存。发布入口以版本号识别重复提交，发布结果不明时按目标版本号 `read` 核查。
+2026 年 12 月 13 日在 Windows 上使用 Node.js 22.23.5、Python 3.13.9 和本机 Express 复测。代码基于 `f32b7e9`，包含本次师生票价和预约修正。按[首轮集成分工](../ChengxianWu/a3-s3/A3-INTEGRATION-01.md#发布演练和联合验收)核对后端响应。[脱敏实测记录](http-integration.json)保留查询标识、修订、结果标识及用于复算的字段。
 
-### 第 13 周共用服务联调验收表
+### 1. 复测步骤
 
-本模块侧的计算入口、资料和预期结果已就绪。下表各项在 12 月 13 日联调时按「合格结果」核对，对接方把 HTTP 请求与响应、小程序截图或后台操作记录补入「联调证据」列。
+1. 在 `Assignment-3/Implementation/server` 执行 `npm ci`。回到 `Assignment-3/Implementation`，执行 `python -B query-design/check_http.py`。脚本自动使用独立端口和临时反馈库。
+2. 对照[页面模块原始响应](../ChengxianWu/a3-s3/express-s3b.json)的修订 33 和 36。按 `query_id` 与 `request_revision` 找本次请求和响应，按 `ranking.ranked` 和 `unranked` 中的行程标识找候选，打开攻略时核对 `result_id`、乘车段和版本。重放请求时服务生成新的结果标识。
+3. 执行 `python -B query-design/data/expected/check_demo_expected.py` 复现历史时刻的采纳和拒绝。按[发布演练步骤](../../Implementation/server/maintenance/README.md#演示发布前后的查询)复测改班次时，用新建 SQLite，公告提取选择 `sample`。同一库依次保存草稿、检查、确认发布和重查。
 
-| 联调事项 | 对接方 | 合格结果 | 本模块侧证据（`2026-12-08`） | 联调证据 |
+### 2. 多方案班次、资格与排序
+
+[合成样例](../../Implementation/query-design/samples/multi-plan/README.md)使用 2026 年 11 月 2 日 17:50 从 O 到 D 的学生条件。小程序页面模块载入 `normal` 表单，后端加载 `multi-plan/plan-data.json`。三条方案均可乘。实测班次、到达时间、费用和排序与样例一致。
+
+| 耗时名次 | 方案与资格 | 选中班次 | 到达 | 耗时 | 步行 / 换乘 | 费用 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | A，限学生和教职工 | `A1810 → B1855` | 19:25 | 95 分钟 | 1,650 米 / 1 次 | 10 元 |
+| 2 | C，不限身份 | `C1810 → C1858` | 19:28 | 98 分钟 | 1,500 米 / 1 次 | 总价未知，已知小计 6 元 |
+| 3 | B，不限身份 | `D1815` | 19:32 | 102 分钟 | 1,200 米 / 0 次 | 8 元 |
+
+- 按费用排序时 B、A 依次入榜，C 单列。X → Y 方向及其来源 `E-DEMO-99` 均未进入结果。
+- 教职工按耗时排序也是 A、C、B。接口传入 `visitor` 时 A 返回 `ineligible`，可乘顺序为 C、B。身份留空返回 `needs_input`，要求补填 `identity_category`。
+- 两次页面查询分别打开三份攻略，乘车步骤中的班次、查看版本和结果标识均与当次响应一致。见实测记录的 `page_multi_plan`。
+
+### 3. 双课查询与教师班车攻略
+
+[双课样例](../../Implementation/query-design/data/expected/01-timetable-cross-campus.json)从嘉定 A101 到四平路 3102，按校区定位。导入课次后只选后课，缺起点先补起点，再补出发时刻。已有起点和出发时刻均保留。选两课生成 `earliest`，最早 09:40 离开，最晚 14:00 到达。
+
+| 耗时名次 | 方案 | 班次 | 发车 → 到达 | 全程 | 学生票价及预约 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 教师班车 | `JD-SP-JS-1000` | 10:00 → 11:00 | 80 分钟 | 5 元，须提前预约 |
+| 2 | 北安跨线 | `BEIAN-JD-SP-1010` | 10:10 → 11:31 | 111 分钟 | 总价未知，无需预约 |
+| 3 | 直达定班车 | `JD-SP-DB-1215` | 12:15 → 13:15 | 215 分钟 | 5 元，无需预约 |
+
+原记录的修订 33 按耗时排序，修订 36 按费用排序。重放后两次的候选、步骤、来源、版本和排名均与原响应一致。按费用排序时，定班车和教师班车同价，按方案编号依次入榜，北安跨线单列。访客仅可乘北安跨线。虹桥补充线另以 12 月 4 日 15:55 查询，两条方案依次于 17:46、17:50 到达。
+
+教师班车攻略和追问均指向 `V-JD-SP-TEACHER-1` 的乘车步骤 2（从 0 计），上车点为 F 楼南侧，依据为 [E-TJ-TEACHER-BUS-202609](https://jiading.tongji.edu.cn/83/86/c5916a295814/page.htm)。在校学生通过微信「同济大学移动门户」小程序的「班车预约」预约。每天 06:00 开放次日班次，乘车须出示预约成功凭证。持校医院转诊单可免预约乘坐一次。
+
+**本轮修正**　原计算将教职工票价算为学生价 5 元，教师班车攻略提示预约。按[已核对的身份规则](../../Implementation/query-design/data/README.md)修正后，教职工乘两条校车均为 2 元，教师班车无需预约。切回原学生攻略仍显示学生预约渠道。计费分项、小计、总价及试算证明一致。将教师班车的身份票价或免预约名单改成错误格式，只有该候选返回 `data_insufficient`，其余两条继续可查。
+
+### 4. 受阻、采纳与发布复测
+
+[受阻样例](../../Implementation/query-design/data/expected/02-deadline-diagnosis-trial.json)固定 12:25 出发、13:45 前到达，返回 `no_match`。原条件保持不变。
+
+| 方案 | 原条件最早到达 | 晚到 | 试算出发 → 到达 | 余量 |
 | --- | --- | --- | --- | --- |
-| 共用 Express 用 `demo-route.json` 查询主线与虹桥补充线 | Jambity11、ChengxianWu | `POST /api/v1/queries` 返回 HTTP 200、`overall_state=results`；场景 A 排序为教师班车、北安跨线、定班车；虹桥补充线周五 `15:55` 返回 2 条排序方案 | `handleQuery` 实跑结果见第三节 | Express 启动时设置 `JISHICHUFA_PLAN_DATA` 后由 Jambity11 补入 |
-| 选课跨校区（`timetable`）与到达期限试算（`trial`） | Jambity11、ChengxianWu | 选同日两门课生成最早 `09:40` 从嘉定出发、最晚 `14:00` 到四平；`12:25 → 13:45` 返回 `no_match` 与试算建议，`12:08` 确认采纳返回 `applied` | [check_demo_expected.py](../../Implementation/query-design/data/expected/check_demo_expected.py) 28/28 | 挂载 `timetable`、`trial` 路由后由 Jambity11、ChengxianWu 补入 |
-| 后台 P07 发布 `16:30 → 16:40` 后新查询读取新版 | SE-MAX-F、Jambity11、ChengxianWu | `16:26` 出发，发布前定班车 `ineligible`；发布后排序首位为 `I-JD-SP-SHUTTLE-2`，`17:40` 到达；旧攻略保留 `V-JD-SP-SHUTTLE-1` 并提示资料变化 | [check_run_publish.py](../../Implementation/query-design/check_run_publish.py) 38/38；Node.js 调用发布入口与 `handleQuery` 发布前后实跑见第三节 | 维护后台改为调用发布入口后由 SE-MAX-F 补入 |
+| 教师班车 | 15:00 | 75 分钟 | 12:10 → 13:25 | 20 分钟 |
+| 北安跨线 | 14:51 | 66 分钟 | 11:10 → 12:41 | 64 分钟 |
+| 定班车 | 17:30 | 225 分钟 | 12:09 → 13:15 | 30 分钟 |
+
+- **受控时钟**　仅将隔离 Express 进程的时钟设为 12 月 4 日 12:08。教师班车和定班车可采纳，北安跨线的 11:10 已过。确认教师班车后建立新查询，乘 `JD-SP-JS-1215`，13:25 到达。另一次查询把确认时间推进到 12:12，服务返回 HTTP 409 和 `departure_in_past`，原条件保留。
+- **最早离开限制**　把 12:25 改为下界，三条试算均记录 `before_earliest_departure`，可采纳列表为空。用 12:15 至 14:30 的部分受阻样例，只剩 12:30 发车的北安跨线可乘。06:30 至 07:10 的样例没有当日可行调整。
+- **服务实际时钟**　12 月 13 日提交 12 月 18 日周五的固定出发请求，三条提前建议都可选。采纳 12:10 后生成新查询及修订 2，仍按 13:45 截止，教师班车 13:25 到达。
+- **隔离库发布**　按 [04 样例](../../Implementation/query-design/data/expected/04-publish-version-update.json)以 16:20 出发取得旧攻略并提交反馈。另用 16:26 出发比较发布前后。草稿阶段仍为 V1，步行到站已是 16:32，赶不上 16:30。发布 V2 后，`JD-SP-DB-1640` 排第一，17:40 到达，全程 74 分钟。教职工重查该班次仍为 2 元。原攻略保留 16:30，提示已有 V2，反馈保留原查看版本 V1。
+
+### 5. 验证范围
+
+[小程序页面模块测试](../../Implementation/miniprogram/tests/)通过 43/43，[维护草稿](../../Implementation/server/maintenance/drafts.test.js)与[反馈服务](../../Implementation/server/feedback/feedback.test.js)合计通过 7/7，均无跳过。页面模块使用 Node.js 代替微信运行环境，通过 HTTP 调用本机服务。攻略回答使用正式模板，维护演练使用合成公告。本轮未操作微信模拟器或真机，未调用外部模型。
+
+地面行车时长与首末段步行使用演示参数，教室仅作标注。真机站点位置、实时步行路径和实际到站时间不在本轮测试范围内。旧 SQLite 保留建库时的资料，新身份规则随更新后的演示资料建库。

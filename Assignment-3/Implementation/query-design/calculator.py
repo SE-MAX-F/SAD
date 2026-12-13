@@ -108,10 +108,13 @@ def calculate(query, plan, *, diagnose=True):
         return outcome('data_insufficient', '方案资料不在适用期')
     if plan['eligibility_state'] not in ('unrestricted', 'restricted'):
         return outcome('data_insufficient', '资格依据缺失或冲突')
+    identity = query.get('identity_category')
+    exemptions = plan.get('reservation_exempt_identities', [])
+    if not isinstance(exemptions, list) or not all(isinstance(role, str) and role for role in exemptions):
+        return outcome('data_insufficient', '免预约身份资料格式错误')
     if plan['reservation_blocks_eligibility']:
         return outcome('data_insufficient', '预约前提缺项影响必要资格判断')
     if plan['eligibility_state'] == 'restricted':
-        identity = query.get('identity_category')
         if not identity:
             return outcome('needs_input', '补填资格判断所需身份')
         if identity not in plan['allowed_identity_categories']:
@@ -172,15 +175,23 @@ def calculate(query, plan, *, diagnose=True):
 
     covered = []
     fare_ids = set()
+    fare_components = []
     known_fare = 0
     complete = True
-    for fare in plan['fare_components']:
+    for component in plan['fare_components']:
+        # 只向行程和试算证明写入本次票价，保留公开版本中的原始计费规则。
+        fare = component.copy()
+        prices = fare.pop('amount_fen_by_identity', {})
+        if not isinstance(prices, dict):
+            return outcome('data_insufficient', '身份票价资料格式错误')
+        fare['amount_fen'] = prices.get(identity, fare['amount_fen'])
+        fare_components.append(fare)
         if fare['fare_id'] in fare_ids:
             return outcome('data_insufficient', '计费项标识重复')
         fare_ids.add(fare['fare_id'])
         covered.extend(fare['covered_leg_ids'])
         amount = fare['amount_fen']
-        if fare['state'] == 'known' and isinstance(amount, int) and amount >= 0:
+        if fare['state'] == 'known' and type(amount) is int and amount >= 0:
             known_fare += amount
         elif fare['state'] == 'unknown' and amount is None:
             complete = False
@@ -194,9 +205,9 @@ def calculate(query, plan, *, diagnose=True):
         steps=steps, selected_trips=[trip['trip_id'] for _, _, trip in selected],
         arrive_at=current.isoformat(), duration_s=int((current-start).total_seconds()),
         walk_distance_m=sum(w['distance_m'] for w in plan['walks']),
-        transfer_count=len(selected)-1, fare_components=plan['fare_components'],
+        transfer_count=len(selected)-1, fare_components=fare_components,
         known_fare_subtotal_fen=known_fare, total_fare_fen=known_fare if complete else None,
-        fare_complete=complete, reservation_missing_fields=plan['reservation_missing_fields']))
+        fare_complete=complete, reservation_missing_fields=[] if identity in exemptions else plan['reservation_missing_fields']))
 
 
 def summarize(outcomes):
