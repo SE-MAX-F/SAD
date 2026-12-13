@@ -34,7 +34,15 @@ python Assignment-3/Implementation/query-design/check_examples.py
 | [samples/normal/](samples/normal/README.md) | 作业 3 首次联调用 `normal` 合成样例包（班次数据、查询条件、预期结果与只读核验脚本）。 |
 | [samples/multi-plan/](samples/multi-plan/README.md) | 作业 3 多方案查询合成样例包（3 条 `O → D` 方案 + 1 条非目标方向方案，核对多偏好排序、未知费用分组及状态聚合）。 |
 
-输入是设计模型的计算投影：资格已归并为方案级条件，服务日期已展开，乘车段已归并为独立乘车服务，步行数据预先提供。它不是最终 HTTP 请求格式或数据库结构。查询身份缺失返回 `needs_input` 仅用于验证补填判定；正式流程在进入候选计算前完成必要条件检查。
+计算模块按方案判断乘车资格，使用已展开的服务日期、分段班次和预先提供的步行数据。
+
+## 乘车身份与查询范围
+
+未填 `identity_category` 时，先计算不限身份的方案。用户未选身份时，不能判定其不符合校车乘车资格。
+
+- 已有可用公共交通、还有校园班车需要核对身份时，返回 `results`，同时标记 `can_add_identity=true`、`coverage_complete=false`。候选、排名、版本和来源仅对应本次已检查的方案。若只差身份，页面显示补选按钮，无需重试数据读取。
+- 暂无可用公共交通、还有校园班车需要核对身份时，返回 `needs_input`，在 `field_issues` 中指明缺少 `identity_category`。用户选定身份后重新计算，仍按原有时间和资格要求筛选。
+- 没有待核对身份的线路时，按正常查询流程返回，不提示用户补选身份。
 
 ## 命令行调用入口（`run_query.py`）
 

@@ -174,7 +174,7 @@ def main():
         case = examples[case_id]
         check_success(checks, f'交换样例 {case_id}', case['request'], case['response'])
 
-    # 3. 候选身份缺失映射到整体 needs_input（约定第 3.2 节）
+    # 3. 只有限乘线路时，缺身份仍需补填。
     missing_id_req = deepcopy(normal_req)
     missing_id_req['query_id'] = 'Q-missing-id'
     missing_id_req['conditions']['identity_category'] = None
@@ -282,9 +282,19 @@ def main():
     req_multi_no_id['conditions']['identity_category'] = None
     res_multi_no_id = run_query(req_multi_no_id, multi_data)
     assert_contract_valid(req_multi_no_id, res_multi_no_id)
-    check(checks, '多方案含受限候选且缺少身份时返回整体 needs_input',
-          [res_multi_no_id['overall_state'], res_multi_no_id['field_issues'][0]['field']],
-          ['needs_input', 'identity_category'])
+    check(checks, '身份留空时只比较不限身份的方案，费用未知的行程仍可查看',
+          [res_multi_no_id['overall_state'], res_multi_no_id['coverage_complete'],
+           res_multi_no_id['can_add_identity'], res_multi_no_id['ranking'],
+           [v['plan_id'] for v in res_multi_no_id['version_refs']],
+           [s['evidence_id'] for s in res_multi_no_id['sources']]],
+          ['results', False, True, dict(preferences_used=['total_fare_fen'],
+           ranked=['I-DEMO-B1'], unranked=['I-DEMO-C1']), ['P-DEMO-B', 'P-DEMO-C'],
+           ['E-DEMO-02', 'E-DEMO-03']])
+    public_data = dict(multi_data, plans=[p for p in multi_data['plans'] if p['plan_id'] == 'P-DEMO-B'])
+    public_only = run_query(req_multi_no_id, public_data)
+    check(checks, '只有不限身份的线路时不提示补身份',
+          [public_only['overall_state'], public_only['coverage_complete'], public_only.get('can_add_identity', False)],
+          ['results', True, False])
 
     req_multi_deadline = deepcopy(multi_req)
     req_multi_deadline['query_id'] = 'Q-multi-deadline'

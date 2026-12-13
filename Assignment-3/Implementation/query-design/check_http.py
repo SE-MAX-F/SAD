@@ -87,8 +87,9 @@ def check_multi(call):
     check('访客排名', visitor['ranking']['ranked'], ['I-DEMO-C1', 'I-DEMO-B1'])
     missing = query(call, dict(duration, query_id='Q-missing',
                                conditions=dict(duration['conditions'], identity_category=None)))
-    check('缺身份', (missing['overall_state'], missing['field_issues'][0]['field']),
-          ('needs_input', 'identity_category'))
+    check('身份留空先返回公共交通', (missing['overall_state'], missing['can_add_identity'],
+          missing['conditions']['identity_category'], missing['ranking']['ranked']),
+          ('results', True, None, ['I-DEMO-C1', 'I-DEMO-B1']))
 
 
 def check_page_records(call):
@@ -126,6 +127,11 @@ def check_timetable(call):
     for key, value in sample['expected_timetable_output'].items():
         check(key, fields[key], value)
     request = prepared['query_request']
+    public = query(call, dict(request, query_id='Q-PUBLIC',
+                              conditions=dict(request['conditions'], identity_category=None)))
+    check('课表未选身份时仅返回北安跨线', (public['can_add_identity'], public['ranking']['ranked']),
+          (True, ['I-JD-SP-BEIAN-1']))
+    check('保留课表时间', public['conditions']['latest_arrival_at'], request['conditions']['latest_arrival_at'])
     student = query(call, request)
     check('双课排名', student['ranking'], expected['ranking_by_duration'])
     check('资料版本', student['version_refs'], expected['version_refs'])
@@ -143,9 +149,13 @@ def check_timetable(call):
                              conditions=dict(request['conditions'], identity_category='staff')))
     # 切换身份后再读取学生攻略，核对每份结果均使用各自的身份和版本。
     for result, amount, status in [(staff, 200, 'not_required'), (student, 500, 'required')]:
+        check('教师班车标题不混入预约规则', result['plan_display']['P-JD-SP-TEACHER']['name'], '嘉定—四平教师班车')
+        check('已填写身份不再提示补充', result.get('can_add_identity', False), False)
         trips = {c['plan_id']: c['itinerary'] for c in result['candidate_outcomes']}
         for pid in ('P-JD-SP-SHUTTLE', 'P-JD-SP-TEACHER'):
             check(pid, trips[pid]['total_fare_fen'], amount)
+            expected_status = status if pid == 'P-JD-SP-TEACHER' else 'not_required'
+            check(f"{pid} 攻略初次显示的预约要求", result['plan_display'][pid]['reservation_state'], expected_status)
         trip = trips['P-JD-SP-TEACHER']
         index = next(i for i, step in enumerate(trip['steps']) if step['type'] == 'ride')
         body = dict(query_id=result['query_id'], request_revision=result['request_revision'],

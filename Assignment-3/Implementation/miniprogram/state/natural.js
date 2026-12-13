@@ -7,8 +7,21 @@ function createNaturalFlow(queryState, parse) {
     task = null;
   }
 
+  function apply(result) {
+    queryState.edit(result.patch);
+    task.pending = result.question;
+    return result.question ? { question: result.question } : { ready: true, request: result.request };
+  }
+
+  function acceptAlternative() {
+    if (!task?.alternative || task.revision !== queryState.readRevision()) return { stale: true };
+    const result = task.alternative;
+    task.alternative = null;
+    return apply(result);
+  }
+
   async function send(text) {
-    if (task?.request) return { duplicate: true };
+    if (task?.request || task?.alternative) return { duplicate: true };
     if (!task?.pending) task = { id: ++sequence, originalText: text, pending: null, request: null };
     const activeTask = task;
     const request = { id: ++sequence, taskId: task.id, revision: queryState.readRevision() };
@@ -26,10 +39,12 @@ function createNaturalFlow(queryState, parse) {
       });
       if (!isCurrent()) return { stale: true };
       if (result.chooseNow) return { chooseNow: true };
-      if (result.courseConflict) return { courseConflict: result.courseConflict };
-      queryState.edit(result.patch);
-      activeTask.pending = result.question;
-      return result.question ? { question: result.question } : { ready: true, request: result.request };
+      if (result.courseConflict) {
+        task.alternative = result.courseConflict;
+        task.revision = request.revision;
+        return { courseConflict: result.courseConflict };
+      }
+      return apply(result);
     } catch (error) {
       return isCurrent() ? { error: error.message } : { stale: true };
     } finally {
@@ -41,7 +56,7 @@ function createNaturalFlow(queryState, parse) {
     if (task) task.request = null;
   }
 
-  return { send, cancel, reviseAnswer };
+  return { send, cancel, reviseAnswer, acceptAlternative };
 }
 
 module.exports = { createNaturalFlow };

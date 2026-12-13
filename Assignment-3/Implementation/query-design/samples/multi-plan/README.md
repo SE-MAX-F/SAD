@@ -27,5 +27,5 @@ python -B query-design/check_run_query.py
 - **默认无偏好（`preferences=[]`）**：按耗时升序，`preferences_used=["duration_s"]`，`ranked=["I-DEMO-A1", "I-DEMO-C1", "I-DEMO-B1"]`，`unranked=[]`。
 - **按费用排序（`preferences=["total_fare_fen"]`）**：`ranked=["I-DEMO-B1", "I-DEMO-A1"]`，费用未知的 `I-DEMO-C1` 单列在 `unranked`。
 - **多偏好优先级（`preferences=["transfer_count", "duration_s"]`）**：`ranked=["I-DEMO-B1", "I-DEMO-A1", "I-DEMO-C1"]`。
-- **身份差异与补填**：`identity_category="visitor"` 时 `P-DEMO-A` 判为 `ineligible`、`B`/`C` 仍为 `applicable`；`identity_category=null` 时因 `P-DEMO-A` 受限映射为整体 `needs_input`。
+- **身份差异与补填**　访客（`visitor`）不符合 A 的资格，B、C 仍可乘坐。身份留空（`null`）时先返回 B、C，并用 `can_add_identity=true` 提示还可补选身份。A 在补选后再判断。
 - **混合状态聚合优先级**：有适用方案且含失败/资料不足候选时返回 `results` + `coverage_complete=false`；无适用方案时严格按 `service_failed` > `data_insufficient` > `no_match` 确定整体状态并保留逐候选原因。

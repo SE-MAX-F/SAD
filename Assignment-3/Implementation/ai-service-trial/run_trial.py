@@ -104,7 +104,7 @@ def decode_content(result):
     return obj
 
 
-def merge_and_validate(obj, case, suite):
+def merge_and_validate(obj, case, suite, *, check_time_order=True):
     keys = {"changes", "clear_fields", "ambiguities", "unsupported_conditions"}
     if set(obj) != keys:
         raise ValueError("解析顶层字段不符合试验约定")
@@ -148,7 +148,7 @@ def merge_and_validate(obj, case, suite):
         if not isinstance(value, str) or not re.fullmatch(r"\d{2}:\d{2}", value):
             raise ValueError("最晚到达时间格式非法")
         day_time.fromisoformat(value)
-    if "latest_arrival_time" in merged and "departure_time" in merged:
+    if check_time_order and "latest_arrival_time" in merged and "departure_time" in merged:
         # 仅用于一致性校验：最晚到达未给日期时与出发日期比较，不把该日期写入条件。
         # 两者相等保留零长度窗口，与课表转换一致，交由查询判断能否出行；只拒绝早于出发的倒挂。
         d_date = merged.get("departure_date")

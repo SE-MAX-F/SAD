@@ -42,4 +42,18 @@ check("跨日最晚到达早于出发日期：拒绝", rejected({"departure_time
       "latest_arrival_time": "20:00"}))
 check("仅最晚到达：补问出发", run({"latest_arrival_time": "19:00"})["state"] == "needs_input")
 check("最晚到达列入不支持：拒绝", rejected({}, uns=[{"code": "latest_arrival", "text": "x"}]))
+
+# 实际服务要把新旧条件冲突交给页面处理，但不能放过格式错误。
+course = {"known_conditions": {**base, "departure_date": "2026-11-06", "departure_time": "09:40",
+                               "latest_arrival_date": "2026-11-06", "latest_arrival_time": "14:00"}}
+change = {"changes": {"departure_date": "2026-12-14", "departure_time": "09:40"},
+          "clear_fields": [], "ambiguities": [], "unsupported_conditions": []}
+parsed = rt.merge_and_validate(change, course, suite, check_time_order=False)
+check("新行程与旧课表冲突时保留解析内容", parsed["conditions"]["departure_date"] == "2026-12-14")
+try:
+    rt.merge_and_validate({**change, "changes": {"departure_time": "25:00"}}, course, suite, check_time_order=False)
+except ValueError:
+    check("分开处理时间先后时仍校验钟点格式", True)
+else:
+    raise AssertionError("非法钟点未拦截")
 print(f"{len(checks)}/{len(checks)} validation checks passed")

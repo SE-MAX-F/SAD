@@ -1,1 +1,5 @@
 .arrival { margin-top: 16rpx; font-size: 60rpx; line-height: 1.2; font-weight: 700; color: #284ebb; }
+.plan-name { font-size: 31rpx; line-height: 1.45; font-weight: 650; }
+.identity-prompt .actions { margin-bottom: 0; }
+.reservation { color: #12695e; font-size: 26rpx; font-weight: 600; margin-bottom: 12rpx; }
+.explanation { padding: 22rpx 24rpx; background: #edf3ff; color: #173d80; border-radius: 22rpx; }

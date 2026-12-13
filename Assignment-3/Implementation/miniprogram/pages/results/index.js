@@ -96,6 +96,15 @@ Page({
     }
   },
 
+  chooseIdentity(event) {
+    const { identity, resultId } = event.currentTarget.dataset;
+    const { request } = queryState.startWithIdentity(identity, resultId);
+    if (!request) return;
+    this.setData({ adjustmentMessage: '', navigationError: '' });
+    this.refresh();
+    return this.run(request);
+  },
+
   confirmAdjustment(event) {
     const context = queryState.read();
     const id = event.currentTarget.dataset.id;
@@ -123,7 +132,7 @@ Page({
     const target = this.explanationTarget;
     if (!target || this.explanationOperation || !['request', 'retry'].includes(this.data.explanationAction)) return;
     const { response, itineraryId } = target;
-    const candidate = response.candidate_outcomes.find(item => item.itinerary?.itinerary_id === itineraryId);
+    const plan = this.data.view.plans.find(item => item.id === itineraryId);
     const operation = 'explain-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
     this.explanationOperation = operation;
     const current = () => {
@@ -140,7 +149,7 @@ Page({
           answer.explanation.state !== 'ready' || typeof answer.explanation.text !== 'string') {
         throw new Error('解释未返回。');
       }
-      this.setData({ explanation: candidate.plan_id + ' · ' + candidate.version_id + '。' + answer.explanation.text,
+      this.setData({ explanation: (plan?.title || '所选方案') + ' · ' + answer.explanation.text,
         explanationAction: '' });
     } catch (error) {
       if (!current()) return;

@@ -116,7 +116,12 @@ function buildFacts(result, itineraryId) {
       add(first.itinerary.itinerary_id, 'comparison', '该方案在本次适用方案中耗时最短或并列最短。');
     }
   }
-  if (!result.coverage_complete) add(result.result_id, 'limitation', '部分候选资料或计算结果不完整。', true);
+  if (result.can_add_identity) {
+    add(result.result_id, 'limitation', '未选择乘车身份，本次只比较公共交通。', true);
+  }
+  if (!result.coverage_complete && result.recovery?.stage !== 'eligibility') {
+    add(result.result_id, 'limitation', '部分候选资料或计算结果不完整。', true);
+  }
   return facts;
 }
 

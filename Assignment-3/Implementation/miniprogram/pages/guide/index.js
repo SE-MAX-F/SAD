@@ -2,12 +2,16 @@ const config = require('../../config/runtime');
 const { guideView } = require('../../domain/presentation');
 const { queryState } = require('../../state/query');
 const { guides, guideAnswer, versionStatus } = require('../../services/results');
+const missingLabels = {
+  boarding_point: '上车地点', reservation_status: '是否需要预约',
+  reservation_channel: '预约方式', reservation_deadline_rule: '预约截止时间',
+};
 
 Page({
   data: {
     mode: config.MODE, guide: null, liveGuide: null, detailError: '',
     versionNotice: '', versionChanged: false, feedbackAvailable: false,
-    answer: null, asking: false, answerError: '', stepIndex: null,
+    answer: null, asking: false, answerError: '', stepIndex: null, showRefs: false, currentVersion: '',
   },
 
   onShow() {
@@ -17,7 +21,7 @@ Page({
     this.operation = operation;
     this.answerOperation = null;
     this.setData({
-      guide, liveGuide: null, detailError: '', versionNotice: '', versionChanged: false,
+      guide, liveGuide: null, detailError: '', versionNotice: '', versionChanged: false, showRefs: false, currentVersion: '',
       feedbackAvailable: Boolean(guide && context?.response?.result_access?.token),
       answer: null, asking: false, answerError: '', stepIndex: null,
     });
@@ -27,6 +31,10 @@ Page({
   onUnload() {
     this.operation = null;
     this.answerOperation = null;
+  },
+
+  toggleRefs() {
+    this.setData({ showRefs: !this.data.showRefs });
   },
 
   pickAskStep(event) {
@@ -64,7 +72,8 @@ Page({
         throw new Error('未取得当前乘车段的有效回答。');
       }
       this.setData({ answer: {
-        text: answer.text, mode: answer.answer_mode, missing: answer.missing_fields ?? [],
+        text: answer.text, mode: answer.answer_mode,
+        missing: [...new Set((answer.missing_fields || []).map(field => missingLabels[field] || '乘车资料'))],
         sources: guide.sources.filter(item => answer.source_refs?.includes(item.evidence_id)),
       } });
     } catch (error) {
@@ -83,7 +92,12 @@ Page({
     guides(context.response, guide.itineraryId).then(detail => {
       if (!current() || detail.itinerary_id !== guide.itineraryId) return;
       if (detail.state === 'needs_selection' || (detail.plan_id === guide.planId && detail.version_id === guide.version)) {
-        this.setData({ liveGuide: detail });
+        const segments = (detail.segment_options || []).map(option => {
+          const step = guide.steps[option.step_index];
+          return { step_index: option.step_index, line_name: option.line_name || step?.title || '乘车',
+            from_name: step?.from || '站名未提供', to_name: step?.to || '站名未提供' };
+        });
+        this.setData({ liveGuide: { ...detail, segment_options: segments } });
       }
     }).catch(() => {
       if (current()) this.setData({ detailError: '乘车段详情暂不可用，请重试。' });
@@ -91,10 +105,12 @@ Page({
     versionStatus(guide.planId, guide.version).then(status => {
       if (!current() || status.plan_id !== guide.planId || status.viewed_version_id !== guide.version) return;
       if (status.current_published_version_id !== guide.version || status.viewed_version_usable === false) {
-        this.setData({ versionChanged: true, versionNotice: '资料已变化。原攻略版本 ' + guide.version + '，当前版本 ' +
-          (status.current_published_version_id || '无可用版本') + '。' });
+        const changed = status.current_published_version_id && status.current_published_version_id !== guide.version;
+        this.setData({ versionChanged: true, currentVersion: status.current_published_version_id || '',
+          versionNotice: changed ? '班次资料已更新。这里仍显示上次查询的攻略，请重新查询最新班次。' :
+            '这份攻略的资料已不可用，请重新查询。' });
       } else {
-        this.setData({ versionNotice: '当前仍为攻略使用的资料版本。' });
+        this.setData({ versionNotice: '已核对，攻略使用的是当前公开资料。' });
       }
     }).catch(() => {
       if (current()) this.setData({ versionNotice: '暂时无法核查资料版本。' });

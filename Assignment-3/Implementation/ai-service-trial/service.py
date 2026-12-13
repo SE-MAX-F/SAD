@@ -13,6 +13,7 @@ arrival_check、guide_question 或 unclear。guide_topics 只用 boarding（上�
 reservation（预约）；ride_segment_hint 为原文提到的乘车段提示或 null。
 未覆盖的具体地点输出 unsupported_conditions 项 code=place_out_of_scope 并保留原文。
 如在补问中用选项名作答，结合 pending_question 解析。
+本次明确说出的出发日期和钟点即使与已有值相同，也分别写入 changes。不要自行清除旧条件。
 用户明确说现在出发时加 departure_intent=now；其他情况值为 null。
 """,
     "extract": """
@@ -60,7 +61,8 @@ def complete(task, data):
     output = decode_content(response)
     if task == "parse":
         keys = ("changes", "clear_fields", "ambiguities", "unsupported_conditions")
-        merge_and_validate({key: output.get(key) for key in keys}, data, data)
+        # 保留字段、日期和时刻校验。课表与新需求的时间先后由 Express 分开检查。
+        merge_and_validate({key: output.get(key) for key in keys}, data, data, check_time_order=False)
     return {"output": output, "receipt": receipt}
 
 

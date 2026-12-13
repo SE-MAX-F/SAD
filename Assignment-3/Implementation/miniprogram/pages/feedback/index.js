@@ -1,5 +1,6 @@
 const { registerFeedback, saveFeedback, checkFeedback } = require('../../services/results');
 const { queryState } = require('../../state/query');
+const { guideView } = require('../../domain/presentation');
 
 const types = Object.entries({
   schedule: '班次', fare: '费用', reservation: '预约', boarding_point: '乘车点', other: '其他',
@@ -14,12 +15,16 @@ Page({
     const candidate = context?.selection?.candidate;
     if (!candidate || !context.response.result_access?.token) return;
     const step = /^\d+$/.test(options.step ?? '') ? Number(options.step) : undefined;
+    const guide = guideView(context);
+    const ride = guide?.steps[step];
+    if (!guide || (step !== undefined && !ride?.ride)) return;
     const key = JSON.stringify([context.response.result_id, candidate.itinerary.itinerary_id, step]);
     const draft = drafts.get(key) ?? { state: 'edit', typeIndex: 0, description: '', message: '', busy: false };
     drafts.set(key, draft);
     this.draft = draft;
     this.context = { result: context.response, candidate, step };
-    this.setData({ plan: candidate.plan_id, version: candidate.version_id });
+    this.setData({ plan: guide.name, version: candidate.version_id, departure: guide.departure,
+      segment: ride ? ride.start + ' ' + ride.title + ' · ' + ride.from + ' → ' + ride.to : guide.route });
     this.render(draft);
   },
 

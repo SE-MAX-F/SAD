@@ -49,6 +49,9 @@ async function mountFeedback(t, intercept) {
   require(moduleId);
   t.after(() => { delete global.wx; delete global.Page; queryState.edit(initialForm); });
   page.onLoad({ step: String(step) });
+  assert.equal(page.data.plan, '嘉定—四平直达定班车');
+  assert.match(page.data.segment, /广楼南侧.*赤峰路200号停车场/);
+  assert.equal(page.data.version, candidate.version_id);
   return { page, calls, itinerary, step };
 }
 

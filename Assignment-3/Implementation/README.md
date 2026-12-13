@@ -75,7 +75,10 @@ $result.ranking
 
 启动后端后使用 `POST /api/v1/ai/parse`。在仓库根目录的忽略文件 `.env.ai.local` 配置 DeepSeek，示例见 [AI 配置](ai-service-trial/.env.example)。表单查询、课表转换、攻略模板和版本查询可独立运行。
 
-- 解析请求带 `text`、`query_id`、`request_revision`、`parse_operation_id` 和已有表单条件。`query_ready` 时将返回的 `query_request` 交给普通查询。`needs_input` 时展示 `clarification`，保留已有条件；解析失败时仍可用手动表单。
+- 解析请求带 `text`、`query_id`、`request_revision`、`parse_operation_id` 和已有表单条件。选课后用 `condition_origins` 标明哪些条件来自课表，用 `course_lower_bound` 保留前一门课的下课时间。
+- `query_ready` 时将 `query_request` 交给普通查询。`needs_input` 时展示 `clarification`。若新需求与课表冲突，返回 `clarification.code = course_conflict` 和 `query_request = null`。页面保留原条件，将 `course_alternative` 作为另一个选项。用户选定后才查询或继续补问，取消时不查询。出发晚于到达且与课表无关时，用 `invalid_time_order` 提示修改时间。解析服务不可用时可改用手动表单。
+- 乘车身份选填。手动查询、课表和一句话查询共用[身份筛选规则](query-design/README.md#乘车身份与查询范围)。只查到公共交通时，用户可在结果页补选身份，按原条件再查一次校园班车和公共交通。
+- 查询响应的 `plan_display[plan_id]` 提供本次行程的方案名、线路名、站名和预约要求。票价和预约要求按本次乘车身份计算。攻略追问与反馈仍使用原方案编号和步骤下标。[在微信开发者工具中复测](miniprogram/README.md#正式用户端联调)
 - 有候选依据的查询返回 `result_access.token` 与 `expires_at`。读取 `/api/v1/results/{result_id}/guides`、请求 `explanations` 或 `guide-answers` 时均用 `Authorization: Bearer <token>`。解释和追问回传原查询关联及各自操作标识。攻略的 `step_index` 为原行程步骤从 0 开始的下标。
 - 查看旧攻略时请求 `GET /api/v1/plans/{plan_id}/versions/{version_id}/status`。返回 `change_reasons` 时显示原因并保留原攻略。使用 SQLite 时可区分原公开版本与当前公开版本。
 

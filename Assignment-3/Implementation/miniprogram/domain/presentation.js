@@ -1,4 +1,4 @@
-const { identities, preferenceLabels } = require('./conditions');
+const { identities, canChooseIdentity, preferenceLabels } = require('./conditions');
 
 const states = {
   needs_input: ['请补充查询条件', '补齐下列条件后再查询。'],
@@ -11,6 +11,21 @@ const states = {
 };
 const stages = { data: '资料读取', calculation: '行程计算', walking: '步行计算', walk: '步行计算' };
 const stepTypes = { walk: '步行', wait: '候车', ride: '乘车' };
+
+// 只使用这次查询、这个资料版本返回的名称。页面跳转、反馈和版本核对仍用原编号。
+function planDisplay(response, item) {
+  const display = response.plan_display?.[item.plan_id];
+  return display && display.version_id === item.version_id ? display : {};
+}
+
+function journeyTime(value, date) {
+  if (!value) return '';
+  return (value.slice(0, 10) === date ? '' : value.slice(0, 10) + ' ') + value.slice(11, 16);
+}
+
+function rideLabel(line, departure) {
+  return [departure, line].filter(Boolean).join(' ');
+}
 
 function displayTime(value) {
   return value ? value.slice(0, 10) + ' ' + value.slice(11, 16) + '（上海时间）' : '由服务端取时';
@@ -28,19 +43,24 @@ function diagnosesView(context, form) {
   const result = context?.response;
   return (result?.candidate_outcomes ?? []).filter(item => item.diagnosis).map(item => {
     const diagnosis = item.diagnosis;
+    const display = planDisplay(result, item);
+    const lines = display.line_names || {};
+    const day = result.conditions.departure_at?.slice(0, 10);
     const adjustment = diagnosis.trial_adjustment;
     const departure = adjustment?.suggested_departure_at;
     const courseBlocked = Boolean(departure && form.courseLowerBound && departure < form.courseLowerBound);
     return {
       id: item.candidate_id, planId: item.plan_id, version: item.version_id,
-      reasons: item.reasons || [], leg: diagnosis.blocked_leg_id,
-      earliest: diagnosis.earliest_possible_arrival ? displayTime(diagnosis.earliest_possible_arrival) : '',
-      evidence: (diagnosis.earliest_arrival_trip_ids || []).join('、'),
+      name: display.name || '受阻方案',
+      reasons: item.reasons || [], leg: lines[diagnosis.blocked_leg_id] || '',
+      earliest: journeyTime(diagnosis.earliest_possible_arrival, day),
+      evidence: (display.earliest_rides || []).map(ride => rideLabel(ride.line_name, ride.departure)).filter(Boolean).join(' → '),
       delay: Number.isFinite(diagnosis.shortfall_s) ? minutes(diagnosis.shortfall_s) : '',
       suggested: departure ? displayTime(departure) : '',
       oldDeparture: adjustment?.original_conditions?.departure_at ? displayTime(adjustment.original_conditions.departure_at) : '',
-      trialArrival: adjustment?.verification?.itinerary?.arrive_at ? displayTime(adjustment.verification.itinerary.arrive_at) : '',
-      trialTrips: (adjustment?.verification?.itinerary?.selected_trips || []).join('、'),
+      trialArrival: journeyTime(adjustment?.verification?.itinerary?.arrive_at, day),
+      trialTrips: (adjustment?.verification?.itinerary?.steps || []).filter(step => step.type === 'ride')
+        .map(step => rideLabel(lines[step.leg_id], journeyTime(step.start_at, day))).join(' → '),
       issues: (result.adjustment_issues || []).filter(issue => issue.candidate_id === item.candidate_id).map(issue => issue.message)
         .concat(courseBlocked ? ['建议早于课程最早可离开时间。'] : []),
       canApply: Boolean(result.adjustment_options?.includes(item.candidate_id) && adjustment?.verified && !courseBlocked),
@@ -80,7 +100,9 @@ function showConditions(context) {
       context.request.interaction_context?.departure_intent === 'now' ? '现在出发' : '指定时间',
     arrivalLimit: conditions.latest_arrival_at ? displayTime(conditions.latest_arrival_at) : '',
     inputSource: context.inputSource || '',
-    identity: identities.find((item) => item.value === conditions.identity_category)?.label || conditions.identity_category,
+    sourceLabel: context.inputSource?.includes('合成') ? '测试样例' :
+      context.inputSource?.startsWith('课次') ? '来自已选课程' : '',
+    identity: conditions.identity_category ? identities.find((item) => item.value === conditions.identity_category)?.label : '',
     luggage: conditions.luggage || '',
     preferences: (conditions.preferences || []).map((item) => preferenceLabels[item]).join(' → '),
     preferenceNotes,
@@ -100,10 +122,15 @@ function resultsView(context) {
   const response = context.response;
   const status = response.overall_state;
   const candidates = response.candidate_outcomes || [];
-  const issues = (response.field_issues || []).map((item) => item.message);
+  const chooseIdentity = canChooseIdentity(response);
+  const issues = (response.field_issues || []).map(item => item.message);
   const reasons = candidates.filter((item) => item.state !== 'applicable')
     .flatMap((item) => item.reasons || []);
   if (status !== 'results') {
+    if (chooseIdentity) {
+      return { ...base, status, chooseIdentity, resultId: response.result_id,
+        title: '暂未查到可用的公共交通方案', detail: '选择乘车身份，再按原条件查校园班车。' };
+    }
     const [title, detail] = states[status] || ['查询结果无法读取', '请重试查询。'];
     return {
       ...base, status, title, detail, issues: Array.from(new Set(issues.concat(reasons))),
@@ -114,21 +141,30 @@ function resultsView(context) {
 
   const ranking = response.ranking;
   const plans = ranking.ranked.concat(ranking.unranked).map((id, index) => {
-    const { itinerary, plan_id: planId } = candidates.find((item) =>
+    const candidate = candidates.find((item) =>
       item.state === 'applicable' && item.itinerary?.itinerary_id === id);
+    const { itinerary, plan_id: planId } = candidate;
+    const display = planDisplay(response, candidate);
+    const firstRide = itinerary.steps.find(step => step.type === 'ride');
     return {
-      id, planId, title: '方案 ' + (index + 1), ...metrics(itinerary),
+      id, planId, title: '方案 ' + (index + 1), name: display.name || '', ...metrics(itinerary),
+      reservation: { required: '需提前预约', not_required: '无需预约' }[display.reservation_state] || '',
+      arrivalDay: itinerary.arrive_at.slice(0, 10) === response.conditions.departure_at?.slice(0, 10) ? '' : itinerary.arrive_at.slice(0, 10),
+      boarding: firstRide && display.place_names?.[firstRide.from] ?
+        journeyTime(firstRide.start_at, response.conditions.departure_at?.slice(0, 10)) + ' 在' + display.place_names[firstRide.from] + '上车' : '',
       version: itinerary.version_id, unranked: ranking.unranked.includes(id),
       selected: context.selection?.candidate.itinerary.itinerary_id === id,
     };
   });
+  const incomplete = !response.coverage_complete && !(chooseIdentity && response.recovery?.stage === 'eligibility');
   return {
     ...base, status, title: '可选方案', plans, issues: Array.from(new Set(reasons)),
+    chooseIdentity, resultId: response.result_id,
     explanationNote: context.inputSource?.startsWith('自然语言') && response.explanation?.state === 'not_requested'
       ? '本次查询未生成 AI 解释。' : '',
     sort: ranking.preferences_used.map((key) => preferenceLabels[key] || key).join('、'),
-    canRetry: !response.coverage_complete,
-    detail: response.coverage_complete ? '' : '部分收录方案未能完成判断。',
+    canRetry: incomplete,
+    detail: incomplete ? '部分收录方案未能完成判断。' : '',
   };
 }
 
@@ -136,38 +172,49 @@ function guideView(context) {
   if (!context?.selection || context.selection.resultId !== context.response?.result_id) return null;
   const response = context.response;
   const itinerary = context.selection.candidate.itinerary;
+  const display = planDisplay(response, context.selection.candidate);
   const conditions = response.conditions;
+  const day = conditions.departure_at?.slice(0, 10);
   const placeNames = {
+    ...display.place_names,
     [conditions.origin.place_id]: conditions.origin.name,
     [conditions.destination.place_id]: conditions.destination.name,
   };
+  const missing = itinerary.steps.some(step => !placeNames[step.from] || !placeNames[step.to]);
+  const reservation = { required: '有预约要求，请核对乘车资格和预约方式。', not_required: '无需预约' };
   return {
     ...showConditions(context),
     ...metrics(itinerary),
+    name: display.name || '本次行程',
     version: itinerary.version_id,
     planId: itinerary.plan_id,
     queryId: response.query_id,
     resultId: response.result_id,
     itineraryId: itinerary.itinerary_id,
-    steps: itinerary.steps.map((step) => ({
+    steps: itinerary.steps.map((step, index) => ({
       id: step.sequence,
-      title: stepTypes[step.type] || step.type,
+      title: display.line_names?.[step.leg_id] || stepTypes[step.type] || '行程',
       ride: step.type === 'ride',
       wait: step.type === 'wait',
-      from: placeNames[step.from] || step.from,
-      to: placeNames[step.to] || step.to,
-      start: displayTime(step.start_at),
-      end: displayTime(step.end_at),
+      sameStation: step.type === 'walk' && index > 0 && index < itinerary.steps.length - 1 &&
+        Boolean(step.from) && step.from === step.to,
+      skipWait: step.type === 'wait' && step.duration_s === 0,
+      fromId: step.from, toId: step.to,
+      from: placeNames[step.from] || '站名未提供',
+      to: placeNames[step.to] || '站名未提供',
+      start: journeyTime(step.start_at, day),
+      end: journeyTime(step.end_at, day),
       serviceDate: step.service_date,
       tripId: step.trip_id,
       legId: step.leg_id,
       measure: minutes(step.duration_s) + (Number.isFinite(step.distance_m) ? ' · ' + distance(step.distance_m) : ''),
     })),
-    reservationNote: itinerary.reservation_missing_fields?.includes('reservation_channel') ?
-      '查询响应未提供预约状态，预约渠道缺项。' : '查询响应未提供预约状态。',
-    boardingNote: itinerary.steps.some((step) => step.type === 'ride') ?
-      '查询响应提供乘车点标识，站点名称、地址和坐标缺项。' : '',
-    sources: (response.sources || []).filter((source) => (itinerary.source_refs || []).includes(source.evidence_id)),
+    reservationNote: reservation[display.reservation_state] ||
+      (itinerary.reservation_missing_fields?.includes('reservation_channel') ? '预约渠道缺项，请核对原公告。' : '资料未说明是否需要预约。'),
+    boardingNote: missing ? '部分站名未收录，请核对下方资料来源。' : '',
+    sources: (response.sources || []).filter(source => (itinerary.source_refs || []).includes(source.evidence_id))
+      .map(source => ({ ...source, published: source.published_at?.slice(0, 10),
+        checked: source.checked_at?.slice(0, 16).replace('T', ' ') })),
   };
 }
 

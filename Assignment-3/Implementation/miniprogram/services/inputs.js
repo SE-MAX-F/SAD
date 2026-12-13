@@ -32,7 +32,8 @@ function parseContext(form) {
   if (origins.latest_arrival_at === 'course') {
     known.latest_arrival_at = scheduledTime(form.arrivalDate, form.arrivalTime) || undefined;
   }
-  return { known_conditions: known, condition_origins: origins, place_precision: precision };
+  return { known_conditions: known, condition_origins: origins, place_precision: precision,
+    departure_intent: form.departureIntent, course_lower_bound: form.courseLowerBound || undefined };
 }
 
 function readTime(conditions, prefix) {
@@ -42,12 +43,30 @@ function readTime(conditions, prefix) {
 }
 
 async function parseNatural({ text, form, pending, correlation }) {
-  const result = await requestJson(wx, config, '/api/v1/ai/parse', 'POST', {
-    ...parseContext(form), ...correlation, text, pending_question: pending?.protocol,
-  });
+  let result;
+  try {
+    result = await requestJson(wx, config, '/api/v1/ai/parse', 'POST', {
+      ...parseContext(form), ...correlation, text, pending_question: pending?.protocol,
+    });
+  } catch (error) {
+    if (error.status === 502 || error.status === 503 || error.status === 504) {
+      throw new Error('暂时无法解析这句话。输入已保留，请重试或在下方手动填写。');
+    }
+    throw error;
+  }
   if (Object.keys(correlation).some(key => result[key] !== correlation[key])) {
     throw new Error('解析响应与当前操作不一致，请重试。');
   }
+  if (result.clarification?.code === 'course_conflict') {
+    if (result.state !== 'needs_input' || result.query_request || !result.course_alternative) {
+      throw new Error('未能核对课表条件，请重新发送需求。');
+    }
+    return { courseConflict: parseResult(result.course_alternative, form, correlation, true) };
+  }
+  return parseResult(result, form, correlation);
+}
+
+function parseResult(result, form, correlation, releaseCourse = false) {
   if (result.state === 'out_of_scope') throw new Error('地点超出收录范围，请修改需求或使用手动表单。');
   if (result.state !== 'query_ready' && result.state !== 'needs_input') {
     throw new Error('暂无法处理这项需求，请修改输入或使用手动表单。');
@@ -60,9 +79,7 @@ async function parseNatural({ text, form, pending, correlation }) {
       (result.state === 'needs_input' && !question?.question)) {
     throw new Error('解析接口缺少当前条件，请重试。');
   }
-  if (question?.options?.includes('保留课表条件')) {
-    return { courseConflict: question.question };
-  }
+  if (question?.options?.includes('保留课表条件')) throw new Error(question.question);
   const [date, time] = readTime(result.departure_intent === 'now' ? conditions : request?.conditions ?? conditions, 'departure');
   const [arrivalDate, arrivalTime] = readTime(request?.conditions ?? conditions, 'latest_arrival');
   const patch = {
@@ -73,9 +90,10 @@ async function parseNatural({ text, form, pending, correlation }) {
     departureIntent: result.departure_intent, departureMode: conditions.departure_mode ?? 'fixed',
     departureOrigin: result.condition_origins?.departure_at ?? (time ? 'user' : 'default'),
     departureCleared: result.departure_intent === 'scheduled' && !time,
-    date: result.departure_intent === 'now' ? form.date : date,
-    time: result.departure_intent === 'now' ? form.time : time,
-    arrivalDate, arrivalTime, courseSources: form.courseSources,
+    date: result.departure_intent === 'now' && !releaseCourse ? form.date : date,
+    time: result.departure_intent === 'now' && !releaseCourse ? form.time : time,
+    arrivalDate, arrivalTime, courseSources: releaseCourse ? {} : form.courseSources,
+    ...(releaseCourse ? { courseLowerBound: '', timetableSource: '' } : {}),
   };
   return {
     patch, request,

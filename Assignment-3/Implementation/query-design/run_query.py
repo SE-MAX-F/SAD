@@ -437,15 +437,12 @@ def run_query(request, plan_data, *, result_id=None):
     calc_query = _build_calc_query(request)
     outcomes = []
     applicable_itineraries = []
-    version_refs = []
-    used_source_ids = set()
+    needs_identity = False
 
     departure_date = datetime.fromisoformat(conditions['departure_at']).date()
     for plan in matched_plans:
-        version_refs.append(dict(plan_id=plan['plan_id'], version_id=plan['version_id']))
         plan_source_refs = list(plan.get('source_refs') or [])
         valid_source_refs = [ref for ref in plan_source_refs if ref in available_source_ids]
-        used_source_ids.update(valid_source_refs)
 
         try:
             expanded_plan = expand_plan_for_query(plan, departure_date)
@@ -461,6 +458,10 @@ def run_query(request, plan_data, *, result_id=None):
             continue
 
         outcome = calculate(calc_query, expanded_plan)
+        # 未选身份时暂不比较限乘线路，保留其余线路的计算结果。
+        if outcome['state'] == 'needs_input':
+            needs_identity = True
+            continue
         outcome['candidate_id'] = plan.get('candidate_id') or f"C-{plan['plan_id']}"
 
         diagnosis = outcome.get('diagnosis')
@@ -484,27 +485,34 @@ def run_query(request, plan_data, *, result_id=None):
 
         outcomes.append(outcome)
 
-    summary = summarize(outcomes)
-    if summary['overall_state'] == 'needs_input':
+    if needs_identity and not applicable_itineraries:
         return _build_input_error_response(
             query_id,
             request_revision,
             resolved_result_id,
             'needs_input',
-            [dict(field='identity_category', code='required', message='补填资格判断所需身份')],
+            [dict(field='identity_category', code='required', message='请选择乘车身份，再查询校园班车。')],
         )
 
+    summary = summarize(outcomes)
+    recovery = _derive_recovery(summary['overall_state'], summary['coverage_complete'], outcomes)
+    if needs_identity and summary['coverage_complete']:
+        recovery = dict(action='edit_conditions', stage='eligibility')
     preferences_used = list(conditions.get('preferences') or ['duration_s'])
     ranked = rank(applicable_itineraries, preferences_used)
+    version_refs = [dict(plan_id=item['plan_id'], version_id=item['version_id']) for item in outcomes]
+    included = {item['plan_id'] for item in outcomes}
+    used_source_ids = {ref for plan in matched_plans if plan['plan_id'] in included
+                       for ref in plan.get('source_refs') or []}
     sources = [s for s in plan_data.get('sources', []) if s['evidence_id'] in used_source_ids]
 
-    return dict(
+    result = dict(
         query_id=query_id,
         request_revision=request_revision,
         result_id=resolved_result_id,
         overall_state=summary['overall_state'],
         conditions=deepcopy(conditions),
-        coverage_complete=summary['coverage_complete'],
+        coverage_complete=summary['coverage_complete'] and not needs_identity,
         field_issues=[],
         version_refs=version_refs,
         candidate_outcomes=outcomes,
@@ -515,8 +523,11 @@ def run_query(request, plan_data, *, result_id=None):
         ),
         sources=sources,
         explanation=dict(state='not_requested', result_id=resolved_result_id, text=None),
-        recovery=_derive_recovery(summary['overall_state'], summary['coverage_complete'], outcomes),
+        recovery=recovery,
     )
+    if needs_identity:
+        result['can_add_identity'] = True
+    return result
 
 
 run_query_mode = run_query
@@ -1110,6 +1121,7 @@ def main(argv=None):
             query_result = result if mode == 'query' else result.get('query_response')
             if query_result:
                 query_result['_guide_snapshot'] = _guide_snapshot(query_result, plan_data)
+                query_result['plan_display'] = _plan_display(query_result, plan_data)
         sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
         return 0
     except CliError as exc:
@@ -1156,6 +1168,46 @@ def _version_status(data_path, payload):
                 change_reasons=reasons, checked_at=checked_at)
 
 
+def _reservation_for(plan, identity):
+    """攻略初次展示和后续追问共用本次乘车人的预约要求。"""
+    if identity in plan.get('reservation_exempt_identities', []):
+        return dict(status='not_required', channel=None, deadline_rule=None)
+    return dict(status=plan.get('reservation_state') or 'unspecified',
+                channel=plan.get('reservation_channel'),
+                deadline_rule=plan.get('reservation_deadline_rule'))
+
+
+def _plan_display(result, plan_data):
+    """展示文字与行程取自同一次公开版本读取，不返回整份班次表。"""
+    places = {p['place_id']: p['name'] for p in plan_data.get('places', []) if p.get('name')}
+    plans = {p['plan_id']: p for p in plan_data['plans']}
+    display = {}
+    for item in result['candidate_outcomes']:
+        plan = plans[item['plan_id']]
+        steps = (item.get('itinerary') or {}).get('steps', [])
+        point_ids = {step.get(key) for step in steps for key in ('from', 'to')}
+        legs = plan.get('legs') or []
+        diagnosis = item.get('diagnosis') or {}
+        evidence = []
+        # 诊断中的班次按乘车段排列。只使用已公布的时刻，不从编号猜测。
+        for leg, trip_id in zip(legs, diagnosis.get('earliest_arrival_trip_ids', [])):
+            trip = next((t for t in leg.get('trips') or [] if t.get('trip_id') == trip_id), {})
+            evidence.append(dict(line_name=leg.get('line_name'), departure=trip.get('departure_time_official')))
+        # 公开资料保留原名。预约条件单列，按本次身份展示。
+        name = plan.get('name')
+        if len(legs) == 1 and legs[0].get('line_name') and name == legs[0]['line_name'] + '（学生须预约）':
+            name = legs[0]['line_name']
+        display[item['plan_id']] = dict(
+            version_id=item['version_id'], name=name,
+            place_names={key: places[key] for key in sorted(point_ids - {None}) if key in places},
+            line_names={leg['leg_id']: leg['line_name'] for leg in legs if leg.get('leg_id') and leg.get('line_name')},
+            reservation_state=(_reservation_for(plan, result['conditions'].get('identity_category'))['status']
+                               if item.get('itinerary') else None),
+            earliest_rides=evidence,
+        )
+    return display
+
+
 def _guide_snapshot(result, plan_data):
     places = {place['place_id']: place for place in plan_data.get('places', [])}
     plans = {plan['plan_id']: plan for plan in plan_data['plans']}
@@ -1165,12 +1217,7 @@ def _guide_snapshot(result, plan_data):
         if not itinerary:
             continue
         plan = plans[outcome['plan_id']]
-        if result['conditions'].get('identity_category') in plan.get('reservation_exempt_identities', []):
-            reservation = dict(status='not_required', channel=None, deadline_rule=None)
-        else:
-            reservation = dict(status=plan.get('reservation_state') or 'unspecified',
-                               channel=plan.get('reservation_channel'),
-                               deadline_rule=plan.get('reservation_deadline_rule'))
+        reservation = _reservation_for(plan, result['conditions'].get('identity_category'))
         rides = []
         for index, step in enumerate(itinerary['steps']):
             if step['type'] != 'ride':

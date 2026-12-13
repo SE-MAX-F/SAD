@@ -15,6 +15,13 @@ const identities = [
   { label: '教职工', value: 'staff' },
 ];
 
+function canChooseIdentity(response) {
+  if (response?.overall_state === 'results') return response.can_add_identity === true;
+  const issues = response?.field_issues;
+  return response?.overall_state === 'needs_input' && issues?.length === 1 &&
+    issues[0].field === 'identity_category' && issues[0].code === 'required';
+}
+
 const initialForm = {
   originIndex: -1,
   destinationIndex: -1,
@@ -145,6 +152,6 @@ const clearDeparturePatch = {
 };
 
 module.exports = {
-  places, identities, preferenceLabels, initialForm, normalForm, scheduledTime, prepareConditions, editForm,
+  places, identities, canChooseIdentity, preferenceLabels, initialForm, normalForm, scheduledTime, prepareConditions, editForm,
   nowConflict, nowPatch, clearDeparturePatch,
 };

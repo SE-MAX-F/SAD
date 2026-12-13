@@ -1,3 +1,12 @@
-.step { padding: 16rpx 0 16rpx 20rpx; margin: 19rpx 0; border-left: 6rpx solid #d9e4ff; }
-.step-title { font-weight: 650; color: #2746af; }
+.step { position: relative; padding: 0 0 32rpx 30rpx; margin-left: 12rpx; border-left: 4rpx solid #d9e4ff; }
+.step-heading { margin-bottom: 22rpx; }
+.step:last-child { border-color: transparent; padding-bottom: 0; }
+.step::before { content: ''; position: absolute; left: -11rpx; top: 10rpx; width: 18rpx; height: 18rpx; border-radius: 50%; background: #94aacd; }
+.by-ride::before { background: #3157d5; box-shadow: 0 0 0 6rpx #dee7ff; }
+.step-meta { font-weight: 600; font-size: 27rpx; flex-wrap: wrap; gap: 4rpx 16rpx; }
+.step-meta .muted { font-weight: 400; }
+.step-title { font-weight: 650; color: #405575; margin: 5rpx 0; }
+.by-ride .step-title { color: #2145b1; font-size: 31rpx; }
+.point { font-size: 24rpx; color: #2746af; background: #edf2ff; padding: 3rpx 10rpx; margin-right: 8rpx; border-radius: 9rpx; }
+.segment { text-align: left; line-height: 1.5; padding: 16rpx 20rpx; }
 .source { border-top: 1rpx solid #e3e9f3; padding-top: 16rpx; margin-top: 18rpx; }

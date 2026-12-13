@@ -176,6 +176,7 @@ test('S1-09 重复点击、旧成功、旧失败和异常查询关联受保护',
   assert.equal(store.read().status, 'failed');
   const third = store.start().request;
   store.cancel(third);
+  store.cancel(undefined); // 热重载后卸载旧结果页，当前查询已经清空。
   assert.equal(store.read(), null);
   assert.equal(store.fail(third, '已离开'), false);
 });
@@ -191,7 +192,8 @@ test('S1-10 选择当前方案，攻略保留同次结果、版本、时间和�
   assert.equal(guide.version, 'V-DEMO-A1');
   assert.equal(guide.steps.length, 7);
   assert.deepEqual(guide.steps.filter((step) => step.ride).map((step) =>
-    [step.tripId, step.from, step.to]), [['A1810', 'S1', 'S2'], ['B1855', 'S3', 'S4']]);
+    [step.tripId, step.fromId, step.toId]), [['A1810', 'S1', 'S2'], ['B1855', 'S3', 'S4']]);
+  assert.equal(guide.steps[2].from, '站名未提供');
   assert.equal(guide.steps[2].serviceDate, '2026-11-02');
   assert.equal(guide.sources[0].evidence_id, 'E-DEMO-01');
   assert.match(guide.reservationNote, /预约渠道缺项/);

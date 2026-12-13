@@ -13,15 +13,37 @@ const hasCredential = (text) => /\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24
 const preferenceOptions = Object.entries(preferenceLabels).map(([key, label]) => ({ key, label }));
 const courseFields = { date: '上课日期', start_time: '上课时间', end_time: '下课时间', campus_code: '校区' };
 const courseCampuses = courseInput.campuses;
+const allPlaces = [{ name: '请选择', index: -1 }, ...places.map(({ name }, index) => ({ name, index }))];
+const travelPlaces = allPlaces.filter(item => item.index < 0 || !['O', 'D'].includes(places[item.index].place_id));
+function placePicker(form, withExamples) {
+  const hasExample = [form.originIndex, form.destinationIndex].some(index => ['O', 'D'].includes(places[index]?.place_id));
+  const choices = withExamples || hasExample ? allPlaces : travelPlaces;
+  const selected = index => Math.max(0, choices.findIndex(item => item.index === index));
+  return { placeOptions: choices, originPicker: selected(form.originIndex), destinationPicker: selected(form.destinationIndex),
+    originName: places[form.originIndex]?.name || '请选择', destinationName: places[form.destinationIndex]?.name || '请选择' };
+}
 const preferenceSummary = (form) =>
   (form.preferences.length ? form.preferences.map((key) => preferenceLabels[key]).join(' → ') :
     form.preferenceNotes.map((key) => preferenceLabels[key]).join('、')) || '按耗时';
 
+function tripSummary(form) {
+  const place = index => places[index]?.name.replace(/^同济大学/, '') || '待补充';
+  const departure = form.departureIntent === 'now' ? '现在出发' :
+    [form.date, form.time || '时间待补充', form.departureMode === 'earliest' ? '最早可离开' : '出发'].filter(Boolean).join(' ');
+  const limit = form.arrivalTime ? [form.arrivalDate !== form.date && form.arrivalDate, form.arrivalTime, '前到达']
+    .filter(Boolean).join(' ') : '';
+  return { route: place(form.originIndex) + ' → ' + place(form.destinationIndex),
+    time: [departure, limit].filter(Boolean).join('，') };
+}
+
 Page({
   data: {
     mode: config.MODE,
-    placeOptions: [{ name: '请选择' }, ...places],
+    ...placePicker(queryState.readForm(), config.MODE === 'MOCK'),
+    showTools: config.MODE === 'MOCK',
     identities,
+    defaultIdentity: 0,
+    identityError: '',
     preferenceOptions,
     preferenceSummary: preferenceSummary(queryState.readForm()),
     naturalVersion: naturalInput.version,
@@ -40,6 +62,7 @@ Page({
     parsing: false,
     naturalError: '',
     timeChoice: null,
+    courseChoice: null,
     courses: [],
     courseBusy: false,
     courseMode: '',
@@ -59,6 +82,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ defaultIdentity: queryState.readDefaultIdentity() });
     if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseNatural);
   },
 
@@ -74,9 +98,31 @@ Page({
     this.courseConversion = null;
   },
 
+  newQuery() {
+    this.cancelNatural();
+    this.timetableOperation = null;
+    this.pendingOfficialCourse = false;
+    this.clearPreview();
+    queryState.reset();
+    if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseNatural);
+    // 保留已导入课表，取消正在使用的课次和时间限制。
+    this.syncForm({
+      defaultIdentity: queryState.readDefaultIdentity(), identityError: '',
+      naturalEnabled: false, naturalText: '', previousIndex: 0, targetIndex: 0, showTools: config.MODE === 'MOCK',
+      courseJson: '', importIssues: [], error: '', opening: false,
+    });
+    wx.pageScrollTo?.({ scrollTop: 0, duration: 0 });
+  },
+
   syncForm(data = {}) {
     const form = queryState.readForm();
-    this.setData({ form, preferenceSummary: preferenceSummary(form), ...data });
+    const withExamples = config.MODE === 'MOCK' || (data.showTools ?? this.data.showTools) ||
+      (data.naturalEnabled ?? this.data.naturalEnabled);
+    this.setData({ form, ...placePicker(form, withExamples), preferenceSummary: preferenceSummary(form), ...data });
+  },
+
+  toggleTools() {
+    this.syncForm({ showTools: !this.data.showTools });
   },
 
   edit(patch) {
@@ -87,11 +133,22 @@ Page({
   },
 
   changeOption(event) {
-    this.edit({ [event.currentTarget.dataset.field]: Number(event.detail.value) });
+    const index = Number(event.currentTarget.dataset.index ?? event.detail.value);
+    if (!identities[index] || queryState.readForm().identityIndex === index) return;
+    this.edit({ identityIndex: index });
+    this.setData({ identityError: '' });
+  },
+
+  rememberIdentity(event) {
+    const enabled = event.detail.value === true;
+    const saved = queryState.rememberIdentity(enabled);
+    this.setData({ defaultIdentity: queryState.readDefaultIdentity(),
+      identityError: saved ? '' : '未能更新本机默认身份，请重试。本次查询仍可使用当前选择。' });
   },
 
   changePlace(event) {
-    this.edit({ [event.currentTarget.dataset.field]: Number(event.detail.value) - 1 });
+    const selected = this.data.placeOptions[Number(event.detail.value)];
+    if (selected) this.edit({ [event.currentTarget.dataset.field]: selected.index });
   },
 
   changeIntent(event) {
@@ -197,6 +254,7 @@ Page({
 
   loadNormal() {
     this.edit(normalForm());
+    wx.pageScrollTo?.({ scrollTop: 0, duration: 0 });
   },
 
   async checkHealth() {
@@ -219,19 +277,20 @@ Page({
   enableNatural() {
     this.cancelNatural();
     this.natural = createNaturalFlow(queryState, naturalInput.parseExample);
-    this.setData({ naturalEnabled: true, naturalText: '' });
+    this.syncForm({ naturalEnabled: true, naturalText: '' });
+    wx.pageScrollTo?.({ scrollTop: 0, duration: 0 });
   },
 
   enableApiNatural() {
     this.cancelNatural();
     this.natural = createNaturalFlow(queryState, parseNatural);
-    this.setData({ naturalEnabled: false, naturalText: '' });
+    this.syncForm({ naturalEnabled: false, naturalText: '' });
   },
 
   cancelNatural() {
     this.intentOperation = null;
     this.natural?.cancel();
-    this.setData({ parsing: false, question: '', answer: '', naturalError: '', timeChoice: null });
+    this.setData({ parsing: false, question: '', answer: '', naturalError: '', timeChoice: null, courseChoice: null });
   },
 
   chooseExample(event) {
@@ -258,7 +317,7 @@ Page({
   },
 
   async sendNatural() {
-    if (!this.natural || this.data.parsing || this.data.opening || this.data.timeChoice) return;
+    if (!this.natural || this.data.parsing || this.data.opening || this.data.timeChoice || this.data.courseChoice) return;
     const text = (this.data.question ? this.data.answer : this.data.naturalText).trim();
     if (!text) return;
     if (hasCredential(text)) {
@@ -277,14 +336,38 @@ Page({
       return;
     }
     if (result.courseConflict) {
-      this.cancelNatural();
-      this.setData({ naturalError: result.courseConflict + ' 可在表单保留原条件并查询。' });
+      this.setData({ courseChoice: {
+        original: tripSummary(queryState.readForm()), proposed: tripSummary(result.courseConflict.patch),
+        needsInput: Boolean(result.courseConflict.question),
+      } });
       return;
     }
     if (result.chooseNow) {
       this.requestNow(naturalInput.source);
       return;
     }
+    this.continueNatural(result, source);
+  },
+
+  resolveCourseChoice(event) {
+    if (!this.data.courseChoice || this.data.opening) return;
+    const action = event.currentTarget.dataset.action;
+    if (action !== 'release') {
+      this.cancelNatural();
+      if (action === 'keep') this.submit();
+      return;
+    }
+    const result = this.natural.acceptAlternative();
+    if (result.stale) {
+      this.cancelNatural();
+      return;
+    }
+    this.pendingOfficialCourse = false;
+    this.setData({ courseChoice: null, previousIndex: 0, targetIndex: 0 });
+    this.continueNatural(result, apiNaturalSource);
+  },
+
+  continueNatural(result, source) {
     this.clearPreview();
     this.syncForm({ question: result.question?.text || '', answer: '', error: '' });
     if (result.ready) this.openResults(source, result.request);
@@ -302,6 +385,7 @@ Page({
       previousIndex: 0, targetIndex: 0,
     });
     this.clearPreview();
+    wx.pageScrollTo?.({ selector: '#course-entry', duration: 0 });
   },
 
   clearPreview() {
@@ -316,6 +400,7 @@ Page({
 
   async importOfficialCourses(event) {
     if (this.timetableOperation) return;
+    const sample = event.currentTarget.dataset.sample;
     this.cancelNatural();
     this.clearPreview();
     const operation = {};
@@ -324,7 +409,7 @@ Page({
     this.setData({ courseBusy: true, importIssues: [] });
     try {
       let courses;
-      if (event.currentTarget.dataset.sample) courses = courseInput.load('complete');
+      if (sample) courses = courseInput.load('complete');
       else {
         try {
           courses = JSON.parse(this.data.courseJson);
@@ -354,6 +439,7 @@ Page({
       if (this.timetableOperation === operation) {
         this.timetableOperation = null;
         this.setData({ courseBusy: false });
+        if (!sample) wx.pageScrollTo?.({ selector: '#course-entry', duration: 0 });
       }
     }
   },
@@ -421,7 +507,7 @@ Page({
     const { targetIndex, previousIndex, courses } = this.data;
     this.courseDraft = { form: draft, revision: queryState.readRevision(), queryError, request, source };
     this.setData({ courseError: queryError || '', coursePreview: {
-      route: (places[draft.originIndex]?.name || '待选起点') + ' → ' + places[draft.destinationIndex].name,
+      route: tripSummary(draft).route,
       departure: draft.departureIntent === 'now' ? '现在出发' : [draft.date, draft.time].filter(Boolean).join(' ') || '待补出发时间',
       departureLabel: draft.departureMode === 'earliest' ? '最早可离开' : '出发',
       arrival: draft.arrivalDate + ' ' + draft.arrivalTime,
@@ -455,7 +541,7 @@ Page({
   },
 
   submit() {
-    if (this.data.timeChoice) return;
+    if (this.data.timeChoice || this.data.courseChoice || this.data.opening) return;
     this.cancelNatural();
     if (this.pendingOfficialCourse && queryState.readForm().courseSources.destination && this.data.targetIndex) {
       this.buildCoursePreview();

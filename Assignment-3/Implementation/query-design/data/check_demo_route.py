@@ -415,6 +415,21 @@ def main():
           ],
           [['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'], 'JD-HQ-L11-1640', 'JD-HQ-DZ1-1610'])
 
+    req_public = make_jd_hq_request('Q-HQ-PUBLIC', '2026-12-14T09:40:00+08:00', identity_category=None)
+    public = run_query(req_public, demo)
+    check(checks, '未填身份先查虹桥公共交通，不把校内短驳车判成资格不符',
+          [public['overall_state'], public['can_add_identity'], public['ranking']['ranked'],
+           [c['plan_id'] for c in public['candidate_outcomes']]],
+          ['results', True, ['I-JD-HQ-DZ1-METRO-1'], ['P-JD-HQ-DZ1-METRO']])
+    req_limit = make_jd_sp_request('Q-SP-LIMIT', '2026-11-06T09:40:00+08:00',
+                                   identity_category=None, latest_arrival_at='2026-11-06T11:05:00+08:00')
+    limited = run_query(req_limit, demo)
+    check(checks, '公共交通赶不上且校车有身份要求时提示补填，再按原截止时间筛选',
+          [limited['overall_state'], limited['field_issues'][0]['field'],
+           run_query(dict(req_limit, conditions=dict(req_limit['conditions'], identity_category='student')),
+                     demo)['ranking']['ranked']],
+          ['needs_input', 'identity_category', ['I-JD-SP-TEACHER-1']])
+
     req_hq_vis = make_jd_hq_request('Q-DEMO-HQ-VISITOR', '2026-12-04T16:00:00+08:00', identity_category='visitor')
     res_hq_vis = run_query(req_hq_vis, demo)
     hq_vis_by_id = {c['plan_id']: c for c in res_hq_vis['candidate_outcomes']}
