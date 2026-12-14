@@ -256,7 +256,7 @@ def main():
                             longitude=121.21416, latitude=31.286012,
                             coordinate_system='GCJ-02', selection_source='manual'),
                 destination=dict(place_id='HUB-HQ-RAIL', name='上海虹桥火车站',
-                                 longitude=121.3161, latitude=31.196028,
+                                 longitude=121.320081, latitude=31.193964,
                                  coordinate_system='GCJ-02', selection_source='manual'),
                 departure_mode='fixed',
                 departure_at='2026-12-04T15:55:00+08:00',

@@ -6,6 +6,19 @@ function linked(body, result) {
   return body.query_id === result.query_id && body.request_revision === result.request_revision;
 }
 
+function rideSummary(ride) {
+  return {
+    line_name: ride.line_name ?? null,
+    line_direction: ride.line_direction ?? null,
+    direction: ride.direction ?? null,
+    stop_count: ride.stop_count ?? null,
+    intermediate_stops: ride.intermediate_stops ?? null,
+    route_note: ride.route_note ?? null,
+    first_train: ride.first_train ?? null,
+    last_train: ride.last_train ?? null,
+  };
+}
+
 function selectGuide(context, itineraryId, stepIndex) {
   const itinerary = context.result.candidate_outcomes.find(candidate =>
     candidate.itinerary?.itinerary_id === itineraryId)?.itinerary;
@@ -13,14 +26,17 @@ function selectGuide(context, itineraryId, stepIndex) {
   const rides = context.guides?.[itineraryId] ?? [];
   if (stepIndex == null && rides.length > 1) {
     return { status: 200, body: { state: 'needs_selection', itinerary_id: itineraryId,
-      segment_options: rides.map(({ step_index, line_name, from_name, to_name }) =>
-        ({ step_index, line_name, from_name, to_name })) } };
+      segment_options: rides.map(ride => ({
+        step_index: ride.step_index, ...rideSummary(ride),
+        from_name: ride.from_name, to_name: ride.to_name,
+        boarding_point: ride.boarding_point, alighting_point: ride.alighting_point,
+      })) } };
   }
   const index = typeof stepIndex === 'string' && /^\d+$/.test(stepIndex) ? Number(stepIndex) : stepIndex;
   const ride = stepIndex == null ? rides[0] : rides.find(item => item.step_index === index);
   if (!ride) return { status: 400, body: { error_code: 'INVALID_RIDE_STEP',
     field_issues: [{ field: 'step_index', code: 'ride_required', message: '请选择本行程的实际乘车步骤。' }] } };
-  const { boarding_point, reservation } = ride;
+  const { boarding_point, alighting_point, reservation } = ride;
   const missing_fields = [...ride.missing_fields];
   if (!boarding_point.name) missing_fields.push('boarding_point');
   if (reservation.status === 'unspecified') missing_fields.push('reservation_status');
@@ -31,7 +47,8 @@ function selectGuide(context, itineraryId, stepIndex) {
     state: boarding_point.name ? 'ready' : 'data_insufficient',
     itinerary_id: itineraryId, step_index: ride.step_index,
     plan_id: itinerary.plan_id, version_id: itinerary.version_id,
-    boarding_point, reservation, missing_fields, source_refs: itinerary.source_refs,
+    ...rideSummary(ride),
+    boarding_point, alighting_point, reservation, missing_fields, source_refs: itinerary.source_refs,
   } };
 }
 

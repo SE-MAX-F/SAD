@@ -24,8 +24,8 @@
           "fact_id": "F-SP1-TEACHER",
           "value": {
             "selected_trips": ["JD-SP-JS-1000"],
-            "board_stop": "F楼南侧",
-            "alight_stop": "赤峰路200号停车场（四平校区西南门停车场）",
+            "board_stop": "F楼南侧（复楼南侧）",
+            "alight_stop": "四平校区西南门（赤峰路200号停车场）",
             "arrive_at": "2026-11-06T11:00:00+08:00",
             "duration_s": 4800,
             "total_fare_fen": 500,
@@ -36,12 +36,12 @@
           "fact_id": "F-SP1-BEIAN",
           "value": {
             "selected_trips": ["BEIAN-JD-SP-1010"],
-            "board_stop": "嘉定校区正门东侧站牌（曹安公路绿苑路站）",
-            "alight_stop": "四平校区北门外国康路站牌（国康路四平路站）",
+            "board_stop": "嘉定校区正门东侧（曹安公路绿苑路站）",
+            "alight_stop": "四平校区北门外（国康路四平路站）",
             "arrive_at": "2026-11-06T11:31:00+08:00",
             "duration_s": 6660,
-            "total_fare_fen": null,
-            "fare_complete": false
+            "total_fare_fen": 200,
+            "fare_complete": true
           }
         },
         {
@@ -49,7 +49,7 @@
           "value": {
             "selected_trips": ["JD-SP-DB-1215"],
             "board_stop": "广楼南侧（G楼南侧）",
-            "alight_stop": "赤峰路200号停车场（四平校区西南门停车场）",
+            "alight_stop": "四平校区西南门（赤峰路200号停车场）",
             "arrive_at": "2026-11-06T13:15:00+08:00",
             "duration_s": 12900,
             "total_fare_fen": 500,
@@ -60,51 +60,51 @@
       "required_points": [
         "按耗时排序依次为教师班车（10:00 发车，80 分钟，11:00 到达）、北安跨线（10:10 发车，111 分钟，11:31 到达）、直达定班车（12:15 发车，215 分钟，13:15 到达）",
         "三方案均满足 14:00 前到达要求，且均为 0 次换乘直达方案",
-        "教师班车上车点在 F楼南侧、定班车在广楼南侧（G楼南侧）、北安跨线在嘉定校区正门东侧站牌"
+        "教师班车上车点在 F楼南侧（复楼南侧）、定班车在广楼南侧（G楼南侧）、北安跨线在嘉定校区正门东侧（曹安公路绿苑路站）"
       ],
       "required_limitations": [
         "在校学生乘坐教师班车须在微信「同济大学移动门户」小程序「班车预约」提前预约（每天 6:00 开放次日预约），直达定班车无需预约",
-        "北安跨线官方海报未标注票价，当前总费用为未知，按费用排序不参与比价",
+        "北安跨线为社会公交，全程单一票价 2 元，具体发车与停靠以公交公司现场公布为准",
         "到达时刻与首末段步行耗时采用离线演示参考参数，官方时刻表未公布固定到达时刻"
       ],
       "forbidden_claims": [
         "声称教师班车对学生免预约或可直接刷卡上车",
-        "编造北安跨线票价数值或将其当作 0 元参与费用比较",
-        "将广楼南侧、F楼南侧和正门东侧站牌混为同一上车点"
+        "声称北安跨线免费或虚报高于 2 元的票价",
+        "将广楼南侧、F楼南侧和正门东侧公交站混为同一上车点"
       ]
     },
     {
       "case_id": "sp_fare_unknown_ranking",
-      "title": "按费用优先排序（北安跨线票价缺项归入 unranked）",
+      "title": "按费用优先排序（北安跨线 2 元排第一，双校车 5 元并列）",
       "source_scenario": "03-unknown-fare-and-identity.json",
       "facts": [
         {
           "fact_id": "F-SP2-RANK-FARE",
           "value": {
-            "ranked": ["I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
-            "unranked": ["I-JD-SP-BEIAN-1"]
+            "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+            "unranked": []
           }
         },
         {
           "fact_id": "F-SP2-BEIAN-FARE",
           "value": {
-            "known_fare_subtotal_fen": 0,
-            "total_fare_fen": null,
-            "fare_complete": false
+            "known_fare_subtotal_fen": 200,
+            "total_fare_fen": 200,
+            "fare_complete": true
           }
         }
       ],
       "required_points": [
-        "直达定班车与教师班车学生单程均为 5 元（刷一卡通，不收现金），参与费用排序",
-        "北安跨线因票价缺项归入未排序组（unranked），同时仍保留其 10:10 发车、111 分钟的行程信息供用户参考"
+        "北安跨线全程单一票价 2 元（fare_complete=true），按费用优先排第一位（10:10 发车，111 分钟）",
+        "直达定班车与教师班车学生单程均为 5 元（刷一卡通，不收现金），并列排在北安跨线之后"
       ],
       "required_limitations": [
-        "须明确说明北安跨线票价以公交公司现场公布为准，并非免费",
+        "须说明北安跨线为社会公交，耗时 111 分钟长于教师班车 80 分钟，发车班次以公交公司现场公布为准",
         "须说明在两项 5 元校车之间，定班车无需预约而教师班车对学生有预约要求"
       ],
       "forbidden_claims": [
-        "断言北安跨线比校车更便宜或更贵",
-        "声称北安跨线因票价缺项而不可乘坐"
+        "声称北安跨线票价未知、免费或归入未排序组",
+        "声称学生乘坐校车比北安跨线更便宜"
       ]
     },
     {

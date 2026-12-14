@@ -433,7 +433,7 @@ test('虹桥两条换乘攻略显示同版本站名和发车时间，保留全�
   const { plans } = results.data.view;
   assert.deepEqual(plans.map(p => p.arrival), ['11:27', '11:48']);
   assert.match(plans[0].name, /嘉定DZ1线.*14号线.*2号线/);
-  assert.match(plans[0].boarding, /09:50.*嘉三路近七号楼入口处/);
+  assert.match(plans[0].boarding, /09:50.*友园7号楼旁（嘉三路）/);
   assert.match(plans[1].name, /11号线短驳车/);
   for (const plan of plans) {
     results.openGuide(event({ id: plan.id }));
@@ -939,8 +939,9 @@ test('S3-08 自然语言与选课输入经过真实 Express，结果与攻略保
   const feeRanking = expected.expected_output.ranking_by_fare;
   assert.deepEqual(feeResponse.ranking, feeRanking);
   assert.deepEqual(stack[1].data.view.plans.map((item) => item.id), feeRanking.ranked.concat(feeRanking.unranked));
-  assert.equal(stack[1].data.view.plans.at(-1).unranked, true);
-  assert.equal(stack[1].data.view.plans.at(-1).fare, '总费用未知');
+  assert.equal(stack[1].data.view.plans[0].unranked, false);
+  assert.equal(stack[1].data.view.plans[0].fare, '2 元');
+  assert.deepEqual(stack[1].data.view.plans.map((item) => item.fare), ['2 元', '5 元', '5 元']);
 
   stack[1].edit();
   base = process.env.JIGO_API_TEST_URL;

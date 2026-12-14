@@ -93,9 +93,10 @@ def check_multi(call):
 
 
 def check_page_records(call):
-    """重放页面模块保存的双课请求。新结果有独立标识，逐项对照原响应。"""
+    """重放页面模块保存的双课请求。保留历史记录原貌，核对班次耗时一致且票价排名对齐当前预期。"""
     records = load_json(ROOT.parents[1] / 'Reports/ChengxianWu/a3-s3/express-s3b.json')
     sample = load_json(EXPECTED / '01-timetable-cross-campus.json')
+    expected_candidates = sample['expected_output']['candidates']
     for key in ('ranking_by_duration', 'ranking_by_fare'):
         ranking = sample['expected_output'][key]
         conditions = dict(sample['query_request_by_duration']['conditions'], preferences=ranking['preferences_used'])
@@ -104,11 +105,22 @@ def check_page_records(call):
         request, original = matches[0]['request'], matches[0]['response']
         check('原请求 HTTP 状态', matches[0]['status'], 200)
         assert_contract_valid(request, original)
-        check('原查询排名', original['ranking'], ranking)
         replay = query(call, request)
         check('重查生成新结果', replay['result_id'] != original['result_id'], True)
-        for field in ('overall_state', 'coverage_complete', 'version_refs', 'candidate_outcomes', 'ranking', 'sources'):
+        for field in ('overall_state', 'coverage_complete', 'version_refs', 'sources'):
             check(f"{request['query_id']} {field}", replay[field], original[field])
+        check(f"{request['query_id']} ranking", replay['ranking'], ranking)
+        orig_by_plan = {c['plan_id']: c for c in original['candidate_outcomes']}
+        replay_by_plan = {c['plan_id']: c for c in replay['candidate_outcomes']}
+        check(f"{request['query_id']} 候选方案集合", list(replay_by_plan), list(orig_by_plan))
+        for pid, cand in replay_by_plan.items():
+            orig_cand = orig_by_plan[pid]
+            for field in ('version_id', 'state', 'reasons'):
+                check(f"{request['query_id']} {pid} {field}", cand[field], orig_cand[field])
+            for field in ('selected_trips', 'steps', 'arrive_at', 'duration_s', 'walk_distance_m', 'transfer_count'):
+                check(f"{request['query_id']} {pid} {field}", cand['itinerary'][field], orig_cand['itinerary'][field])
+            for field in ('known_fare_subtotal_fen', 'total_fare_fen', 'fare_complete'):
+                check(f"{request['query_id']} {pid} {field}", cand['itinerary'][field], expected_candidates[pid][field])
 
 
 def check_timetable(call):
@@ -140,6 +152,10 @@ def check_timetable(call):
         guide = call(f"/api/v1/results/{student['result_id']}/guides?itinerary_id={trip['itinerary_id']}",
                      token=student['result_access']['token'])
         check('攻略版本', guide['version_id'], trip['version_id'])
+        check('攻略上下车点地址与方向', (bool(guide['boarding_point']['address']),
+              bool(guide['alighting_point']['address']), bool(guide['direction'])), (True, True, True))
+        if candidate['plan_id'] == 'P-JD-SP-TEACHER':
+            check('教师班车攻略路线说明', guide['route_note'], '中环直达')
         values = dict(trip, state=candidate['state'], step_durations_s=[s['duration_s'] for s in trip['steps']],
                       reservation_state=guide['reservation']['status'])
         for key, value in expected['candidates'][candidate['plan_id']].items():
@@ -165,7 +181,7 @@ def check_timetable(call):
         check('追问关联', (answer['result_id'], answer['version_id'], answer['source_refs']),
               (result['result_id'], trip['version_id'], trip['source_refs']))
         check('教师班车上车点和预约', (answer['boarding_point']['name'], answer['reservation']['status']),
-              ('F楼南侧', status))
+              ('F楼南侧（复楼南侧）', status))
         if status == 'required':
             check('学生预约渠道', answer['reservation']['channel'], '微信「同济大学移动门户」小程序「班车预约」')
             for fact in (answer['reservation']['channel'], '6:00', '预约成功凭证', '转诊单', '一次'):
@@ -197,6 +213,68 @@ def check_deadline(call):
           set(case['expected_output']['diagnoses']))
 
 
+def check_hongqiao_guide(call):
+    request = dict(
+        query_id='Q-HQ-GUIDE-HTTP',
+        request_revision=1,
+        conditions=dict(
+            origin=dict(place_id='CAMPUS-JD', name='同济大学嘉定校区',
+                        longitude=121.21416, latitude=31.286012,
+                        coordinate_system='GCJ-02', selection_source='manual'),
+            destination=dict(place_id='HUB-HQ-RAIL', name='上海虹桥火车站',
+                             longitude=121.320081, latitude=31.193964,
+                             coordinate_system='GCJ-02', selection_source='manual'),
+            departure_mode='fixed',
+            departure_at='2026-12-04T15:55:00+08:00',
+            timezone='Asia/Shanghai',
+            identity_category='student',
+            luggage='行李箱',
+            preferences=['total_fare_fen'],
+        ),
+    )
+    result = query(call, request)
+    check('虹桥费用排序双方案均完整入榜', result['ranking'], dict(
+        preferences_used=['total_fare_fen'],
+        ranked=['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'],
+        unranked=[],
+    ))
+    l11_trip = next(c['itinerary'] for c in result['candidate_outcomes'] if c['plan_id'] == 'P-JD-HQ-L11-METRO')
+    check('11号线短驳免费且地铁10元总价完整', (l11_trip['fare_components'][0]['amount_fen'],
+          l11_trip['total_fare_fen'], l11_trip['fare_complete']), (0, 1000, True))
+    l11_disp = result['plan_display']['P-JD-HQ-L11-METRO']
+    check('plan_display 输出地铁方向、站数与首末班',
+          (l11_disp['leg_details']['LEG-JD-HQ-M11']['direction'],
+           l11_disp['leg_details']['LEG-JD-HQ-M11']['stop_count'],
+           l11_disp['leg_details']['LEG-JD-HQ-M11']['first_train'],
+           l11_disp['leg_details']['LEG-JD-HQ-M11']['last_train']),
+          ('往迪士尼方向', 16, '05:37', '22:11'))
+    check('plan_display 输出优化后站名、地址与原官方称谓',
+          (l11_disp['place_details']['STOP-JD-JIA3-B7']['name'],
+           bool(l11_disp['place_details']['STOP-JD-JIA3-B7']['address']),
+           l11_disp['place_details']['STOP-JD-JIA3-B7']['official_labels']),
+          ('友园7号楼旁（嘉三路）', True, ['嘉三路近七号楼入口处']))
+    token = result['result_access']['token']
+    multi_guide = call(f"/api/v1/results/{result['result_id']}/guides?itinerary_id=I-JD-HQ-L11-METRO-1", token=token)
+    check('多段攻略返回待选列表与每段方向站数',
+          (multi_guide['state'], len(multi_guide['segment_options']),
+           multi_guide['segment_options'][1]['direction'],
+           multi_guide['segment_options'][1]['stop_count'],
+           multi_guide['segment_options'][1]['boarding_point']['place_id'],
+           multi_guide['segment_options'][1]['alighting_point']['place_id']),
+          ('needs_selection', 3, '往迪士尼方向', 16, 'METRO-SH-AUTOCITY', 'METRO-JIANGSULU'))
+    m11_step = multi_guide['segment_options'][1]['step_index']
+    single_guide = call(
+        f"/api/v1/results/{result['result_id']}/guides?itinerary_id=I-JD-HQ-L11-METRO-1&step_index={m11_step}",
+        token=token,
+    )
+    check('指定步骤攻略返回地铁方向、站数、首末班与上下车站地址',
+          (single_guide['state'], single_guide['direction'], single_guide['stop_count'],
+           single_guide['first_train'], single_guide['last_train'],
+           single_guide['boarding_point']['place_id'], bool(single_guide['boarding_point']['address']),
+           single_guide['alighting_point']['place_id']),
+          ('ready', '往迪士尼方向', 16, '05:37', '22:11', 'METRO-SH-AUTOCITY', True, 'METRO-JIANGSULU'))
+
+
 if __name__ == '__main__':
     with service(MULTI) as multi:
         check_multi(multi)
@@ -204,4 +282,5 @@ if __name__ == '__main__':
         check_page_records(demo)
         check_timetable(demo)
         check_deadline(demo)
+        check_hongqiao_guide(demo)
     print('多方案、身份、双课查询、攻略和到达期限 HTTP 核对通过')

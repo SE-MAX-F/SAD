@@ -76,8 +76,8 @@ def make_jd_hq_request(query_id, departure_at, *, departure_mode='fixed', latest
     dest_hq = dict(
         place_id='HUB-HQ-RAIL',
         name='上海虹桥火车站',
-        longitude=121.3161,
-        latitude=31.196028,
+        longitude=121.320081,
+        latitude=31.193964,
         coordinate_system='GCJ-02',
         selection_source='manual',
     )
@@ -167,6 +167,29 @@ def main():
         for place in demo['places']
     )
     check(checks, '全部 16 个地点节点具备有效上海范围 GCJ-02 经纬度', coords_valid, True)
+    check(checks, '全部 16 个地点节点具备非空位置说明 address',
+          all(isinstance(place.get('address'), str) and bool(place['address'].strip()) for place in demo['places']),
+          True)
+    check(checks, '常用站点名称与原官方称谓 official_labels 核对',
+          {
+              'STOP-JD-JIA3-B7': (places_by_id['STOP-JD-JIA3-B7']['name'], places_by_id['STOP-JD-JIA3-B7']['official_labels']),
+              'STOP-JD-F-SOUTH': (places_by_id['STOP-JD-F-SOUTH']['name'], places_by_id['STOP-JD-F-SOUTH']['official_labels']),
+              'STOP-SP-CHIFENG200': (places_by_id['STOP-SP-CHIFENG200']['name'], places_by_id['STOP-SP-CHIFENG200']['official_labels']),
+          },
+          {
+              'STOP-JD-JIA3-B7': ('友园7号楼旁（嘉三路）', ['嘉三路近七号楼入口处']),
+              'STOP-JD-F-SOUTH': ('F楼南侧（复楼南侧）', ['F楼南侧']),
+              'STOP-SP-CHIFENG200': ('四平校区西南门（赤峰路200号停车场）', ['赤峰路200号停车场', '四平校区西南门停车场']),
+          })
+    check(checks, '已修正 14号线封浜站、封浜公交站与上海虹桥火车站 GCJ-02 坐标',
+          [
+              121.290 <= places_by_id['METRO-FENGBANG']['longitude'] <= 121.298,
+              31.265 <= places_by_id['METRO-FENGBANG']['latitude'] <= 31.272,
+              121.290 <= places_by_id['STOP-FENGBANG-BUS']['longitude'] <= 121.298,
+              31.265 <= places_by_id['STOP-FENGBANG-BUS']['latitude'] <= 31.272,
+              [places_by_id['HUB-HQ-RAIL']['longitude'], places_by_id['HUB-HQ-RAIL']['latitude']],
+          ],
+          [True, True, True, True, [121.320081, 31.193964]])
     referenced_place_ids = {
         endpoint
         for plan in demo['plans']
@@ -204,7 +227,7 @@ def main():
                ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1'],
                unranked=[]))
 
-    # 3. 按费用排序：北安跨线票价未知自动归入 unranked
+    # 3. 按费用排序：北安跨线 2 元排第一，双校车 5 元并列
     req_fare = make_jd_sp_request(
         'Q-DEMO-FRI-FARE',
         '2026-12-04T09:40:00+08:00',
@@ -213,11 +236,27 @@ def main():
         preferences=['total_fare_fen'],
     )
     res_fare = run_query(req_fare, demo)
-    check(checks, '按费用排序：校车 5 元进 ranked，票价未知的北安跨线进 unranked',
-          res_fare['ranking'],
-          dict(preferences_used=['total_fare_fen'],
-               ranked=['I-JD-SP-SHUTTLE-1', 'I-JD-SP-TEACHER-1'],
-               unranked=['I-JD-SP-BEIAN-1']))
+    fare_by_plan = {c['plan_id']: c['itinerary'] for c in res_fare['candidate_outcomes']}
+    check(checks, '按费用排序：北安跨线 2 元排第一，双校车 5 元并列进入 ranked',
+          [res_fare['ranking'], fare_by_plan['P-JD-SP-BEIAN']['total_fare_fen'],
+           fare_by_plan['P-JD-SP-BEIAN']['fare_complete']],
+          [dict(preferences_used=['total_fare_fen'],
+                ranked=['I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1', 'I-JD-SP-TEACHER-1'],
+                unranked=[]),
+           200, True])
+
+    # 3.5 注入单条票价缺项回归：任一方案票价未知时仍应归入 unranked 且不得以 0 元参与比价
+    demo_unknown_beian = deepcopy(demo)
+    beian_plan_u = next(p for p in demo_unknown_beian['plans'] if p['plan_id'] == 'P-JD-SP-BEIAN')
+    beian_plan_u['fare_components'][0].update(state='unknown', amount_fen=None)
+    res_unknown_fare = run_query(req_fare, demo_unknown_beian)
+    beian_u_it = next(c for c in res_unknown_fare['candidate_outcomes'] if c['plan_id'] == 'P-JD-SP-BEIAN')['itinerary']
+    check(checks, '注入未知票价回归：缺项方案归入 unranked 且 total_fare_fen=None',
+          [res_unknown_fare['ranking'], beian_u_it['total_fare_fen'], beian_u_it['fare_complete']],
+          [dict(preferences_used=['total_fare_fen'],
+                ranked=['I-JD-SP-SHUTTLE-1', 'I-JD-SP-TEACHER-1'],
+                unranked=['I-JD-SP-BEIAN-1']),
+           None, False])
 
     # 4. 同一份公开资料切换身份，核对计费明细、攻略预约及试算依据。
     req_staff = deepcopy(req_fare)
@@ -231,21 +270,25 @@ def main():
               [(it['fare_components'][0]['amount_fen'], it['known_fare_subtotal_fen'], it['total_fare_fen'])
                for it in (itineraries['P-JD-SP-SHUTTLE'], itineraries['P-JD-SP-TEACHER'])],
               [(fare, fare, fare)] * 2)
-        check(checks, f'{identity} 北安跨线总价仍为空且不参与比价',
-              [itineraries['P-JD-SP-BEIAN']['total_fare_fen'], result['ranking']], [None, res_fare['ranking']])
+        check(checks, f'{identity} 北安跨线总价为 200 分且参与费用排序',
+              [itineraries['P-JD-SP-BEIAN']['total_fare_fen'], itineraries['P-JD-SP-BEIAN']['fare_complete'],
+               result['ranking']],
+              [200, True, res_fare['ranking']])
         guide = _guide_snapshot(result, demo)['I-JD-SP-TEACHER-1'][0]
         reservation = guide['reservation']
-        check(checks, f'{identity} 教师班车上车点及预约提示与身份一致',
-              [guide['boarding_point']['name'], reservation['status'], reservation['channel'],
-               bool(reservation['deadline_rule'])],
-              ['F楼南侧', 'required' if channel else 'not_required', channel, bool(channel)])
+        check(checks, f'{identity} 教师班车上车点、方向、路线说明及预约提示与身份一致',
+              [guide['boarding_point']['name'], bool(guide['boarding_point']['address']),
+               guide['direction'], guide['route_note'],
+               reservation['status'], reservation['channel'], bool(reservation['deadline_rule'])],
+              ['F楼南侧（复楼南侧）', True, '往四平路校区', '中环直达',
+               'required' if channel else 'not_required', channel, bool(channel)])
     blocked = run_query(make_jd_sp_request(
         'Q-DEMO-STAFF-TRIAL', '2026-12-04T12:25:00+08:00', identity_category='staff',
         latest_arrival_at='2026-12-04T13:45:00+08:00'), demo)
     check(checks, '教职工提前出发的试算行程沿用本人票价',
           {c['plan_id']: c['diagnosis']['trial_adjustment']['verification']['itinerary']['total_fare_fen']
            for c in blocked['candidate_outcomes']},
-          {'P-JD-SP-SHUTTLE': 200, 'P-JD-SP-TEACHER': 200, 'P-JD-SP-BEIAN': None})
+          {'P-JD-SP-SHUTTLE': 200, 'P-JD-SP-TEACHER': 200, 'P-JD-SP-BEIAN': 200})
 
     # 只破坏教师班车的资料，其他方案仍应可查。
     base_fare = plans_by_id['P-JD-SP-TEACHER']['fare_components'][0]
@@ -388,15 +431,17 @@ def main():
     req_hq_fare = make_jd_hq_request('Q-DEMO-HQ-FRI-FARE', '2026-12-04T15:55:00+08:00', preferences=['total_fare_fen'])
     res_hq_fare = run_query(req_hq_fare, demo)
     hq_fare_by_id = {c['plan_id']: c for c in res_hq_fare['candidate_outcomes']}
-    check(checks, '虹桥按费用排序：DZ1+14/2号线（2元+8元=10元）排第一，11号线短驳车票价未标明入 unranked 并保留地铁 10 元小计',
+    check(checks, '虹桥按费用排序：DZ1+14/2号线（2元+8元=10元）与11号线短驳免费+11/2号线（0元+10元=10元）均完整入榜',
           [
               res_hq_fare['ranking']['ranked'],
               res_hq_fare['ranking']['unranked'],
               hq_fare_by_id['P-JD-HQ-DZ1-METRO']['itinerary']['total_fare_fen'],
+              hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['fare_components'][0]['amount_fen'],
               hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['known_fare_subtotal_fen'],
               hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['total_fare_fen'],
+              hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['fare_complete'],
           ],
-          [['I-JD-HQ-DZ1-METRO-1'], ['I-JD-HQ-L11-METRO-1'], 1000, 1000, None])
+          [['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'], [], 1000, 0, 1000, 1000, True])
 
     req_hq_walk = make_jd_hq_request('Q-DEMO-HQ-FRI-WALK', '2026-12-04T15:55:00+08:00', preferences=['walk_distance_m'])
     res_hq_walk = run_query(req_hq_walk, demo)
@@ -466,7 +511,7 @@ def main():
 
     # 10. 未收录方向与未消歧「虹桥」均返回 out_of_scope
     for label, pid, pname, lng, lat in [
-        ('未消歧「虹桥」不匹配虹桥火车站', 'HUB-HQ-AMBIG', '虹桥', 121.3161, 31.196028),
+        ('未消歧「虹桥」不匹配虹桥火车站', 'HUB-HQ-AMBIG', '虹桥', 121.320081, 31.193964),
         ('未收录方向（浦东机场）返回 out_of_scope', 'HUB-PVG', '上海浦东国际机场', 121.808603, 31.144344),
     ]:
         req_oos = make_jd_request(
@@ -510,6 +555,49 @@ def main():
               {'line_name': '上海地铁11号线', 'departure': None},
               {'line_name': '上海地铁2号线', 'departure': None},
           ])
+
+    hq_guide_proc = subprocess.run(
+        [sys.executable, '-B', str(QUERY_DESIGN_DIR / 'run_query.py'),
+         '--mode', 'query', '--with-guide', '--data', str(demo_path)],
+        input=json.dumps(req_hq_fri, ensure_ascii=False).encode('utf-8'),
+        capture_output=True,
+        check=False,
+    )
+    check(checks, 'CLI 虹桥适用方案 --with-guide 退出码 0 且 stderr 空',
+          [hq_guide_proc.returncode, hq_guide_proc.stderr.decode('utf-8')], [0, ''])
+    hq_guide_out = json.loads(hq_guide_proc.stdout.decode('utf-8'))
+    l11_disp = hq_guide_out['plan_display']['P-JD-HQ-L11-METRO']
+    m11_detail = l11_disp['leg_details']['LEG-JD-HQ-M11']
+    b7_detail = l11_disp['place_details']['STOP-JD-JIA3-B7']
+    check(checks, '虹桥 plan_display.leg_details 输出地铁方向、站数与首末班车',
+          [m11_detail['direction'], m11_detail['stop_count'], m11_detail['first_train'], m11_detail['last_train']],
+          ['往迪士尼方向', 16, '05:37', '22:11'])
+    check(checks, '虹桥 plan_display.place_details 输出站点地址、官方称谓与 GCJ-02 坐标',
+          [b7_detail['name'], bool(b7_detail['address']), b7_detail['official_labels'],
+           b7_detail['coordinates']['coordinate_system']],
+          ['友园7号楼旁（嘉三路）', True, ['嘉三路近七号楼入口处'], 'GCJ-02'])
+    m11_guide = hq_guide_out['_guide_snapshot']['I-JD-HQ-L11-METRO-1'][1]
+    check(checks, '虹桥 guides 快照输出地铁方向、站数与下车点信息',
+          [m11_guide['direction'], m11_guide['stop_count'], m11_guide['alighting_point']['place_id']],
+          ['往迪士尼方向', 16, 'METRO-JIANGSULU'])
+
+    sp_guide_proc = subprocess.run(
+        [sys.executable, '-B', str(QUERY_DESIGN_DIR / 'run_query.py'),
+         '--mode', 'query', '--with-guide', '--data', str(demo_path)],
+        input=json.dumps(req_fri, ensure_ascii=False).encode('utf-8'),
+        capture_output=True,
+        check=False,
+    )
+    check(checks, 'CLI 主线适用方案 --with-guide 退出码 0 且 stderr 空',
+          [sp_guide_proc.returncode, sp_guide_proc.stderr.decode('utf-8')], [0, ''])
+    sp_guide_out = json.loads(sp_guide_proc.stdout.decode('utf-8'))
+    check(checks, '主线 plan_display.leg_details 输出选中班次 route_note 与中途停靠站',
+          [
+              sp_guide_out['plan_display']['P-JD-SP-TEACHER']['leg_details']['LEG-JD-SP-TEACHER']['route_note'],
+              sp_guide_out['plan_display']['P-JD-SP-SHUTTLE']['leg_details']['LEG-JD-SP-SHUTTLE']['route_note'],
+              sp_guide_out['plan_display']['P-JD-SP-BEIAN']['leg_details']['LEG-JD-SP-BEIAN']['intermediate_stops'],
+          ],
+          ['中环直达', '中途不停靠，直达', ['封浜', '真如西村', '曹杨八村', '曹杨路兰溪路']])
 
     for ident, expected_res_state in [('staff', 'not_required'), ('student', 'required')]:
         trial_req = dict(

@@ -1,8 +1,8 @@
 {
   "scenario_id": "DEMO-JD-SP-03-FARE-AND-IDENTITY",
-  "title": "费用缺项排序与身份筛选（嘉定校区 → 四平路校区）",
+  "title": "费用排序与身份筛选（嘉定校区 → 四平路校区）",
   "data_source": "Assignment-3/Implementation/query-design/data/demo-route.json",
-  "purpose": "核对真实主线中北安跨线票价缺项（官方海报未标票价）在按费用排序与按耗时排序时的分组差异，以及校外访客（visitor）身份下的校车资格拦截。",
+  "purpose": "核对真实主线中不同身份（学生、教职工、访客、未填身份）下的票价计算、费用优先排序及校车乘车资格筛选。",
   "variants": {
     "student_rank_by_fare": {
       "request": {
@@ -35,21 +35,21 @@
         }
       },
       "manual_derivation": [
-        "直达定班车与教师班车票价均为 500 分（5 元，fare_complete=true），按 total_fare_fen 并列后依 plan_id 升序排入 ranked：I-JD-SP-SHUTTLE-1、I-JD-SP-TEACHER-1。",
-        "北安跨线官方海报未标注票价（state=unknown, amount_fen=null, fare_complete=false），按费用排序时自动归入 unranked，不得以 0 元参与比价。"
+        "北安跨线全程单一票价 200 分（2 元，fare_complete=true），低于学生校车 500 分，按费用优先排首位：I-JD-SP-BEIAN-1。",
+        "直达定班车与教师班车学生票价均为 500 分（5 元，fare_complete=true），并列后依 plan_id 升序排入 ranked：I-JD-SP-SHUTTLE-1、I-JD-SP-TEACHER-1；三方案均无缺项，unranked 为空。"
       ],
       "expected_output": {
         "overall_state": "results",
         "coverage_complete": true,
         "ranking": {
           "preferences_used": ["total_fare_fen"],
-          "ranked": ["I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
-          "unranked": ["I-JD-SP-BEIAN-1"]
+          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+          "unranked": []
         },
         "beian_fare": {
-          "known_fare_subtotal_fen": 0,
-          "total_fare_fen": null,
-          "fare_complete": false
+          "known_fare_subtotal_fen": 200,
+          "total_fare_fen": 200,
+          "fare_complete": true
         }
       }
     },
@@ -133,21 +133,21 @@
         }
       },
       "manual_derivation": [
-        "教职工身份下直达定班车与教师班车票价均为 200 分（2 元，fare_complete=true），按 total_fare_fen 排序并列后依 plan_id 升序排入 ranked。",
-        "教职工属于教师班车 reservation_exempt_identities，攻略显示无需预约；北安跨线票价仍为未知并归入 unranked。"
+        "教职工身份下直达定班车、教师班车与北安跨线票价均为 200 分（2 元，fare_complete=true），按 total_fare_fen 并列后依 plan_id 升序排入 ranked：I-JD-SP-BEIAN-1、I-JD-SP-SHUTTLE-1、I-JD-SP-TEACHER-1。",
+        "教职工属于教师班车 reservation_exempt_identities，攻略显示无需预约。"
       ],
       "expected_output": {
         "overall_state": "results",
         "coverage_complete": true,
         "ranking": {
           "preferences_used": ["total_fare_fen"],
-          "ranked": ["I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
-          "unranked": ["I-JD-SP-BEIAN-1"]
+          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+          "unranked": []
         },
         "fares_by_plan": {
           "P-JD-SP-SHUTTLE": 200,
           "P-JD-SP-TEACHER": 200,
-          "P-JD-SP-BEIAN": null
+          "P-JD-SP-BEIAN": 200
         }
       }
     },
