@@ -246,14 +246,106 @@ test('正式自然语言识别凭据样式后清空输入且不发送请求', as
   assert.equal(requests.length, 0);
 });
 
+test('定位拒绝或失败后保留手选，旧回调和重复点击不会改写起点', t => {
+  const { home, requests } = mountPages(t);
+  home.loadNormal();
+  const calls = [];
+  global.wx.getLocation = options => calls.push(options);
+  home.locateOrigin();
+  home.locateOrigin();
+  assert.equal(calls.length, 1);
+  assert.equal(home.data.locating, true);
+  assert.equal(calls[0].type, 'gcj02');
+  calls[0].fail({ errMsg: 'getLocation:fail auth deny' });
+  assert.equal(home.data.locationStatus, 'denied');
+  assert.equal(queryState.readForm().originIndex, normalForm().originIndex);
+
+  home.locateOrigin();
+  calls[1].success({ latitude: NaN, longitude: 121.21 });
+  assert.equal(home.data.locationStatus, 'failed');
+
+  const point = { latitude: 31.28, longitude: 121.21 };
+  home.locateOrigin();
+  home.changePlace(event({ field: 'originIndex' }, 3));
+  home.locateOrigin();
+  assert.equal(calls.length, 3);
+  calls[2].success(point);
+  assert.equal(queryState.readForm().originIndex, 2);
+  assert.equal(home.data.locationStatus, '');
+  assert.equal(home.data.locating, false);
+
+  home.locateOrigin();
+  calls[3].success(point);
+  assert.deepEqual(home.locationFix, { ...point, coordinate_system: 'GCJ-02' });
+  assert.match(home.data.locationMessage, /手动选择/);
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.place_id, places[2].place_id);
+  assert.equal(requests.length, 0);
+  home.newQuery();
+  assert.equal(home.locationFix, null);
+  assert.equal(home.data.locationStatus, '');
+});
+
+test('多乘车段地图只采用当前段的详情，并保留缺坐标时的地址', async t => {
+  const { home, mount, requests } = mountPages(t);
+  home.loadNormal();
+  home.submit();
+  const result = queryState.read();
+  const guide = mount('/pages/guide/index');
+  result.response = { result_id: 'R-MAP', result_access: { token: 'test-map' } };
+  guide.setData({ guide: { itineraryId: 'I-MAP', planId: 'P-MAP', version: 'V-MAP' },
+    liveGuide: { state: 'needs_selection', segment_options: [{ step_index: 2 }, { step_index: 4 }] },
+  });
+  const opened = [];
+  global.wx.openLocation = options => { opened.push(options); options.success(); };
+
+  await guide.openBoardingMap();
+  assert.match(guide.data.mapError, /先选择/);
+  guide.pickAskStep(event({ step: 2 }));
+  const stale = guide.openBoardingMap();
+  assert.match(requests.at(-1).url, /step_index=2/);
+  const oldRequest = requests.at(-1);
+  guide.pickAskStep(event({ step: 4 }));
+  const current = guide.openBoardingMap();
+  assert.match(requests.at(-1).url, /step_index=4/);
+  const reply = (request, step_index, boarding_point) => request.success({ statusCode: 200, data: {
+    itinerary_id: 'I-MAP', step_index, boarding_point, plan_id: 'P-MAP', version_id: 'V-MAP',
+  } });
+  const point = { name: '合成第二上车点', address: '合成地址',
+    coordinates: { coordinate_system: 'GCJ-02', latitude: 31.28, longitude: 121.21 } };
+  reply(oldRequest, 2, point);
+  reply(requests.at(-1), 4, point);
+  await Promise.all([stale, current]);
+  assert.deepEqual(opened.map(item => item.name), [point.name]);
+  assert.equal(guide.data.stepIndex, 4);
+  guide.mapReturnContext = null;
+
+  const failed = guide.openBoardingMap();
+  reply(requests.at(-1), 4, { ...point, coordinates: null });
+  await failed;
+  assert.equal(opened.length, 1);
+  assert.match(guide.data.mapError, /缺少可用/);
+  assert.equal(guide.data.mapTarget.address, '合成地址');
+});
+
 test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
   const { home, stack, requests, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
   home.changeCourseJson(event({}, JSON.stringify([{ ...courses[1], start_time: '' }])));
   await home.importOfficialCourses(event({}));
-  assert.ok(home.data.importIssues.some(issue => issue.includes('start_time')));
-  await home.importOfficialCourses(event({ sample: 'complete' }));
+  assert.ok(home.data.importIssues.some(issue => issue.includes('第 1 条 · 上课时间')));
+  global.wx.chooseMessageFile = options => options.success({
+    tempFiles: [{ path: 'mock-courses.json', name: 'courses.json', size: 1000 }],
+  });
+  global.wx.getFileSystemManager = () => ({ readFile(options) {
+    assert.equal(options.encoding, 'utf8');
+    options.success({ data: JSON.stringify(courses.map(course => ({ ...course, studentId: 'private' }))) });
+  } });
+  await home.importCourseFile();
+  assert.equal(home.data.courseImportSource, '文件导入课次');
+  assert.equal(requests.at(-1).data.courses[0].course_name, courses[0].course_name);
+  assert.equal(Object.hasOwn(requests.at(-1).data.courses[0], 'studentId'), false);
+
   assert.equal(home.data.courseMode, 'official');
   assert.equal(home.data.courses.length, 2);
   assert.notEqual(home.data.courses[0].course_session_id, courses[0].course_session_id);
@@ -293,6 +385,19 @@ test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   assert.ok(guide.data.answer.sources.length);
   await guide.ask(event({ question: '要预约吗？' }));
   assert.match(guide.data.answer.text, /同济大学移动门户/);
+  let mapTarget;
+  global.wx.openLocation = options => { mapTarget = options; options.success(); };
+  const currentAnswer = guide.data.answer;
+  await guide.openBoardingMap();
+  assert.equal(mapTarget.name, guide.data.liveGuide.boarding_point.name);
+  assert.equal(mapTarget.latitude, guide.data.liveGuide.boarding_point.coordinates.latitude);
+  assert.equal(mapTarget.longitude, guide.data.liveGuide.boarding_point.coordinates.longitude);
+  guide.onShow();
+  assert.equal(guide.data.answer, currentAnswer);
+  global.wx.openLocation = options => options.fail();
+  await guide.openBoardingMap();
+  assert.match(guide.data.mapError, /查看文字攻略/);
+  assert.equal(guide.data.answer, currentAnswer);
   assert.equal(requests.filter(item => item.url.endsWith('/queries')).length, 1);
   guide.back();
   results.edit();
@@ -1100,4 +1205,165 @@ test('S3B-06 正式解析未启用时无请求，合成解析失败后手动查�
   assert.equal(requests.length, 1);
   assert.equal(new URL(requests[0].url).pathname, '/api/v1/queries');
   assert.equal(stack[1].data.view.inputSource, '');
+});
+
+const reviewCourses = [
+  { ...courses[0], course_name: '合成第一门', start_time: '08:00', end_time: '09:40' },
+  { ...courses[1], course_name: '合成第二门', start_time: '10:00', end_time: '11:40', room: null },
+  { ...courses[1], course_name: '合成第三门', start_time: '14:00', end_time: '15:40' },
+];
+const importReviewCourses = (home, rows) => {
+  home.changeCourseJson(event({}, JSON.stringify(rows)));
+  return home.importOfficialCourses(event({}));
+};
+const selectReviewCourses = (home, previousIndex, targetIndex) => {
+  home.changeCourse(event({ field: 'previousIndex' }, previousIndex));
+  home.changeCourse(event({ field: 'targetIndex' }, targetIndex));
+  return home.buildCoursePreview();
+};
+const reviewHttp = { skip: !process.env.JIGO_S3C_TEST_URL };
+
+test('RF-S7-01 正式导入保留缺项，补充同一课次后生成相邻窗口', reviewHttp, async t => {
+  const { home, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  await importReviewCourses(home, reviewCourses);
+  assert.equal(home.data.courses.length, 3);
+  const middle = home.data.courses[1];
+  assert.equal(middle.course_name, '合成第二门');
+  assert.equal(middle.start_time, '10:00');
+  assert.equal(middle.course_session_id, null);
+  assert.deepEqual(middle.missingFields, ['room']);
+  assert.equal(middle.canSelect, false);
+  assert.deepEqual(home.data.courses.map(row => row.inputIndex), [0, 1, 2]);
+
+  await selectReviewCourses(home, 1, 3);
+  assert.match(home.data.courseError, /相邻/);
+  await selectReviewCourses(home, 0, 2);
+  assert.match(home.data.courseError, /教室/);
+  assert.equal(home.data.officialCourseMissing[0].id, middle.entryId);
+  await selectReviewCourses(home, 1, 2);
+  assert.match(home.data.courseError, /教室/);
+  home.applyCourse();
+  assert.equal(requests.length, 1);
+
+  queryState.edit({ ...formWithDeparture, time: '09:00' });
+  await selectReviewCourses(home, 0, 3);
+  assert.equal(home.data.coursePreview.canQuery, true);
+  assert.equal(home.courseDraft.request.conditions.latest_arrival_at.slice(11, 16), '14:00');
+
+  await selectReviewCourses(home, 1, 2);
+  home.changeOfficialCourseField(event({ id: middle.entryId, field: 'room' }, '补录教室'));
+  const oldTimetable = home.timetable;
+  await home.saveCourseRepairs();
+  assert.notEqual(home.timetable.timetable_id, oldTimetable.timetable_id);
+  assert.equal(home.data.courses.length, 3);
+  assert.equal(home.data.courses[1].entryId, middle.entryId);
+  assert.equal(home.data.courses[1].room, '补录教室');
+  assert.equal(home.data.courses[1].canSelect, true);
+  assert.equal(home.data.targetIndex, 2);
+  await home.buildCoursePreview();
+  const conditions = home.courseDraft.request.conditions;
+  assert.equal(conditions.departure_at.slice(11, 16), '09:40');
+  assert.equal(conditions.latest_arrival_at.slice(11, 16), '10:00');
+  assert.equal(requests.at(-1).data.target_course_session_id, home.data.courses[1].course_session_id);
+  assert.equal(requests.filter(call => call.url.endsWith('/queries')).length, 0);
+});
+
+test('RF-S7-01 起止时间不明、倒序及跨日课次不得生成窗口', reviewHttp, async t => {
+  const { home, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  await importReviewCourses(home, [
+    reviewCourses[0], { ...reviewCourses[1], start_time: null, end_time: null },
+    reviewCourses[2], { ...reviewCourses[2], date: '2026-11-07' },
+  ]);
+  await selectReviewCourses(home, 1, 3);
+  assert.match(home.data.courseError, /时间无法确定相邻/);
+  await selectReviewCourses(home, 3, 1);
+  assert.match(home.data.courseError, /同日按时间/);
+  await selectReviewCourses(home, 1, 4);
+  assert.match(home.data.courseError, /同日按时间/);
+  assert.equal(requests.length, 1);
+});
+
+test('RF-S7-02 重导失败保留有效 A，成功后原子切换 B', reviewHttp, async t => {
+  const { home, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  await importReviewCourses(home, [reviewCourses[1]]);
+  assert.equal(home.data.importStatus, 'failed');
+  assert.match(home.data.importMessage, /没有可用的正式课表/);
+  assert.equal(home.data.activeCourseImport, null);
+  await home.buildCoursePreview();
+  assert.equal(requests.length, 1);
+  assert.deepEqual(home.data.courses, []);
+
+  await importReviewCourses(home, [reviewCourses[0], reviewCourses[2]]);
+  const original = home.timetable;
+  const display = home.data.activeCourseImport;
+  home.changeCourse(event({ field: 'targetIndex' }, 2));
+  home.changeCourseJson(event({}, '{'));
+  await home.importOfficialCourses(event({}));
+  assert.match(home.data.importMessage, /仍使用上一次成功导入的课表/);
+  await importReviewCourses(home, [reviewCourses[1]]);
+  assert.equal(home.timetable, original);
+  assert.equal(home.data.activeCourseImport, display);
+  assert.ok(display.importedAt);
+  assert.equal(home.data.targetIndex, 2);
+  assert.deepEqual(home.data.courses.map(row => row.course_name), ['合成第一门', '合成第三门']);
+  queryState.edit({ ...formWithDeparture, time: '09:00' });
+  await home.buildCoursePreview();
+  assert.equal(home.data.coursePreview.canQuery, true);
+  assert.match(home.data.importMessage, /仍使用上一次成功导入的课表/);
+  assert.match(home.data.courseError, /仍使用上一次成功导入的课表/);
+  assert.match(requests.at(-1).url, new RegExp(original.timetable_id));
+  assert.equal(requests.at(-1).header.Authorization, 'Bearer ' + original.timetable_access.token);
+  assert.equal(requests.at(-1).data.target_course_session_id, original.courses[1].course_session_id);
+
+  await importReviewCourses(home, [{ ...reviewCourses[1], room: '合成教室' }]);
+  assert.notEqual(home.timetable.timetable_id, original.timetable_id);
+  assert.notEqual(home.timetable.timetable_access.token, original.timetable_access.token);
+  assert.deepEqual(home.data.courses.map(row => row.course_name), ['合成第二门']);
+  assert.equal(home.data.targetIndex, 0);
+  assert.equal(home.data.coursePreview, null);
+  assert.equal(home.data.importMessage, '');
+
+  home.timetable.timetable_access.expires_at = '2000-01-01T00:00:00.000Z';
+  await importReviewCourses(home, [reviewCourses[1]]);
+  assert.equal(home.data.activeCourseImport, null);
+  assert.match(home.data.importMessage, /没有可用的正式课表/);
+  assert.deepEqual(home.data.courses, []);
+});
+
+test('RF-S7-02 连续导入、过时回执与 A 的在途转换不污染 B', async t => {
+  const { home, requests } = mountPages(t);
+  const first = importReviewCourses(home, [reviewCourses[0]]);
+  await Promise.resolve();
+  const staleSuccess = requests[0];
+  home.newQuery();
+  const second = importReviewCourses(home, [reviewCourses[2]]);
+  await home.importOfficialCourses(event({}));
+  assert.equal(requests.length, 2);
+  const reply = (request, id, row) => request.success({ statusCode: 201, data: {
+    timetable_id: id, timetable_access: { token: 'token-' + id, expires_at: '2099-01-01T00:00:00Z' },
+    imported_at: '2026-12-14T01:00:00Z', courses: [{ ...row, course_session_id: id + '-session' }], field_issues: [],
+  } });
+  reply(requests[1], 'A', reviewCourses[2]);
+  await second;
+  reply(staleSuccess, 'OLD', reviewCourses[0]);
+  await first;
+  assert.equal(home.timetable.timetable_id, 'A');
+
+  const conversion = selectReviewCourses(home, 0, 1);
+  const oldConversion = requests.at(-1);
+  const staleImport = importReviewCourses(home, [reviewCourses[0]]);
+  await Promise.resolve();
+  const oldFailure = requests.at(-1);
+  home.newQuery();
+  const latest = importReviewCourses(home, [reviewCourses[0]]);
+  await Promise.resolve();
+  reply(requests.at(-1), 'B', reviewCourses[0]);
+  await latest;
+  oldFailure.fail({ errMsg: 'request:fail' });
+  oldConversion.success({ statusCode: 410, data: { error_code: 'TIMETABLE_EXPIRED' } });
+  await Promise.all([conversion, staleImport]);
+  assert.equal(home.timetable.timetable_id, 'B');
+  assert.equal(home.data.importStatus, 'succeeded');
+  assert.equal(home.data.coursePreview, null);
+  assert.equal(home.data.targetIndex, 0);
 });

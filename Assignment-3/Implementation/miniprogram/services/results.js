@@ -15,8 +15,9 @@ function versionStatus(planId, versionId) {
   return call('/plans/' + encodeURIComponent(planId) + '/versions/' + encodeURIComponent(versionId) + '/status');
 }
 
-function guides(result, itineraryId) {
-  return call(resultPath(result) + '/guides?itinerary_id=' + encodeURIComponent(itineraryId),
+function guides(result, itineraryId, stepIndex) {
+  const step = Number.isInteger(stepIndex) ? '&step_index=' + stepIndex : '';
+  return call(resultPath(result) + '/guides?itinerary_id=' + encodeURIComponent(itineraryId) + step,
     'GET', undefined, result.result_access.token);
 }
 
