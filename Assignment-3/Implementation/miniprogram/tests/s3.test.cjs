@@ -246,14 +246,106 @@ test('正式自然语言识别凭据样式后清空输入且不发送请求', as
   assert.equal(requests.length, 0);
 });
 
+test('定位拒绝或失败后保留手选，旧回调和重复点击不会改写起点', t => {
+  const { home, requests } = mountPages(t);
+  home.loadNormal();
+  const calls = [];
+  global.wx.getLocation = options => calls.push(options);
+  home.locateOrigin();
+  home.locateOrigin();
+  assert.equal(calls.length, 1);
+  assert.equal(home.data.locating, true);
+  assert.equal(calls[0].type, 'gcj02');
+  calls[0].fail({ errMsg: 'getLocation:fail auth deny' });
+  assert.equal(home.data.locationStatus, 'denied');
+  assert.equal(queryState.readForm().originIndex, normalForm().originIndex);
+
+  home.locateOrigin();
+  calls[1].success({ latitude: NaN, longitude: 121.21 });
+  assert.equal(home.data.locationStatus, 'failed');
+
+  const point = { latitude: 31.28, longitude: 121.21 };
+  home.locateOrigin();
+  home.changePlace(event({ field: 'originIndex' }, 3));
+  home.locateOrigin();
+  assert.equal(calls.length, 3);
+  calls[2].success(point);
+  assert.equal(queryState.readForm().originIndex, 2);
+  assert.equal(home.data.locationStatus, '');
+  assert.equal(home.data.locating, false);
+
+  home.locateOrigin();
+  calls[3].success(point);
+  assert.deepEqual(home.locationFix, { ...point, coordinate_system: 'GCJ-02' });
+  assert.match(home.data.locationMessage, /手动选择/);
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.place_id, places[2].place_id);
+  assert.equal(requests.length, 0);
+  home.newQuery();
+  assert.equal(home.locationFix, null);
+  assert.equal(home.data.locationStatus, '');
+});
+
+test('多乘车段地图只采用当前段的详情，并保留缺坐标时的地址', async t => {
+  const { home, mount, requests } = mountPages(t);
+  home.loadNormal();
+  home.submit();
+  const result = queryState.read();
+  const guide = mount('/pages/guide/index');
+  result.response = { result_id: 'R-MAP', result_access: { token: 'test-map' } };
+  guide.setData({ guide: { itineraryId: 'I-MAP', planId: 'P-MAP', version: 'V-MAP' },
+    liveGuide: { state: 'needs_selection', segment_options: [{ step_index: 2 }, { step_index: 4 }] },
+  });
+  const opened = [];
+  global.wx.openLocation = options => { opened.push(options); options.success(); };
+
+  await guide.openBoardingMap();
+  assert.match(guide.data.mapError, /先选择/);
+  guide.pickAskStep(event({ step: 2 }));
+  const stale = guide.openBoardingMap();
+  assert.match(requests.at(-1).url, /step_index=2/);
+  const oldRequest = requests.at(-1);
+  guide.pickAskStep(event({ step: 4 }));
+  const current = guide.openBoardingMap();
+  assert.match(requests.at(-1).url, /step_index=4/);
+  const reply = (request, step_index, boarding_point) => request.success({ statusCode: 200, data: {
+    itinerary_id: 'I-MAP', step_index, boarding_point, plan_id: 'P-MAP', version_id: 'V-MAP',
+  } });
+  const point = { name: '合成第二上车点', address: '合成地址',
+    coordinates: { coordinate_system: 'GCJ-02', latitude: 31.28, longitude: 121.21 } };
+  reply(oldRequest, 2, point);
+  reply(requests.at(-1), 4, point);
+  await Promise.all([stale, current]);
+  assert.deepEqual(opened.map(item => item.name), [point.name]);
+  assert.equal(guide.data.stepIndex, 4);
+  guide.mapReturnContext = null;
+
+  const failed = guide.openBoardingMap();
+  reply(requests.at(-1), 4, { ...point, coordinates: null });
+  await failed;
+  assert.equal(opened.length, 1);
+  assert.match(guide.data.mapError, /缺少可用/);
+  assert.equal(guide.data.mapTarget.address, '合成地址');
+});
+
 test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
   const { home, stack, requests, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
   home.changeCourseJson(event({}, JSON.stringify([{ ...courses[1], start_time: '' }])));
   await home.importOfficialCourses(event({}));
-  assert.ok(home.data.importIssues.some(issue => issue.includes('start_time')));
-  await home.importOfficialCourses(event({ sample: 'complete' }));
+  assert.ok(home.data.importIssues.some(issue => issue.includes('第 1 条 · 上课时间')));
+  global.wx.chooseMessageFile = options => options.success({
+    tempFiles: [{ path: 'mock-courses.json', name: 'courses.json', size: 1000 }],
+  });
+  global.wx.getFileSystemManager = () => ({ readFile(options) {
+    assert.equal(options.encoding, 'utf8');
+    options.success({ data: JSON.stringify(courses.map(course => ({ ...course, studentId: 'private' }))) });
+  } });
+  await home.importCourseFile();
+  assert.equal(home.data.courseImportSource, '文件导入课次');
+  assert.equal(requests.at(-1).data.courses[0].course_name, courses[0].course_name);
+  assert.equal(Object.hasOwn(requests.at(-1).data.courses[0], 'studentId'), false);
+
   assert.equal(home.data.courseMode, 'official');
   assert.equal(home.data.courses.length, 2);
   assert.notEqual(home.data.courses[0].course_session_id, courses[0].course_session_id);
@@ -293,6 +385,19 @@ test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   assert.ok(guide.data.answer.sources.length);
   await guide.ask(event({ question: '要预约吗？' }));
   assert.match(guide.data.answer.text, /同济大学移动门户/);
+  let mapTarget;
+  global.wx.openLocation = options => { mapTarget = options; options.success(); };
+  const currentAnswer = guide.data.answer;
+  await guide.openBoardingMap();
+  assert.equal(mapTarget.name, guide.data.liveGuide.boarding_point.name);
+  assert.equal(mapTarget.latitude, guide.data.liveGuide.boarding_point.coordinates.latitude);
+  assert.equal(mapTarget.longitude, guide.data.liveGuide.boarding_point.coordinates.longitude);
+  guide.onShow();
+  assert.equal(guide.data.answer, currentAnswer);
+  global.wx.openLocation = options => options.fail();
+  await guide.openBoardingMap();
+  assert.match(guide.data.mapError, /查看文字攻略/);
+  assert.equal(guide.data.answer, currentAnswer);
   assert.equal(requests.filter(item => item.url.endsWith('/queries')).length, 1);
   guide.back();
   results.edit();

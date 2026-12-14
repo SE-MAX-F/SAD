@@ -1,6 +1,6 @@
 """Focused checks for authentication boundaries and course conversion; no API calls."""
 
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 import secrets
 import time
@@ -16,6 +16,7 @@ import app as server
 from normalizer import normalize, ZONE
 from school_client import ISSUER, SchoolClient, SchoolError
 from page_import import import_page_export
+from export_miniprogram import export_sessions
 from campus import load_dictionary
 
 
@@ -121,6 +122,37 @@ class ImportChecks(unittest.TestCase):
             with patch.object(client, "request_json", return_value={"keys": [jwk]}):
                 with self.assertRaises(SchoolError):
                     client.exchange("synthetic-code", {"verifier": secrets.token_urlsafe(), "nonce": "expected"})
+
+    def test_miniprogram_export_selects_travel_day_and_keeps_unverified_fields_empty(self):
+        timetable = {
+            'calendar': {'begin_date': '2026-11-02', 'end_date': '2026-11-22'},
+            'courses': [{'name': '合成课程', 'sessions': [
+                {'kind': 'period', 'weekday': 5, 'weeks': [1, 2], 'period_start': 3, 'period_end': 4,
+                 'campus_code': '3', 'campus_name': '嘉定校区', 'campus_state': 'resolved', 'room': '合成教室',
+                 'next_date': '2026-11-06'},
+                {'kind': 'period', 'weekday': 5, 'weeks': [2], 'period_start': 3, 'period_end': 4,
+                 'campus_code': '3', 'campus_name': '嘉定校区', 'campus_state': 'conflict'},
+                {'kind': 'period', 'weekday': 4, 'weeks': [2], 'period_start': 3, 'period_end': 4},
+                {'kind': 'range'},
+            ]}],
+        }
+        clocks = [
+            {'campus_code': '3', 'period': 3, 'start_time': '09:40', 'end_time': '10:25'},
+            {'campus_code': '3', 'period': 4, 'start_time': '10:30', 'end_time': '11:15'},
+        ]
+        rows, skipped = export_sessions(timetable, date(2026, 11, 13), clocks)
+        self.assertEqual(skipped, 1)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0], {
+            'date': '2026-11-13', 'course_name': '合成课程', 'start_time': '09:40', 'end_time': '11:15',
+            'campus': '嘉定校区', 'campus_code': '3', 'room': '合成教室',
+        })
+        self.assertIsNone(rows[1]['campus'])
+        self.assertIsNone(rows[1]['start_time'])
+        self.assertIsNone(rows[1]['room'])
+        self.assertIsNone(export_sessions(timetable, date(2026, 11, 13), [])[0][0]['end_time'])
+        with self.assertRaises(ValueError):
+            export_sessions(timetable, date(2026, 11, 27), clocks)
 
     def test_page_file_import_needs_no_school_client_and_drops_private_fields(self):
         payload = {'format': 'tongji-page-timetable/v1',

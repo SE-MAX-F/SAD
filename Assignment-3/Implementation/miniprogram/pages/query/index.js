@@ -3,6 +3,7 @@ const {
   places, identities, preferenceLabels, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch,
 } = require('../../domain/conditions');
 const { naturalInput, courseInput, parseNatural, apiNaturalSource } = require('../../services/inputs');
+const { validCoordinates } = require('../../domain/coordinates');
 const { courseLabel } = require('../../domain/timetable');
 const { createNaturalFlow } = require('../../state/natural');
 const { queryService } = require('../../services/query');
@@ -13,6 +14,12 @@ const hasCredential = (text) => /\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24
 const preferenceOptions = Object.entries(preferenceLabels).map(([key, label]) => ({ key, label }));
 const courseFields = { date: '上课日期', start_time: '上课时间', end_time: '下课时间', campus_code: '校区' };
 const courseCampuses = courseInput.campuses;
+const courseImportFields = { ...courseFields, campus: '校区', room: '教室', course_name: '课程名称' };
+function courseImportIssue(issue) {
+  const match = /^courses\[(\d+)\]\.(\w+)$/.exec(issue.field);
+  return match ? `第 ${Number(match[1]) + 1} 条 · ${courseImportFields[match[2]] || match[2]} · ${issue.message}` :
+    issue.message;
+}
 const allPlaces = [{ name: '请选择', index: -1 }, ...places.map(({ name }, index) => ({ name, index }))];
 const travelPlaces = allPlaces.filter(item => item.index < 0 || !['O', 'D'].includes(places[item.index].place_id));
 function placePicker(form, withExamples) {
@@ -67,6 +74,7 @@ Page({
     courseBusy: false,
     courseMode: '',
     courseJson: '',
+    courseImportSource: '',
     importIssues: [],
     courseOptions: [],
     previousIndex: 0,
@@ -75,6 +83,9 @@ Page({
     courseMissing: [],
     courseError: '',
     form: queryState.readForm(),
+    locating: false,
+    locationStatus: '',
+    locationMessage: '',
     error: '',
     healthMessage: '',
     checkingHealth: false,
@@ -92,6 +103,8 @@ Page({
 
   onUnload() {
     this.natural?.cancel();
+    this.locationRequest = null;
+    this.locationFix = null;
     this.healthOperation = null;
     this.intentOperation = null;
     this.timetableOperation = null;
@@ -99,6 +112,7 @@ Page({
   },
 
   newQuery() {
+    this.locationFix = null;
     this.cancelNatural();
     this.timetableOperation = null;
     this.pendingOfficialCourse = false;
@@ -109,7 +123,7 @@ Page({
     this.syncForm({
       defaultIdentity: queryState.readDefaultIdentity(), identityError: '',
       naturalEnabled: false, naturalText: '', previousIndex: 0, targetIndex: 0, showTools: config.MODE === 'MOCK',
-      courseJson: '', importIssues: [], error: '', opening: false,
+      courseJson: '', importIssues: [], error: '', opening: false, locationStatus: '', locationMessage: '',
     });
     wx.pageScrollTo?.({ scrollTop: 0, duration: 0 });
   },
@@ -126,6 +140,7 @@ Page({
   },
 
   edit(patch) {
+    if (Object.prototype.hasOwnProperty.call(patch, 'originIndex')) this.clearLocation();
     this.cancelNatural();
     queryState.edit(patch);
     this.clearPreview();
@@ -149,6 +164,46 @@ Page({
   changePlace(event) {
     const selected = this.data.placeOptions[Number(event.detail.value)];
     if (selected) this.edit({ [event.currentTarget.dataset.field]: selected.index });
+  },
+
+  clearLocation() {
+    this.locationFix = null;
+    this.setData({ locationStatus: '', locationMessage: '' });
+  },
+
+  locateOrigin() {
+    if (this.locationRequest || this.data.opening || this.data.courseChoice || this.data.timeChoice) return;
+    const operation = {};
+    const revision = queryState.readRevision();
+    this.locationRequest = operation;
+    this.locationFix = null;
+    this.setData({ locating: true, locationStatus: 'loading', locationMessage: '' });
+    const finish = (point, denied = false) => {
+      if (this.locationRequest !== operation) return;
+      this.locationRequest = null;
+      if (revision !== queryState.readRevision()) {
+        this.setData({ locating: false, locationStatus: '', locationMessage: '' });
+        return;
+      }
+      if (!point || !validCoordinates(point.latitude, point.longitude)) {
+        this.setData({ locating: false, locationStatus: denied ? 'denied' : 'failed',
+          locationMessage: denied ? '未授权定位，请手动选择出发地。' : '未取得当前位置，请手动选择出发地。' });
+        return;
+      }
+      // 查询只接受收录地点。真实坐标仅留在当前页面内存中。
+      this.locationFix = { latitude: point.latitude, longitude: point.longitude, coordinate_system: 'GCJ-02' };
+      this.setData({ locating: false, locationStatus: 'located',
+        locationMessage: '已取得当前位置。当前线路按收录地点查询，请手动选择出发地。' });
+    };
+    try {
+      wx.getLocation({
+        type: 'gcj02',
+        success: finish,
+        fail: error => finish(null, /denied|deny|auth cancel|permission|privacy/i.test(error?.errMsg ?? '')),
+      });
+    } catch {
+      finish(null);
+    }
   },
 
   changeIntent(event) {
@@ -380,7 +435,7 @@ Page({
     this.pendingOfficialCourse = false;
     const courses = courseInput.load(event.currentTarget.dataset.sample);
     this.setData({
-      courseMode: 'fixture', importIssues: [],
+      courseMode: 'fixture', courseImportSource: '团队合成课表', importIssues: [],
       courses, courseOptions: [{ label: '请选择' }, ...courses.map((course) => ({ label: courseLabel(course) }))],
       previousIndex: 0, targetIndex: 0,
     });
@@ -398,9 +453,27 @@ Page({
     this.setData({ courseJson: event.detail.value, importIssues: [] });
   },
 
-  async importOfficialCourses(event) {
+  importOfficialCourses(event) {
+    const demo = Boolean(event.currentTarget.dataset.sample);
+    return this.importCourseData(
+      () => demo ? courseInput.load('complete') : timetableService.parseCourseJson(this.data.courseJson),
+      demo ? '团队演示课表' : '手动导入课次',
+    );
+  },
+
+  importCourseFile() {
+    return this.importCourseData(async operation => {
+      const text = await timetableService.readCourseFile();
+      if (text == null || this.timetableOperation !== operation) return null;
+      const courses = timetableService.parseCourseJson(text);
+      // 保留白名单字段，供修正和过期重导。
+      this.setData({ courseJson: JSON.stringify(courses, null, 2) });
+      return courses;
+    }, '文件导入课次');
+  },
+
+  async importCourseData(readCourses, source) {
     if (this.timetableOperation) return;
-    const sample = event.currentTarget.dataset.sample;
     this.cancelNatural();
     this.clearPreview();
     const operation = {};
@@ -408,38 +481,28 @@ Page({
     this.pendingOfficialCourse = false;
     this.setData({ courseBusy: true, importIssues: [] });
     try {
-      let courses;
-      if (sample) courses = courseInput.load('complete');
-      else {
-        try {
-          courses = JSON.parse(this.data.courseJson);
-        } catch {
-          throw new Error('请输入由课次对象组成的 JSON 数组。');
-        }
-      }
-      if (!Array.isArray(courses) || !courses.length) throw new Error('请输入至少一条规范化课次。');
-      const fields = ['date', 'start_time', 'end_time', 'campus', 'campus_code', 'room', 'course_name'];
-      const requestCourses = courses.map(course => Object.fromEntries(fields.map(field => [field, course?.[field]])));
-      const timetable = await timetableService.importCourses(requestCourses);
+      const courses = await readCourses(operation);
+      if (this.timetableOperation !== operation) return;
+      if (!courses) return;
+      const timetable = await timetableService.importCourses(courses);
       if (this.timetableOperation !== operation) return;
       if (!timetable.timetable_id || !timetable.timetable_access?.token || !Array.isArray(timetable.courses)) {
         throw new Error('接口未返回有效课表，请重新导入。');
       }
       this.timetable = timetable;
       this.setData({
-        courseMode: 'official', courses: timetable.courses, previousIndex: 0, targetIndex: 0,
+        courseMode: 'official', courseImportSource: source, courses: timetable.courses, previousIndex: 0, targetIndex: 0,
         courseOptions: [{ label: '请选择' }, ...timetable.courses.map(course => ({ label: courseLabel(course) }))],
-        importIssues: (timetable.field_issues || []).map(issue => issue.field + ' · ' + issue.message),
+        importIssues: (timetable.field_issues || []).map(courseImportIssue),
       });
     } catch (error) {
       if (this.timetableOperation !== operation) return;
       this.setData({ courseError: error.message, importIssues: (error.body?.field_issues || [])
-        .map(issue => issue.field + ' · ' + issue.message) });
+        .map(courseImportIssue) });
     } finally {
       if (this.timetableOperation === operation) {
         this.timetableOperation = null;
         this.setData({ courseBusy: false });
-        if (!sample) wx.pageScrollTo?.({ selector: '#course-entry', duration: 0 });
       }
     }
   },

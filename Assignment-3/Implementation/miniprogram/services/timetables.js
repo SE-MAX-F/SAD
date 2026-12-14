@@ -4,6 +4,55 @@ const { places, identities, scheduledTime, prepareConditions } = require('../dom
 const { courseLabel } = require('../domain/timetable');
 
 const source = '课次 · 正式课表转换';
+const courseFields = ['date', 'start_time', 'end_time', 'campus', 'campus_code', 'room', 'course_name'];
+
+function parseCourseJson(text) {
+  let courses;
+  try {
+    courses = JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    throw new Error('请输入由课次对象组成的 JSON 数组。');
+  }
+  if (!Array.isArray(courses) || !courses.length || courses.length > 500) {
+    throw new Error('请输入 1 至 500 条规范化课次。');
+  }
+  return courses.map(course => Object.fromEntries(courseFields.flatMap(field => {
+    const value = course?.[field];
+    return typeof value === 'string' || value === null ? [[field, value]] : [];
+  })));
+}
+
+function readCourseFile() {
+  return new Promise((resolve, reject) => {
+    if (typeof wx.chooseMessageFile !== 'function' || typeof wx.getFileSystemManager !== 'function') {
+      reject(new Error('当前微信版本不支持选择文件，请粘贴规范化课次 JSON。'));
+      return;
+    }
+    wx.chooseMessageFile({
+      count: 1, type: 'file', extension: ['json'],
+      success({ tempFiles }) {
+        const file = tempFiles?.[0];
+        if (!file?.path || !/\.json$/i.test(file.name ?? '')) {
+          reject(new Error('请选择规范化课次 JSON 文件。'));
+          return;
+        }
+        if (file.size > 100 * 1024) {
+          reject(new Error('课次文件超过 100 KB，请拆分后重新导入。'));
+          return;
+        }
+        wx.getFileSystemManager().readFile({
+          filePath: file.path, encoding: 'utf8',
+          success: ({ data }) => resolve(data),
+          fail: () => reject(new Error('读取课次文件失败，请重新选择。')),
+        });
+      },
+      fail(error) {
+        if (/cancel/i.test(error?.errMsg ?? '')) resolve(null);
+        else reject(new Error('未能打开文件选择，请重试或粘贴规范化课次 JSON。'));
+      },
+    });
+  });
+}
 const prefix = '/api/v1/timetables/';
 
 function importCourses(courses) {
@@ -76,4 +125,4 @@ async function convert(timetable, form, previous, target, link) {
   return { draft, request, queryError, source };
 }
 
-module.exports = { importCourses, convert, source };
+module.exports = { importCourses, convert, parseCourseJson, readCourseFile, source };

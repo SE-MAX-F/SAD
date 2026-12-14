@@ -5,6 +5,12 @@
     "pages/guide/index",
     "pages/feedback/index"
   ],
+  "requiredPrivateInfos": ["getLocation"],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于在您主动定位时获取当前位置"
+    }
+  },
   "window": {
     "navigationBarTitleText": "济时出发",
     "navigationBarBackgroundColor": "#f6f8fc",
