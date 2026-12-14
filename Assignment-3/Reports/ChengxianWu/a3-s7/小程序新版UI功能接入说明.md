@@ -2,7 +2,7 @@
 
 负责人 ChengxianWu · 2026-12-14
 
-## S7B 提交前核对
+## S7B 首次提交前核对
 
 | 项目 | 核对结果 |
 | --- | --- |
@@ -13,6 +13,53 @@
 | 本人课表与学校直连 | `PENDING`。本人登录学校系统后按下文导出、换算、导入。小程序直连依赖学校对 JiGo 的应用授权。 |
 | 回归 | 小程序 59/59，服务端 7/7，Python 行程与课表 95/95，AI 解析校验 9/9，电脑课表提取 26/26。Express HTTP 另核对了身份、双课查询、攻略和到达期限。四页 WXML 与独立接入片段均经开发者工具附带的编译器检查。 |
 
+## PR #33 审核修复
+
+2026-12-14 · 原 PR 基线 `b55b70f` · `origin/main` 为 `29012aa`。主线 PR #32 更新了攻略数据和相关断言，两个审核修复沿用 S7 分支的课表接口与新版页面结构。
+
+| 问题 | 复现与修复 |
+| --- | --- |
+| 缺项课次导致相邻关系错误 | 电脑端导出的三门课包含第二门课及其空教室字段。正式接口返回两条有效课次与 `courses[1].room`，旧页面用缩短后的列表判断相邻，错误生成第一门和第三门的 `09:40–14:00` 窗口。现按原输入顺序重建完整列表，缺项课次仍参与相邻判定，选中后提示补项。起止顺序无法确定时停止生成双课条件。 |
+| 重导失败后旧课表来源不清 | 原页面保留有效课表和凭据，但错误提示随条件预览清空。现在分别记录导入任务和有效课表。新导入失败时保留有效旧课表的课次、选择和凭据，持续显示当前来源和时间。新导入成功后替换整批数据，过期与凭据失效时清除有效课表并提示重导。 |
+
+### 状态和事件
+
+| 场景 | 字段和事件 | 页面行为 |
+| --- | --- | --- |
+| 课次列表 | `courses[].entryId`、`inputIndex`、`course_session_id`、`missingFields`、`canSelect` | `entryId` 是当前原课次的本地关联。`inputIndex` 为零基输入行号。缺项课次的 `course_session_id` 为空，`canSelect=false` 表示不能参加正式转换，仍可在选择器点选以查看和补齐字段。 |
+| 选课与补充 | `officialCourseMissing[]` 的 `id`、`key`、`field`、`label`、`course`、`value`，`courseError`，`changeOfficialCourseField`、`saveCourseRepairs` | `buildCoursePreview` 选中缺项课次时填入补充项，课次还未通过接口时不发条件转换请求。`changeOfficialCourseField` 接收 `data-id`、`data-field`、`detail.value`，日期和时间用对应 picker，校区填学校校区名称，教室用文本。`courseRepairPending` 表示有待提交的补项。`saveCourseRepairs` 将改动覆盖回原行，提交完整序列并更新正式课次 ID，保留原课次位置及选择。成功后重新生成条件。 |
+| 双课顺序 | `courseError`、`coursePreview` | 非相邻、跨日、倒序、重叠或时间不足以确认相邻时显示原因，清空预览。单课和其他顺序明确的合法选择仍可转换。 |
+| 导入任务 | `importStatus`、`importMessage`、`importIssues`、`courseBusy` | `importStatus` 取 `idle`、`loading`、`succeeded`、`failed`、`expired`。`importIssues` 是最近一次导入回执的按行提示。处理中禁用重复导入和课表条件生成。 |
+| 有效课表 | `activeCourseImport.source` 和 `activeCourseImport.importedAt`、`previousIndex`、`targetIndex` | 有正式课表时展示来源和服务端成功时间，详情可将 ISO 时间格式化为本地时间。失败后直接按原来的 `changeCourse`、`buildCoursePreview` 和 `applyCourse` 继续使用有效旧课表。重新导入沿用 `importCourseFile` 或粘贴后的 `importOfficialCourses`。新课表成功后清空上次选课与预览、取消旧转换、替换凭据。无有效课表时隐藏选课操作。 |
+
+现行正式接口对缺项行返回 `field_issues`，有有效行时为 `201`，整批没有有效行时为 `400`。部分成功时页面保留所有输入行，补项提交使用新回执的 `timetable_id`、凭据和正式课次 ID。整批失败时可按反馈在导入输入中修正文件或 JSON，再重试。正式接口无需改动。若其他客户端也需要约束完整序列，Jambity11 可在后续接口版本中评估保留缺项行及服务端相邻校验。
+
+### 审核修复绑定片段
+
+```xml
+<view wx:if="{{activeCourseImport}}">
+  当前课表 · {{activeCourseImport.source}} · {{activeCourseImport.importedAt}}
+</view>
+<view wx:if="{{importMessage && importMessage !== courseError}}">{{importMessage}}</view>
+<view wx:for="{{officialCourseMissing}}" wx:key="key">
+  <view>{{item.course}} · 补充{{item.label}}</view>
+  <picker wx:if="{{item.field === 'date'}}" mode="date" value="{{item.value}}"
+    data-id="{{item.id}}" data-field="{{item.field}}" bindchange="changeOfficialCourseField">选择日期</picker>
+  <picker wx:elif="{{item.field === 'start_time' || item.field === 'end_time'}}" mode="time" value="{{item.value}}"
+    data-id="{{item.id}}" data-field="{{item.field}}" bindchange="changeOfficialCourseField">选择时间</picker>
+  <input wx:else value="{{item.value}}" data-id="{{item.id}}" data-field="{{item.field}}"
+    bindinput="changeOfficialCourseField" />
+</view>
+<button wx:if="{{courseRepairPending}}" disabled="{{courseBusy}}" bindtap="saveCourseRepairs">提交补充信息</button>
+```
+
+保留现有 `courseError` 区块供旧模板显示失败提示。新版增加 `importMessage` 后，上面的条件可避免重复显示。
+
+### 核验
+
+- 修复前两条复现均失败。修复后新增 4 项小程序回归通过，其中 3 项调用本机正式 Express 接口，1 项注入迟到回执。新增 1 项 Python 测试通过，覆盖电脑端同日三门课提取结果的导出。
+- 真实 HTTP 核对保留三门课、第一和第三门拦截、缺项课程不发转换请求、补录教室后 `09:40–10:00` 条件、不受影响单课、重导失败使用 A 原凭据和课次、成功切换 B 以及过期恢复。
+- 模拟器点击和真机验收 `PENDING`，本轮证据来自页面模块、正式 HTTP 和 WXML 编译。
 ## 接入步骤
 
 1. 组长在 P01 起点选择旁绑定定位，在 P04 乘车段选择后绑定上车点地图，在 P01 课表区接入文件选择与来源标签。沿用现有单课、双课、冲突选择和默认身份交互。
@@ -25,14 +72,14 @@
 | --- | --- | --- | --- | --- | --- |
 | 主动定位 | P01 `pages/query/index` | `locateOrigin` 无参数。手选沿用 `changePlace`，传 `data-field="originIndex"` 和 picker 下标。 | `locating`、`locationStatus`、`locationMessage`、`originName` | `wx.getLocation({type: 'gcj02'})` | `loading` 时禁用按钮。`denied`、`failed` 以后保留手选。`located` 表示取得坐标，用户继续手选正式起点。 |
 | 打开上车点 | P04 `pages/guide/index` | `pickAskStep` 接收 `data-step` 零基乘车段下标。`openBoardingMap` 无参数。 | `liveGuide.state`、`liveGuide.segment_options`、`stepIndex`、`openingMap`、`mapError`、`mapTarget` | `GET /api/v1/results/{result_id}/guides?itinerary_id=…&step_index=…`、`wx.openLocation` | 单段使用当前详情，多段先选段。缺坐标、返回不关联或打开失败保留文字。地图返回保留原方案、已选乘车段和追问，继续核对攻略资料版本。 |
-| 正式课表导入 | P01 `#course-entry` | `importCourseFile` 无参数，选择会话中的 `.json`。粘贴沿用 `changeCourseJson`、`importOfficialCourses`。演示入口带 `data-sample="complete"`。 | `courseBusy`、`courseMode`、`courseImportSource`、`courseJson`、`courses`、`importIssues`、`courseError` | `wx.chooseMessageFile`、`wx.getFileSystemManager().readFile`、`POST /api/v1/timetables/imports` | 文件最多 100 KB，1 至 500 条规范化课次。导入部分成功时保留有效课次并列出问题行。取消文件选择保留原课次。失效后重新选文件或修正 JSON 再导入。 |
+| 正式课表导入 | P01 `#course-entry` | `importCourseFile` 无参数，选择会话中的 `.json`。粘贴沿用 `changeCourseJson`、`importOfficialCourses`。演示入口带 `data-sample="complete"`。 | `courseBusy`、`courseMode`、`courseImportSource`、`courseJson`、`courses`、`importIssues`、`courseError` | `wx.chooseMessageFile`、`wx.getFileSystemManager().readFile`、`POST /api/v1/timetables/imports` | 文件最多 100 KB，1 至 500 条规范化课次。导入部分成功时保留完整课次列表，并标记待补项。取消文件选择保留原课次。失效后重新选文件或修正 JSON 再导入。 |
 | 单课、双课 | P01 `#course-entry` | `changeCourse` 接收 `data-field="targetIndex"` 或 `data-field="previousIndex"` 和 picker 下标。`buildCoursePreview` 和 `applyCourse` 无参数。 | `courseOptions`、`targetIndex`、`previousIndex`、`coursePreview`、`courseMissing`、`courseError` | `POST /api/v1/timetables/{timetable_id}/conditions` | 仅选目标课为单课。双课须同日且时段不重叠。`coursePreview.canQuery` 为真且用户确认后发起查询。缺起点时沿用手选补齐。课表转换遇到逾期或凭据失效时清除课次列表并提示重导。 |
 
 P01 使用正式的地点选择器。现有查询服务按 `place_id` 和收录资料中的别名匹配，缺少 GCJ‑02 范围匹配数据。定位结果留在 P01 页面内存，用户手选后以原地点与查询规则生成条件。重新定位、换起点或新建查询时清除旧坐标，迟到响应按当前表单修订处理。
 
 P04 的 `mapTarget` 来自当前段的 `boarding_point`，字段为 `place_id`、`name`、`address`、`coordinates.latitude`、`coordinates.longitude` 和 `coordinates.coordinate_system`。接口响应须匹配当前行程、方案、版本和乘车段。只有合法 GCJ‑02 坐标交给地图。目标站与来源见[站点交接表](../../../Implementation/query-design/data/README.md#站点名称与-gcj-02-坐标交接表供小程序攻略页与地图入口联调)。F 楼南侧当前坐标取 OSM 建筑节点转换值，实际候车位置由 Shalom0919 在手机地图上复核。
 
-课次列表的 `courses` 含 `course_session_id`、`course_name`、`date`、`start_time`、`end_time`、`campus`、`campus_code`、`room`。`courseOptions` 第 0 项为「请选择」，其余项与 `courses` 顺序一致。`coursePreview` 展示 `route`、`departure`、`departureLabel`、`arrival`、`previous`、`target`、`identity`、`preference`、`luggage` 和 `canQuery`。正式接口拒绝缺项课次，按 `importIssues` 对应的输入行修正 JSON 再导入。`courseMissing` 和 `fillCourseField` 继续用于合成缺项入口。
+课次列表的 `courses` 含 `course_session_id`、`course_name`、`date`、`start_time`、`end_time`、`campus`、`campus_code`、`room`。`courseOptions` 第 0 项为「请选择」，其余项与 `courses` 顺序一致。`coursePreview` 展示 `route`、`departure`、`departureLabel`、`arrival`、`previous`、`target`、`identity`、`preference`、`luggage` 和 `canQuery`。正式接口拒绝缺项课次时，由页面按 `field_issues` 保留其原输入行。部分成功可从选课字段补项后重导，整批失败可按报告修正文件或 JSON 再导入。`courseMissing` 和 `fillCourseField` 继续用于合成缺项入口。
 
 ### WXML 绑定片段
 

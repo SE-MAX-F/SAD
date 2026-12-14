@@ -123,6 +123,28 @@ class ImportChecks(unittest.TestCase):
                 with self.assertRaises(SchoolError):
                     client.exchange("synthetic-code", {"verifier": secrets.token_urlsafe(), "nonce": "expected"})
 
+    def test_review_export_preserves_middle_course_without_room(self):
+        raw = [
+            {'courseName': '合成第一门', 'classTime': '星期五 1-2节 [1]', 'campus': '3', 'classRoomI18n': '合成教室一'},
+            {'courseName': '合成第二门', 'classTime': '星期五 3-4节 [1]', 'campus': '1'},
+            {'courseName': '合成第三门', 'classTime': '星期五 5-6节 [1]', 'campus': '1', 'classRoomI18n': '合成教室三'},
+        ]
+        timetable = normalize(raw, {'schoolCalendar': {'beginDay': '2026-11-02', 'endDay': '2026-11-22'}})
+        clocks = [
+            dict(campus_code=code, period=period, start_time=start, end_time=end)
+            for code, period, start, end in [
+                ('3', 1, '08:00', '08:45'), ('3', 2, '08:55', '09:40'),
+                ('1', 3, '10:00', '10:45'), ('1', 4, '10:55', '11:40'),
+                ('1', 5, '14:00', '14:45'), ('1', 6, '14:55', '15:40'),
+            ]
+        ]
+        rows, skipped = export_sessions(timetable, date(2026, 11, 6), clocks)
+        self.assertEqual(skipped, 0)
+        self.assertEqual([row['course_name'] for row in rows], ['合成第一门', '合成第二门', '合成第三门'])
+        self.assertEqual(rows[1], dict(date='2026-11-06', course_name='合成第二门', start_time='10:00',
+                                       end_time='11:40', campus='四平路校区', campus_code='1', room=None))
+
+
     def test_miniprogram_export_selects_travel_day_and_keeps_unverified_fields_empty(self):
         timetable = {
             'calendar': {'begin_date': '2026-11-02', 'end_date': '2026-11-22'},

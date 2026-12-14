@@ -55,20 +55,74 @@ function readCourseFile() {
 }
 const prefix = '/api/v1/timetables/';
 
-function importCourses(courses) {
-  return requestJson(wx, config, prefix + 'imports', 'POST', { courses });
+function courseIssueIndex(issue) {
+  const match = /^courses\[(\d+)\]\.(\w+)$/.exec(issue.field);
+  return match ? { index: Number(match[1]), field: match[2] } : null;
+}
+
+async function importCourses(input, existingRows) {
+  const reply = await requestJson(wx, config, prefix + 'imports', 'POST', { courses: input });
+  if (!reply.timetable_id || !reply.timetable_access?.token || !Array.isArray(reply.courses) ||
+      !Number.isFinite(Date.parse(reply.timetable_access.expires_at))) {
+    throw new Error('接口未返回有效课表，请重新导入。');
+  }
+
+  // 正式接口按输入顺序返回有效课次，并用原输入下标报告拒绝的课次。
+  const rejected = new Map();
+  for (const issue of reply.field_issues ?? []) {
+    const position = courseIssueIndex(issue);
+    if (!position || position.index >= input.length || !courseFields.includes(position.field)) {
+      throw new Error('无法将课表接口缺项与原课次关联，请重新导入。');
+    }
+    const fields = rejected.get(position.index) ?? [];
+    if (!fields.includes(position.field)) fields.push(position.field);
+    rejected.set(position.index, fields);
+  }
+  if (!reply.courses.length || reply.courses.length + rejected.size !== input.length ||
+      reply.courses.some(course => !course?.course_session_id) ||
+      new Set(reply.courses.map(course => course.course_session_id)).size !== reply.courses.length) {
+    throw new Error('无法将课表接口结果与原课次关联，请重新导入。');
+  }
+
+  let accepted = 0;
+  const courses = input.map((course, index) => {
+    const missingFields = rejected.get(index) ?? [];
+    const record = missingFields.length ? { ...course, course_session_id: null } : reply.courses[accepted++];
+    return { ...record, entryId: existingRows?.[index]?.entryId ?? reply.timetable_id + ':' + index,
+      inputIndex: index, missingFields, canSelect: missingFields.length === 0 };
+  });
+  return { ...reply, input, courses };
+}
+
+function checkPair(courses, previous, target) {
+  const orderError = '请选择同日按时间排列且相邻的两门课。';
+  if (previous.date !== target.date || previous.start_time >= target.start_time ||
+      previous.end_time > target.start_time) throw new Error(orderError);
+
+  for (const course of courses) {
+    if (course === previous || course === target) continue;
+    if (!scheduledTime(course.date, '00:00')) {
+      throw new Error('课表中有课次缺少有效日期，无法核对相邻关系。请补充课次后重试。');
+    }
+    if (course.date !== target.date) continue;
+    if (!scheduledTime(course.date, course.start_time) ||
+        (course.start_time < previous.start_time && !scheduledTime(course.date, course.end_time)) ||
+        course.start_time === previous.start_time || course.start_time === target.start_time) {
+      throw new Error('同日课次的起止时间无法确定相邻关系，请核对课次后重试。');
+    }
+    if (course.start_time > previous.start_time && course.start_time < target.start_time) {
+      throw new Error(orderError);
+    }
+  }
 }
 
 async function convert(timetable, form, previous, target, link) {
   if (!target) throw new Error('请选择要前往的课程。');
-  if (previous) {
-    const day = timetable.courses.filter(course => course.date === target.date)
-      .sort((left, right) => left.start_time.localeCompare(right.start_time));
-    if (previous.date !== target.date || day.indexOf(previous) + 1 !== day.indexOf(target) ||
-        previous.end_time > target.start_time) {
-      throw new Error('请选择同日按时间排列且相邻的两门课。');
-    }
+  const selected = previous ? [previous, target] : [target];
+  if (selected.some(course => !course.course_session_id || !timetable.courses.includes(course))) {
+    throw new Error('请选择当前课表中信息完整的课次。');
   }
+  if (previous) checkPair(timetable.courses, previous, target);
   const departure = form.departureIntent === 'scheduled' ? scheduledTime(form.date, form.time) : null;
   const result = await requestJson(wx, config, prefix + encodeURIComponent(timetable.timetable_id) + '/conditions', 'POST', {
     ...link,
@@ -125,4 +179,4 @@ async function convert(timetable, form, previous, target, link) {
   return { draft, request, queryError, source };
 }
 
-module.exports = { importCourses, convert, parseCourseJson, readCourseFile, source };
+module.exports = { importCourses, convert, parseCourseJson, readCourseFile, courseIssueIndex, source };
