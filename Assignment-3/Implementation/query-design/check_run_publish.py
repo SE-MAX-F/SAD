@@ -175,6 +175,20 @@ def main():
                exp_after['shuttle_outcome']['selected_trips'], exp_after['shuttle_outcome']['arrive_at'],
                exp_after['shuttle_outcome']['duration_s']])
 
+        guide_proc = subprocess.run(
+            [sys.executable, '-B', str(QUERY_DESIGN_DIR / 'run_query.py'),
+             '--mode', 'query', '--with-guide', '--data', str(db_path)],
+            input=json.dumps(dict(query_id='Q-DEMO-SP-04-V2-GUIDE', request_revision=2, conditions=conditions),
+                             ensure_ascii=False).encode('utf-8'),
+            capture_output=True,
+            check=False,
+        )
+        check(checks, '发布后 CLI --with-guide 退出码 0 且 stderr 空',
+              [guide_proc.returncode, guide_proc.stderr.decode('utf-8')], [0, ''])
+        guide_out = json.loads(guide_proc.stdout.decode('utf-8'))
+        check(checks, '发布后 plan_display 定班车版本同步切为 V-JD-SP-SHUTTLE-2',
+              guide_out['plan_display']['P-JD-SP-SHUTTLE']['version_id'], 'V-JD-SP-SHUTTLE-2')
+
         # 6. 重复提交、过期基线与历史版本核查
         replay = publish_update(db_path, dict(base_req, action='publish'))
         conn = sqlite3.connect(str(db_path))
@@ -205,6 +219,13 @@ def main():
         check(checks, '基于当前版 V2 再次发布生成 V3，班次号随时刻改名',
               [chained['state'], chained['version_id'], chained['trip']['trip_id']],
               ['published', 'V-JD-SP-SHUTTLE-3', 'JD-SP-DB-1650'])
+
+        reset_code, reset_err, reset_out = run_cli(dict(action='init', overwrite=True), db_arg=db_path)
+        reset_query, reset_by_plan = query_snapshot(db_path, 'Q-DEMO-SP-04-RESET', 3, conditions)
+        check(checks, '演练前执行 init(overwrite=true) 恢复 V1，16:26 查询定班车重新判为 ineligible',
+              [reset_code, reset_err, reset_out['state'],
+               reset_by_plan['P-JD-SP-SHUTTLE']['version_id'], reset_by_plan['P-JD-SP-SHUTTLE']['state']],
+              [0, None, 'initialized', 'V-JD-SP-SHUTTLE-1', 'ineligible'])
 
         # 7. 命令行协议与退出码
         cli_db = Path(tmpdir) / 'cli.sqlite'

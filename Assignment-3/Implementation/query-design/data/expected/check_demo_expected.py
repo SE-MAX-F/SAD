@@ -283,6 +283,53 @@ def main():
         v3b['expected_output'],
     )
 
+    v3c = s3['variants']['staff_identity_fare_and_exemption']
+    res3c = run_query(v3c['request'], demo)
+    check(
+        checks,
+        '03C staff 身份校车 200 分入榜且北安跨线仍入 unranked',
+        dict(
+            overall_state=res3c['overall_state'],
+            coverage_complete=res3c['coverage_complete'],
+            ranking=res3c['ranking'],
+            fares_by_plan={c['plan_id']: c['itinerary']['total_fare_fen'] for c in res3c['candidate_outcomes']},
+        ),
+        v3c['expected_output'],
+    )
+
+    v3d = s3['variants']['unspecified_identity_public_first']
+    res3d = run_query(v3d['request'], demo)
+    check(
+        checks,
+        '03D 未填身份先返回北安跨线并标记 can_add_identity',
+        dict(
+            overall_state=res3d['overall_state'],
+            coverage_complete=res3d['coverage_complete'],
+            can_add_identity=res3d.get('can_add_identity'),
+            ranking=res3d['ranking'],
+            version_refs=res3d['version_refs'],
+            recovery=res3d['recovery'],
+        ),
+        v3d['expected_output'],
+    )
+
+    v3e = s3['variants']['unspecified_identity_deadline_needs_input']
+    res3e = run_query(v3e['request'], demo)
+    req3e_student = deepcopy(v3e['request'])
+    req3e_student['query_id'] = 'Q-DEMO-SP-03-UNSPECIFIED-LIMIT-STUDENT'
+    req3e_student['conditions']['identity_category'] = 'student'
+    res3e_student = run_query(req3e_student, demo)
+    check(
+        checks,
+        '03E 公共交通赶不上时未填身份返回 needs_input，补填学生后命中教师班车',
+        dict(
+            overall_state=res3e['overall_state'],
+            missing_field=res3e['field_issues'][0]['field'],
+            student_followup_ranked=res3e_student['ranking']['ranked'],
+        ),
+        v3e['expected_output'],
+    )
+
     # 场景 4：后台 P07 发布新版 V-JD-SP-SHUTTLE-2 前后对比
     s4 = load_json(EXPECTED_DIR / '04-publish-version-update.json')
     req4_v1 = dict(query_id=s4['expected_before_publish']['query_id'], request_revision=1,

@@ -479,7 +479,7 @@ def main():
         check(checks, label, [res_oos['overall_state'], res_oos['field_issues'][0]['code']],
               ['out_of_scope', 'outside_coverage'])
 
-    # 11. 子进程 CLI 调用验证（主线与补充线均通过同一 demo-route.json）
+    # 11. 子进程 CLI 调用验证（主线与补充线均通过同一 demo-route.json，含 --with-guide / trial 边界）
     for cli_label, cli_req, cli_expected in [
         ('主线（嘉定→四平）', req_fri, res_fri),
         ('补充线（嘉定→虹桥火车站）', req_hq_fri, res_hq_fri),
@@ -492,6 +492,54 @@ def main():
         )
         check(checks, f'CLI 调用 {cli_label} 退出码 0 且 stderr 空', [proc.returncode, proc.stderr.decode('utf-8')], [0, ''])
         check(checks, f'CLI 返回 {cli_label} 与 run_query 一致', json.loads(proc.stdout.decode('utf-8')), cli_expected)
+
+    hq_dl_proc = subprocess.run(
+        [sys.executable, '-B', str(QUERY_DESIGN_DIR / 'run_query.py'),
+         '--mode', 'query', '--with-guide', '--data', str(demo_path)],
+        input=json.dumps(req_hq_dl, ensure_ascii=False).encode('utf-8'),
+        capture_output=True,
+        check=False,
+    )
+    check(checks, 'CLI 虹桥受阻诊断 --with-guide 退出码 0 且 stderr 空',
+          [hq_dl_proc.returncode, hq_dl_proc.stderr.decode('utf-8')], [0, ''])
+    hq_dl_out = json.loads(hq_dl_proc.stdout.decode('utf-8'))
+    check(checks, '虹桥受阻 plan_display.earliest_rides 保留短驳官方发车时刻且地铁段不编造时刻',
+          hq_dl_out['plan_display']['P-JD-HQ-L11-METRO']['earliest_rides'],
+          [
+              {'line_name': '11号线短驳车（上海汽车城）', 'departure': '16:40'},
+              {'line_name': '上海地铁11号线', 'departure': None},
+              {'line_name': '上海地铁2号线', 'departure': None},
+          ])
+
+    for ident, expected_res_state in [('staff', 'not_required'), ('student', 'required')]:
+        trial_req = dict(
+            action='confirm',
+            confirmed_at='2026-12-04T12:08:00+08:00',
+            target_plan_id='P-JD-SP-TEACHER',
+            expected_version_id='V-JD-SP-TEACHER-1',
+            suggested_departure_at='2026-12-04T12:10:00+08:00',
+            request=make_jd_sp_request(
+                f'Q-DEMO-TRIAL-DISPLAY-{ident}',
+                '2026-12-04T12:25:00+08:00',
+                departure_mode='fixed',
+                latest_arrival_at='2026-12-04T13:45:00+08:00',
+                identity_category=ident,
+            ),
+        )
+        trial_proc = subprocess.run(
+            [sys.executable, '-B', str(QUERY_DESIGN_DIR / 'run_query.py'),
+             '--mode', 'trial', '--with-guide', '--data', str(demo_path)],
+            input=json.dumps(trial_req, ensure_ascii=False).encode('utf-8'),
+            capture_output=True,
+            check=False,
+        )
+        check(checks, f'CLI trial --with-guide ({ident}) 退出码 0 且 stderr 空',
+              [trial_proc.returncode, trial_proc.stderr.decode('utf-8')], [0, ''])
+        trial_out = json.loads(trial_proc.stdout.decode('utf-8'))
+        t_display = trial_out['query_response']['plan_display']['P-JD-SP-TEACHER']
+        check(checks, f'CLI trial --with-guide ({ident}) plan_display 保留版本、名称与预约状态',
+              [trial_out['applied'], t_display['version_id'], t_display['name'], t_display['reservation_state']],
+              [True, 'V-JD-SP-TEACHER-1', '嘉定—四平教师班车', expected_res_state])
 
     print(f'{len(checks)}/{len(checks)} demo-route checks passed')
 
