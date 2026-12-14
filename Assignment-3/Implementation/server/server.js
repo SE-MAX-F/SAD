@@ -3,6 +3,7 @@ import { createFeedbackRouter } from './feedback/routes.js';
 import { createFeedbackStore, openFeedbackDatabase } from './feedback/store.js';
 import { handleQuery, handleQueryBodyError } from './query.js';
 import { generateTimetableConditions, importTimetable } from './timetable.js';
+import { recognizeTimetable } from './timetable-ocr.js';
 import { handleParse } from './parse.js';
 import { handleExplanation, handleGuide, handleGuideAnswer, handleGuideVersion } from './result-handlers.js';
 
@@ -25,6 +26,7 @@ app.get('/health', (_request, response) => {
 
 app.post('/api/v1/queries', express.json(), handleQuery, handleQueryBodyError);
 app.post('/api/v1/timetables/imports', express.json(), importTimetable, handleQueryBodyError);
+app.post('/api/v1/timetables/ocr', express.json({ limit: '7mb' }), recognizeTimetable, handleQueryBodyError);
 app.post('/api/v1/timetables/:timetable_id/conditions', express.json(), generateTimetableConditions, handleQueryBodyError);
 app.post('/api/v1/ai/parse', express.json(), handleParse, handleQueryBodyError);
 app.get('/api/v1/results/:result_id/guides', handleGuide);

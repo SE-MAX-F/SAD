@@ -26,9 +26,9 @@ export function runCalculation(mode, payload, resultId) {
   return runPythonJson(args, payload);
 }
 
-export function runPythonJson(args, payload, timeout = 10_000) {
+export function runPythonJson(args, payload, timeout = 10_000, python = 'python') {
   return new Promise((resolve, reject) => {
-    const child = execFile('python', args, {
+    const child = execFile(python, args, {
       encoding: 'utf8',
       timeout,
       windowsHide: true,
