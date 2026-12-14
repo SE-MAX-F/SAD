@@ -1177,9 +1177,38 @@ def _reservation_for(plan, identity):
                 deadline_rule=plan.get('reservation_deadline_rule'))
 
 
+def _place_detail(place_id, place):
+    return dict(
+        place_id=place_id,
+        name=place.get('name'),
+        address=place.get('address'),
+        official_labels=list(place['official_labels']) if isinstance(place.get('official_labels'), list) else [],
+        coordinates=dict(
+            longitude=place.get('longitude'),
+            latitude=place.get('latitude'),
+            coordinate_system=place.get('coordinate_system'),
+        ),
+    )
+
+
+def _leg_detail(leg, selected_trip=None):
+    route_note = (selected_trip.get('route_note') if selected_trip else None) or leg.get('route_note')
+    intermediate = leg.get('intermediate_stops')
+    return dict(
+        line_name=leg.get('line_name'),
+        line_direction=leg.get('line_direction'),
+        direction=leg.get('direction'),
+        stop_count=leg.get('stop_count'),
+        intermediate_stops=list(intermediate) if isinstance(intermediate, list) else None,
+        route_note=route_note,
+        first_train=leg.get('official_first_train'),
+        last_train=leg.get('official_last_train'),
+    )
+
+
 def _plan_display(result, plan_data):
     """展示文字与行程取自同一次公开版本读取，不返回整份班次表。"""
-    places = {p['place_id']: p['name'] for p in plan_data.get('places', []) if p.get('name')}
+    places_by_id = {p['place_id']: p for p in plan_data.get('places', []) if p.get('place_id')}
     plans = {p['plan_id']: p for p in plan_data['plans']}
     display = {}
     for item in result['candidate_outcomes']:
@@ -1187,6 +1216,25 @@ def _plan_display(result, plan_data):
         steps = (item.get('itinerary') or {}).get('steps', [])
         point_ids = {step.get(key) for step in steps for key in ('from', 'to')}
         legs = plan.get('legs') or []
+        trip_id_by_leg = {
+            step['leg_id']: step['trip_id']
+            for step in steps
+            if step.get('type') == 'ride' and step.get('leg_id') and step.get('trip_id')
+        }
+        leg_details = {}
+        for leg in legs:
+            leg_id = leg.get('leg_id')
+            if not leg_id:
+                continue
+            trip_id = trip_id_by_leg.get(leg_id)
+            selected_trip = (
+                next((t for t in leg.get('trips') or [] if t.get('trip_id') == trip_id), None)
+                if trip_id
+                else None
+            )
+            detail = _leg_detail(leg, selected_trip)
+            if any(value is not None for value in detail.values()):
+                leg_details[leg_id] = detail
         diagnosis = item.get('diagnosis') or {}
         evidence = []
         # 诊断中的班次按乘车段排列。只使用已公布的时刻，不从编号猜测。
@@ -1197,12 +1245,19 @@ def _plan_display(result, plan_data):
         name = plan.get('name')
         if len(legs) == 1 and legs[0].get('line_name') and name == legs[0]['line_name'] + '（学生须预约）':
             name = legs[0]['line_name']
+        reservation = (_reservation_for(plan, result['conditions'].get('identity_category'))
+                       if item.get('itinerary') else None)
         display[item['plan_id']] = dict(
             version_id=item['version_id'], name=name,
-            place_names={key: places[key] for key in sorted(point_ids - {None}) if key in places},
+            place_names={key: places_by_id[key]['name'] for key in sorted(point_ids - {None})
+                         if key in places_by_id and places_by_id[key].get('name')},
+            place_details={key: _place_detail(key, places_by_id[key]) for key in sorted(point_ids - {None})
+                           if key in places_by_id},
             line_names={leg['leg_id']: leg['line_name'] for leg in legs if leg.get('leg_id') and leg.get('line_name')},
-            reservation_state=(_reservation_for(plan, result['conditions'].get('identity_category'))['status']
-                               if item.get('itinerary') else None),
+            leg_details=leg_details,
+            reservation_state=reservation['status'] if reservation else None,
+            reservation=reservation,
+            credential_note=plan.get('credential_note'),
             earliest_rides=evidence,
         )
     return display
@@ -1223,15 +1278,27 @@ def _guide_snapshot(result, plan_data):
             if step['type'] != 'ride':
                 continue
             stop = places.get(step['from'], {})
+            alighting = places.get(step['to'], {})
             leg = next((leg for leg in plan['legs'] if leg['leg_id'] == step['leg_id']), {})
+            selected_trip = next(
+                (t for t in leg.get('trips') or [] if t.get('trip_id') == step.get('trip_id')),
+                None,
+            )
+            detail = _leg_detail(leg, selected_trip)
             rides.append(dict(
-                step_index=index, line_name=leg.get('line_name'),
+                step_index=index,
+                **detail,
                 from_name=stop.get('name') or step['from'],
-                to_name=places.get(step['to'], {}).get('name') or step['to'],
+                to_name=alighting.get('name') or step['to'],
                 boarding_point=dict(
                     place_id=step['from'], name=stop.get('name'), address=stop.get('address'),
                     coordinates=dict(longitude=stop.get('longitude'), latitude=stop.get('latitude'),
                                      coordinate_system=stop.get('coordinate_system')),
+                ),
+                alighting_point=dict(
+                    place_id=step['to'], name=alighting.get('name'), address=alighting.get('address'),
+                    coordinates=dict(longitude=alighting.get('longitude'), latitude=alighting.get('latitude'),
+                                     coordinate_system=alighting.get('coordinate_system')),
                 ),
                 reservation=reservation, missing_fields=itinerary['reservation_missing_fields'],
             ))

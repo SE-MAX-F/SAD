@@ -246,14 +246,14 @@ def main():
         v2c['expected_output'],
     )
 
-    # 场景 3：费用缺项排序与访客身份筛选
+    # 场景 3：费用排序与身份筛选
     s3 = load_json(EXPECTED_DIR / '03-unknown-fare-and-identity.json')
     v3a = s3['variants']['student_rank_by_fare']
     res3a = run_query(v3a['request'], demo)
     bn3a = next(c for c in res3a['candidate_outcomes'] if c['plan_id'] == 'P-JD-SP-BEIAN')['itinerary']
     check(
         checks,
-        '03A 按费用排序北安跨线入 unranked',
+        '03A 按费用排序北安跨线 200 分排第一，双校车 500 分并列',
         dict(
             overall_state=res3a['overall_state'],
             coverage_complete=res3a['coverage_complete'],
@@ -287,7 +287,7 @@ def main():
     res3c = run_query(v3c['request'], demo)
     check(
         checks,
-        '03C staff 身份校车 200 分入榜且北安跨线仍入 unranked',
+        '03C staff 身份三条方案均 200 分入榜且按 plan_id 稳定排序',
         dict(
             overall_state=res3c['overall_state'],
             coverage_complete=res3c['coverage_complete'],

@@ -95,7 +95,7 @@ def main():
               [read_v1['state'], read_v1['version_id'], read_v1['is_current'], trip_v1['departure_time'],
                trip_v1['arrival_time'], trip_v1['origin']['name'], trip_v1['destination']['name']],
               ['ok', 'V-JD-SP-SHUTTLE-1', True, '16:30', '17:25', '广楼南侧（G楼南侧）',
-               '赤峰路200号停车场（四平校区西南门停车场）'])
+               '四平校区西南门（赤峰路200号停车场）'])
         check(checks, 'read 返回方案引用的官方来源',
               [s['evidence_id'] for s in read_v1['sources']],
               ['E-TJ-STUDENT-BUS-202605', 'E-TJ-TEACHER-BUS-202609', 'E-TJ-HOLIDAY-202610-STUDENT'])

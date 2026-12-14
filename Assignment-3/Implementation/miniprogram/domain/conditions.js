@@ -2,7 +2,7 @@ const { request: normal } = require('../fixtures/normal');
 const { campusPlaces } = require('../fixtures/courses-v1');
 
 const hongqiaoRail = {
-  place_id: 'HUB-HQ-RAIL', name: '上海虹桥火车站', longitude: 121.3161, latitude: 31.196028,
+  place_id: 'HUB-HQ-RAIL', name: '上海虹桥火车站', longitude: 121.320081, latitude: 31.193964,
   coordinate_system: 'GCJ-02', selection_source: 'manual',
 };
 const places = [normal.conditions.origin, normal.conditions.destination, campusPlaces['3'], campusPlaces['1'], hongqiaoRail];
