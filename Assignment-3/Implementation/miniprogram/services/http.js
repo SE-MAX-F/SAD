@@ -1,3 +1,13 @@
+function failureMessage(status, body) {
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
+  if (status === 410) return /课表/.test(message) ? '课表已过期，请重新导入。' : '这次查询已过期，请重新查询。';
+  if (status === 429) return '操作过于频繁，请稍后再试。';
+  if (status === 504) return '等待时间过长，请稍后重试。';
+  if (status >= 500) return '服务暂时不可用，请稍后重试。';
+  if (message && /[\u4e00-\u9fff]/.test(message) && !/HTTP|\b[A-Z_]{4,}\b|[<>]/i.test(message)) return message;
+  return status === 403 ? '这次操作已失效，请返回后重试。' : '暂时无法完成操作，请检查输入后重试。';
+}
+
 function requestJson(client, config, path, method = 'GET', data, token) {
   return new Promise((resolve, reject) => {
     const parseFailure = () => reject(new Error('接口返回的数据格式有误。'));
@@ -10,8 +20,7 @@ function requestJson(client, config, path, method = 'GET', data, token) {
       success(response) {
         const body = response.data;
         if (response.statusCode < 200 || response.statusCode >= 300) {
-          const detail = body && typeof body.message === 'string' ? ' ' + body.message : '';
-          const error = new Error('接口返回 HTTP ' + response.statusCode + '。' + detail);
+          const error = new Error(failureMessage(response.statusCode, body));
           error.status = response.statusCode;
           error.body = body;
           reject(error);

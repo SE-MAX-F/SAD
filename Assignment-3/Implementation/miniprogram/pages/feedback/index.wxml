@@ -1,19 +1,50 @@
-<view class="screen">
-  <view wx:if="{{plan}}" class="card">
-    <view class="heading">{{plan}}</view>
-    <view class="muted stack">出发 · {{departure}}</view>
-    <view class="stack">{{segment}}</view>
-    <view class="muted stack">反馈将关联你查看时的攻略和班次。</view>
-    <picker mode="selector" range="{{types}}" range-key="label" value="{{typeIndex}}" disabled="{{busy || state === 'unknown' || state === 'saved'}}" bindchange="selectType">
-      <view class="control field">{{types[typeIndex].label}} ›</view>
-    </picker>
-    <textarea class="control field" maxlength="500" disabled="{{busy || state === 'unknown' || state === 'saved'}}" value="{{description}}" placeholder="说明攻略中的问题" bindinput="describe" />
-    <view wx:if="{{message}}" class="callout stack">{{message}}</view>
-    <block wx:if="{{state === 'unknown'}}">
-      <button wx:if="{{canResend}}" class="primary stack" disabled="{{busy}}" bindtap="resend">重发本次反馈</button>
-      <button class="secondary stack" disabled="{{busy}}" bindtap="check">核查提交状态</button>
+<view class="screen feedback-page">
+  <block wx:if="{{plan}}">
+    <view wx:if="{{state === 'saved'}}" class="card receipt">
+      <view class="tick"></view>
+      <view class="heading">已收到反馈</view>
+      <view class="muted">已关联你查看时的攻略和班次</view>
+    </view>
+    <view class="card route">
+      <view class="muted">反馈范围 · {{scope}}</view>
+      <view class="heading">{{plan}}</view>
+      <view class="muted">出发时间 {{departure}}</view>
+      <view class="segment">{{segment}}</view>
+      <view wx:if="{{state !== 'saved'}}" class="muted">反馈会关联你查看时的攻略和班次。</view>
+    </view>
+    <view wx:if="{{state === 'edit' || state === 'failed'}}" class="card">
+      <view class="section-title">哪里有问题？</view>
+      <view class="categories" aria-role="radiogroup">
+        <button wx:for="{{types}}" wx:key="key" data-index="{{index}}" bindtap="selectType"
+          aria-role="radio" aria-checked="{{typeIndex === index}}" disabled="{{busy}}"
+          class="category {{typeIndex === index ? 'selected' : ''}}">{{item.label}}</button>
+      </view>
+      <view class="row">
+        <view class="section-title">问题描述</view>
+        <view class="muted">{{description.length}} / 500</view>
+      </view>
+      <textarea class="control" maxlength="500" disabled="{{busy}}" value="{{description}}" cursor-spacing="80"
+        placeholder="例如，攻略显示的发车时间与站牌不一致。" placeholder-class="hint" aria-label="问题描述" bindinput="describe" />
+      <view class="muted">请勿填写姓名、学号、手机号等个人信息。</view>
+      <view wx:if="{{message && !busy}}" class="callout stack">{{message}}</view>
+    </view>
+    <view wx:else class="card">
+      <view class="section-title">{{types[typeIndex].label}}问题</view>
+      <view class="description">{{description}}</view>
+      <view wx:if="{{state === 'unknown' && !busy}}" class="callout stack">{{message}}</view>
+    </view>
+    <button wx:if="{{busy}}" class="primary" disabled loading>{{checking ? '正在核查' : '正在提交'}}</button>
+    <block wx:elif="{{state === 'unknown'}}">
+      <button wx:if="{{canResend}}" class="primary" bindtap="resend">重发本次反馈</button>
+      <button class="{{canResend ? 'secondary stack' : 'primary'}}" bindtap="check">核查提交状态</button>
     </block>
-    <button wx:elif="{{state !== 'saved'}}" class="primary stack" loading="{{busy}}" disabled="{{busy}}" bindtap="submit">{{state === 'failed' ? '重新提交' : '提交反馈'}}</button>
+    <navigator wx:elif="{{state === 'saved'}}" class="primary" open-type="navigateBack">返回攻略</navigator>
+    <button wx:else class="primary" hover-class="primary-hover" bindtap="submit">{{state === 'failed' ? '重新提交' : '提交反馈'}}</button>
+  </block>
+  <view wx:elif="{{unavailable}}" class="card">
+    <view class="heading">未找到对应的攻略</view>
+    <view class="muted stack">{{unavailable}}</view>
+    <navigator class="primary stack" open-type="reLaunch" url="/pages/query/index">返回首页</navigator>
   </view>
-  <view wx:else class="card">请从当前攻略的乘车段进入反馈。</view>
+  <view wx:else class="card muted">正在读取行程…</view>
 </view>

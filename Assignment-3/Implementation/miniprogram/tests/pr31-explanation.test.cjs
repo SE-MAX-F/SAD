@@ -104,6 +104,21 @@ test('RF-PR31-02 本地凭据过期跳过解释，重新查询复用原条件', 
   assert.strictEqual(queryState.readForm(), before);
 });
 
+test('首张卡片保留已收到的建议，查看备选再返回不重复调用，重查不继承旧建议', async t => {
+  const { page, calls, result, alternative } = mountResults(t, '手动填写');
+  await settle();
+  answer(calls[1], result);
+  await settle();
+  assert.equal(page.data.firstAdvice, '当前方案解释');
+  page.openGuide({ currentTarget: { dataset: { id: alternative } } });
+  page.onShow();
+  assert.equal(page.data.explanation, '');
+  assert.equal(page.data.firstAdvice, '当前方案解释');
+  assert.equal(calls.length, 2);
+  page.retry();
+  assert.equal(page.data.firstAdvice, '');
+});
+
 test('RF-PR31-02 在途 HTTP 410 转为重查，换方案后仍禁止使用原凭据', async t => {
   const { page, calls, result, alternative } = mountResults(t, '自然语言 · 正式解析');
   await settle();

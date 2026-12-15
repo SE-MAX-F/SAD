@@ -1,0 +1,26 @@
+<view wx:if="{{sheet === 'lesson' && editRow}}" class="card sheet-list lesson-form">
+  <view class="heading">核对课次</view>
+  <input class="control" value="{{editRow.name}}" placeholder="课程名称" maxlength="70" data-field="name" bindinput="updateLesson" />
+  <view class="row lesson-pickers">
+    <picker range="{{weekdays}}" value="{{editRow.weekday ? editRow.weekday - 1 : 0}}" data-field="weekday" bindchange="updateLesson">
+      <view>{{editRow.day}}<view class="caret"></view></view>
+    </picker>
+    <picker range="{{periodLabels}}" value="{{editRow.first ? editRow.first - 1 : 0}}" data-field="first" bindchange="updateLesson">
+      <view>{{periodLabels[editRow.first - 1] || '开始节'}}<view class="caret"></view></view>
+    </picker>
+    至
+    <picker range="{{periodLabels}}" value="{{editRow.last ? editRow.last - 1 : 0}}" data-field="last" bindchange="updateLesson">
+      <view>{{periodLabels[editRow.last - 1] || '结束节'}}<view class="caret"></view></view>
+    </picker>
+  </view>
+  <view class="row">教学周<input class="control flex-copy" placeholder="例如 1-16 或 2-16双" value="{{editRow.weekText}}" data-field="weekText" bindinput="updateLesson" /></view>
+  <view class="row switch-row">线上课，无需到场<switch color="#1554e8" checked="{{editRow.online}}" data-field="online" bindchange="updateLesson" /></view>
+  <view wx:if="{{!editRow.online}}" class="row">
+    <picker range="{{campuses}}" value="{{editRow.campusIndex}}" data-field="campusIndex" bindchange="updateLesson">
+      <view>{{campuses[editRow.campusIndex]}}<view class="caret"></view></view>
+    </picker>
+    <input class="control flex-copy" placeholder="教室（可后补）" value="{{editRow.room}}" data-field="room" bindinput="updateLesson" />
+  </view>
+  <view class="muted stack">{{editRow.error || editRow.clock}}</view>
+  <button class="btn primary main-action" disabled="{{!!editRow.error}}" bindtap="saveLesson">保存修改</button>
+</view>

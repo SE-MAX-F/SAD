@@ -1,45 +1,66 @@
 const config = require('../../config/runtime');
 const { validCoordinates } = require('../../domain/coordinates');
 const { guideView } = require('../../domain/presentation');
+const { journey } = require('../../domain/journey');
+const travel = require('./travel');
 const { queryState } = require('../../state/query');
-const { guides, guideAnswer, versionStatus } = require('../../services/results');
-const missingLabels = {
-  boarding_point: '上车地点', reservation_status: '是否需要预约',
-  reservation_channel: '预约方式', reservation_deadline_rule: '预约截止时间',
-};
+const { guides, versionStatus } = require('../../services/results');
+const { initialChat, guideChat, assistant } = require('./assistant');
 
 Page({
+  ...travel,
+  ...assistant,
   data: {
-    mode: config.MODE, guide: null, liveGuide: null, detailError: '',
+    trip: null, expanded: {}, panel: '', risk: null, hideMap: false,
+    calculating: false, change: null, changeMessage: '',
+    mode: config.MODE, guide: null, liveGuide: null, detailError: '', detailExpired: false,
     versionNotice: '', versionChanged: false, feedbackAvailable: false,
-    answer: null, asking: false, answerError: '', stepIndex: null, showRefs: false, currentVersion: '',
+    ...initialChat(), showRefs: false, currentVersion: '',
     openingMap: false, mapError: '', mapTarget: null,
   },
 
   onShow() {
     const context = queryState.read();
-    if (context && this.mapReturnContext === context) {
+    if (context && (this.mapReturnContext === context ||
+        (this.data.panel === 'ask' && this.guideContext === context))) {
       this.mapReturnContext = null;
+      if (this.data.keyboardHeight) this.setData({ keyboardHeight: 0 });
+      this.updateClock();
       this.checkPublishedVersion(context, this.data.guide, this.operation);
       return;
     }
     this.mapReturnContext = null;
+    this.guideContext = context;
     const guide = guideView(context);
+    const trip = journey(context);
     const operation = {};
+    this.calculation = null;
+    this.preview = null;
     this.operation = operation;
+    this.threads = new Map();
+    this.tripTrial = null;
+    this.changingTrip = null;
     this.answerOperation = null;
     this.mapOperation = null;
     this.setData({
-      guide, liveGuide: null, detailError: '', versionNotice: '', versionChanged: false, showRefs: false, currentVersion: '',
+      trip, risk: null, expanded: {}, panel: '', hideMap: false,
+      calculating: false, change: null, changeMessage: '',
+      guide, liveGuide: null, detailError: '', detailExpired: false, versionNotice: '', versionChanged: false, showRefs: false, currentVersion: '',
       feedbackAvailable: Boolean(guide && context?.response?.result_access?.token),
-      answer: null, asking: false, answerError: '', stepIndex: null,
+      ...initialChat(),
       openingMap: false, mapError: '', mapTarget: null,
     });
+    this.updateClock();
     if (guide && context?.response?.result_access?.token) this.loadPublishedDetails(context, guide, operation);
   },
 
   onUnload() {
+    this.onHide();
     this.operation = null;
+    this.guideContext = null;
+    this.threads = null;
+    this.tripTrial = null;
+    this.changingTrip = null;
     this.answerOperation = null;
     this.versionOperation = null;
     this.mapOperation = null;
@@ -50,22 +71,14 @@ Page({
     this.setData({ showRefs: !this.data.showRefs });
   },
 
-  pickAskStep(event) {
-    const index = Number(event.currentTarget.dataset.step);
-    if (!this.data.liveGuide?.segment_options?.some(item => item.step_index === index)) return;
-    this.answerOperation = null;
-    this.mapOperation = null;
-    this.setData({ stepIndex: index, answer: null, answerError: '', asking: false,
-      openingMap: false, mapError: '', mapTarget: null });
-  },
-
-  async openBoardingMap() {
+  async openBoardingMap(event) {
     const context = queryState.read();
     const { guide, liveGuide, stepIndex, openingMap } = this.data;
     const result = context?.response;
     if (!guide || !liveGuide || !result?.result_access?.token || openingMap) return;
     const needsSelection = liveGuide.state === 'needs_selection';
-    const index = needsSelection ? stepIndex : liveGuide.step_index;
+    const direct = event?.currentTarget?.dataset?.step;
+    const index = needsSelection ? (Number.isInteger(direct) ? direct : stepIndex) : liveGuide.step_index;
     if (!Number.isInteger(index)) {
       this.setData({ mapError: '请先选择要查看的乘车段。' });
       return;
@@ -105,66 +118,39 @@ Page({
     }
   },
 
-  async ask(event) {
-    const context = queryState.read();
-    const result = context?.response;
-    const guide = this.data.guide;
-    const detail = this.data.liveGuide;
-    const question = event.currentTarget.dataset.question;
-    if (!guide || !detail || !result?.result_access?.token || this.data.asking ||
-        !['在哪上车？', '要预约吗？'].includes(question)) return;
-    const step = detail.state === 'needs_selection' ? this.data.stepIndex : detail.step_index;
-    if (!Number.isInteger(step)) {
-      this.setData({ answerError: '请先选择要了解的乘车段。' });
-      return;
-    }
-    const operation = 'guide-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
-    this.answerOperation = operation;
-    const current = () => this.answerOperation === operation && queryState.read() === context;
-    this.setData({ asking: true, answer: null, answerError: '' });
-    try {
-      const answer = await guideAnswer(result, guide.itineraryId, step, operation, question);
-      if (!current()) return;
-      if (answer.query_id !== result.query_id || answer.request_revision !== result.request_revision ||
-          answer.result_id !== result.result_id || answer.guide_operation_id !== operation ||
-          answer.itinerary_id !== guide.itineraryId || answer.step_index !== step ||
-          answer.plan_id !== guide.planId || answer.version_id !== guide.version ||
-          typeof answer.text !== 'string') {
-        throw new Error('未取得当前乘车段的有效回答。');
-      }
-      this.setData({ answer: {
-        text: answer.text, mode: answer.answer_mode,
-        missing: [...new Set((answer.missing_fields || []).map(field => missingLabels[field] || '乘车资料'))],
-        sources: guide.sources.filter(item => answer.source_refs?.includes(item.evidence_id)),
-      } });
-    } catch (error) {
-      if (current()) this.setData({ answerError: error.message + ' 可重试当前问题。' });
-    } finally {
-      if (current()) this.setData({ asking: false });
-    }
-  },
-
   refreshDetails() {
     this.mapReturnContext = null;
     this.onShow();
   },
 
+  retryDetails() {
+    const context = queryState.read();
+    if (!this.data.detailError || !this.data.guide || this.data.guide.resultId !== context?.response?.result_id) return;
+    this.setData({ detailError: '', detailExpired: false });
+    this.loadPublishedDetails(context, this.data.guide, this.operation);
+  },
+
   loadPublishedDetails(context, guide, operation) {
     const current = () => this.operation === operation && queryState.read() === context;
     guides(context.response, guide.itineraryId).then(detail => {
-      if (!current() || detail.itinerary_id !== guide.itineraryId) return;
+      if (!current()) return;
+      if (detail.itinerary_id !== guide.itineraryId) throw new Error();
       if (detail.state === 'needs_selection' || (detail.plan_id === guide.planId && detail.version_id === guide.version)) {
-        const segments = (detail.segment_options || []).map(option => {
-          const step = guide.steps[option.step_index];
-          return { step_index: option.step_index, line_name: option.line_name || step?.title || '乘车',
-            from_name: step?.from || '站名未提供', to_name: step?.to || '站名未提供' };
-        });
-        this.setData({ liveGuide: { ...detail, segment_options: segments } });
-      }
-    }).catch(() => {
-      if (current()) this.setData({ detailError: '乘车段详情暂不可用，请重试。' });
+        this.setData(guideChat(detail, this.data.trip, guide));
+      } else throw new Error();
+    }).catch(error => {
+      if (!current()) return;
+      const expired = error.status === 410 || error.status === 403;
+      this.setData({ detailError: expired ? '这次查询已失效，请重新查询行程。' : '乘车段详情暂不可用，请重试。', detailExpired: expired });
     });
     this.checkPublishedVersion(context, guide, operation);
+  },
+
+  verifyVersion() {
+    const context = queryState.read();
+    if (context?.response?.result_id !== this.data.guide?.resultId) return;
+    this.setData({ versionNotice: '正在核查资料版本…' });
+    this.checkPublishedVersion(context, this.data.guide, this.operation);
   },
 
   checkPublishedVersion(context, guide, operation) {
@@ -172,14 +158,15 @@ Page({
     this.versionOperation = check;
     const current = () => this.operation === operation && this.versionOperation === check && queryState.read() === context;
     versionStatus(guide.planId, guide.version).then(status => {
-      if (!current() || status.plan_id !== guide.planId || status.viewed_version_id !== guide.version) return;
+      if (!current()) return;
+      if (status.plan_id !== guide.planId || status.viewed_version_id !== guide.version) throw new Error();
       if (status.current_published_version_id !== guide.version || status.viewed_version_usable === false) {
         const changed = status.current_published_version_id && status.current_published_version_id !== guide.version;
         this.setData({ versionChanged: true, currentVersion: status.current_published_version_id || '',
           versionNotice: changed ? '班次资料已更新。这里仍显示上次查询的攻略，请重新查询最新班次。' :
             '这份攻略的资料已不可用，请重新查询。' });
       } else {
-        this.setData({ versionNotice: '已核对，攻略使用的是当前公开资料。' });
+        this.setData({ versionNotice: '已核对，攻略使用的是当前公开资料。', versionChanged: false });
       }
     }).catch(() => {
       if (current()) this.setData({ versionNotice: '暂时无法核查资料版本。' });
@@ -194,6 +181,7 @@ Page({
   },
 
   requery() {
+    queryState.requestEditor();
     wx.navigateBack({ delta: 2, fail: () => wx.reLaunch({ url: '/pages/query/index' }) });
   },
 

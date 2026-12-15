@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "方案比较"
+  "navigationBarTitleText": "方案比较",
+  "navigationBarBackgroundColor": "#edf5ff",
+  "backgroundColor": "#f3f7fd"
 }

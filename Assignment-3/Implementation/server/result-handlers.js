@@ -1,4 +1,6 @@
 import { completeModel } from './model.js';
+import { answerTurn } from './guide-dialogue.js';
+import { comparisonFacts } from './comparison-facts.js';
 import { getResult } from './result-access.js';
 import { nowInShanghai, runCalculation } from './query.js';
 
@@ -70,7 +72,8 @@ export async function handleGuideVersion(request, response) {
   }
 }
 
-export function handleGuideAnswer(request, response) {
+
+export async function handleGuideAnswer(request, response) {
   const context = getResult(request, response);
   if (!context) return;
   const body = request.body ?? {};
@@ -81,29 +84,23 @@ export function handleGuideAnswer(request, response) {
     return response.status(400).json({ error_code: 'INVALID_GUIDE_REQUEST' });
   }
   const selected = selectGuide(context, body.itinerary_id, body.step_index);
-  const guide = selected.body;
-  if (selected.status !== 200) return response.status(selected.status).json(guide);
-  const correlation = {
-    result_id: context.result.result_id, query_id: body.query_id, request_revision: body.request_revision,
-    guide_operation_id: body.guide_operation_id,
-  };
-  if (guide.state === 'needs_selection') return response.json({ ...correlation, ...guide, answer_mode: 'template' });
-  const { reservation, boarding_point } = guide;
-  const topics = new Set(body.guide_topics ?? []);
-  if (/上车|乘车点|站点/.test(body.question)) topics.add('boarding');
-  if (/预约/.test(body.question)) topics.add('reservation');
-  const parts = [];
-  if (topics.has('boarding')) parts.push(boarding_point.name
-    ? `上车点为${boarding_point.name}${boarding_point.address ? '，地址为' + boarding_point.address : ''}。`
-    : '当前资料未提供上车点。');
-  if (topics.has('reservation')) {
-    if (reservation.status === 'required') parts.push(
-      `此方案有预约要求。${reservation.channel ? '预约渠道为' + reservation.channel + '。' : '资料未提供预约渠道。'}${reservation.deadline_rule ?? ''}`);
-    else if (reservation.status === 'not_required') parts.push('此乘车段无需预约。');
-    else parts.push('当前资料未说明是否需要预约。');
+  if (selected.status !== 200) return response.status(selected.status).json(selected.body);
+  if (body.previous_operation_id != null && (typeof body.previous_operation_id !== 'string'
+      || body.previous_operation_id.length > 500)) {
+    return response.status(400).json({ error_code: 'INVALID_GUIDE_REQUEST' });
   }
-  if (!parts.length) parts.push('可以查看当前乘车段的上车点和预约要求，请说明想了解哪一项。');
-  return response.json({ ...correlation, ...guide, answer_mode: 'template', text: parts.join('') });
+  if (/\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24,})\b/i.test(body.question)) {
+    return response.status(400).json({ error_code: 'INVALID_GUIDE_REQUEST', message: '请删除问题中的凭据信息。' });
+  }
+  if (/(?:学号|身份证|手机号|电话|微信号)\s*[:：]?\s*[a-z0-9_-]{4,}|(?<!\d)1[3-9]\d{9}(?!\d)|\S+@\S+\.\S+/i.test(body.question)) {
+    return response.status(400).json({ error_code: 'PERSONAL_INFORMATION', message: '请删除个人信息后再提问。' });
+  }
+  const answer = await answerTurn(context, body, selectGuide);
+  if (!answer) return response.status(409).json({ error_code: 'GUIDE_OPERATION_CONFLICT' });
+  return response.json({
+    result_id: context.result.result_id, query_id: body.query_id, request_revision: body.request_revision,
+    guide_operation_id: body.guide_operation_id, ...answer,
+  });
 }
 
 function buildFacts(result, itineraryId) {
@@ -118,7 +115,18 @@ function buildFacts(result, itineraryId) {
       const day = trip.arrive_at.slice(0, 10);
       const arrival = trip.arrive_at.slice(11, 16);
       const dateLabel = day !== result.conditions?.departure_at?.slice(0, 10) ? day + ' ' : '';
-      add(trip.itinerary_id, 'summary', `该方案于 ${dateLabel}${arrival} 到达，耗时 ${Math.floor(trip.duration_s / 60)} 分 ${trip.duration_s % 60} 秒，换乘 ${trip.transfer_count} 次。`);
+      const choices = itineraryId ? comparisonFacts(result, itineraryId) : [];
+      for (const text of choices) add(trip.itinerary_id, 'comparison', text);
+      if (!choices.length) {
+        const first = trip.steps.find(step => step.type === 'ride');
+        const limit = result.conditions?.latest_arrival_at;
+        const slack = (Date.parse(limit) - Date.parse(trip.arrive_at)) / 60000;
+        const start = first && first.start_at.slice(0, 10) === result.conditions?.departure_at?.slice(0, 10)
+          ? '请在 ' + first.start_at.slice(11, 16) + ' 发车前到达上车点，' : '';
+        const margin = slack === 0 ? '刚好赶上最晚到达时间，请留意换乘时间。' :
+          slack > 0 && Number.isInteger(slack) ? '距最晚到达还有 ' + slack + ' 分钟。' : '';
+        add(trip.itinerary_id, 'summary', start + '预计 ' + dateLabel + arrival + ' 到达。' + margin);
+      }
       if (!trip.fare_complete) add(trip.itinerary_id, 'limitation', '该方案部分费用资料缺失，总费用未知。', true);
     } else {
       add(candidate.candidate_id, 'arrival_status', `该候选未形成适用行程。${candidate.reasons?.join('；') ?? ''}`);
@@ -142,6 +150,31 @@ function buildFacts(result, itineraryId) {
   return facts;
 }
 
+export async function explainResult(result, itineraryId, model = completeModel) {
+  const facts = buildFacts(result, itineraryId);
+  const required = facts.filter(fact => fact.required).map(fact => fact.text);
+  try {
+    const { output } = await model('explain', {
+      result_id: result.result_id, preferences: result.ranking?.preferences_used, facts,
+    });
+    if (output.result_id !== result.result_id || !Array.isArray(output.statements)) throw new Error('INVALID_PLAN');
+    const selected = output.statements.flatMap(statement => {
+      if (!statement || !['brief', 'plain'].includes(statement.style) || !Array.isArray(statement.fact_refs)
+          || !statement.fact_refs.length) return [];
+      const matches = statement.fact_refs.map(id => facts.find(fact => fact.fact_id === id
+        && fact.subject_ref === statement.subject_ref && fact.kind === statement.kind));
+      return matches.every(Boolean) ? matches.map(fact => fact.text) : [];
+    });
+    if (!selected.length || (itineraryId && !facts.some(f =>
+      f.subject_ref === itineraryId && !f.required && selected.includes(f.text)))) throw new Error('EMPTY_PLAN');
+    return { status: 200, explanation: { state: 'ready', result_id: result.result_id,
+      text: [...new Set([...selected, ...required])].join('') } };
+  } catch (error) {
+    return { status: error.killed ? 504 : 502,
+      explanation: { state: 'failed', result_id: result.result_id, text: null }, reminders: required };
+  }
+}
+
 export async function handleExplanation(request, response) {
   const context = getResult(request, response);
   if (!context) return;
@@ -162,30 +195,8 @@ export async function handleExplanation(request, response) {
   }
   const meta = { query_id: result.query_id, request_revision: result.request_revision, explanation_operation_id: operation };
   if (!current) {
-    const facts = buildFacts(result, body.itinerary_id);
-    const required = facts.filter(fact => fact.required).map(fact => fact.text);
-    const promise = (async () => {
-      try {
-        const { output } = await completeModel('explain', { result_id: result.result_id, facts });
-        if (output.result_id !== result.result_id || !Array.isArray(output.statements)) throw new Error('INVALID_PLAN');
-        const selected = output.statements.flatMap(statement => {
-          if (!statement || !['brief', 'plain'].includes(statement.style) || !Array.isArray(statement.fact_refs)
-              || !statement.fact_refs.length) return [];
-          const matches = statement.fact_refs.map(id => facts.find(fact => fact.fact_id === id
-            && fact.subject_ref === statement.subject_ref && fact.kind === statement.kind));
-          return matches.every(Boolean) ? matches.map(fact => fact.text) : [];
-        });
-        if (!selected.length) throw new Error('EMPTY_PLAN');
-        return { status: 200, explanation: { state: 'ready', result_id: result.result_id,
-          text: [...new Set([...selected, ...required])].join('') } };
-      } catch (error) {
-        return { status: error.killed ? 504 : 502,
-          explanation: { state: 'failed', result_id: result.result_id, text: null }, reminders: required };
-      } finally {
-        context.inFlight = false;
-      }
-    })();
     context.inFlight = true;
+    const promise = explainResult(result, body.itinerary_id).finally(() => { context.inFlight = false; });
     context.operations.set(operation, { itinerary: body.itinerary_id, promise });
   }
   const { status, ...payload } = await context.operations.get(operation).promise;

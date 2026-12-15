@@ -8,22 +8,28 @@ const types = Object.entries({
 const drafts = new Map();
 
 Page({
-  data: { types, typeIndex: 0, description: '', plan: '', version: '', busy: false, state: 'edit', message: '', canResend: false },
+  data: { types, typeIndex: 0, description: '', plan: '', version: '', busy: false, state: 'edit', message: '', canResend: false,
+    unavailable: '' },
 
   onLoad(options = {}) {
     const context = queryState.read();
     const candidate = context?.selection?.candidate;
-    if (!candidate || !context.response.result_access?.token) return;
+    if (!candidate) return this.setData({ unavailable: '请先在方案比较中打开一份攻略。' });
+    if (!context.response.result_access?.token) return this.setData({ unavailable: '这次查询已失效，请重新查询后再反馈。' });
     const step = /^\d+$/.test(options.step ?? '') ? Number(options.step) : undefined;
     const guide = guideView(context);
     const ride = guide?.steps[step];
-    if (!guide || (step !== undefined && !ride?.ride)) return;
+    if (!guide) return this.setData({ unavailable: '当前方案已变化，请重新打开攻略。' });
+    if (options.step !== undefined && !ride?.ride) {
+      return this.setData({ unavailable: '这个乘车段不在当前攻略中，请返回攻略重新选择。' });
+    }
     const key = JSON.stringify([context.response.result_id, candidate.itinerary.itinerary_id, step]);
     const draft = drafts.get(key) ?? { state: 'edit', typeIndex: 0, description: '', message: '', busy: false };
     drafts.set(key, draft);
     this.draft = draft;
     this.context = { result: context.response, candidate, step };
     this.setData({ plan: guide.name, version: candidate.version_id, departure: guide.departure,
+      scope: ride ? '单段乘车' : '整个方案',
       segment: ride ? ride.start + ' ' + ride.title + ' · ' + ride.from + ' → ' + ride.to : guide.route });
     this.render(draft);
   },
@@ -39,19 +45,23 @@ Page({
   render(draft) {
     if (this.draft === draft) {
       const { state, message, busy, typeIndex, description } = draft;
-      this.setData({ state, message, busy, typeIndex, description, canResend: Boolean(draft.canResend) });
+      this.setData({ state, message, busy, typeIndex, description,
+        checking: Boolean(draft.checking), canResend: Boolean(draft.canResend) });
     }
   },
 
   selectType(event) {
     if (!this.draft || this.draft.busy || !['edit', 'failed'].includes(this.draft.state)) return;
-    this.draft.typeIndex = Number(event.detail.value);
+    const index = Number(event.currentTarget?.dataset?.index ?? event.detail?.value);
+    if (!Number.isInteger(index) || !types[index]) return;
+    this.draft.typeIndex = index;
     this.render(this.draft);
   },
 
   describe(event) {
     if (!this.draft || this.draft.busy || !['edit', 'failed'].includes(this.draft.state)) return;
     this.draft.description = event.detail.value;
+    if (this.draft.description.trim()) this.draft.message = '';
     this.render(this.draft);
   },
 
@@ -59,7 +69,7 @@ Page({
     if (receipt?.submission_key !== draft.submission.submission_key) return;
     if (receipt.state === 'saved' && typeof receipt.feedback_id === 'string' && receipt.feedback_id) {
       draft.state = 'saved';
-      draft.message = '反馈已保存。编号 ' + receipt.feedback_id;
+      draft.message = '反馈编号 ' + receipt.feedback_id;
     } else if (receipt.state === 'failed') {
       draft.state = 'failed';
       draft.message = receipt.message || '服务确认本次反馈未保存。';
@@ -69,7 +79,7 @@ Page({
   async saveDraft(draft) {
     draft.state = 'unknown';
     draft.canResend = false;
-    draft.message = '提交结果未确认，请核查同次提交。';
+    draft.message = '暂时无法确认是否提交成功。请先核查，避免重复提交。';
     this.render(draft);
     try {
       const receipt = await saveFeedback(draft.submission, draft.payload);
@@ -87,7 +97,7 @@ Page({
     if (!draft || draft.busy || !['edit', 'failed'].includes(draft.state)) return;
     const description = draft.description.trim();
     if (!description || !types[draft.typeIndex]) {
-      draft.message = '请选择类型并填写问题。';
+      draft.message = !description ? '请填写问题描述。' : '请选择问题类型。';
       this.render(draft);
       return;
     }
@@ -129,6 +139,7 @@ Page({
     const draft = this.draft;
     if (!draft || draft.busy || draft.state !== 'unknown') return;
     draft.busy = true;
+    draft.checking = true;
     draft.canResend = false;
     this.render(draft);
     try {
@@ -141,6 +152,7 @@ Page({
     } catch (error) {
       draft.message = '本次核查未完成。' + error.message;
     } finally {
+      draft.checking = false;
       draft.busy = false;
       this.render(draft);
     }

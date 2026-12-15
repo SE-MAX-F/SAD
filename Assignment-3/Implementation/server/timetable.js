@@ -26,14 +26,15 @@ export function importTimetable(request, response) {
   const field_issues = [];
   input.forEach((course, index) => {
     const { date, start_time, end_time, campus, campus_code, room, course_name } = isObject(course) ? course : {};
+    const online = course?.attendance === 'online';
     const code = Object.keys(campuses).find(key => campuses[key] === campus || key === campus);
     const name = code ? campuses[code] : campus;
     const invalid = [];
     if (!isDate(date)) invalid.push('date');
     if (typeof start_time !== 'string' || !clockPattern.test(start_time)) invalid.push('start_time');
     if (typeof end_time !== 'string' || !clockPattern.test(end_time) || end_time < start_time) invalid.push('end_time');
-    if (typeof campus !== 'string' || !campus.trim() || (campus_code != null && campus_code !== code)) invalid.push('campus');
-    if (typeof room !== 'string' || !room.trim()) invalid.push('room');
+    if (!online && (typeof campus !== 'string' || !campus.trim() || (campus_code != null && campus_code !== code))) invalid.push('campus');
+    if (!online && (typeof room !== 'string' || !room.trim())) invalid.push('room');
     if (course_name != null && typeof course_name !== 'string') invalid.push('course_name');
     if (invalid.length) {
       field_issues.push(...invalid.map(field => ({
@@ -43,7 +44,9 @@ export function importTimetable(request, response) {
     }
     courses.push({
       course_session_id: randomUUID(), date, start_time, end_time,
-      campus: name, campus_code: code ?? null, room, course_name: course_name ?? null,
+      ...(online ? { attendance: 'online', campus: null, campus_code: null, room: null }
+        : { campus: name, campus_code: code ?? null, room }),
+      course_name: course_name ?? null,
     });
   });
 
@@ -109,6 +112,9 @@ export async function generateTimetableConditions(request, response) {
   } = request.body ?? {};
   const target = timetable.courses.find(course => course.course_session_id === target_course_session_id);
   const previous = timetable.courses.find(course => course.course_session_id === previous_course_session_id);
+  if (target?.attendance === 'online' || previous?.attendance === 'online') {
+    return response.status(400).json({ error_code: 'ONLINE_COURSE', message: '线上课无需到场，请选择线下课次安排出行。' });
+  }
   if (typeof query_id !== 'string' || !query_id.trim() ||
       !Number.isSafeInteger(request_revision) || request_revision < 1 ||
       (known_conditions != null && !isObject(known_conditions)) ||

@@ -1,4 +1,5 @@
-const { identities, canChooseIdentity, initialForm, prepareConditions, editForm } = require('../domain/conditions');
+const { identities, canChooseIdentity, initialForm, prepareConditions, editForm, nowPatch } = require('../domain/conditions');
+const { nowPayload, nowError } = require('../domain/replan');
 
 // 只保存用户主动选择的身份值，不随表单、课表或一句话查询自动写入。
 const identityKey = 'jigo.defaultRideIdentity.v1';
@@ -26,10 +27,10 @@ function hasMatchingItinerary(candidate, response) {
 function hasResultPlans(response) {
   const { ranking, candidate_outcomes: candidates, conditions } = response;
   if (!Array.isArray(ranking?.ranked) || !Array.isArray(ranking.unranked) ||
-      !Array.isArray(ranking.preferences_used) || !Array.isArray(candidates) ||
+      !Array.isArray(ranking.preferences_used) || !Array.isArray(candidates) || candidates.some(item => !item) ||
       !conditions?.origin || !conditions.destination) return false;
   const ids = ranking.ranked.concat(ranking.unranked);
-  return ids.length > 0 && ids.every((id) => candidates.some((candidate) =>
+  return ids.length > 0 && ids.every(id => typeof id === 'string' && id && candidates.some(candidate =>
     candidate.itinerary?.itinerary_id === id && hasMatchingItinerary(candidate, response)));
 }
 
@@ -37,18 +38,34 @@ function createQueryState() {
   let form = newForm();
   let revision = 0;
   let current = null;
+  let pendingNow = null;
+  let editorRevision = null;
+  let nowRevision = 0;
   const session = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
   const read = () => current;
   const readForm = () => form;
   const readRevision = () => revision;
 
+  // 只响应「修改条件」按钮，系统后退仍返回原页面。
+  function requestEditor() {
+    editorRevision = revision;
+  }
+
+  function consumeEditor() {
+    const requested = editorRevision === revision;
+    editorRevision = null;
+    return requested;
+  }
+
   function edit(patch) {
+    pendingNow = null;
     form = editForm(form, patch);
     revision += 1;
     current = null;
   }
 
   function reset() {
+    pendingNow = null;
     form = newForm();
     revision += 1;
     current = null;
@@ -70,6 +87,7 @@ function createQueryState() {
     if (current?.status === 'loading') return { duplicate: true };
     const payload = parsedRequest || prepareConditions(form);
     if (payload.error) return payload;
+    pendingNow = null;
     revision += 1;
     const request = { query_id: 'Q-' + session + '-' + revision, request_revision: revision, ...payload };
     current = {
@@ -157,6 +175,7 @@ function createQueryState() {
     const candidate = response.candidate_outcomes.find((item) =>
       item.itinerary?.itinerary_id === itineraryId && hasMatchingItinerary(item, response));
     if (!candidate) return false;
+    pendingNow = null;
     current = {
       ...current,
       selection: { resultId: response.result_id, candidate },
@@ -164,12 +183,92 @@ function createQueryState() {
     return true;
   }
 
+  // 重算期间保留当前攻略及其反馈依据，只有确认后才替换整组结果。
+  function prepareNow() {
+    if (current?.status !== 'complete' || !current.selection) return { error: '请先选择一条出行方案。' };
+    const { earliestDeparture, ...payload } = nowPayload(current, form);
+    nowRevision = Math.max(nowRevision, revision, current.request.request_revision) + 1;
+    const request = { query_id: 'Q-now-' + session + '-' + nowRevision, request_revision: nowRevision, ...payload };
+    pendingNow = { base: current, request, earliestDeparture };
+    return { request };
+  }
+
+  function previewNow(base, request, response) {
+    if (!pendingNow || !request || base !== current || pendingNow.base !== base || pendingNow.request !== request) {
+      return { error: '当前方案已更换，请重新计算。' };
+    }
+    const { earliestDeparture } = pendingNow;
+    pendingNow = null;
+    const error = nowError(request, response, earliestDeparture);
+    if (error) return { error };
+    if (!hasResultPlans(response)) return { error: '重算结果缺少方案或步骤，请重试。' };
+    const { ranked, unranked } = response.ranking;
+    const id = ranked[0] || unranked[0];
+    const candidate = response.candidate_outcomes.find(item =>
+      item.itinerary?.itinerary_id === id && hasMatchingItinerary(item, response));
+    const { departure_at, latest_arrival_at } = response.conditions;
+    const arrival = Date.parse(candidate.itinerary.arrive_at);
+    if (!(arrival >= Date.parse(departure_at)) ||
+        (latest_arrival_at && !(arrival <= Date.parse(latest_arrival_at)))) {
+      return { error: '重算结果不符合出行时间要求，请重新查询。' };
+    }
+    const context = {
+      ...base, request, response, earliestDeparture,
+      selection: { resultId: response.result_id, candidate },
+    };
+    pendingNow = { base, context };
+    return { context };
+  }
+
+  function adoptNow(base, context) {
+    if (!pendingNow || !context || current !== base || pendingNow.base !== base || pendingNow.context !== context) return false;
+    if (!context.earliestDeparture) form = editForm(form, { ...nowPatch, date: '', time: '' });
+    revision = context.request.request_revision;
+    current = context;
+    pendingNow = null;
+    return true;
+  }
+
+  // 试算不替换正在看的攻略，连同原来的反馈凭据一起保留到用户确认。
+  function checkChange(base, next, request, response) {
+    if (!base?.selection || current !== base || request.request_revision <= revision) {
+      return { error: '当前方案已更换，请重新提问。' };
+    }
+    const payload = prepareConditions(next);
+    if (payload.error) return payload;
+    const expected = payload.conditions;
+    const actual = response?.conditions;
+    const error = nowError(request, response, next.courseLowerBound, '按新条件查询');
+    if (error) return { error };
+    if (!hasResultPlans(response) || (expected.departure_at && expected.departure_at !== actual.departure_at) ||
+        (expected.departure_mode || 'fixed') !== (actual.departure_mode || 'fixed') ||
+        (expected.luggage || '') !== (actual.luggage || '')) return { error: '新方案与查询条件不符，请重试。' };
+    const id = response.ranking.ranked[0] || response.ranking.unranked[0];
+    const candidate = response.candidate_outcomes.find(item => item.itinerary?.itinerary_id === id);
+    const at = Date.parse(candidate.itinerary.arrive_at);
+    if (!(at >= Date.parse(actual.departure_at)) || (expected.latest_arrival_at && !(at <= Date.parse(expected.latest_arrival_at)))) {
+      return { error: '新方案不符合出发或到达时间要求。' };
+    }
+    return { candidate };
+  }
+
+  function applyChange(base, next, request, response) {
+    if (checkChange(base, next, request, response).error) return false;
+    form = next;
+    revision = request.request_revision;
+    pendingNow = null;
+    current = { request, response, status: 'complete', selection: null, dispatched: true,
+      preferenceNotes: form.preferenceNotes.slice(), inputSource: '出行助手', fromAssistant: true };
+    return true;
+  }
+
   function cancel(request) {
     if (current?.status === 'loading' && current.request === request) current = null;
   }
 
-  return { read, readForm, readRevision, edit, reset, readDefaultIdentity, rememberIdentity, start, startWithIdentity,
-    startAdjustment, restoreAdjustment, claim, complete, fail, select, cancel };
+  return { read, readForm, readRevision, edit, reset, requestEditor, consumeEditor, readDefaultIdentity, rememberIdentity, start, startWithIdentity,
+    startAdjustment, restoreAdjustment, claim, complete, fail, select, cancel, prepareNow, previewNow, adoptNow,
+    checkChange, applyChange };
 }
 
 module.exports = { createQueryState, queryState: createQueryState() };

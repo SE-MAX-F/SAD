@@ -503,6 +503,7 @@
               "service_run_key": "TEACHER-JD-SP-0620",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "06:20",
               "departure_offset_s": 22800,
               "arrival_offset_s": 26100
@@ -512,6 +513,7 @@
               "service_run_key": "TEACHER-JD-SP-0700",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "07:00",
               "departure_offset_s": 25200,
               "arrival_offset_s": 28500
@@ -521,6 +523,7 @@
               "service_run_key": "TEACHER-JD-SP-0800",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "08:00",
               "departure_offset_s": 28800,
               "arrival_offset_s": 32100
@@ -530,6 +533,7 @@
               "service_run_key": "TEACHER-JD-SP-1000",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "10:00",
               "departure_offset_s": 36000,
               "arrival_offset_s": 39300
@@ -539,6 +543,7 @@
               "service_run_key": "TEACHER-JD-SP-1215",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "intermediate_stops": ["曹杨八村", "三汽公司"],
               "departure_time_official": "12:15",
               "departure_offset_s": 44100,
               "arrival_offset_s": 48000
@@ -548,6 +553,7 @@
               "service_run_key": "TEACHER-JD-SP-1400",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "14:00",
               "departure_offset_s": 50400,
               "arrival_offset_s": 53700
@@ -557,6 +563,7 @@
               "service_run_key": "TEACHER-JD-SP-1530",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "15:30",
               "departure_offset_s": 55800,
               "arrival_offset_s": 59100
@@ -566,6 +573,7 @@
               "service_run_key": "TEACHER-JD-SP-1630-WD",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "16:30",
               "departure_offset_s": 59400,
               "arrival_offset_s": 62700
@@ -575,6 +583,7 @@
               "service_run_key": "TEACHER-JD-SP-1630-WE",
               "calendar_id": "CAL-TEACHER-WEEKEND",
               "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "intermediate_stops": ["曹杨八村", "三汽公司"],
               "departure_time_official": "16:30",
               "departure_offset_s": 59400,
               "arrival_offset_s": 63300
@@ -584,6 +593,7 @@
               "service_run_key": "TEACHER-JD-SP-1720",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "中环直达",
+              "intermediate_stops": [],
               "departure_time_official": "17:20",
               "departure_offset_s": 62400,
               "arrival_offset_s": 65700
@@ -593,6 +603,7 @@
               "service_run_key": "TEACHER-JD-SP-1935",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "intermediate_stops": ["曹杨八村", "三汽公司"],
               "departure_time_official": "19:35",
               "departure_offset_s": 70500,
               "arrival_offset_s": 74400
@@ -602,6 +613,7 @@
               "service_run_key": "TEACHER-JD-SP-2025",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "intermediate_stops": ["曹杨八村", "三汽公司"],
               "departure_time_official": "20:25",
               "departure_offset_s": 73500,
               "arrival_offset_s": 77400
@@ -611,6 +623,7 @@
               "service_run_key": "TEACHER-JD-SP-2120",
               "calendar_id": "CAL-TEACHER-WORKDAY",
               "route_note": "走内环线停靠曹杨八村、三汽公司",
+              "intermediate_stops": ["曹杨八村", "三汽公司"],
               "departure_time_official": "21:20",
               "departure_offset_s": 76800,
               "arrival_offset_s": 80700
@@ -748,6 +761,7 @@
       "source_refs": [
         "E-TJ-STUDENT-BUS-202605",
         "E-TJ-HOLIDAY-202610-STUDENT",
+        "E-TJ-SHUTTLE-HAIL",
         "E-SHMETRO-PLANTRIP-202612",
         "E-SHMETRO-TIMETABLE-202612"
       ],
@@ -870,6 +884,8 @@
           "line_direction": "友园7号楼旁（嘉三路） → 上海汽车城站旁公交站（曹安公路安谐路）",
           "from": "STOP-JD-JIA3-B7",
           "to": "STOP-JD-ANXIE822",
+          "intermediate_stops": ["仰望星空", "学校大门口"],
+          "route_note": "两处均为招手即停，请提前示意。",
           "official_arrival_published": false,
           "arrival_time_basis": "estimated_demo_duration",
           "estimated_ride_duration_s": 600,
@@ -916,6 +932,10 @@
           "line_name": "上海地铁11号线",
           "direction": "往迪士尼方向",
           "stop_count": 16,
+          "intermediate_stops": [
+            "昌吉东路", "上海赛车场", "嘉定新城", "马陆", "陈翔公路", "南翔", "桃浦新村",
+            "武威路", "祁连山路", "李子园", "上海西站", "真如", "枫桥路", "曹杨路", "隆德路"
+          ],
           "line_direction": "上海汽车城 → 江苏路（花桥往迪士尼方向，途经16站）",
           "from": "METRO-SH-AUTOCITY",
           "to": "METRO-JIANGSULU",
@@ -945,6 +965,7 @@
           "line_name": "上海地铁2号线",
           "direction": "往蟠祥路·国家会计学院方向",
           "stop_count": 7,
+          "intermediate_stops": ["中山公园", "娄山关路", "威宁路", "北新泾", "淞虹路", "虹桥2号航站楼"],
           "line_direction": "江苏路 → 虹桥火车站（往蟠祥路·国家会计学院方向，途经7站）",
           "from": "METRO-JIANGSULU",
           "to": "METRO-HONGQIAO-RAIL",
@@ -1012,6 +1033,7 @@
       "source_refs": [
         "E-TJ-STUDENT-BUS-202605",
         "E-TJ-HOLIDAY-202610-STUDENT",
+        "E-SH-DZ1-DIRECT",
         "E-SHMETRO-PLANTRIP-202612",
         "E-SHMETRO-TIMETABLE-202612"
       ],
@@ -1101,6 +1123,8 @@
           "line_direction": "友园7号楼旁（嘉三路） → 封浜公交站（近14号线封浜站5号口）",
           "from": "STOP-JD-JIA3-B7",
           "to": "STOP-FENGBANG-BUS",
+          "intermediate_stops": [],
+          "route_note": "直达封浜站",
           "official_arrival_published": false,
           "arrival_time_basis": "estimated_demo_duration",
           "estimated_ride_duration_s": 1500,
@@ -1124,6 +1148,10 @@
           "line_name": "上海地铁14号线",
           "direction": "往桂桥路方向",
           "stop_count": 13,
+          "intermediate_stops": [
+            "乐秀路", "临洮路", "嘉怡路", "定边路", "真新新村", "真光路", "铜川路",
+            "真如", "中宁路", "曹杨路", "武宁路", "武定路"
+          ],
           "line_direction": "封浜 → 静安寺（往桂桥路方向，途经13站）",
           "from": "METRO-FENGBANG",
           "to": "METRO-JINGANSI",
@@ -1153,6 +1181,7 @@
           "line_name": "上海地铁2号线",
           "direction": "往蟠祥路·国家会计学院方向",
           "stop_count": 8,
+          "intermediate_stops": ["江苏路", "中山公园", "娄山关路", "威宁路", "北新泾", "淞虹路", "虹桥2号航站楼"],
           "line_direction": "静安寺 → 虹桥火车站（往蟠祥路·国家会计学院方向，途经8站）",
           "from": "METRO-JINGANSI",
           "to": "METRO-HONGQIAO-RAIL",
@@ -1197,6 +1226,22 @@
     }
   ],
   "sources": [
+    {
+      "evidence_id": "E-TJ-SHUTTLE-HAIL",
+      "kind": "official_web",
+      "title": "同济大学交通指南 · 短驳车招手点",
+      "reference": "https://www.tongji.edu.cn/xglj/fk.htm",
+      "publisher": "同济大学",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "evidence_id": "E-SH-DZ1-DIRECT",
+      "kind": "official_web",
+      "title": "嘉定DZ1线直达封浜站",
+      "reference": "https://www.shanghai.gov.cn/nw17239/20250416/bb4e41141c4d4f66803519bde8e9a5bc.html",
+      "publisher": "上海市人民政府",
+      "checked_at": "2026-12-15"
+    },
     {
       "evidence_id": "E-TJ-STUDENT-BUS-202605",
       "kind": "official_web",

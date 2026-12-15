@@ -42,11 +42,12 @@ function readTime(conditions, prefix) {
     conditions[prefix + '_time'] ?? at?.slice(11, 16) ?? ''];
 }
 
-async function parseNatural({ text, form, pending, correlation }) {
+async function parseNatural({ text, answers, form, pending, correlation }) {
   let result;
   try {
     result = await requestJson(wx, config, '/api/v1/ai/parse', 'POST', {
       ...parseContext(form), ...correlation, text, pending_question: pending?.protocol,
+      ...(answers ? { clarification_answers: answers } : {}),
     });
   } catch (error) {
     if (error.status === 502 || error.status === 503 || error.status === 504) {

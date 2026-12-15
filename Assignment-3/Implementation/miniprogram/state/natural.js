@@ -20,7 +20,7 @@ function createNaturalFlow(queryState, parse) {
     return apply(result);
   }
 
-  async function send(text) {
+  async function send(text, answers) {
     if (task?.request || task?.alternative) return { duplicate: true };
     if (!task?.pending) task = { id: ++sequence, originalText: text, pending: null, request: null };
     const activeTask = task;
@@ -30,7 +30,7 @@ function createNaturalFlow(queryState, parse) {
     task.request = request;
     try {
       const result = await parse({
-        text, originalText: activeTask.originalText, form: queryState.readForm(), pending: activeTask.pending,
+        text, answers, originalText: activeTask.originalText, form: queryState.readForm(), pending: activeTask.pending,
         correlation: {
           query_id: 'Q-NL-' + session + '-' + activeTask.id,
           request_revision: request.id,

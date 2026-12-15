@@ -14,11 +14,14 @@ MAX_PIXELS = 12_000_000
 WEEKDAYS = dict(zip('一二三四五六日', range(1, 8))) | {'天': 7}
 PERIOD = re.compile(r'^第?(\d{1,2})节(?:课)?$')
 CLOCK = re.compile(r'(?:[01]\d|2[0-3]):[0-5]\d')
-COURSE_CODE = re.compile(r'\(\d{7,18}\)\[')
+COURSE_CODE = re.compile(r'\(\d{7,18}[)}]\[')
+ONLINE = re.compile(r'^(?:在线(?:体育|教学|授课|课程|课|学习|上课)|线上(?:体育|教学|授课|课|学习|上课)?|网络授课|网课|无需到场)')
 TEACHER = re.compile(r'[\u4e00-\u9fff·]{2,8}\(\d{4,6}\)')
 WEEK_PREFIX = re.compile(r'([\d,、周单双\-–~至]+)(\]?)')
 CAMPUSES = json.loads((Path(__file__).parent / '../timetable-import/campus_dictionary.json')
                      .read_text(encoding='utf-8'))['entries']
+AUTUMN_2026 = json.loads((Path(__file__).parent / '../timetable-mapping/tongji-2026-autumn.json')
+                        .read_text(encoding='utf-8'))
 
 
 class InvalidInput(ValueError):
@@ -65,6 +68,13 @@ def read_context(payload):
         raise InvalidInput('请填写已确认的校区全称。')
     clocks = {}
     rows = data.get('period_clock', [])
+    term = AUTUMN_2026['academic_calendar']
+    if travel and monday and monday.isoformat() == term['week1_monday']:
+        if travel > date.fromisoformat(term['end_date']):
+            raise InvalidInput('所选日期超过本学期结束日，请核对学期和出行日期。')
+        # 校历作息仅供四平路（1）和嘉定（3）演示。调用方提供的作息表整份优先。
+        if 'period_clock' not in data and (travel - monday).days < 7 * term['teaching_week_count']:
+            rows = [dict(row, campus_code=code) for code in ('1', '3') for row in AUTUMN_2026['periods']]
     if not isinstance(rows, list) or len(rows) > 100:
         raise InvalidInput('period_clock 须为不超过 100 条的节次时刻数组。')
     for row in rows:
@@ -131,6 +141,10 @@ def extract_cards(image):
         labels[y:y + height, x:x + width] = 255
     weekdays, periods = {}, {}
     for text, x, y in read(labels):
+        if '排课信息' in text:
+            raise InvalidInput('排课信息浮窗遮住了课表。请移开鼠标后重新截图。')
+        if text in ('周-', '周—', '周–'):
+            text = '周一'
         if len(text) == 2 and text[0] in '周週' and text[1] in WEEKDAYS:
             weekdays[WEEKDAYS[text[1]]] = x
         match = PERIOD.fullmatch(text)
@@ -142,7 +156,8 @@ def extract_cards(image):
         day = min(weekdays, key=lambda key: abs(weekdays[key] - center), default=None)
         if day is not None and abs(weekdays[day] - center) > width * 0.45:
             day = None
-        slots = sorted(number for number, anchor in periods.items() if y <= anchor < y + height)
+        # 有的行因文字换行被撑高，卡片底边会落在最后一节的标签中心上方 1–2 像素。
+        slots = sorted(number for number, anchor in periods.items() if y <= anchor < y + height + width * .013)
         if slots and slots != list(range(slots[0], slots[-1] + 1)):
             slots = []
         patch = pixels[y:y + height, x:x + width]
@@ -200,28 +215,45 @@ def prepare_courses(cards, context):
             if week and weeks and week not in weeks:
                 continue
             day = travel.isoformat() if travel and week and weeks and weekday else None
-            campus = indicated_campus or confirmed_campus
+            # 仅按地点栏明确写出的授课方式判断。课程名或“关注 Canvas”不能单独证明是网课。
+            online = bool(room and ONLINE.match(room))
+            campus = None if online else indicated_campus or confirmed_campus
             code = next((code for code, known in CAMPUSES.items() if campus == known), None)
             first, last = (slots[0], slots[-1]) if slots else (None, None)
-            start = clocks.get((code, first), (None, None))[0] if not grouped else None
-            end = clocks.get((code, last), (None, None))[1] if not grouped else None
+            def slot_time(period, offset):
+                if grouped:
+                    return None
+                if not online:
+                    return clocks.get((code, period), (None, None))[offset]
+                # 线上课只使用各校区一致的时刻，不绑定校区。
+                values = {value[offset] for (_, slot), value in clocks.items() if slot == period}
+                return values.pop() if len(values) == 1 else None
+
+            start = slot_time(first, 0)
+            end = slot_time(last, 1)
             if start and end and start >= end:
                 start = end = None
             row = dict(date=day, start_time=start, end_time=end, campus=campus,
-                       campus_code=code, room=room, course_name=name)
+                       campus_code=code, room=None if online else room, course_name=name)
+            if online:
+                row['attendance'] = 'online'
             index = len(courses)
             courses.append(row)
             details.append(dict(weekday=weekday, period_start=first, period_end=last,
                                 teaching_weeks=weeks, shared_block=grouped))
             for field in ('date', 'campus', 'start_time', 'end_time', 'room', 'course_name'):
-                if row[field] is None:
+                if row[field] is None and not (online and field in ('campus', 'room')):
                     issues.append({'field': f'courses[{index}].{field}', 'code': 'needs_review',
                                    'message': '请对照课表补充或确认此字段。'})
     if not courses:
         issues.append(dict(field='context.travel_date', code='no_course_on_requested_date',
                            message='截图中的课次与所选日期不匹配。'))
-    return dict(state='needs_review' if courses else 'no_matches',
-                courses=courses, course_details=details, field_issues=issues)
+    output = dict(state='needs_review' if courses else 'no_matches',
+                  courses=courses, course_details=details, field_issues=issues)
+    if not travel and monday and monday.isoformat() == AUTUMN_2026['academic_calendar']['week1_monday']:
+        output['calendar'] = AUTUMN_2026['academic_calendar']
+        output['periods'] = AUTUMN_2026['periods']
+    return output
 
 
 def main():

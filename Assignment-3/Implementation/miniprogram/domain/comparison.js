@@ -1,0 +1,147 @@
+const sortOptions = [
+  { key: 'duration_s', label: '耗时最短' },
+  { key: 'walk_distance_m', label: '少步行' },
+  { key: 'transfer_count', label: '少换乘' },
+  { key: 'total_fare_fen', label: '费用最低' },
+];
+
+// 变更排序时仍向服务端查询。保留多项偏好中其余项的相对次序，单项偏好直接替换。
+function sortRequest(context, key, resultId) {
+  const response = context?.response;
+  if (context?.status !== 'complete' || response?.overall_state !== 'results' ||
+      response.result_id !== resultId || !sortOptions.some(item => item.key === key) ||
+      response.ranking.preferences_used[0] === key) return null;
+  const { conditions, interaction_context: interaction } = context.request;
+  const current = conditions.preferences || [];
+  const preferences = current.length > 1 ? [key, ...current.filter(item => item !== key)] : [key];
+  return {
+    conditions: { ...conditions, preferences },
+    ...(interaction ? { interaction_context: {
+      ...interaction, condition_origins: { ...interaction.condition_origins, preferences: 'user' },
+    } } : {}),
+  };
+}
+
+function shortTime(value, day) {
+  if (!value) return '';
+  const date = value.slice(0, 10);
+  const prefix = date === day ? '' : Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日 ';
+  return prefix + value.slice(11, 16);
+}
+
+function timeParts(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return [];
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  return [
+    { value: hours, unit: '小时' },
+    { value: minutes, unit: '分钟' },
+    { value: seconds % 60, unit: '秒' },
+  ].filter(part => part.value || (seconds === 0 && part.unit === '分钟'));
+}
+
+function lineInfo(name) {
+  const metro = name.match(/^(?:上海)?地铁(\d+)号线/);
+  if (metro) return { name: metro[1] + '号线', kind: 'metro', color: 'metro-' + metro[1] };
+  const compact = name.replace(/[（(].*$/, '');
+  const kind = compact.includes('短驳') ? '短驳车' : compact.includes('班车') ? '班车' : '公交';
+  return { name: compact, kind, color: 'bus' };
+}
+
+// 费用以票价记录为单位，跨线地铁联程只计一次。未知数额不参与相加。
+function fareBreakdown(itinerary, labels) {
+  const components = itinerary.fare_components || [];
+  if (components.length < 2) return '';
+  return components.map(component => {
+    const names = (component.covered_leg_ids || []).map(id => labels[id]);
+    if (!names.length || !names.every(Boolean)) return '';
+    const kinds = new Set(names.map(name => lineInfo(name).kind));
+    const label = kinds.size === 1 ? [...kinds][0] : '';
+    if (!label) return '';
+    const amount = component.state !== 'known' || !Number.isFinite(component.amount_fen) ?
+      '票价未知' : component.amount_fen === 0 ? '免费' : ' ' + (component.amount_fen / 100) + ' 元';
+    return (label === 'metro' ? '地铁' : label) + amount;
+  }).filter(Boolean).join(' · ');
+}
+
+function cardDetails(plan, candidate, response, day) {
+  const itinerary = candidate.itinerary;
+  const metadata = response.plan_display?.[candidate.plan_id];
+  const display = metadata?.version_id === candidate.version_id ? metadata : {};
+  const rides = itinerary.steps.filter(step => step.type === 'ride');
+  const first = rides[0];
+  const labels = display.line_names || {};
+  const lines = rides.map(step => ({ ...lineInfo(labels[step.leg_id] || ''), step: step.sequence }));
+  const boardingName = display.place_names?.[first?.from] || '';
+  return {
+    ...plan,
+    durationParts: timeParts(itinerary.duration_s),
+    lines: lines.every(line => line.name) ? lines : [],
+    boardingName,
+    departure: shortTime(first?.start_at, day),
+    deadlineTight: Date.parse(itinerary.arrive_at) === Date.parse(response.conditions.latest_arrival_at),
+    fareDetails: fareBreakdown(itinerary, labels),
+    walkText: plan.walk.replace('千米', '公里'),
+  };
+}
+
+// 比较服务端排在前两位的可比较方案。金额不全、指标并列时不宣称优势。
+function advantage(cards, itineraries, preferences) {
+  if (cards.length < 2 || cards[0].unranked || cards[1].unranked) return '';
+  const [first, next] = itineraries;
+  const key = preferences.find(field => first[field] !== next[field]);
+  if (!key || !Number.isFinite(next[key]) || !Number.isFinite(first[key])) return '';
+  const delta = next[key] - first[key];
+  if (delta <= 0) return '';
+  const alternative = cards[1];
+  const line = alternative.lines[0];
+  const uniqueTime = alternative.departure &&
+    cards.filter(card => card.departure === alternative.departure).length === 1;
+  const reference = uniqueTime ? ' ' + alternative.departure + ' 班次' :
+    line && line.name !== cards[0].lines[0]?.name ? line.name : '第 2 个方案';
+  let change;
+  if (key === 'duration_s') {
+    change = Date.parse(next.arrive_at) - Date.parse(first.arrive_at) === delta * 1000 ?
+      '早到' : '少用';
+    change += ' ' + timeParts(delta).map(item => item.value + ' ' + item.unit).join(' ');
+  } else if (key === 'transfer_count') change = '少换乘 ' + delta + ' 次';
+  else if (key === 'walk_distance_m') change = '少走 ' + delta + ' 米';
+  else if (key === 'total_fare_fen' && first.fare_complete && next.fare_complete) {
+    change = '少花 ' + (delta / 100) + ' 元';
+  }
+  return change ? '比' + reference + change : '';
+}
+
+function comparisonView(context, view) {
+  const response = context?.response;
+  const conditions = response?.conditions || context?.request?.conditions;
+  if (!conditions) return view;
+  const departure = conditions.departure_at;
+  const day = departure?.slice(0, 10);
+  const shortName = name => name.replace(/^同济大学(?=嘉定校区|四平路校区)|^上海(?=虹桥火车站)/, '');
+  const header = {
+    originName: shortName(conditions.origin.name),
+    destinationName: shortName(conditions.destination.name),
+    departureText: departure ? shortTime(departure) + (conditions.departure_mode === 'earliest' ? ' 后出发' : ' 出发') : view.intent,
+    limitText: shortTime(conditions.latest_arrival_at, day),
+  };
+  if (view.status !== 'results') return { ...view, ...header };
+  const preferences = response.ranking.preferences_used;
+  const candidates = view.plans.map(plan => response.candidate_outcomes.find(item =>
+    item.state === 'applicable' && item.itinerary?.itinerary_id === plan.id));
+  const plans = view.plans.map((plan, index) => cardDetails(plan, candidates[index], response, day));
+  const advantageText = advantage(plans, candidates.map(item => item.itinerary), preferences);
+  // 同分时服务端只按编号决定显示顺序，不能据此推荐第一项。
+  const firstItinerary = candidates[0].itinerary;
+  const tied = response.ranking.ranked.length > 1 && preferences.length > 0 &&
+    preferences.every(key => Number.isFinite(firstItinerary[key]) && firstItinerary[key] === candidates[1].itinerary[key]);
+  const firstStop = candidates.map(item => item.itinerary.steps.find(step => step.type === 'ride')?.from);
+  const commonStop = plans.length > 1 && firstStop[0] && firstStop.every(stop => stop === firstStop[0]) &&
+    plans.every(card => card.boardingName === plans[0].boardingName) ? plans[0].boardingName : '';
+  return {
+    ...view, ...header, plans, commonStop, advantageText, activeSort: preferences[0] || '',
+    tied, showPreferenceOrder: preferences.length > 1,
+  };
+}
+
+module.exports = { sortOptions, sortRequest, comparisonView };

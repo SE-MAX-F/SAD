@@ -138,8 +138,9 @@ def main():
           ['06:50', '08:10', '09:50', '16:10', '17:35', '19:10'])
 
     source_ids = {s['evidence_id'] for s in demo['sources']}
-    check(checks, '全部来源均为同济或上海地铁官方 HTTPS 链接',
-          all(s['reference'].startswith(('https://jiading.tongji.edu.cn/', 'https://service.shmetro.com/'))
+    check(checks, '全部来源均为同济、上海市政府或上海地铁官方 HTTPS 链接',
+          all(s['reference'].startswith(('https://jiading.tongji.edu.cn/', 'https://www.tongji.edu.cn/',
+                                         'https://www.shanghai.gov.cn/', 'https://service.shmetro.com/'))
               for s in demo['sources']),
           True)
     for plan in demo['plans']:
@@ -339,6 +340,15 @@ def main():
           [mk_by_plan['P-JD-SP-SHUTTLE']['itinerary']['selected_trips'],
            mk_by_plan['P-JD-SP-TEACHER']['itinerary']['selected_trips']],
           [['JD-SP-DB-1630'], ['JD-SP-JS-1630-WD']])
+
+    for label, sample, stops in [
+        ('调休工作日', res_makeup, []),
+        ('周末', res_sat, ['曹杨八村', '三汽公司']),
+        ('国庆假日', res_nat, ['曹杨八村', '三汽公司']),
+    ]:
+        ride = _guide_snapshot(sample, demo)['I-JD-SP-TEACHER-1'][0]
+        check(checks, f'{label} 16:30 教师班车按实际选中班次展示停靠点',
+              ride['intermediate_stops'], stops)
 
     # 7. 串联：timetable-mapping 同日跨校区课次样例 (200301 → 102031) → demo-route.json 查询
     tt_courses = load_json(IMPL_DIR / 'timetable-mapping/samples/cross-campus/courses.json')
@@ -567,6 +577,16 @@ def main():
           [hq_guide_proc.returncode, hq_guide_proc.stderr.decode('utf-8')], [0, ''])
     hq_guide_out = json.loads(hq_guide_proc.stdout.decode('utf-8'))
     l11_disp = hq_guide_out['plan_display']['P-JD-HQ-L11-METRO']
+    for route, segment, stops, note in [
+        ('L11', 'L11-SHUTTLE', ['仰望星空', '学校大门口'], '招手即停'),
+        ('DZ1', 'DZ1', [], '直达'),
+    ]:
+        plan = hq_guide_out['plan_display'][f'P-JD-HQ-{route}-METRO']
+        detail = plan['leg_details'][f'LEG-JD-HQ-{segment}']
+        ride = hq_guide_out['_guide_snapshot'][f'I-JD-HQ-{route}-METRO-1'][0]
+        for label, part in [('方案', detail), ('攻略', ride)]:
+            check(checks, f'{route} {label}的途中站点及停靠方式',
+                  (part['intermediate_stops'], note in part['route_note']), (stops, True))
     m11_detail = l11_disp['leg_details']['LEG-JD-HQ-M11']
     b7_detail = l11_disp['place_details']['STOP-JD-JIA3-B7']
     check(checks, '虹桥 plan_display.leg_details 输出地铁方向、站数与首末班车',
@@ -580,6 +600,23 @@ def main():
     check(checks, '虹桥 guides 快照输出地铁方向、站数与下车点信息',
           [m11_guide['direction'], m11_guide['stop_count'], m11_guide['alighting_point']['place_id']],
           ['往迪士尼方向', 16, 'METRO-JIANGSULU'])
+
+    # 乘坐站数包含下车站。两段 2 号线共用江苏路以后的站序，只有静安寺上车才把江苏路列为中间站。
+    after_jsl = '中山公园 娄山关路 威宁路 北新泾 淞虹路 虹桥2号航站楼'.split()
+    metro_segments = [
+        ('L11', 1, 'M11', ('昌吉东路 上海赛车场 嘉定新城 马陆 陈翔公路 南翔 桃浦新村 武威路 '
+                           '祁连山路 李子园 上海西站 真如 枫桥路 曹杨路 隆德路').split()),
+        ('L11', 2, 'M2-FROM-JSL', after_jsl),
+        ('DZ1', 1, 'M14', '乐秀路 临洮路 嘉怡路 定边路 真新新村 真光路 铜川路 真如 中宁路 曹杨路 武宁路 武定路'.split()),
+        ('DZ1', 2, 'M2-FROM-JAS', ['江苏路', *after_jsl]),
+    ]
+    for route, ride_index, segment, stops in metro_segments:
+        plan = hq_guide_out['plan_display'][f'P-JD-HQ-{route}-METRO']
+        detail = plan['leg_details'][f'LEG-JD-HQ-{segment}']
+        guide = hq_guide_out['_guide_snapshot'][f'I-JD-HQ-{route}-METRO-1'][ride_index]
+        for label, ride in [('方案', detail), ('攻略', guide)]:
+            check(checks, f'{segment} {label}的乘坐站数与中间站顺序',
+                  (ride['stop_count'], ride['intermediate_stops']), (len(stops) + 1, stops))
 
     sp_guide_proc = subprocess.run(
         [sys.executable, '-B', str(QUERY_DESIGN_DIR / 'run_query.py'),

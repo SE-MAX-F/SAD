@@ -5,9 +5,9 @@ const states = {
   invalid_input: ['查询条件有误', '请修正下列条件。'],
   unsupported_condition: ['当前条件暂未支持', '请修改条件后再查询。'],
   out_of_scope: ['起终点超出收录范围', '请调整起点或终点。'],
-  no_match: ['没有符合条件的方案', '系统收录的方案中没有符合本次条件的行程。'],
-  data_insufficient: ['行程资料不足', '已收录资料有缺项或冲突，暂无法判断可用行程。'],
-  service_failed: ['查询服务失败', '保留了本次条件，可重试查询。'],
+  no_match: ['没有符合条件的方案', '已收录的行程都不符合本次条件。可以修改时间再查。'],
+  data_insufficient: ['行程资料不足', '资料有缺项或冲突，暂时无法判断能否出行。可稍后重试。'],
+  service_failed: ['查询服务失败', '本次条件已保留，请重试查询。'],
 };
 const stages = { data: '资料读取', calculation: '行程计算', walking: '步行计算', walk: '步行计算' };
 const stepTypes = { walk: '步行', wait: '候车', ride: '乘车' };

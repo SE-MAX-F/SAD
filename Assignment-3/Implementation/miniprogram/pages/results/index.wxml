@@ -1,69 +1,112 @@
-<view class="screen">
-  <view class="hero">
-    <text wx:if="{{mode === 'MOCK'}}" class="badge">离线样例</text>
-    <view class="title">方案比较</view>
+<view class="comparison">
+  <view wx:if="{{view.route}}" class="summary">
+    <view class="route">
+      <view class="place"><view class="dot"></view>{{view.originName}}</view>
+      <view class="route-arrow"></view>
+      <view class="place"><view class="dot destination"></view>{{view.destinationName}}</view>
+    </view>
+    <view class="summary-row">
+      <view class="conditions">
+        <view class="with-icon"><view class="icon calendar"></view>{{view.departureText}}</view>
+        <view wx:if="{{view.identity}}" class="with-icon"><view class="icon cap"></view>{{view.identity}}</view>
+      </view>
+      <button class="link edit" hover-class="pressed" bindtap="edit"><view class="icon compose"></view>修改条件</button>
+    </view>
+    <view wx:if="{{view.limitText}}" class="limit">最晚 {{view.limitText}} 到达</view>
+    <view wx:if="{{view.campusScope}}" class="note">{{view.campusScope}}按校区范围计算</view>
+    <view wx:if="{{view.luggage}}" class="note">行李 · {{view.luggage}}</view>
+    <view wx:if="{{mode === 'MOCK' || view.sourceLabel}}" class="note">{{mode === 'MOCK' ? '离线样例' : view.sourceLabel}}</view>
   </view>
+  <view wx:if="{{adjustmentMessage}}" class="callout">{{adjustmentMessage}}</view>
+  <view wx:if="{{navigationError}}" class="callout error">{{navigationError}}</view>
 
-  <view wx:if="{{view.route}}" class="card">
-    <view class="heading">{{view.route}}</view>
-    <view class="muted stack">{{view.intent}} · {{view.departure}}</view>
-    <view wx:if="{{view.arrivalLimit}}" class="muted">最晚到达 · {{view.arrivalLimit}}</view>
-    <view wx:if="{{view.campusScope}}" class="muted">{{view.campusScope}}按校区范围计算</view>
-    <view wx:if="{{view.identity}}" class="muted">乘车身份 · {{view.identity}}</view>
-    <view wx:if="{{view.luggage}}" class="muted">行李 · {{view.luggage}}</view>
-    <view wx:if="{{view.preferences}}" class="muted">偏好 · {{view.preferences}}</view>
-    <view wx:if="{{view.preferenceNotes}}" class="muted">偏好 · {{view.preferenceNotes}}（未指定先后，按耗时排序）</view>
-    <view wx:if="{{view.sourceLabel}}" class="muted">{{view.sourceLabel}}</view>
-  </view>
-
-  <view wx:if="{{view.chooseIdentity}}" class="card identity-prompt">
-    <view class="heading">{{view.status === 'results' ? '已查到公共交通方案' : view.title}}</view>
-    <view class="muted">{{view.status === 'results' ? '选择乘车身份，还能一起比较校园班车。' : view.detail}}</view>
+  <view wx:if="{{view.chooseIdentity}}" class="panel">
+    <view wx:if="{{view.status !== 'results'}}" class="heading">{{view.title}}</view>
+    <view>{{view.status === 'results' ? '补充乘车身份，可一起比较校园班车。' : view.detail}}</view>
     <view class="actions">
       <button class="secondary" data-result-id="{{view.resultId}}" data-identity="student" bindtap="chooseIdentity">学生</button>
       <button class="secondary" data-result-id="{{view.resultId}}" data-identity="staff" bindtap="chooseIdentity">教职工</button>
     </view>
   </view>
 
-  <view wx:if="{{view.status !== 'results' && !view.chooseIdentity}}" class="card">
+  <view wx:if="{{view.status !== 'results' && !view.chooseIdentity}}" class="panel">
     <view class="heading">{{view.title}}</view>
-    <view wx:if="{{view.detail}}" class="muted stack">{{view.detail}}</view>
+    <view wx:if="{{view.detail}}" class="muted">{{view.detail}}</view>
     <view wx:if="{{view.stage}}" class="muted">失败环节 · {{view.stage}}</view>
-    <view wx:for="{{view.issues}}" wx:key="*this" class="muted stack">{{item}}</view>
+    <view wx:for="{{view.issues}}" wx:key="*this" class="stack">{{item}}</view>
   </view>
 
-  <block wx:elif="{{view.status === 'results'}}">
-    <view wx:if="{{explanation || view.explanationNote}}" class="explanation"><text class="badge">AI 解释</text><view>{{explanation || view.explanationNote}}</view></view>
-    <button wx:if="{{explanationAction === 'request' || explanationAction === 'retry'}}" class="secondary stack"
-      loading="{{explanationLoading}}" disabled="{{explanationLoading}}" bindtap="loadExplanation">{{explanationAction === 'retry' ? '重试解释' : '获取 AI 解释'}}</button>
-    <button wx:elif="{{explanationAction === 'requery'}}" class="secondary stack" bindtap="retry">重新查询</button>
-    <view class="muted stack">{{view.sort ? '按' + view.sort + '排序' : '可选方案'}}</view>
-    <view wx:if="{{view.detail}}" class="callout stack">
+  <block wx:if="{{view.status === 'results'}}">
+    <view wx:if="{{mode === 'API' && view.plans.length > 1}}" class="tabs">
+      <button wx:for="{{sortOptions}}" wx:key="key" data-key="{{item.key}}" data-result-id="{{view.resultId}}"
+        class="sort {{view.activeSort === item.key ? 'active' : ''}}" hover-class="pressed" bindtap="changeSort"
+        aria-label="{{item.label + (view.activeSort === item.key ? '，当前排序' : '，重新查询')}}">{{item.label}}</button>
+    </view>
+    <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按耗时排序</view>
+    <view wx:elif="{{view.showPreferenceOrder}}" class="note indent">排序优先级 · {{view.sort}}</view>
+    <view wx:if="{{view.tied}}" class="note indent">前两项按当前偏好并列，点击方案查看详情。</view>
+    <view wx:if="{{view.detail}}" class="callout">
       <view>{{view.detail}}</view>
       <view wx:for="{{view.issues}}" wx:key="*this" class="small">{{item}}</view>
     </view>
-    <view wx:for="{{view.plans}}" wx:key="id" class="card">
-      <view class="row">
-        <text class="badge">{{item.title}}{{item.selected ? ' · 已选' : ''}}</text>
-        <text wx:if="{{item.reservation}}" class="reservation">{{item.reservation}}</text>
+    <view wx:if="{{view.commonStop}}" class="shared with-icon"><view class="icon pin"></view>均在{{view.commonStop}}上车</view>
+
+    <view wx:for="{{view.plans}}" wx:key="id" class="panel plan {{index === 0 && view.advantageText ? 'preferred' : ''}}"
+      bindtap="openGuide" data-id="{{item.id}}" hover-class="plan-pressed">
+      <view wx:if="{{item.unranked}}" class="warning">比较指标缺项，未纳入排序</view>
+      <view wx:elif="{{index === 0 && view.advantageText}}" class="reason">
+        <text class="ribbon">推荐方案</text>
+        <text class="advantage">{{view.advantageText}}</text>
       </view>
-      <view wx:if="{{item.name}}" class="plan-name">{{item.name}}</view>
-      <view wx:if="{{item.boarding}}" class="muted stack">{{item.boarding}}</view>
-      <view class="arrival">{{item.arrival}} <text class="small">到达</text></view>
-      <view wx:if="{{item.arrivalDay}}" class="muted">{{item.arrivalDay}}</view>
-      <view wx:if="{{item.unranked}}" class="callout stack">比较指标缺项，未纳入排序</view>
-      <view class="metric-grid">
-        <view class="metric"><view class="muted">耗时</view><view class="value">{{item.duration}}</view></view>
-        <view class="metric"><view class="muted">费用</view><view class="value">{{item.fare}}</view><view wx:if="{{item.fareSubtotal}}" class="muted">{{item.fareSubtotal}}</view></view>
-        <view class="metric"><view class="muted">步行</view><view class="value">{{item.walk}}</view></view>
-        <view class="metric"><view class="muted">换乘</view><view class="value">{{item.transfers}}</view></view>
+      <view class="times">
+        <view class="duration">
+          <view wx:for="{{item.durationParts}}" wx:key="unit" wx:for-item="part" class="unit-group">
+            <text class="number">{{part.value}}</text>{{part.unit}}
+          </view>
+          <text wx:if="{{!item.durationParts.length}}">耗时未知</text>
+        </view>
+        <view class="eta">
+          <view wx:if="{{item.arrivalDay}}" class="note">{{item.arrivalDay}}</view>
+          预计 <text class="arrival">{{item.arrival}}</text> 到达
+        </view>
       </view>
-      <button class="primary stack" hover-class="primary-hover" data-id="{{item.id}}" bindtap="openGuide">查看此方案攻略</button>
+      <view wx:if="{{item.deadlineTight}}" class="warning">预计恰好在最晚时刻到达，没有预留时间。</view>
+      <view wx:if="{{item.lines.length}}" class="lines">
+        <view wx:for="{{item.lines}}" wx:key="step" wx:for-item="line" wx:for-index="segment" class="leg">
+          <view wx:if="{{segment}}" class="leg-arrow"></view>
+          <view class="chip {{line.color}}"><view wx:if="{{line.color === 'bus'}}" class="icon vehicle"></view>{{line.name}}</view>
+        </view>
+      </view>
+      <view wx:else class="plan-name">{{item.name || item.title}}</view>
+      <view wx:if="{{item.departure || item.reservation}}" class="departure">
+        <view wx:if="{{item.departure}}" class="with-icon"><view class="icon clock"></view>{{item.departure}} 发车</view>
+        <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
+      </view>
+      <view wx:if="{{item.boardingName && !view.commonStop}}" class="boarding with-icon"><view class="icon pin"></view>{{item.boardingName}}上车</view>
+      <view class="metrics">
+        <text>{{item.fare}}</text><text class="sep"></text><text>步行 {{item.walkText}}</text><text class="sep"></text>
+        <text>{{item.transfers === '0 次' ? '无需换乘' : '换乘 ' + item.transfers}}</text>
+      </view>
+      <view wx:if="{{item.fareSubtotal || item.fareDetails}}" class="note fare">{{item.fareSubtotal}}{{item.fareSubtotal && item.fareDetails ? ' · ' : ''}}{{item.fareDetails}}</view>
+      <view wx:if="{{item.id === explanationPlan && (explanation || (!explanationAction && view.explanationNote))}}" class="explanation">
+        <view wx:if="{{!explanationAction && explanation}}" class="ai-label"><view class="ai-spark"></view>AI 建议</view>{{explanation || view.explanationNote}}
+      </view>
+      <view wx:elif="{{index === 0 && firstAdvice && item.id !== explanationPlan}}" class="explanation">
+        <view class="ai-label"><view class="ai-spark"></view>AI 建议</view>{{firstAdvice}}
+      </view>
+      <view class="card-actions">
+        <block wx:if="{{item.id === explanationPlan}}">
+          <button wx:if="{{!explanationLoading && (explanationAction === 'request' || explanationAction === 'retry')}}" class="link explain" hover-class="pressed"
+            catchtap="loadExplanation">{{explanationAction === 'retry' ? '重新获取建议' : '获取 AI 建议'}}</button>
+          <button wx:elif="{{explanationAction === 'requery'}}" class="link" hover-class="pressed" catchtap="retry">重新查询</button>
+        </block>
+        <button class="link guide" hover-class="pressed" data-id="{{item.id}}" catchtap="openGuide">{{item.selected ? '已选 · ' : ''}}查看攻略<view class="chevron"></view></button>
+      </view>
     </view>
   </block>
-  <view wx:if="{{diagnoses.length}}" class="card">
+  <view wx:if="{{diagnoses.length}}" class="panel">
     <view class="heading">受阻方案与调整</view>
-    <view wx:for="{{diagnoses}}" wx:key="id" wx:for-item="diagnosis" class="callout stack">
+    <view wx:for="{{diagnoses}}" wx:key="id" wx:for-item="diagnosis" class="diagnosis stack">
       <view class="plan-name">{{diagnosis.name}}</view>
       <view wx:if="{{diagnosis.leg && diagnosis.leg !== diagnosis.name}}" class="muted">受阻路段 · {{diagnosis.leg}}</view>
       <view wx:if="{{diagnosis.delay}}">最早 {{diagnosis.earliest}} 到达，晚了 {{diagnosis.delay}}</view>
@@ -75,10 +118,8 @@
       <button wx:if="{{diagnosis.canApply}}" class="primary stack" data-id="{{diagnosis.id}}" bindtap="confirmAdjustment">确认采纳并重新查询</button>
     </view>
   </view>
-  <view wx:if="{{adjustmentMessage}}" class="callout">{{adjustmentMessage}}</view>
-  <view wx:if="{{navigationError}}" class="callout error">{{navigationError}}</view>
-  <view class="actions">
+  <view wx:if="{{view.canRetry || !view.route || view.status !== 'results'}}" class="actions">
     <button class="secondary" hover-class="secondary-hover" bindtap="edit">返回修改条件</button>
-    <button wx:if="{{view.canRetry}}" class="secondary" hover-class="secondary-hover" bindtap="retry">重试查询</button>
+    <button wx:if="{{view.canRetry}}" class="primary" hover-class="primary-hover" bindtap="retry">重试查询</button>
   </view>
 </view>

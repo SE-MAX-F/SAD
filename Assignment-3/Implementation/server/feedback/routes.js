@@ -51,23 +51,34 @@ function snapshotFromResult(context, input) {
     itinerary?.itinerary_id === input.itinerary_id)?.itinerary;
   if (!itinerary) return null;
   const rides = context.guides?.[itinerary.itinerary_id] ?? [];
-  const ride = input.step_index === undefined && rides.length === 1 ? rides[0]
-    : rides.find(({ step_index }) => step_index === input.step_index);
-  const step = ride && itinerary.steps[ride.step_index];
+  const whole = input.step_index === undefined;
+  const selected = whole ? rides : rides.filter(ride => ride.step_index === input.step_index);
   const binding = itinerary.feedback_context;
-  if (!step || step.type !== 'ride' || binding?.plan_id !== itinerary.plan_id
+  if (!selected.length || selected.some(ride => itinerary.steps[ride.step_index]?.type !== 'ride')
+    || binding?.plan_id !== itinerary.plan_id
     || binding?.viewed_version_id !== itinerary.version_id
     || (input.plan_id !== undefined && input.plan_id !== itinerary.plan_id)
     || (input.viewed_version_id !== undefined && input.viewed_version_id !== itinerary.version_id)) return null;
+  // 只取本次查询的快照。整条行程保留每一段，不替用户指定其中一个班次。
+  const segments = selected.map(ride => {
+    const step = itinerary.steps[ride.step_index];
+    return {
+      step_index: ride.step_index, line_name: ride.line_name,
+      from_name: ride.from_name, to_name: ride.to_name,
+      service_date: step.service_date, departure_time: step.start_at?.slice(11, 16), trip_id: step.trip_id,
+    };
+  });
+  const first = segments[0];
   return {
     plan_id: itinerary.plan_id,
     viewed_version_id: itinerary.version_id,
-    line_name: ride.line_name,
-    from_name: ride.from_name,
-    to_name: ride.to_name,
-    service_date: step.service_date,
-    departure_time: step.start_at?.slice(11, 16),
-    trip_id: step.trip_id,
+    scope: whole ? 'itinerary' : 'segment', segments,
+    line_name: segments.map(item => item.line_name).filter(Boolean).join(' → ') || null,
+    from_name: first.from_name,
+    to_name: segments.at(-1).to_name,
+    service_date: first.service_date,
+    departure_time: first.departure_time,
+    trip_id: segments.length === 1 ? first.trip_id : null,
     sources: context.result.sources.filter((item) => itinerary.source_refs.includes(item.evidence_id))
       .map(({ title, publisher }) => ({ title, publisher })),
   };
@@ -94,12 +105,12 @@ export function createFeedbackRouter(store) {
     }
     if (!boundedText(body.result_id, 128) || !boundedText(body.itinerary_id, 160)
         || (body.step_index !== undefined && (!Number.isSafeInteger(body.step_index) || body.step_index < 0))) {
-      return reject(response, 400, 'INVALID_REQUEST', '请从本次攻略的乘车段进入反馈。');
+      return reject(response, 400, 'INVALID_REQUEST', '请从当前攻略重新选择反馈范围。');
     }
     const context = getResult(request, response, body.result_id);
     if (!context) return;
     const snapshot = snapshotFromResult(context, body);
-    if (!snapshot) return reject(response, 400, 'INVALID_FEEDBACK_CONTEXT', '请重新选择要反馈的攻略乘车段。');
+    if (!snapshot) return reject(response, 400, 'INVALID_FEEDBACK_CONTEXT', '找不到对应的行程，请返回攻略重新选择。');
     return response.status(201).json(store.register(snapshot));
   });
 

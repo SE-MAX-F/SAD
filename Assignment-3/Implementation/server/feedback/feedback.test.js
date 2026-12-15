@@ -98,6 +98,43 @@ async function startFixture(t) {
   return { request, register, restart, runPublish, guideInput, guideToken };
 }
 
+test('嘉定到虹桥的多段行程可反馈整个方案或单段，核查和后台详情保留相同关联', async t => {
+  const { request } = await startFixture(t);
+  const { places, initialForm, prepareConditions } = await import('../../miniprogram/domain/conditions.js');
+  const payload = prepareConditions({ ...initialForm, originIndex: places.findIndex(place => place.place_id === 'CAMPUS-JD'),
+    destinationIndex: places.findIndex(place => place.place_id === 'HUB-HQ-RAIL'), identityIndex: 1,
+    departureIntent: 'scheduled', departureOrigin: 'user', date: '2026-12-16', time: '09:40' });
+  const { data: result } = await request(base + '/queries', {
+    body: { ...payload, query_id: randomUUID(), request_revision: 1 },
+  });
+  const { itinerary } = result.candidate_outcomes.find(item => item.itinerary?.itinerary_id === result.ranking.ranked[0]);
+  const rides = itinerary.steps.map((step, index) => step.type === 'ride' ? index : -1).filter(index => index >= 0);
+  assert.equal(rides.length, 3);
+  const start = fields => request(submissions, { token: result.result_access.token,
+    body: { result_id: result.result_id, itinerary_id: itinerary.itinerary_id, ...fields } });
+  for (const fields of [{ step_index: 0 }, { step_index: null }, { step_index: 999 }, { viewed_version_id: 'invalid' }]) {
+    assert.equal((await start(fields)).status, 400);
+  }
+  for (const [scope, fields] of [['itinerary', {}], ['segment', { step_index: rides[1] }]]) {
+    const { status, data } = await start(fields);
+    assert.equal(status, 201);
+    const token = data.submission_access.token;
+    const body = { submission_key: data.submission_key, ...itinerary.feedback_context,
+      issue_type: 'other', description: '联调样例，请核对乘车点说明。' };
+    const receipt = await request(submit, { token, body });
+    assert.equal(receipt.data.state, 'saved');
+    assert.deepEqual((await request(submissions + '/' + data.submission_key, { token })).data, receipt.data);
+    assert.deepEqual((await request(submit, { token, body })).data, receipt.data);
+    const detail = await request(reviewQueue + '/' + receipt.data.feedback_id, { headers: admin });
+    const { snapshot } = detail.data.feedback;
+    assert.equal(snapshot.scope, scope);
+    assert.equal(snapshot.viewed_version_id, itinerary.version_id);
+    assert.deepEqual(snapshot.segments.map(item => item.step_index), scope === 'itinerary' ? rides : [rides[1]]);
+    assert.equal(snapshot.trip_id, scope === 'itinerary' ? null : itinerary.steps[rides[1]].trip_id);
+  }
+  assert.equal((await request(reviewQueue, { headers: admin })).data.feedback.length, 2);
+});
+
 test('旧攻略反馈保存后可去重、重启核查，并在后台保留原版和新版关联', async (t) => {
   const { request, register, restart, runPublish } = await startFixture(t);
   const input = await register();

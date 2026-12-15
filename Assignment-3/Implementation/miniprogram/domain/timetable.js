@@ -62,4 +62,24 @@ function generateCourseForm(courses, previousId, targetId, form, campusPlaces) {
   return { draft, queryError: prepareConditions(draft).error };
 }
 
-module.exports = { courseLabel, generateCourseForm };
+// 只收紧本次查询的到校期限。每次从原课次换算，保留课程本身的上课时间。
+function reserveCampusTime(draft, request, minutes) {
+  if (!minutes) return { draft, request };
+  const start = scheduledTime(draft.arrivalDate, draft.arrivalTime);
+  if (!start) return { error: '请先补齐目标课的日期和上课时间。' };
+  const local = new Date(Date.parse(start) + (480 - minutes) * 60000).toISOString();
+  const arrivalDate = local.slice(0, 10);
+  const arrivalTime = local.slice(11, 16);
+  const deadline = scheduledTime(arrivalDate, arrivalTime);
+  if (draft.courseLowerBound && draft.courseLowerBound > deadline) {
+    return { error: '预留后，到校期限早于上一门课的下课时间。请减少提前量或更换课次。' };
+  }
+  const courseSources = { ...draft.courseSources };
+  if (courseSources.latest_arrival_at) courseSources.latest_arrival_at += ' · 提前' + minutes + '分钟到校';
+  return {
+    draft: { ...draft, arrivalDate, arrivalTime, courseSources },
+    request: request && { ...request, conditions: { ...request.conditions, latest_arrival_at: deadline } },
+  };
+}
+
+module.exports = { courseLabel, generateCourseForm, reserveCampusTime };

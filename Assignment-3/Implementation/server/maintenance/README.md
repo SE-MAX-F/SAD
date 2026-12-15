@@ -57,9 +57,9 @@ node maintenance/preview.js
 
 | 操作 | 请求与凭据 | 返回及页面动作 |
 | --- | --- | --- |
-| 建立提交上下文 | `POST /api/v1/feedback-submissions`，正文传 `result_id`、`itinerary_id`、`step_index`，用查询的 `result_access.token` 作为 Bearer 凭据 | 取得 `submission_key` 和 `submission_access.token`，在反馈页保留两者 |
+| 建立提交上下文 | `POST /api/v1/feedback-submissions`，正文传 `result_id`、`itinerary_id`。整个方案省略 `step_index`，单段反馈传该乘车步骤在 `steps` 中的下标。用查询的 `result_access.token` 作为 Bearer 凭据 | 取得 `submission_key` 和 `submission_access.token`，在反馈页保留两者。后台按范围显示原查看版本的全部乘车段或所选段 |
 | 保存正文 | `POST /api/v1/feedback`，正文传 `submission_key`、`plan_id`、`viewed_version_id`、`issue_type`、`description`，用 `submission_access.token` 作为 Bearer 凭据 | `saved` 返回 `feedback_id`；`failed` 表示明确未保存。响应中断时保留输入和原凭据，进入核查 |
-| 核查原提交 | `GET /api/v1/feedback-submissions/{submission_key}`，用同一提交凭据 | `saved` 显示原反馈编号，`pending` 或无法取得结果时继续保留原提交，`failed` 后可修改并重试 |
+| 核查原提交 | `GET /api/v1/feedback-submissions/{submission_key}`，用同一提交凭据 | `saved` 返回原反馈编号，小程序显示“已收到反馈”。`pending` 或无法取得结果时继续保留原提交，`failed` 后可修改并重试 |
 | 明确失败后重试 | `POST /api/v1/feedback-submissions`，正文只传 `previous_submission_key`，用原提交凭据 | 取得新键和新凭据，原查看版本沿用此前记录 |
 
 问题类型使用 `schedule`（班次）、`fare`（费用）、`reservation`（预约）、`boarding_point`（乘车点）或 `other`（其他）。描述须非空且最多 500 字。同次保存重复到达时返回原结果，核查接口只返回保存状态和反馈编号。

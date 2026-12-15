@@ -21,16 +21,19 @@ function guides(result, itineraryId, stepIndex) {
     'GET', undefined, result.result_access.token);
 }
 
-function guideAnswer(result, itineraryId, stepIndex, operationId, question) {
+function guideAnswer(result, itineraryId, stepIndex, operationId, question, previousId) {
   return call(resultPath(result) + '/guide-answers', 'POST', {
     query_id: result.query_id, request_revision: result.request_revision, itinerary_id: itineraryId,
-    step_index: stepIndex, guide_operation_id: operationId, question,
+    ...(Number.isInteger(stepIndex) ? { step_index: stepIndex } : {}),
+    ...(previousId ? { previous_operation_id: previousId } : {}),
+    guide_operation_id: operationId, question,
   }, result.result_access.token);
 }
 
 function registerFeedback(result, itineraryId, stepIndex, previous) {
   const body = previous ? { previous_submission_key: previous.submission_key } : {
-    result_id: result.result_id, itinerary_id: itineraryId, step_index: stepIndex,
+    result_id: result.result_id, itinerary_id: itineraryId,
+    ...(Number.isInteger(stepIndex) ? { step_index: stepIndex } : {}),
   };
   return call('/feedback-submissions', 'POST', body,
     previous ? previous.submission_access.token : result.result_access.token);

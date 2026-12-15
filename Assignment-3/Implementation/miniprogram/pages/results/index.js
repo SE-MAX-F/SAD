@@ -1,5 +1,6 @@
 const config = require('../../config/runtime');
 const { resultsView, diagnosesView } = require('../../domain/presentation');
+const { comparisonView, sortOptions, sortRequest } = require('../../domain/comparison');
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
 const { explain } = require('../../services/results');
@@ -17,19 +18,26 @@ function explanationItinerary(context) {
 }
 
 Page({
-  data: { mode: config.MODE, view: resultsView(null), navigationError: '', explanation: '',
-    explanationAction: '', explanationLoading: false,
+  data: { mode: config.MODE, sortOptions, explanationPlan: '', view: resultsView(null), navigationError: '', explanation: '',
+    explanationAction: '', explanationLoading: false, firstAdvice: '',
     diagnoses: [], adjustmentMessage: '' },
 
   onLoad() {
     this.refresh();
     const context = queryState.read();
     if (context?.status === 'loading') this.run(context.request);
+    else if (context?.fromAssistant && this.explanationTarget) this.loadExplanation();
   },
 
   onShow() {
     this.openingGuide = false;
+    const context = queryState.read();
+    const changed = context?.fromAssistant && this.resultShown !== context.response;
     this.refresh();
+    if (changed) {
+      this.setData({ adjustmentMessage: '', navigationError: '' });
+      if (this.explanationTarget && this.data.explanationAction === 'request') this.loadExplanation();
+    }
   },
 
   onUnload() {
@@ -41,7 +49,12 @@ Page({
 
   refresh() {
     const context = queryState.read();
-    this.setData({ view: resultsView(context), diagnoses: diagnosesView(context, queryState.readForm()) });
+    this.resultShown = context?.response;
+    this.setData({
+      view: comparisonView(context, resultsView(context)),
+      diagnoses: diagnosesView(context, queryState.readForm()),
+      explanationPlan: explanationItinerary(context) || '',
+    });
     this.refreshExplanation(context);
   },
 
@@ -50,11 +63,15 @@ Page({
     const itineraryId = explanationItinerary(context);
     const target = this.explanationTarget;
     if (target?.response !== response || target?.itineraryId !== itineraryId) {
-      if (target?.response !== response) this.explanationAccessFailure = '';
+      if (target?.response !== response) {
+        this.explanationAccessFailure = '';
+        this.setData({ firstAdvice: '' });
+      }
       this.explanationTarget = response?.result_access?.token && itineraryId ? { response, itineraryId } : null;
       this.explanationOperation = null;
-      this.setData({ explanation: '', explanationLoading: false,
-        explanationAction: this.explanationTarget ? 'request' : '' });
+      const cached = response?.ranking?.ranked?.[0] === itineraryId ? this.data.firstAdvice : '';
+      this.setData({ explanation: cached, explanationLoading: false,
+        explanationAction: this.explanationTarget && !cached ? 'request' : '' });
     }
     if (!this.explanationTarget) return;
     const accessFailure = this.explanationAccessFailure ||
@@ -85,8 +102,10 @@ Page({
         }
         this.refresh();
         if (request.adjustment_selection) this.setData({ adjustmentMessage: '已采纳建议并重新计算。' });
-        if (queryState.read()?.status === 'complete' && response.result_access?.token &&
-            queryState.read().inputSource === '自然语言 · 正式解析') this.loadExplanation();
+        // 每次成功的正式查询只发起一次。返回、翻看其他方案或失败后由用户主动重试。
+        if (config.MODE === 'API' && queryState.read()?.status === 'complete' &&
+            response.result_access?.token && this.explanationTarget &&
+            this.data.view.status === 'results') this.loadExplanation();
       }
     } catch (error) {
       if (request.adjustment_selection && queryState.restoreAdjustment(request)) {
@@ -94,6 +113,19 @@ Page({
         this.refresh();
       } else if (queryState.fail(request, error.message)) this.refresh();
     }
+  },
+
+  changeSort(event) {
+    if (config.MODE !== 'API' || this.openingGuide) return;
+    const previous = queryState.read();
+    const { key, resultId } = event.currentTarget.dataset;
+    const payload = sortRequest(previous, key, resultId);
+    if (!payload) return;
+    queryState.edit({ preferences: payload.conditions.preferences, preferenceNotes: [] });
+    const { request } = queryState.start(previous.inputSource, payload);
+    this.setData({ adjustmentMessage: '', navigationError: '' });
+    this.refresh();
+    return this.run(request);
   },
 
   chooseIdentity(event) {
@@ -132,7 +164,6 @@ Page({
     const target = this.explanationTarget;
     if (!target || this.explanationOperation || !['request', 'retry'].includes(this.data.explanationAction)) return;
     const { response, itineraryId } = target;
-    const plan = this.data.view.plans.find(item => item.id === itineraryId);
     const operation = 'explain-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
     this.explanationOperation = operation;
     const current = () => {
@@ -140,7 +171,7 @@ Page({
       return this.explanationOperation === operation && context?.response === response &&
         explanationItinerary(context) === itineraryId;
     };
-    this.setData({ explanation: '正在获取方案解释。', explanationLoading: true });
+    this.setData({ explanation: '正在核对这次查询的方案…', explanationLoading: true });
     try {
       const answer = await explain(response, itineraryId, operation);
       if (!current()) return;
@@ -149,8 +180,8 @@ Page({
           answer.explanation.state !== 'ready' || typeof answer.explanation.text !== 'string') {
         throw new Error('解释未返回。');
       }
-      this.setData({ explanation: (plan?.title || '所选方案') + ' · ' + answer.explanation.text,
-        explanationAction: '' });
+      this.setData({ explanation: answer.explanation.text, explanationAction: '',
+        ...(itineraryId === response.ranking.ranked[0] ? { firstAdvice: answer.explanation.text } : {}) });
     } catch (error) {
       if (!current()) return;
       const code = error.body?.error_code;
@@ -180,6 +211,7 @@ Page({
   },
 
   edit() {
+    queryState.requestEditor();
     wx.navigateBack({
       fail: () => wx.reLaunch({ url: '/pages/query/index' }),
     });

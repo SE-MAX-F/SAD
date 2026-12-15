@@ -1,0 +1,59 @@
+.scan-state { color: #1455cb; font-size: var(--body); }
+.scan-summary .muted { margin-top: 10rpx; line-height: 1.6; }
+.campus-batch { margin-top: 22rpx; border-top: 1px solid #e5ebf5; padding-top: 20rpx; }
+.campus-choice { display: flex; gap: 16rpx; margin-top: 15rpx; }
+.campus-choice .btn { flex: 1; background: #f1f5fc; border-radius: 18rpx; line-height: 2.8; color: #2e466b; }
+.campus-choice .chosen { color: #134fc8; background: #e9f0ff; box-shadow: 0 0 0 1px #2a61ef inset; font-weight: 600; }
+.review-list { padding: 0 26rpx; margin-bottom: calc(212rpx + env(safe-area-inset-bottom)); }
+.review-line { background: transparent; color: inherit; text-align: left; padding: 21rpx 0; line-height: 1.55; border-radius: 0; }
+.review-line + .review-line { border-top: 1px solid #e8eef7; }
+.review-line .muted, .review-line .warning-copy { font-size: var(--hint); margin-top: 3rpx; }
+.confirm-bar { position: fixed; z-index: 3; bottom: 0; left: 0; right: 0; padding: 20rpx 30rpx calc(18rpx + env(safe-area-inset-bottom)); background: white; box-shadow: 0 -6rpx 26rpx #142e5710; }
+.confirm-bar .muted { text-align: center; }
+.confirm-bar .btn.main-action { margin-top: 14rpx; }
+.lesson-form .control { height: 44px; padding: 0 20rpx; box-sizing: border-box; }
+.lesson-pickers { gap: 8rpx; margin: 16rpx 0; }
+.lesson-pickers picker { flex: 1; }
+.lesson-form picker view, .week-label { display: flex; align-items: center; justify-content: center; }
+.lesson-form picker > view { min-height: 44px; background: #f3f7fe; padding: 0 13rpx; border-radius: 15rpx; font-size: var(--hint); }
+.switch-row { min-height: 104rpx; }
+.study-calendar { background: linear-gradient(155deg, #edf5ff 0, #fff 56%); padding: 10rpx 20rpx 20rpx; border-radius: 28rpx; }
+.term-title { color: #445c82; font-size: var(--hint); font-weight: 500; padding-left: 10rpx; }
+.week-tools { margin-bottom: 12rpx; }
+.week-step, .week-label, .route-action { display: flex; align-items: center; justify-content: center; min-height: 44px; }
+.week-label { font-size: 40rpx; font-weight: 650; color: #0c244d; }
+.week-label .caret { margin-left: 16rpx; }
+.week-step { width: 44px; background: transparent; color: #245bd7; }
+.week-step[disabled], .study-day[disabled] { opacity: .32; }
+.week-step .back-chevron { margin-left: 6rpx; width: 18rpx; height: 18rpx; }
+.study-days { display: flex; gap: 4rpx; }
+.study-day { display: flex; flex: 1; flex-direction: column; align-items: center; color: #526583; font-size: var(--hint); background: transparent; padding: 14rpx 0; line-height: 1.45; border-radius: 22rpx; }
+.study-number { font-size: var(--title); font-weight: 600; margin: 6rpx 0; color: #102344; }
+.study-day.chosen { background: #1d59e4; color: white; }
+.study-day.chosen .study-number { color: white; }
+.has-lesson { height: 9rpx; width: 9rpx; border-radius: 50%; background: transparent; }
+.has-lesson.visible { background: #3672fc; }
+.chosen .has-lesson.visible { background: white; }
+.week-count { margin-top: 18rpx; padding-top: 18rpx; border-top: 1px solid #e7eef6; font-size: var(--hint); color: #495f80; text-align: center; }
+.board-heading { min-height: 44px; padding: 0 6rpx; }
+.day-lesson { position: relative; margin: 12rpx 0 20rpx; padding: 23rpx 24rpx 16rpx 41rpx; }
+.day-lesson::before { content: ""; position: absolute; top: 30rpx; bottom: 30rpx; left: 17rpx; width: 8rpx; border-radius: 12rpx; background: #3a73f4; }
+.remote-lesson::before { background: #11a990; }
+.lesson-clock { color: #1e57ce; font-size: var(--body); font-weight: 600; }
+.lesson-name { color: #112544; font-weight: 650; font-size: var(--heading); margin-top: 5rpx; line-height: 1.5; }
+.online-text, .remote-lesson .lesson-clock { color: #03725f; }
+.day-lesson .online-text { margin: 12rpx 0; }
+.lesson-place { color: #4b6181; font-size: var(--hint); }
+.lesson-actions { display: flex; align-items: center; margin: 16rpx 0 -10rpx; border-top: 1px solid #e7eef6; }
+.lesson-actions .btn { flex: 1; }
+.lesson-actions .btn + .btn { flex: 1.35; }
+.lesson-actions .btn + .btn::before { content: ""; position: absolute; left: 0; height: 32rpx; width: 1px; background: #dce5f3; }
+.review-list .review-line { padding: 18rpx 0; }
+.study-days .study-day { padding: 10rpx 0; }
+.home-page .confirm-bar .main-action[disabled], .home-page .lesson-form .main-action[disabled] { color: #536889; background: #e5ebf5; box-shadow: none; }
+.home-page .tab .calendar { filter: grayscale(1); }
+.home-page .tab.active .calendar { filter: hue-rotate(53deg) saturate(1.6); }
+.route-action { color: #1953d1; background: transparent; gap: 10rpx; font-weight: 600; line-height: 1.5; padding: 0 5rpx 0 12rpx; }
+.route-action .chevron { border-color: #1953d1; }
+.day-empty { padding: 54rpx 12rpx; display: flex; justify-content: center; align-items: center; gap: 16rpx; color: #526583; }
+.schedule-hint { text-align: center; padding-top: 6rpx; }

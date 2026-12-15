@@ -117,16 +117,46 @@ export async function handleParse(request, response) {
   return response.status(status).json(payload);
 }
 
+// 明确的钟点和已收录的地点可直接校验，仍走同一套条件合并与课表冲突处理。
+function explicitReply(text, pending, answers) {
+  const field = pending?.field;
+  const value = text.trim();
+  const valid = (key, input) => typeof input === 'string' && (
+    (['departure_time', 'latest_arrival_time'].includes(key) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(input)) ||
+    (['origin', 'destination'].includes(key) && catalog.includes(input)));
+  const changes = {};
+  if (Array.isArray(pending?.items)) {
+    if (!isObject(answers) || !pending.items.length) return null;
+    for (const item of pending.items) {
+      if (!valid(item?.field, answers[item?.field])) return null;
+      changes[item.field] = answers[item.field];
+    }
+  } else {
+    if (!valid(field, value)) return null;
+    changes[field] = value;
+  }
+  return {
+    intent: 'route_query', changes, clear_fields: [], ambiguities: [],
+    guide_topics: [], ride_segment_hint: null, unsupported_conditions: [],
+  };
+}
+
 async function parseRequest(body, meta, known) {
   const reference_now = nowInShanghai();
   try {
     const projected = projectKnown(known);
     if (typeof projected.luggage === 'string') delete projected.luggage;
     const pending = body.pending_question;
+    const reply = explicitReply(body.text, pending, body.clarification_answers);
+    if (body.clarification_answers != null && !reply) {
+      return { status: 400, payload: { ...meta, error_code: 'INVALID_CLARIFICATION' } };
+    }
+    if (reply) return { status: 200, payload: { ...meta, ...resolveParse(body, reply, reference_now) } };
     const { output } = await completeModel('parse', {
       text: body.text, reference_now, timezone: 'Asia/Shanghai', place_catalog: catalog,
       known_conditions: projected,
-      pending_question: isObject(pending) ? { field: pending.field } : null,
+      pending_question: isObject(pending) ? { field: pending.field,
+        fields: Array.isArray(pending.items) ? pending.items.map(item => item?.field) : undefined } : null,
     });
     const { intent, guide_topics, ride_segment_hint } = output;
     if (!intents.includes(intent) || !Array.isArray(guide_topics)
@@ -199,6 +229,24 @@ export function resolveParse(body, output, referenceNow) {
   };
 }
 
+function missingConditions(form, ambiguities, useNow) {
+  const fields = new Map();
+  const add = (field, question, options = []) => {
+    if (!fields.has(field)) fields.set(field, { field, question, options });
+  };
+  for (const item of ambiguities) add(item.field, item.question, item.candidates);
+  if (!isObject(form.origin)) add('origin', '从哪里出发？', [...places.keys()].filter(name => name !== form.destination?.name));
+  if (!isObject(form.destination)) add('destination', '想去哪里？', [...places.keys()].filter(name => name !== form.origin?.name));
+  if (!useNow && !form.departure_at && !form.departure_time) add('departure_time', '请补充出发时刻。');
+  if (form.latest_arrival_date && !form.latest_arrival_at && !form.latest_arrival_time) {
+    add('latest_arrival_time', '请补充最晚到达的钟点。');
+  }
+  const items = [...fields.values()];
+  if (items.length < 2) return items[0] || null;
+  // 保留原来单项补问的字段，支持新页面一次展示和提交全部必要项。
+  return { ...items[0], question: items.map(item => item.question).join(' '), items };
+}
+
 function buildParseResult(body, output, referenceNow, { form, provenance }) {
   const { text, query_id, request_revision, selection } = body;
   const { intent, guide_topics, ride_segment_hint } = output;
@@ -228,15 +276,8 @@ function buildParseResult(body, output, referenceNow, { form, provenance }) {
   else if (form.origin === airport || form.destination === airport
       || output.unsupported_conditions.some(item => item.code === 'place_out_of_scope')) state = 'out_of_scope';
   else if (output.unsupported_conditions.length) state = 'unsupported_condition';
-  else if (output.ambiguities.length) {
-    const item = output.ambiguities[0];
-    clarification = question(item.field, item.question, item.candidates);
-  } else if (!isObject(form.origin)) clarification = question('origin', '请指定出发地点。');
-  else if (!isObject(form.destination)) clarification = question('destination', '请指定目的地。');
-  else if (!useNow && !form.departure_at && !form.departure_time) clarification = question('departure_time', '请补充出发时刻。');
-  else if (form.latest_arrival_date && !form.latest_arrival_at && !form.latest_arrival_time) {
-    clarification = question('latest_arrival_time', '请补充最晚到达的钟点。');
-  } else {
+  else clarification = missingConditions(form, output.ambiguities, useNow);
+  if (state === 'needs_input' && !clarification) {
     const conditions = toQueryConditions(form, today, useNow);
     if (conditions.latest_arrival_at && Date.parse(conditions.latest_arrival_at) < Date.parse(conditions.departure_at ?? referenceNow)) {
       clarification = { ...question('latest_arrival_time', '最晚到达时间早于出发时间，请修改出发时间或到达限制。'),

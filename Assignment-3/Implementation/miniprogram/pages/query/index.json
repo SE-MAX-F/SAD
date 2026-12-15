@@ -1,3 +1,6 @@
 {
-  "navigationBarTitleText": "济时出发"
+  "navigationBarTitleText": "济时出发",
+  "navigationStyle": "custom",
+  "backgroundColor": "#F3F7FD",
+  "navigationBarTextStyle": "black"
 }

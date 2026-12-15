@@ -1193,7 +1193,8 @@ def _place_detail(place_id, place):
 
 def _leg_detail(leg, selected_trip=None):
     route_note = (selected_trip.get('route_note') if selected_trip else None) or leg.get('route_note')
-    intermediate = leg.get('intermediate_stops')
+    # 同一线路不同班次的停靠点可不同。直达班次的空列表也要覆盖线路默认值。
+    intermediate = (selected_trip or {}).get('intermediate_stops', leg.get('intermediate_stops'))
     return dict(
         line_name=leg.get('line_name'),
         line_direction=leg.get('line_direction'),

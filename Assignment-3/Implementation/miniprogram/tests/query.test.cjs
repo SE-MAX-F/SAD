@@ -84,7 +84,8 @@ test('S1-05 MOCK 和 API 隔离，HTTP 与网络错误独立呈现', async () =>
   assert.equal(config.MODE, 'API');
   const settings = { ...config, API_BASE_URL: 'http://127.0.0.1:8123/' };
   const errors = [
-    [({ success }) => success({ statusCode: 400, data: { message: '格式错误' } }), /HTTP 400.*格式错误/],
+    [({ success }) => success({ statusCode: 400, data: { message: '格式错误' } }),
+      error => error.message === '格式错误' && error.status === 400 && error.body.message === '格式错误'],
     [({ success }) => success({ statusCode: 200, data: 'html' }), /格式/],
     [({ fail }) => fail({ errMsg: 'request:fail timeout' }), /超时/],
     [({ fail }) => fail({ errMsg: 'request:fail refused' }), /无法连接/],

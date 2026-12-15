@@ -1,0 +1,78 @@
+<view wx:if="{{scanMessage}}" class="card scan-state">{{scanMessage}}</view>
+<view wx:if="{{importNote}}" class="callout stack">{{importNote}}</view>
+<block wx:if="{{homeView === 'review' && review}}">
+  <view class="card scan-summary">
+    <view class="row">
+      <view class="heading">识别到 {{review.rows.length}} 条安排</view>
+      <text class="source-label">2026 秋季</text>
+    </view>
+    <view class="muted">其中 {{review.online}} 条为线上课，无需到场。点课程可修改。</view>
+    <view class="campus-batch">
+      <view class="point-name">未标校区的线下课</view>
+      <view class="campus-choice">
+        <button wx:for="{{campuses}}" wx:if="{{index > 0}}" wx:key="*this" class="btn {{review.campusIndex === index ? 'chosen' : ''}}"
+          disabled="{{courseBusy}}" data-index="{{index}}" bindtap="chooseReviewCampus">{{item}}</button>
+      </view>
+      <view wx:if="{{review.unassigned}}" class="muted">请选择校区，跨校区课程可单独修改。</view>
+    </view>
+  </view>
+  <view class="card review-list">
+    <button wx:for="{{review.rows}}" wx:key="index" class="btn row review-line" data-index="{{item.index}}" disabled="{{courseBusy}}" hover-class="pressed" bindtap="editLesson">
+      <view class="flex-copy">
+        <view class="point-name">{{item.name || '补充课名'}}</view>
+        <view class="muted">{{item.day}} · {{item.clock || '节次待补'}} · {{item.weekText ? item.weekText + ' 周' : '周次待补'}}</view>
+        <view class="{{item.error ? 'warning-copy' : item.online ? 'online-text' : 'muted'}}">{{item.error || item.location}}</view>
+      </view>
+      <view class="chevron"></view>
+    </button>
+  </view>
+  <view class="confirm-bar">
+    <view wx:if="{{importStatus === 'failed' && importMessage}}" class="callout">{{importMessage}}</view>
+    <view class="muted">{{review.unresolved ? '还有 ' + review.unresolved + ' 条安排需核对' : '按校历展开第 1–16 周 · 课表保留 15 分钟'}}</view>
+    <button class="btn primary main-action" loading="{{courseBusy}}" disabled="{{courseBusy || review.unresolved > 0}}" bindtap="confirmScreenshot">{{courseBusy ? '正在导入' : '确认并导入课表'}}</button>
+  </view>
+</block>
+
+<block wx:if="{{homeView === 'schedule' && board}}">
+  <view class="card study-calendar">
+    <view class="row">
+      <view class="term-title">{{courseImportSource === '截图导入' ? '2026 年秋季学期' : courseImportSource}}</view>
+      <button class="btn text-action import-action" hover-class="pressed" disabled="{{courseBusy}}" data-sheet="import" bindtap="openSheet"><view class="icon upload"></view>导入课表</button>
+    </view>
+    <view class="row week-tools">
+      <button class="btn week-step" hover-class="pressed" aria-label="上一周" disabled="{{!board.weekIndex || courseBusy}}" data-delta="-1" bindtap="pickStudyWeek"><view class="back-chevron"></view></button>
+      <picker class="week-picker" range="{{board.weeks}}" range-key="label" value="{{board.weekIndex}}" disabled="{{courseBusy || board.weeks.length < 2}}" bindchange="pickStudyWeek">
+        <view class="week-label">{{board.weeks[board.weekIndex].label}}<view wx:if="{{board.weeks.length > 1}}" class="caret"></view></view>
+      </picker>
+      <button class="btn week-step" hover-class="pressed" aria-label="下一周" disabled="{{board.weekIndex + 1 >= board.weeks.length || courseBusy}}" data-delta="1" bindtap="pickStudyWeek"><view class="chevron"></view></button>
+    </view>
+    <view class="study-days">
+      <button wx:for="{{board.days}}" wx:key="date" class="btn study-day {{board.date === item.date ? 'chosen' : ''}}" disabled="{{courseBusy || item.disabled}}" data-date="{{item.date}}" bindtap="pickStudyDay">
+        <text>{{item.today ? '今' : item.label}}</text>
+        <text class="study-number">{{item.number}}</text>
+        <view class="has-lesson {{item.list.length ? 'visible' : ''}}"></view>
+      </button>
+    </view>
+    <view class="week-count">{{board.exams ? '考试周 · 请查看考试安排' : '本周 ' + (board.count - board.online) + ' 次线下课 · ' + board.online + ' 次线上课'}}</view>
+  </view>
+  <view class="row board-heading">
+    <view class="heading">{{board.dateLabel}}</view>
+    <button wx:if="{{board.current && !board.today}}" class="btn text-action" data-date="{{board.current}}" bindtap="pickStudyDay">回到今天</button>
+  </view>
+  <view wx:if="{{!board.list.length}}" class="card day-empty">
+    <view class="icon calendar"></view>{{board.exams ? '考试周不沿用平时课表' : '当天没有课程安排'}}
+  </view>
+  <view wx:for="{{board.list}}" wx:key="index" class="card day-lesson {{item.online ? 'remote-lesson' : ''}}">
+    <view class="lesson-clock">{{item.time}}</view>
+    <view class="lesson-name">{{item.name}}</view>
+    <view wx:if="{{item.online}}" class="online-text">线上课 · 无需到场</view>
+    <view wx:else class="lesson-place">
+      <view>{{item.room}}</view>
+      <view class="lesson-actions">
+        <button class="btn route-action" hover-class="pressed" data-index="{{item.index}}" disabled="{{courseBusy}}" bindtap="queryLesson">{{item.incomplete ? '去补充' : '去上课'}}<view class="chevron"></view></button>
+        <button wx:if="{{!item.incomplete}}" class="btn route-action" hover-class="pressed" data-index="{{item.index}}" disabled="{{courseBusy}}" bindtap="departAfterClass">下课后出发<view class="chevron"></view></button>
+      </view>
+    </view>
+  </view>
+  <view class="muted schedule-hint">{{activeCourseImport.clock ? activeCourseImport.clock + ' 导入 · 保留 15 分钟' : courseImportSource}}</view>
+</block>

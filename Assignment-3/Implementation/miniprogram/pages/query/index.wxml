@@ -1,37 +1,515 @@
-<view class="screen">
-  <view class="hero">
-    <view class="brand">JiGo <text class="brand-tag">{{mode === 'MOCK' ? '离线样例' : '校园出行'}}</text></view>
-    <view class="row">
-      <view class="title">查找出行方案</view>
-      <button class="new-query" bindtap="newQuery">＋ 新建查询</button>
-    </view>
-    <view class="muted stack">嘉定校区出发，前往四平路校区或上海虹桥火车站</view>
-  </view>
-
-  <view wx:if="{{mode === 'API'}}" class="card assistant">
-    <view class="heading"><text class="spark">✧</text> AI 一句话查询</view>
-    <block wx:if="{{naturalEnabled}}">
-      <view class="muted stack">已启用 {{naturalVersion}} 合成输入。行程由 Express 查询。</view>
-      <view class="natural-examples">
-        <button wx:for="{{naturalExamples}}" wx:key="key" class="secondary natural-example" data-key="{{item.key}}" bindtap="chooseExample">{{item.label}}</button>
+<view class="home-page {{homeView === 'home' || homeView === 'me' || homeView === 'schedule' ? 'has-tabs' : ''}}">
+  <block wx:if="{{homeView === 'home'}}">
+    <view class="campus-hero {{replyGroups.length > 1 ? 'compact-banner' : ''}}">
+      <image class="campus-art" src="/assets/home/campus.jpg" mode="aspectFill" />
+      <view class="hero-text" style="padding-top: {{menuTop}}px;">
+        <view class="wordmark" style="height: {{menuHeight}}px;">
+          <text class="jigo">JiGo</text>济时出发
+        </view>
+        <view wx:if="{{replyGroups.length <= 1}}" class="greeting">今天去<text class="accent">哪儿</text>？</view>
+        <button wx:if="{{replyGroups.length <= 1}}" class="btn origin-picker" data-sheet="origin" hover-class="dim" bindtap="openSheet" disabled="{{parsing || opening}}">
+          <view class="origin-pill">
+            <view class="icon pin"></view><text>{{originLabel}}</text><view class="caret"></view>
+          </view>
+        </button>
       </view>
-      <button class="secondary stack" bindtap="enableApiNatural">切回正式解析</button>
-    </block>
-    <block>
-      <!-- 微信原生输入框会截获浮层上的点击。选择期间用静态内容保留原位置。 -->
-      <view wx:if="{{courseChoice || timeChoice}}" class="control field wrap sentence">{{naturalText || '输入出发地点、目的地和时间'}}</view>
-      <textarea wx:else class="control field sentence" maxlength="500" auto-height value="{{naturalText}}" placeholder="{{naturalEnabled ? '输入上方样例中的出行需求' : '例如，明天上午 9:40 从嘉定校区去虹桥火车站'}}" bindinput="changeNaturalText" />
-      <view wx:if="{{question}}" class="callout stack">
-        <view>{{question}}</view>
-        <view wx:if="{{courseChoice || timeChoice}}" class="control field wrap">{{answer || '例如 17:50出发'}}</view>
-        <input wx:else class="control field" confirm-type="send" value="{{answer}}" placeholder="例如 17:50出发" bindinput="changeAnswer" bindconfirm="sendNatural" />
-        <button class="secondary stack" bindtap="cancelNatural">继续手动填写</button>
+    </view>
+    <view class="search-card">
+      <view class="row search-head">
+        <view class="ai-heading"><view class="ai-spark"></view>AI 一句话查询</view>
+        <button class="btn new-query" hover-class="pressed" bindtap="confirmNewQuery">＋ 新建查询</button>
+      </view>
+      <view wx:if="{{currentTrip && !question && !naturalEnabled}}" class="active-trip">
+        <view class="row">
+          <text class="active-tag">{{courseActive ? '已应用课表' : '当前条件'}}</text>
+          <button class="btn trip-edit" bindtap="openManual">修改条件</button>
+        </view>
+        <view class="active-route">{{currentTrip.route}}</view>
+        <view>{{currentTrip.time}}</view>
+        <view wx:if="{{courseActive}}" class="row trip-limit">
+          <text>{{lowerBoundLabel ? '下课后才能出发' : '按课表安排到校'}}</text>
+          <button class="btn trip-edit" bindtap="releaseCourse">解除限制</button>
+        </view>
+        <view wx:elif="{{courseReleased}}" class="row trip-limit">
+          <text>已解除课表限制</text>
+          <picker mode="time" data-field="time" bindchange="changeTime" disabled="{{parsing || opening}}">
+            <view class="pick-departure">重新选择出发时间</view>
+          </picker>
+        </view>
+      </view>
+      <block wx:if="{{naturalEnabled}}">
+        <view class="muted stack">已启用 {{naturalVersion}} 合成输入。行程由 Express 查询。</view>
+        <view class="natural-examples">
+          <button wx:for="{{naturalExamples}}" wx:key="key" class="btn secondary natural-example" data-key="{{item.key}}" bindtap="chooseExample">{{item.label}}</button>
+        </view>
+        <button class="btn secondary stack" bindtap="enableApiNatural">切回正式解析</button>
+      </block>
+      <view wx:if="{{!question}}" class="sentence-box {{typing ? 'is-typing' : ''}}">
+        <view wx:if="{{courseChoice || timeChoice || sheet || parsing || opening}}" class="wrap {{naturalText ? '' : 'query-placeholder'}}">{{naturalText || demoText || sentenceHint}}</view>
+        <textarea wx:else class="sentence" maxlength="500" value="{{naturalText}}" cursor-spacing="70"
+          confirm-type="search" bindconfirm="confirmNatural"
+          placeholder-class="query-placeholder" placeholder="{{demoText || sentenceHint}}"
+          aria-label="输入出行需求" bindinput="changeNaturalText" bindfocus="setTyping" bindblur="setTyping" />
+      </view>
+      <view wx:else class="followup">
+        <scroll-view scroll-y class="followup-log" scroll-into-view="{{'reply-' + followups.length}}">
+          <view wx:for="{{followups}}" wx:key="id" class="exchange">
+            <view class="user-message"><text user-select>{{item.input}}</text></view>
+            <view class="prompt-reply" id="reply-{{index + 1}}"><text>{{index === followups.length - 1 && replyGroups.length > 1 ? '还需要补充以下信息' : item.question}}</text></view>
+          </view>
+        </scroll-view>
+        <view class="clarify-head">
+          <text>{{replyDate ? '出发日期 · ' + replyDate : ''}}</text>
+          <button class="btn revise" disabled="{{parsing || opening}}" bindtap="cancelNatural">修改原话</button>
+        </view>
+        <view wx:for="{{replyGroups}}" wx:for-item="group" wx:key="field" class="answer-options {{group.time ? 'clock-options' : ''}}">
+          <view class="clarify-label" wx:if="{{replyGroups.length > 1}}">{{group.label}}</view>
+          <button wx:for="{{group.options}}" wx:key="value" class="btn answer-option {{group.value === item.value ? 'answered' : ''}}"
+            data-field="{{group.field}}" data-option="{{item.value}}" disabled="{{parsing || opening}}" bindtap="chooseReply">{{item.title}}</button>
+          <picker wx:if="{{group.time}}" mode="time" data-field="{{group.field}}" disabled="{{parsing || opening}}" bindchange="chooseReply">
+            <view class="answer-option {{group.value ? 'answered' : ''}}"><view class="icon calendar"></view>{{group.value || '选择时间'}}</view>
+          </picker>
+        </view>
+        <view class="reply-input {{typing ? 'is-typing' : ''}}">
+          <view wx:if="{{courseChoice || timeChoice || sheet}}" class="wrap">{{answer || '补充出行条件'}}</view>
+          <input wx:else class="query-input" confirm-type="send" maxlength="500" value="{{answer}}" cursor-spacing="60"
+            placeholder="{{replyTime ? '输入时间，如上午 9:40' : '补充出行条件'}}" placeholder-class="query-placeholder"
+            bindfocus="setTyping" bindblur="setTyping" bindinput="changeAnswer" bindconfirm="sendNatural" />
+          <button class="btn reply-send" loading="{{parsing || opening}}" disabled="{{parsing || opening || !answer || timeChoice || courseChoice}}"
+            aria-label="发送并继续查询" bindtap="sendNatural"><view wx:if="{{!parsing && !opening}}" class="icon arrow"></view></button>
+        </view>
       </view>
       <view wx:if="{{naturalError}}" class="callout error stack">{{naturalError}}</view>
-      <button class="primary stack" loading="{{parsing}}" disabled="{{parsing || opening || timeChoice || courseChoice}}" bindtap="sendNatural">{{parsing ? '正在理解需求…' : question ? '回答并继续' : '发送需求'}}</button>
-    </block>
+      <view class="controls" wx:if="{{!question}}">
+        <button class="btn option identity-trigger" hover-class="pressed" data-sheet="identity" bindtap="openSheet" aria-label="选择乘车身份">
+          <view class="icon cap"></view>{{form.identityIndex ? identities[form.identityIndex].label : '身份'}}<view class="caret"></view>
+        </button>
+        <button class="btn option pref-trigger" hover-class="pressed" data-sheet="preferences" bindtap="openSheet" aria-label="选择出行偏好">
+          <view class="icon tune"></view>{{preferenceLabel}}
+        </button>
+        <button class="btn search-submit {{parsing || opening ? 'busy' : ''}}" hover-class="primary-hover" loading="{{parsing || opening}}" disabled="{{parsing || opening || timeChoice || courseChoice}}" bindtap="sendNatural">
+          {{parsing ? '解析中' : opening ? '查询中' : '查询方案'}}<view wx:if="{{!parsing && !opening}}" class="icon arrow"></view>
+        </button>
+      </view>
+      <view class="entry-row">
+        <button class="btn entry" hover-class="pressed" disabled="{{parsing || opening}}" data-view="course" bindtap="openView"><view class="icon calendar"></view>从课表查询</button>
+        <button class="btn entry" hover-class="pressed" disabled="{{parsing || opening}}" bindtap="openManual"><view class="icon compose"></view>手动填写</button>
+      </view>
+    </view>
+
+    <view class="destinations">
+      <view class="section-title">常用目的地</view>
+      <view class="shortcuts">
+        <button wx:for="{{destinations}}" wx:key="id" data-id="{{item.id}}" class="btn shortcut {{item.art}}" hover-class="dim" bindtap="chooseDestination">
+          <image class="destination-art" mode="aspectFill" src="/assets/home/{{item.art}}.jpg" />
+          <view class="destination-label">{{item.name}}<view class="icon diagonal"></view></view>
+        </button>
+      </view>
+    </view>
+  </block>
+  <view wx:else class="sub-head" style="padding-top: {{menuTop}}px;">
+    <view class="sub-nav" style="min-height: {{menuHeight}}px;">
+      <button wx:if="{{homeView === 'review'}}" class="btn back" disabled="{{courseBusy}}" bindtap="cancelReview" aria-label="取消导入"><view class="back-chevron"></view></button>
+      <button wx:elif="{{homeView === 'course' && officialCourseMissing.length}}" class="btn back" hover-class="pressed" disabled="{{courseBusy}}" bindtap="finishReview" aria-label="返回课表"><view class="back-chevron"></view></button>
+      <button wx:elif="{{(homeView === 'course' || homeView === 'manual') && fromSchedule}}" class="btn back" disabled="{{courseBusy}}" bindtap="backToSchedule" aria-label="返回我的课表"><view class="back-chevron"></view></button>
+      <button wx:elif="{{homeView !== 'me' && homeView !== 'schedule' && mode === 'API'}}" class="btn back" hover-class="pressed" disabled="{{courseBusy}}" data-view="home" bindtap="openView" aria-label="返回首页"><view class="back-chevron"></view></button>
+      {{homeView === 'me' ? '我的' : homeView === 'schedule' ? '我的课表' : homeView === 'review' ? '核对识别结果' : homeView === 'course' ? '从课表查询' : '手动填写'}}
+    </view>
+    <view wx:if="{{mode === 'MOCK'}}" class="row callout stack">离线样例<button class="btn new-query" bindtap="newQuery">＋ 新建查询</button></view>
   </view>
 
+  <include src="./schedule.wxml" />
+  <block wx:if="{{(homeView === 'course' || (homeView === 'schedule' && !board)) && mode === 'API'}}">
+    <view wx:if="{{importMessage}}" class="callout stack wrap">
+      <view>{{importMessage}}</view>
+      <view wx:if="{{importStatus === 'failed'}}" class="issue-list">
+        <view wx:for="{{importIssues}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+    <view wx:if="{{!courses.length}}" class="card empty-calendar" id="course-entry">
+      <view class="calendar-symbol"><view class="icon calendar"></view></view>
+      <view class="heading">下一节课，几点出发？</view>
+      <view class="muted">导入同济 1 系统课表截图，按周查看课程。</view>
+      <view class="muted">选择要去的课，按上课时间查路线。</view>
+      <button class="btn primary main-action {{courseBusy ? 'inactive' : ''}}" hover-class="primary-hover" data-sheet="import" bindtap="openSheet" loading="{{courseBusy}}" disabled="{{courseBusy}}">
+        {{courseBusy ? '正在导入' : '导入课表'}}<view class="icon arrow"></view>
+      </button>
+      <button class="btn text-action" hover-class="pressed" data-sample="complete" bindtap="importOfficialCourses" disabled="{{courseBusy}}">试用演示课表</button>
+    </view>
+    <block wx:else>
+      <view class="card calendar-card" id="course-entry">
+        <view class="row">
+          <picker disabled="{{courseBusy || officialCourseMissing.length || days.length < 2}}" range="{{days}}" range-key="label" value="{{dayIndex}}" bindchange="changeDay">
+            <view class="day-select"><view class="icon calendar"></view>{{officialCourseMissing.length ? '课次信息' : days[dayIndex].label}}<view wx:if="{{!officialCourseMissing.length && days.length > 1}}" class="caret"></view></view>
+          </picker>
+          <button wx:if="{{!officialCourseMissing.length}}" class="btn text-action import-action" hover-class="pressed" disabled="{{courseBusy}}" data-sheet="import" bindtap="openSheet">
+            <view class="icon upload"></view>导入课表
+          </button>
+        </view>
+        <view class="import-meta">
+          <text class="source-label">{{courseImportSource}}</text>
+          <text wx:if="{{activeCourseImport.clock}}">{{activeCourseImport.clock}} 导入</text>
+          <text>当天 {{dayOptions.length}} 个线下课次</text>
+        </view>
+      </view>
+
+      <block wx:if="{{officialCourseMissing.length}}">
+        <view class="card repair-card">
+          <view class="heading">核对课次</view>
+          <view class="repair-tip">补齐本次出行用到的课次即可，其他课次可以稍后再补。</view>
+          <block wx:for="{{officialCourseMissing}}" wx:key="key">
+            <view wx:if="{{item.first}}" class="repair-meta">
+              <view class="number-mark">{{item.number}}</view>
+              <view class="flex-copy">
+                <view class="point-name wrap">{{item.course}}</view>
+                <view class="muted wrap">{{item.detail}}</view>
+              </view>
+            </view>
+            <view class="row repair-field">
+              <text>{{item.label}}</text>
+              <picker wx:if="{{item.field === 'date' || item.field === 'start_time' || item.field === 'end_time'}}" class="flex-copy"
+                mode="{{item.field === 'date' ? 'date' : 'time'}}" value="{{item.value}}" data-id="{{item.id}}" data-field="{{item.field}}" disabled="{{courseBusy}}" bindchange="changeOfficialCourseField">
+                <view class="field-box">{{item.value || '请选择' + item.label}}<view class="caret"></view></view>
+              </picker>
+              <input wx:else class="field-box flex-copy" value="{{item.value}}" placeholder-class="sentence-hint" placeholder="{{item.field === 'campus' ? '例如，嘉定校区' : '请填写' + item.label}}"
+                cursor-spacing="80" data-id="{{item.id}}" data-field="{{item.field}}" disabled="{{courseBusy}}" bindinput="changeOfficialCourseField" />
+            </view>
+          </block>
+        </view>
+        <button class="btn primary main-action {{courseBusy || !courseRepairPending ? 'inactive' : ''}}" hover-class="primary-hover" disabled="{{courseBusy || !courseRepairPending}}" loading="{{courseBusy}}" bindtap="saveCourseRepairs">保存并选择课次</button>
+        <button class="btn text-action minor" disabled="{{courseBusy}}" bindtap="finishReview">稍后补充，返回课表</button>
+      </block>
+
+      <block wx:else>
+        <button wx:if="{{incompleteCount}}" class="btn row missing-alert" disabled="{{courseBusy}}" bindtap="openCourseReview">
+          <text>{{incompleteCount}} 门课资料不全，其他课程可照常使用</text><text class="fix-link">去补充 ›</text>
+        </button>
+        <view class="card point-card">
+          <button wx:for="{{courseSlots}}" wx:key="field" data-sheet="{{item.field}}" class="btn point-row {{index ? 'point-end' : 'point-start'}}"
+            hover-class="pressed" disabled="{{courseBusy}}" bindtap="openSheet">
+            <view class="route-dot"></view>
+            <view class="point-body">
+              <view class="row">
+                <view class="flex-copy">
+                  <view class="point-label">{{item.title}}<text wx:if="{{!index}}" class="optional">选填</text></view>
+                  <block wx:if="{{index ? targetIndex : previousIndex}}">
+                    <view class="point-name wrap">{{courseOptions[(index ? targetIndex : previousIndex) - 1].place}}</view>
+                    <view class="muted wrap">{{courseOptions[(index ? targetIndex : previousIndex) - 1].time}} · {{courseOptions[(index ? targetIndex : previousIndex) - 1].name}}</view>
+                  </block>
+                  <view wx:else class="point-placeholder">{{index ? '选择要去的课' : '不选则沿用原出发条件'}}</view>
+                </view>
+                <view class="chevron"></view>
+              </view>
+            </view>
+          </button>
+          <view wx:if="{{!previousIndex && originPicker}}" class="origin-note muted">当前出发地 · {{originName}}</view>
+        </view>
+        <view wx:if="{{courseError && courseError !== importMessage && !coursePreview}}" class="callout wrap">{{courseError}}</view>
+        <view wx:for="{{courseMissing}}" wx:key="key" class="callout stack">
+          <view>{{item.course}}缺少{{item.label}}</view>
+          <picker wx:if="{{item.field === 'campus_code'}}" range="{{courseCampuses}}" range-key="name" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
+            <view class="field-box stack">选择校区<view class="caret"></view></view>
+          </picker>
+          <picker wx:else mode="{{item.field === 'date' ? 'date' : 'time'}}" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
+            <view class="field-box stack">补填{{item.label}}<view class="caret"></view></view>
+          </picker>
+        </view>
+
+        <view class="card window-card">
+          <view class="row">
+            <view class="field-title"><view class="icon clock"></view>出行时间</view>
+            <picker range="{{leads}}" range-key="label" value="{{leadIndex}}" disabled="{{courseBusy}}" bindchange="changeLead">
+              <view class="lead-select">{{leadIndex ? leads[leadIndex].label + '到校' : '设置提前到校时间'}}<view class="caret"></view></view>
+            </picker>
+          </view>
+          <block wx:if="{{coursePreview}}">
+            <view class="window-times">
+              <view class="window-side">
+                <view class="clock-value">{{coursePreview.leave}}</view>
+                <view class="muted">{{coursePreview.departureLabel}}</view>
+              </view>
+              <view class="window-center"><view class="window-rail"></view>{{coursePreview.window}}</view>
+              <view class="window-side">
+                <view class="clock-value">{{coursePreview.deadline}}</view>
+                <view class="muted">最晚到校</view>
+              </view>
+            </view>
+            <view class="window-detail">
+              <view class="wrap">{{coursePreview.route}}</view>
+              <view class="muted" wx:if="{{coursePreview.startDay && coursePreview.startDay !== coursePreview.endDay}}">{{coursePreview.departure}} 出发，{{coursePreview.arrival}} 前到校</view>
+              <view class="muted">{{coursePreview.deadline}} 前到{{coursePreview.campus}}，{{leadIndex ? '预留 ' + leads[leadIndex].minutes + ' 分钟去教室' : '未预留去教室的时间'}}。</view>
+              <view wx:if="{{coursePreview.luggage}}" class="muted wrap">随身行李 · {{coursePreview.luggage}}</view>
+            </view>
+          </block>
+          <view wx:else class="muted window-note">{{courseBusy ? '正在核对课表与出行条件…' : targetIndex ? '核对所选课次后查看出行时间。' : '选好课程后，按上课时间计算最晚到校时间。'}}</view>
+        </view>
+        <view wx:if="{{coursePreview && courseError && courseError !== importMessage}}" class="callout wrap">{{courseError}}</view>
+      </block>
+    </block>
+  </block>
+
+  <block wx:if="{{homeView === 'manual'}}">
+    <view class="card point-card manual-points">
+      <view class="flex-copy">
+        <button class="btn point-row point-start" data-sheet="origin" hover-class="pressed" bindtap="openSheet">
+          <view class="route-dot"></view>
+          <view class="point-body row">
+            <view class="flex-copy">
+              <view class="point-label">{{form.courseSources.origin ? '出发地 · 上一门课' : '出发地'}}</view>
+              <view class="{{originPicker ? 'point-name' : 'point-placeholder'}} wrap">{{originPicker ? originName : '选择出发地'}}</view>
+            </view>
+            <view class="chevron"></view>
+          </view>
+        </button>
+        <picker range="{{placeOptions}}" range-key="name" value="{{destinationPicker}}" data-field="destinationIndex" bindchange="changePlace">
+          <view class="point-row point-end">
+            <view class="route-dot"></view>
+            <view class="point-body row">
+              <view class="flex-copy">
+                <view class="point-label">{{form.courseSources.destination ? '目的地 · 要去的课' : '目的地'}}</view>
+                <view class="{{destinationPicker ? 'point-name' : 'point-placeholder'}} wrap">{{destinationPicker ? destinationName : '选择目的地'}}</view>
+              </view>
+              <view class="chevron"></view>
+            </view>
+          </view>
+        </picker>
+      </view>
+      <button wx:if="{{canSwap}}" class="btn swap" hover-class="pressed" bindtap="swapPlaces" aria-label="交换起终点"><view class="icon reverse"></view>互换</button>
+    </view>
+
+    <view class="card manual-clock">
+      <view wx:if="{{courseActive}}" class="row trip-limit">
+        <text>已应用课表限制</text>
+        <button class="btn trip-edit" bindtap="releaseCourse">解除限制</button>
+      </view>
+      <view wx:elif="{{courseReleased}}" class="muted release-note">已解除课表限制，请重新选择出发时间。</view>
+      <view class="row">
+        <view class="field-title"><view class="icon clock"></view>出发时间</view>
+        <view class="time-modes">
+          <button class="btn time-mode {{form.departureIntent === 'now' ? 'mode-active' : ''}}" data-intent="now" bindtap="changeIntent">现在出发</button>
+          <button class="btn time-mode {{form.departureIntent === 'scheduled' ? 'mode-active' : ''}}" data-intent="scheduled" bindtap="changeIntent">指定时间</button>
+        </view>
+      </view>
+      <block wx:if="{{form.departureIntent === 'scheduled'}}">
+        <view class="date-row">
+          <picker class="date-part" mode="date" value="{{form.date}}" data-field="date" bindchange="changeTime">
+            <view class="field-box"><view class="icon calendar"></view>{{form.date || '出发日期'}}<view class="caret"></view></view>
+          </picker>
+          <picker class="time-part" mode="time" value="{{form.time}}" data-field="time" bindchange="changeTime">
+            <view class="field-box {{form.time ? 'time-value' : ''}}">{{form.time || '出发时间'}}<view class="caret"></view></view>
+          </picker>
+        </view>
+        <view class="time-types">
+          <button class="btn time-type {{form.departureMode === 'fixed' ? 'type-active' : ''}}" data-mode="fixed" bindtap="changeDepartureMode">
+            <view class="radio-dot"></view>{{form.time ? form.time + ' 出发' : '按指定时刻出发'}}
+          </button>
+          <button class="btn time-type {{form.departureMode === 'earliest' ? 'type-active' : ''}}" data-mode="earliest" bindtap="changeDepartureMode">
+            <view class="radio-dot"></view>{{form.time ? form.time + ' 起均可出发' : '此后均可出发'}}
+          </button>
+          <button wx:if="{{!form.courseLowerBound && form.time}}" class="btn text-action clear-clock" aria-label="清空出发时间" bindtap="clearDeparture">清空</button>
+        </view>
+        <view wx:if="{{lowerBoundLabel}}" class="muted">上一门课 {{lowerBoundLabel}} 下课，此后才能出发。</view>
+      </block>
+      <view wx:else class="muted now-explain">以查询时的上海时间为准。</view>
+      <view class="deadline">
+        <button wx:if="{{!form.arrivalDate && !form.arrivalTime}}" class="btn row deadline-toggle" bindtap="toggleDeadline">
+          <text>最晚到达<text class="optional">选填</text></text>
+          <view class="lead-select">{{showDeadline ? '收起' : '未设置'}}<view class="{{showDeadline ? 'caret' : 'chevron'}}"></view></view>
+        </button>
+        <view wx:else class="row">
+          <text>最晚到达</text>
+          <button class="btn text-action" bindtap="clearArrival">清除限制</button>
+        </view>
+        <view wx:if="{{showDeadline || form.arrivalDate || form.arrivalTime}}" class="date-row">
+          <picker class="date-part" mode="date" value="{{form.arrivalDate}}" data-field="arrivalDate" bindchange="changeTime">
+            <view class="field-box"><view class="icon calendar"></view>{{form.arrivalDate || '到达日期'}}<view class="caret"></view></view>
+          </picker>
+          <picker class="time-part" mode="time" value="{{form.arrivalTime}}" data-field="arrivalTime" bindchange="changeTime">
+            <view class="field-box {{form.arrivalTime ? 'time-value' : ''}}">{{form.arrivalTime || '到达时间'}}<view class="caret"></view></view>
+          </picker>
+        </view>
+        <view wx:if="{{form.courseSources.latest_arrival_at}}" class="muted stack wrap course-source">{{form.courseSources.latest_arrival_at}}</view>
+      </view>
+    </view>
+    <view class="card luggage-row">
+      <view class="field-title"><view class="icon bag"></view>行李</view>
+      <view wx:if="{{courseChoice || timeChoice || sheet}}" class="flex-copy muted wrap">{{form.luggage || '行李说明（选填）'}}</view>
+      <input wx:else class="query-input flex-copy" value="{{form.luggage}}" placeholder="例如，带一个行李箱" placeholder-class="sentence-hint" cursor-spacing="100" bindinput="changeLuggage" />
+    </view>
+  </block>
+
+  <view wx:if="{{homeView === 'manual' || (homeView === 'course' && courses.length && !officialCourseMissing.length)}}" class="card options-row">
+    <button class="btn option" disabled="{{courseBusy}}" data-sheet="identity" bindtap="openSheet"><view class="icon cap"></view>{{form.identityIndex ? identities[form.identityIndex].label : '乘车身份'}}<view class="caret"></view></button>
+    <button class="btn option" disabled="{{courseBusy}}" data-sheet="preferences" bindtap="openSheet"><view class="icon tune"></view>{{preferenceLabel}}<view class="caret"></view></button>
+  </view>
+  <view wx:if="{{error}}" class="callout error stack">{{error}}</view>
+  <button wx:if="{{homeView === 'manual'}}" class="btn primary main-action {{opening || timeChoice || courseChoice ? 'inactive' : ''}}" hover-class="primary-hover" loading="{{opening}}" disabled="{{opening || timeChoice || courseChoice}}" bindtap="submit">
+    {{opening ? '查询中' : '查询方案'}}<view class="icon arrow"></view>
+  </button>
+  <block wx:if="{{homeView === 'course' && courses.length && !officialCourseMissing.length}}">
+    <button wx:if="{{coursePreview}}" class="btn primary main-action {{opening || courseBusy ? 'inactive' : ''}}" hover-class="primary-hover" loading="{{opening}}" disabled="{{opening || courseBusy}}" bindtap="applyCourse">
+      {{coursePreview.canQuery ? '确认并查询' : '补充出行条件'}}<view class="icon arrow"></view>
+    </button>
+    <button wx:else class="btn primary main-action {{courseBusy || !targetIndex || courseMissing.length ? 'inactive' : ''}}" hover-class="primary-hover" loading="{{courseBusy}}" disabled="{{courseBusy || !targetIndex || courseMissing.length}}" bindtap="buildCoursePreview">
+      {{courseBusy ? '正在核对' : targetIndex ? '查看出行时间' : '请先选择要去的课'}}
+    </button>
+  </block>
+
+  <!-- 首页和表单打开同一套设置，始终读写当前查询表单。 -->
+  <view wx:if="{{sheet}}" class="sheet-mask" bindtap="closeSheet"></view>
+  <view wx:if="{{sheet || homeView === 'me'}}" class="{{sheet ? 'sheet' : 'settings'}}">
+    <view wx:if="{{sheet === 'origin'}}" class="card sheet-list">
+      <view class="heading">选择出发地</view>
+      <view wx:if="{{mode === 'API'}}" class="locate-block">
+        <button class="btn text-action locate-action" hover-class="pressed" loading="{{locating}}" disabled="{{locating}}" bindtap="locateOrigin">
+          <view wx:if="{{!locating}}" class="icon locate"></view>{{locating ? '正在定位' : locationStatus ? '重新定位' : '获取当前位置'}}
+        </button>
+        <view class="muted {{locationStatus === 'denied' || locationStatus === 'failed' ? 'warning-copy' : ''}}">{{locationMessage || '定位可查看最近的收录地点。路线按你选择的出发地计算。'}}</view>
+      </view>
+      <button wx:for="{{placeOptions}}" wx:key="index" class="btn row sheet-item {{form.originIndex === item.index ? 'selected' : ''}}"
+        data-index="{{item.index}}" hover-class="pressed" bindtap="pickOrigin">
+        <text>{{item.index === -1 ? '暂不选择' : item.name}}</text>
+        <view wx:if="{{form.originIndex === item.index}}" class="check-mark"></view>
+      </button>
+    </view>
+
+    <view wx:if="{{sheet === 'import'}}" class="card sheet-list">
+      <view class="heading">导入课表</view>
+      <view class="muted import-help">同济 1 系统 · 2026 年秋季学期<view>请保留星期、节次和完整课程块，避开浮窗。截图仅发送到本项目后端识别，不保存原图。</view></view>
+      <button class="btn row import-item" hover-class="pressed" data-from="album" bindtap="scanTimetable">
+        <view class="icon calendar"></view>
+        <view class="flex-copy"><view class="point-name">从相册选择课表截图</view>
+        <view class="muted">识别后可核对周次、教室和线上课</view></view>
+        <view class="chevron"></view>
+      </button>
+      <button class="btn row import-item" hover-class="pressed" data-from="chat" bindtap="scanTimetable">
+        <view class="icon upload"></view>
+        <view class="flex-copy point-name">从微信聊天选择截图</view>
+        <view class="chevron"></view>
+      </button>
+      <button class="btn row import-item" hover-class="pressed" bindtap="importCourseFile">
+        <view class="icon upload"></view>
+        <view class="flex-copy">
+          <view class="point-name">从微信聊天选择课次文件</view>
+          <view class="muted">选择电脑端转换后的课次 JSON 文件，大小不超过 100 KB。</view>
+        </view>
+        <view class="chevron"></view>
+      </button>
+      <button class="btn row import-item" data-sample="complete" hover-class="pressed" bindtap="importOfficialCourses">
+        <view class="icon calendar"></view>
+        <view class="flex-copy">
+          <view class="point-name">使用演示课表</view>
+          <view class="muted">体验从嘉定校区到四平路校区的课间出行。</view>
+        </view>
+        <view class="chevron"></view>
+      </button>
+      <view class="muted import-help">课次会发送到查询服务，保留 15 分钟。{{courses.length ? '导入成功后替换当前课表。' : ''}}</view>
+    </view>
+
+    <include src="./lesson.wxml" />
+    <view wx:if="{{sheet === 'previousIndex' || sheet === 'targetIndex'}}" class="card sheet-list">
+      <view class="row">
+        <view class="heading">{{sheet === 'previousIndex' ? '选择上一门课' : '选择要去的课'}}</view>
+        <view class="muted">{{days[dayIndex].label}}</view>
+      </view>
+      <button wx:if="{{sheet === 'previousIndex'}}" class="btn row sheet-item" data-index="0" bindtap="pickCourse">
+        不选上一门课<view wx:if="{{!previousIndex}}" class="check-mark"></view>
+      </button>
+      <button wx:for="{{dayOptions}}" wx:key="index" class="btn row sheet-item" hover-class="pressed" data-index="{{item.index}}" bindtap="pickCourse">
+        <view class="flex-copy">
+          <view class="point-name wrap">{{item.time}}　{{item.place}}</view>
+          <view class="muted wrap">{{item.name}}</view>
+        </view>
+        <text wx:if="{{item.incomplete}}" class="warning-copy">待补充</text>
+        <view wx:elif="{{item.index === (sheet === 'previousIndex' ? previousIndex : targetIndex)}}" class="check-mark"></view>
+      </button>
+    </view>
+    <view wx:if="{{!sheet || sheet === 'identity'}}" class="card identity">
+      <view class="field-title"><view class="icon cap"></view>乘车身份</view>
+      <view class="muted stack">身份影响班车资格、票价和预约要求。{{form.identityIndex ? '' : '不设置也能查公共交通。'}}</view>
+      <view class="actions identity-options">
+        <button wx:for="{{identities}}" wx:key="label" class="btn {{form.identityIndex === index ? 'primary' : 'secondary'}}"
+          data-index="{{index}}" bindtap="changeOption">{{index ? item.label : '不设置'}}</button>
+      </view>
+      <label wx:if="{{form.identityIndex}}" class="row remember-row">
+        <view>记住乘车身份<view class="muted">仅存本机，新建查询时自动填入</view></view>
+        <switch class="identity-switch" checked="{{defaultIdentity === form.identityIndex}}" color="#1554e8" bindchange="rememberIdentity" />
+      </label>
+      <view wx:if="{{defaultIdentity && defaultIdentity !== form.identityIndex}}" class="row stack">
+        <text class="muted">本机默认仍为{{identities[defaultIdentity].label}}</text>
+        <button class="btn clear-identity" bindtap="rememberIdentity">清除默认身份</button>
+      </view>
+      <view wx:if="{{identityError}}" class="muted error stack">{{identityError}}</view>
+    </view>
+    <view wx:if="{{!sheet || sheet === 'preferences'}}" class="card">
+      <view class="field-title"><view class="icon tune"></view>出行偏好</view>
+      <view class="muted stack">先选的优先，再点可取消。默认按耗时排序。</view>
+      <view class="preferences">
+        <button wx:for="{{preferenceOptions}}" wx:key="key" class="btn {{item.order ? 'chosen' : 'secondary'}}" data-key="{{item.key}}" bindtap="togglePreference">
+          <text wx:if="{{item.order}}" class="rank">{{form.preferenceNotes.length ? '✓' : item.order}}</text>{{item.label}}
+        </button>
+      </view>
+      <view wx:if="{{form.preferenceNotes.length}}" class="muted stack">{{preferenceSummary}}未指定先后，按耗时排序。</view>
+    </view>
+    <view wx:if="{{sheet === 'privacy'}}" class="card sheet-list">
+      <view class="heading">隐私说明</view>
+      <view>记住身份后，默认选项保存在本机。查询时会将所选身份发送给服务端，用于匹配班车和票价。</view>
+      <view class="stack">点「获取当前位置」时才请求定位。当前按你选择的出发地查询。</view>
+      <view class="stack">导入课表时，课程信息会发送给服务端处理。请勿在查询或反馈里填写学号、密码等个人信息。</view>
+    </view>
+    <view wx:if="{{sheet === 'about'}}" class="card sheet-list">
+      <view class="heading">济时出发 JiGo</view>
+      <view>为同济大学师生提供嘉定校区与四平路校区、上海虹桥火车站之间的出行查询。</view>
+      <view class="muted stack">WayLab · 同济大学系统分析与设计课程项目</view>
+    </view>
+    <button wx:if="{{sheet === 'identity' || sheet === 'preferences' || sheet === 'privacy' || sheet === 'about'}}" class="btn primary" bindtap="closeSheet">完成</button>
+    <button wx:elif="{{sheet}}" class="btn secondary" bindtap="closeSheet">取消</button>
+    <view wx:elif="{{mode === 'API'}}" class="card settings-links">
+      <button class="btn course-link" hover-class="pressed" data-view="schedule" bindtap="openView">
+        <view class="icon calendar"></view>我的课表<text class="course-status">{{courses.length ? courseImportSource : '导入课表'}}</text><view class="chevron"></view>
+      </button>
+      <button class="btn course-link" hover-class="pressed" data-sheet="origin" bindtap="openSheet">
+        <view class="icon locate"></view>定位与出发地<text class="course-status">{{originLabel}}</text><view class="chevron"></view>
+      </button>
+      <button class="btn course-link" hover-class="pressed" data-sheet="privacy" bindtap="openSheet">
+        <view class="icon compose"></view><view class="flex-copy">隐私说明</view><view class="chevron"></view>
+      </button>
+      <button class="btn course-link" hover-class="pressed" data-sheet="about" bindtap="openSheet">
+        <view class="icon star"></view><view class="flex-copy">关于济时出发</view><view class="chevron"></view>
+      </button>
+    </view>
+  </view>
+
+  <block wx:if="{{homeView === 'me' || mode === 'MOCK'}}">
+    <button class="btn tools-toggle stack" bindtap="toggleTools">{{showTools ? '收起开发测试' : '展开开发测试'}}</button>
+    <view wx:if="{{showTools}}" class="card">
+      <view class="heading">开发测试</view>
+      <view class="actions">
+        <button class="btn secondary" hover-class="secondary-hover" bindtap="loadNormal">载入 normal 样例</button>
+        <button wx:if="{{mode === 'API'}}" class="btn secondary" hover-class="secondary-hover" loading="{{checkingHealth}}" disabled="{{checkingHealth}}" bindtap="checkHealth">检查服务连接</button>
+      </view>
+      <view wx:if="{{healthMessage}}" class="muted">{{healthMessage}}</view>
+      <block wx:if="{{mode === 'API'}}">
+        <button class="btn secondary stack" hover-class="secondary-hover" disabled="{{courseBusy}}" bindtap="loadHongqiao">载入虹桥换乘示例</button>
+        <view class="muted stack">新建查询 · 学生 · 2026-12-15 09:40<view>嘉定校区 → 虹桥火车站</view></view>
+        <button wx:if="{{!naturalEnabled}}" class="btn secondary stack" bindtap="enableNatural">启用 {{naturalVersion}} 合成输入</button>
+        <button wx:else class="btn secondary stack" bindtap="enableApiNatural">切回正式解析</button>
+        <view class="actions">
+          <button class="btn secondary" data-sample="complete" bindtap="loadCourses">合成回归样例</button>
+          <button class="btn secondary" data-sample="missing" bindtap="loadCourses">合成缺项样例</button>
+        </view>
+        <button class="btn secondary stack" data-sample="repair" disabled="{{courseBusy}}" bindtap="importOfficialCourses">导入缺教室的演示课表</button>
+        <view wx:if="{{courseChoice || timeChoice || sheet}}" class="control field wrap">{{courseJson || '粘贴规范化课次 JSON 数组'}}</view>
+        <textarea wx:else class="control field" auto-height maxlength="-1" value="{{courseJson}}" placeholder="粘贴规范化课次 JSON 数组" placeholder-class="sentence-hint" bindfocus="setTyping" bindblur="setTyping" bindinput="changeCourseJson" />
+        <button class="btn secondary stack" disabled="{{courseBusy}}" bindtap="importOfficialCourses">导入填写的课次</button>
+      </block>
+    </view>
+  </block>
+  <view wx:if="{{(homeView === 'home' || homeView === 'me' || homeView === 'schedule') && !typing && !sheet && !courseChoice && !timeChoice}}" class="tabs">
+    <button class="btn tab {{homeView === 'home' ? 'active' : ''}}" data-view="home" bindtap="openView"><view class="icon house"></view>首页</button>
+    <button wx:if="{{mode === 'API'}}" class="btn tab {{homeView === 'schedule' ? 'active' : ''}}" data-view="schedule" bindtap="openView"><view class="icon calendar"></view>课表</button>
+    <button class="btn tab {{homeView === 'me' ? 'active' : ''}}" data-view="me" bindtap="openView"><view class="icon person"></view>我的</button>
+  </view>
   <view wx:if="{{courseChoice}}" class="time-overlay">
     <view class="card time-dialog">
       <view class="heading">这次还按课表出行吗？</view>
@@ -46,9 +524,9 @@
         <view>{{courseChoice.proposed.time}}</view>
       </view>
       <view class="muted stack">选用新需求只解除本次行程的课表限制，已导入的课表仍可使用。</view>
-      <button class="primary stack" data-action="release" bindtap="resolveCourseChoice">{{courseChoice.needsInput ? '解除限制，继续补充条件' : '解除限制，按新需求查询'}}</button>
-      <button class="secondary stack" data-action="keep" bindtap="resolveCourseChoice">按原课表查询</button>
-      <button class="cancel-choice" data-action="cancel" bindtap="resolveCourseChoice">取消</button>
+      <button class="btn primary stack" data-action="release" bindtap="resolveCourseChoice">{{courseChoice.needsInput ? '解除限制，继续补充条件' : '解除限制，按新需求查询'}}</button>
+      <button class="btn secondary stack" data-action="keep" bindtap="resolveCourseChoice">按原课表查询</button>
+      <button class="btn cancel-choice" data-action="cancel" bindtap="resolveCourseChoice">取消</button>
     </view>
   </view>
 
@@ -62,157 +540,18 @@
       <view wx:if="{{!timeChoice.editing}}" class="muted">已填出发时间 {{timeChoice.date}} {{timeChoice.time}}</view>
       <block wx:if="{{timeChoice.editing}}">
         <view class="date-row">
-          <picker mode="date" value="{{timeChoice.date}}" data-field="date" bindchange="editTimeChoice"><view class="control">{{timeChoice.date || '选择日期'}} ›</view></picker>
-          <picker mode="time" value="{{timeChoice.time}}" data-field="time" bindchange="editTimeChoice"><view class="control">{{timeChoice.time || '选择时间'}} ›</view></picker>
+          <picker class="date-part" mode="date" value="{{timeChoice.date}}" data-field="date" bindchange="editTimeChoice"><view class="control">{{timeChoice.date || '选择日期'}} ›</view></picker>
+          <picker class="date-part" mode="time" value="{{timeChoice.time}}" data-field="time" bindchange="editTimeChoice"><view class="control">{{timeChoice.time || '选择时间'}} ›</view></picker>
         </view>
         <view wx:if="{{timeChoice.error}}" class="callout error stack">{{timeChoice.error}}</view>
-        <button class="primary stack" data-action="save" bindtap="resolveTimeChoice">保存出发条件</button>
+        <button class="btn primary stack" data-action="save" bindtap="resolveTimeChoice">保存出发条件</button>
       </block>
       <block wx:else>
-        <button class="primary stack" data-action="keep" bindtap="resolveTimeChoice">保留原条件</button>
-        <button wx:if="{{timeChoice.conflict === 'earliest'}}" class="secondary stack" data-action="edit" bindtap="resolveTimeChoice">修改出发时间</button>
-        <button wx:else class="secondary stack" data-action="now" bindtap="resolveTimeChoice">确认现在出发</button>
+        <button class="btn primary stack" data-action="keep" bindtap="resolveTimeChoice">保留原条件</button>
+        <button wx:if="{{timeChoice.conflict === 'earliest'}}" class="btn secondary stack" data-action="edit" bindtap="resolveTimeChoice">修改出发时间</button>
+        <button wx:else class="btn secondary stack" data-action="now" bindtap="resolveTimeChoice">确认现在出发</button>
       </block>
-      <button class="secondary stack" data-action="cancel" bindtap="resolveTimeChoice">取消本次切换</button>
+      <button class="btn secondary stack" data-action="cancel" bindtap="resolveTimeChoice">取消本次切换</button>
     </view>
-  </view>
-
-  <view class="card identity">
-    <view class="row">
-      <view class="heading">乘车身份</view>
-      <view class="muted">选填</view>
-    </view>
-    <view class="actions identity-options">
-      <button wx:for="{{identities}}" wx:key="label" class="{{form.identityIndex === index ? 'primary' : 'secondary'}}"
-        data-index="{{index}}" bindtap="changeOption">{{item.label}}</button>
-    </view>
-    <view wx:if="{{!form.identityIndex}}" class="muted">不填也能查公共交通。选择身份后还会比较校园班车。</view>
-    <label wx:else class="row">
-      <text>记住我的乘车身份<text class="muted">（仅本机）</text></text>
-      <switch checked="{{defaultIdentity === form.identityIndex}}" color="#3157d5" bindchange="rememberIdentity" />
-    </label>
-    <view wx:if="{{defaultIdentity && defaultIdentity !== form.identityIndex}}" class="row stack">
-      <text class="muted">本机默认仍为{{identities[defaultIdentity].label}}</text>
-      <button class="clear-identity" bindtap="rememberIdentity">清除默认身份</button>
-    </view>
-    <view wx:if="{{identityError}}" class="muted error stack">{{identityError}}</view>
-  </view>
-
-  <view wx:if="{{mode === 'API'}}" id="course-entry" class="card">
-    <view class="row">
-      <view class="heading">从课表带入</view>
-      <button class="secondary course-import" data-sample="complete" disabled="{{courseBusy}}" bindtap="importOfficialCourses">{{courses.length ? '重新导入演示课表' : '导入演示课表'}}</button>
-    </view>
-    <view wx:if="{{!courses.length}}" class="muted stack">按下课和上课时间，查两节课之间能赶上的班次。</view>
-    <view wx:for="{{importIssues}}" wx:key="*this" class="callout stack">{{item}}。修改对应字段后重新导入。</view>
-    <view wx:if="{{courseMode === 'official'}}" class="muted stack">已导入 {{courses.length}} 节课，选择要前往的课程。</view>
-    <view wx:elif="{{courseMode === 'fixture'}}" class="muted stack">{{courseVersion}} 合成课次</view>
-    <view wx:if="{{courseError}}" class="callout error stack">{{courseError}}</view>
-    <block wx:if="{{courses.length}}">
-      <picker class="field" range="{{courseOptions}}" range-key="label" value="{{previousIndex}}" data-field="previousIndex" bindchange="changeCourse">
-        <view class="control">前一门课（选填）<view class="muted">{{courseOptions[previousIndex].label}}</view></view>
-      </picker>
-      <picker class="field" range="{{courseOptions}}" range-key="label" value="{{targetIndex}}" data-field="targetIndex" bindchange="changeCourse">
-        <view class="control">要前往的课程<view class="muted">{{courseOptions[targetIndex].label}}</view></view>
-      </picker>
-      <button class="secondary stack" loading="{{courseBusy}}" disabled="{{courseBusy}}" bindtap="buildCoursePreview">生成出行条件</button>
-      <view wx:for="{{courseMissing}}" wx:key="key" class="callout stack">
-        <view>{{item.course}}缺少{{item.label}}</view>
-        <picker wx:if="{{item.field === 'campus_code'}}" range="{{courseCampuses}}" range-key="name" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
-          <view class="control field">选择校区 ›</view>
-        </picker>
-        <picker wx:else mode="{{item.field === 'date' ? 'date' : 'time'}}" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
-          <view class="control field">补填{{item.label}} ›</view>
-        </picker>
-      </view>
-      <view wx:if="{{coursePreview}}" class="callout stack">
-        <view class="heading">{{coursePreview.route}}</view>
-        <view>{{coursePreview.departureLabel}} {{coursePreview.departure}}</view>
-        <view>最晚到达 {{coursePreview.arrival}}</view>
-        <view>身份 · {{coursePreview.identity}}　{{coursePreview.preference}}</view>
-        <view wx:if="{{coursePreview.luggage}}">行李 · {{coursePreview.luggage}}</view>
-        <view wx:if="{{coursePreview.previous}}" class="muted stack">前课 {{coursePreview.previous}}</view>
-        <view class="muted">目标课 {{coursePreview.target}}</view>
-        <view class="muted">课程地点按校区范围计算</view>
-        <button class="primary stack" disabled="{{opening}}" bindtap="applyCourse">{{coursePreview.canQuery ? '确认条件并查询' : '应用条件并补齐'}}</button>
-        <button class="secondary stack" bindtap="clearPreview">取消</button>
-      </view>
-    </block>
-  </view>
-
-  <view class="card">
-    <view class="heading">起点和终点</view>
-    <picker class="field" range="{{placeOptions}}" range-key="name" value="{{originPicker}}" data-field="originIndex" bindchange="changePlace">
-      <view class="row control"><text class="muted"><text class="dot"></text>出发地</text><text>{{originName}} ›</text></view>
-    </picker>
-    <view wx:if="{{form.courseSources.origin}}" class="muted">课程来源 · {{form.courseSources.origin}}</view>
-    <picker class="field" range="{{placeOptions}}" range-key="name" value="{{destinationPicker}}" data-field="destinationIndex" bindchange="changePlace">
-      <view class="row control"><text class="muted"><text class="dot destination"></text>目的地</text><text>{{destinationName}} ›</text></view>
-    </picker>
-    <view wx:if="{{form.courseSources.destination}}" class="muted">课程来源 · {{form.courseSources.destination}}</view>
-  </view>
-
-  <view class="card">
-    <view class="heading">出发时间</view>
-    <view class="actions">
-      <button class="{{form.departureIntent === 'now' ? 'primary' : 'secondary'}}" data-intent="now" bindtap="changeIntent">现在出发</button>
-      <button class="{{form.departureIntent === 'scheduled' ? 'primary' : 'secondary'}}" data-intent="scheduled" bindtap="changeIntent">指定时间</button>
-    </view>
-    <block wx:if="{{form.departureIntent === 'scheduled'}}">
-      <view class="actions">
-        <button class="{{form.departureMode === 'fixed' ? 'primary' : 'secondary'}}" data-mode="fixed" bindtap="changeDepartureMode">固定出发</button>
-        <button class="{{form.departureMode === 'earliest' ? 'primary' : 'secondary'}}" data-mode="earliest" bindtap="changeDepartureMode">最早可离开</button>
-      </view>
-      <view class="date-row">
-        <picker mode="date" value="{{form.date}}" data-field="date" bindchange="changeTime"><view class="control">{{form.date || '选择日期'}} ›</view></picker>
-        <picker mode="time" value="{{form.time}}" data-field="time" bindchange="changeTime"><view class="control">{{form.time || '选择时间'}} ›</view></picker>
-      </view>
-      <button wx:if="{{form.courseLowerBound ? false : form.time}}" class="secondary stack" bindtap="clearDeparture">清空出发时间</button>
-    </block>
-    <view wx:else class="muted">按查询时的上海时间出发。</view>
-    <view wx:if="{{form.courseSources.departure_at}}" class="muted">课程来源 · {{form.courseSources.departure_at}}</view>
-    <view class="heading stack">最晚到达（选填）</view>
-    <view class="date-row">
-      <picker mode="date" value="{{form.arrivalDate}}" data-field="arrivalDate" bindchange="changeTime"><view class="control">{{form.arrivalDate || '选择日期'}} ›</view></picker>
-      <picker mode="time" value="{{form.arrivalTime}}" data-field="arrivalTime" bindchange="changeTime"><view class="control">{{form.arrivalTime || '选择时间'}} ›</view></picker>
-    </view>
-    <view wx:if="{{form.courseSources.latest_arrival_at}}" class="muted">课程来源 · {{form.courseSources.latest_arrival_at}}</view>
-    <button wx:if="{{form.arrivalDate || form.arrivalTime}}" class="secondary stack" bindtap="clearArrival">清除到达限制</button>
-  </view>
-
-  <view class="card">
-    <view class="heading">随身行李</view>
-    <view class="control field">
-      <view wx:if="{{courseChoice || timeChoice}}" class="wrap">{{form.luggage || '行李说明（选填）'}}</view>
-      <input wx:else value="{{form.luggage}}" placeholder="行李说明（选填）" bindinput="changeLuggage" />
-    </view>
-    <view class="heading stack">出行偏好</view>
-    <view class="muted">{{preferenceSummary}}{{form.preferenceNotes.length ? '（未指定先后，按耗时排序）' : ''}}</view>
-    <view class="preferences">
-      <button wx:for="{{preferenceOptions}}" wx:key="key" class="secondary" data-key="{{item.key}}" bindtap="togglePreference">{{item.label}}</button>
-    </view>
-  </view>
-
-  <view wx:if="{{error}}" class="callout error stack">{{error}}</view>
-  <button class="primary stack" hover-class="primary-hover" loading="{{opening}}" disabled="{{opening || timeChoice || courseChoice}}" bindtap="submit">查询方案</button>
-  <button class="tools-toggle stack" bindtap="toggleTools">{{showTools ? '收起开发测试' : '展开开发测试'}}</button>
-  <view wx:if="{{showTools}}" class="card">
-    <view class="heading">开发测试</view>
-    <view class="actions">
-      <button class="secondary" hover-class="secondary-hover" bindtap="loadNormal">载入 normal 样例</button>
-      <button wx:if="{{mode === 'API'}}" class="secondary" hover-class="secondary-hover" loading="{{checkingHealth}}" disabled="{{checkingHealth}}" bindtap="checkHealth">检查服务连接</button>
-    </view>
-    <view wx:if="{{healthMessage}}" class="muted">{{healthMessage}}</view>
-    <block wx:if="{{mode === 'API'}}">
-      <button wx:if="{{!naturalEnabled}}" class="secondary stack" bindtap="enableNatural">启用 {{naturalVersion}} 合成输入</button>
-      <button wx:else class="secondary stack" bindtap="enableApiNatural">切回正式解析</button>
-      <view class="actions">
-        <button class="secondary" data-sample="complete" bindtap="loadCourses">合成回归样例</button>
-        <button class="secondary" data-sample="missing" bindtap="loadCourses">合成缺项样例</button>
-      </view>
-      <view wx:if="{{courseChoice || timeChoice}}" class="control field wrap">{{courseJson || '粘贴规范化课次 JSON 数组'}}</view>
-      <textarea wx:else class="control field" auto-height maxlength="-1" value="{{courseJson}}" placeholder="粘贴规范化课次 JSON 数组" bindinput="changeCourseJson" />
-      <button class="secondary stack" disabled="{{courseBusy}}" bindtap="importOfficialCourses">导入填写的课次</button>
-    </block>
   </view>
 </view>

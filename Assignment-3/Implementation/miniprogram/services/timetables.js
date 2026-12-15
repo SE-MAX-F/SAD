@@ -2,9 +2,10 @@ const config = require('../config/runtime');
 const { requestJson } = require('./http');
 const { places, identities, scheduledTime, prepareConditions } = require('../domain/conditions');
 const { courseLabel } = require('../domain/timetable');
+const { firstMonday, reviewDraft } = require('../domain/semester');
 
 const source = '课次 · 正式课表转换';
-const courseFields = ['date', 'start_time', 'end_time', 'campus', 'campus_code', 'room', 'course_name'];
+const courseFields = ['date', 'start_time', 'end_time', 'campus', 'campus_code', 'room', 'course_name', 'attendance'];
 
 function parseCourseJson(text) {
   let courses;
@@ -55,6 +56,42 @@ function readCourseFile() {
 }
 const prefix = '/api/v1/timetables/';
 
+// 原图只交给配置的 Express OCR 服务，不放入页面 data、日志或本地缓存。
+function chooseScreenshot(chat) {
+  return new Promise((resolve, reject) => {
+    const pick = chat ? wx.chooseMessageFile : wx.chooseMedia;
+    if (!pick || !wx.getFileSystemManager) return reject(new Error('当前环境无法选择图片，请换一种导入方式。'));
+    pick.call(wx, {
+      count: 1,
+      ...(chat ? { type: 'image' } : { mediaType: ['image'], sourceType: ['album'], sizeType: ['original'] }),
+      fail: e => /cancel/i.test(e?.errMsg || '') ? resolve(null) : reject(new Error('无法选择截图，请重试或换一种导入方式。')),
+      success({ tempFiles }) {
+        const file = tempFiles?.[0];
+        const path = file?.tempFilePath || file?.path;
+        if (!path || file.size > 5 * 1024 * 1024) return reject(new Error('请选择不超过 5 MB 的 PNG 或 JPEG 截图。'));
+        wx.getFileSystemManager().readFile({
+          filePath: path, encoding: 'base64',
+          success: ({ data }) => resolve(data),
+          fail: () => reject(new Error('读取截图失败，请重新选择。')),
+        });
+      },
+    });
+  });
+}
+
+async function recognizeScreenshot(image) {
+  try {
+    const result = await requestJson(wx, { ...config, REQUEST_TIMEOUT_MS: 65000 }, prefix + 'ocr', 'POST',
+      { image_base64: image, context: { week1_monday: firstMonday } });
+    return reviewDraft(result);
+  } catch (error) {
+    const code = error.body?.error_code;
+    if (code === 'OCR_DEPENDENCIES_MISSING') throw new Error('服务端未安装课表识别组件，请先用课次文件导入。');
+    if (code === 'OCR_BUSY') throw new Error('识别服务正在处理其他课表，请稍后重试。');
+    throw error;
+  }
+}
+
 function courseIssueIndex(issue) {
   const match = /^courses\[(\d+)\]\.(\w+)$/.exec(issue.field);
   return match ? { index: Number(match[1]), field: match[2] } : null;
@@ -89,7 +126,7 @@ async function importCourses(input, existingRows) {
     const missingFields = rejected.get(index) ?? [];
     const record = missingFields.length ? { ...course, course_session_id: null } : reply.courses[accepted++];
     return { ...record, entryId: existingRows?.[index]?.entryId ?? reply.timetable_id + ':' + index,
-      inputIndex: index, missingFields, canSelect: missingFields.length === 0 };
+      inputIndex: index, missingFields, canSelect: missingFields.length === 0 && record.attendance !== 'online' };
   });
   return { ...reply, input, courses };
 }
@@ -101,6 +138,7 @@ function checkPair(courses, previous, target) {
 
   for (const course of courses) {
     if (course === previous || course === target) continue;
+    if (course.attendance === 'online') continue;
     if (!scheduledTime(course.date, '00:00')) {
       throw new Error('课表中有课次缺少有效日期，无法核对相邻关系。请补充课次后重试。');
     }
@@ -119,6 +157,7 @@ function checkPair(courses, previous, target) {
 async function convert(timetable, form, previous, target, link) {
   if (!target) throw new Error('请选择要前往的课程。');
   const selected = previous ? [previous, target] : [target];
+  if (selected.some(course => course.attendance === 'online')) throw new Error('线上课无需到场，请选择线下课次。');
   if (selected.some(course => !course.course_session_id || !timetable.courses.includes(course))) {
     throw new Error('请选择当前课表中信息完整的课次。');
   }
@@ -179,4 +218,4 @@ async function convert(timetable, form, previous, target, link) {
   return { draft, request, queryError, source };
 }
 
-module.exports = { importCourses, convert, parseCourseJson, readCourseFile, courseIssueIndex, source };
+module.exports = { importCourses, convert, parseCourseJson, readCourseFile, chooseScreenshot, recognizeScreenshot, courseIssueIndex, source };

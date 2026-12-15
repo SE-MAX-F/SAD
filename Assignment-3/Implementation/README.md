@@ -80,13 +80,15 @@ $result.ranking
 - 乘车身份选填。手动查询、课表和一句话查询共用[身份筛选规则](query-design/README.md#乘车身份与查询范围)。只查到公共交通时，用户可在结果页补选身份，按原条件再查一次校园班车和公共交通。
 - 查询响应的 `plan_display[plan_id]` 提供本次行程的方案名、线路名、站名、站点明细（`place_details`，含位置说明 `address`、原官方称谓 `official_labels` 与 GCJ-02 `coordinates`）、路段明细（`leg_details`，含乘坐方向 `direction`、完整方向说明 `line_direction`、途经站数 `stop_count`、中途停靠站 `intermediate_stops`、所选班次路线说明 `route_note` 及首末班车 `first_train`/`last_train`）、预约详情（`reservation_state`、`reservation`）及乘车证件说明（`credential_note`）。票价和预约要求按本次乘车身份计算。攻略追问与反馈仍使用原方案编号和步骤下标。[在微信开发者工具中复测](miniprogram/README.md#正式用户端联调)
 - 有候选依据的查询返回 `result_access.token` 与 `expires_at`。读取 `/api/v1/results/{result_id}/guides`、请求 `explanations` 或 `guide-answers` 时均用 `Authorization: Bearer <token>`。`/guides` 的单段 `ready` 与多段 `segment_options` 均返回线路方向、途经站数、中途停靠站、路线说明、首末班车及上下车点地址与坐标（`boarding_point`、`alighting_point`）。解释和追问回传原查询关联及各自操作标识。攻略的 `step_index` 为原行程步骤从 0 开始的下标。
+- `POST /api/v1/results/{result_id}/guide-answers` 可省略 `step_index`。可用 `previous_operation_id` 关联本行程上一条答案的 `guide_operation_id`。全程问题返回 `scope: itinerary`，具体乘车段返回 `scope: ride`。仅在指代不明时返回 `state: needs_selection` 和 `segment_options`，选定后用新操作标识、原问题及选中的步骤下标继续。`action: edit_query` 提供返回修改入口，不直接改变行程。
+- 多项缺失时在 `clarification.items` 集中返回各项。全部点选后小程序在一次补问请求中带上 `clarification_answers`，按字段名提供选择。选择已收录地点或填写规范的 `HH:mm`，服务端直接合并并核对课表限制。自由表述交给模型识别。攻略追问只向模型提供当前问题和上一轮主题，事实来自本次查询快照。联调时可设置 `JIGO_MODEL_METRICS=1` 查看任务、模型、HTTP 状态、耗时及用量，默认关闭。
 - 查看旧攻略时请求 `GET /api/v1/plans/{plan_id}/versions/{version_id}/status`。返回 `change_reasons` 时显示原因并保留原攻略。使用 SQLite 时可区分原公开版本与当前公开版本。
 
 接口字段见[服务接口与恢复约定](../../Assignment-2/Interfaces/服务接口与恢复约定.md)，公告核对见[维护端公告提取接入](server/maintenance/extractions/README.md)。
 
 ## 课表截图识别
 
-同济 1 系统截图 OCR 使用独立依赖，从共用 Express 的 `POST /api/v1/timetables/ocr` 返回待核对课次。确认后继续调用现有课表导入接口。 [安装、请求与响应说明](timetable-ocr/README.md)
+按[截图识别说明](timetable-ocr/README.md)安装独立依赖后，打开小程序「课表」→「导入课表」，从相册或聊天选择同济 1 系统截图。Express 的 `POST /api/v1/timetables/ocr` 返回待核对的安排。确认后按 2026 年秋季校历生成课次，可按周查看、查去上课的路线或安排下课后的行程。线上课只显示上课时间和课程名。详见[导入与查询步骤](miniprogram/README.md#导入课表与补齐课次)。
 
 ## 文件管理
 

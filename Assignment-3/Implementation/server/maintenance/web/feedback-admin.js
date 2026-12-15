@@ -40,6 +40,12 @@ function showReviewMessage(message = '', isError = false) {
   status.dataset.error = String(isError);
 }
 
+function scopeLabel(snapshot) {
+  if (snapshot.scope === 'itinerary') return '整个方案';
+  if (snapshot.scope === 'segment') return '单段乘车';
+  return '乘车记录';
+}
+
 async function loadQueue() {
   get('reload-queue').disabled = true;
   const message = get('queue-message');
@@ -55,7 +61,7 @@ async function loadQueue() {
     const rows = feedback.map((item) => {
       const row = document.createElement('tr');
       const issue = document.createElement('td');
-      issue.append(element('strong', `${item.issue_label} · ${item.snapshot.line_name ?? item.plan_id}`),
+      issue.append(element('strong', `${item.issue_label} · ${scopeLabel(item.snapshot)} · ${item.snapshot.line_name ?? item.plan_id}`),
         element('small', `${item.snapshot.service_date ?? ''} ${item.snapshot.departure_time ?? ''} · ${timeFormat.format(new Date(item.submitted_at))} 收到`));
       const state = document.createElement('td');
       state.append(element('span', labels[item.review_state], badgeClass(item.review_state)));
@@ -88,11 +94,17 @@ function showDetail(feedback, version) {
   const current = version?.current_published_version_id;
   const updated = version?.change_reasons.includes('updated') ?? false;
   get('review-content').hidden = false;
-  get('review-route').textContent = snapshot.line_name ?? `${snapshot.from_name} → ${snapshot.to_name}`;
+  get('review-route').textContent = scopeLabel(snapshot) + ' · ' + (snapshot.line_name ?? `${snapshot.from_name} → ${snapshot.to_name}`);
   get('original-version').textContent = feedback.viewed_version_id;
-  get('original-departure').textContent = snapshot.departure_time ? `${snapshot.departure_time} 发车` : '班次时间未记录';
+  const multiple = snapshot.segments?.length > 1;
+  get('original-departure').textContent = snapshot.departure_time ?
+    `${multiple ? '首段 ' : ''}${snapshot.departure_time} 发车` : '班次时间未记录';
   const route = [snapshot.from_name, snapshot.to_name].filter(Boolean).join(' → ');
   get('original-trip').textContent = [snapshot.service_date, route].filter(Boolean).join(' · ');
+  if (multiple) {
+    get('original-trip').replaceChildren(...snapshot.segments.map(ride => element('div',
+      [ride.service_date, ride.departure_time, ride.line_name, `${ride.from_name} → ${ride.to_name}`].filter(Boolean).join(' · '))));
+  }
   get('current-version').textContent = current ?? '';
   get('current-version-state').textContent = current
     ? updated ? '已发布新版' : '与原查看版本一致'

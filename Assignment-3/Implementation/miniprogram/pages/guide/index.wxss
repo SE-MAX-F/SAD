@@ -1,12 +1,130 @@
-.step { position: relative; padding: 0 0 32rpx 30rpx; margin-left: 12rpx; border-left: 4rpx solid #d9e4ff; }
-.step-heading { margin-bottom: 22rpx; }
-.step:last-child { border-color: transparent; padding-bottom: 0; }
-.step::before { content: ''; position: absolute; left: -11rpx; top: 10rpx; width: 18rpx; height: 18rpx; border-radius: 50%; background: #94aacd; }
-.by-ride::before { background: #3157d5; box-shadow: 0 0 0 6rpx #dee7ff; }
-.step-meta { font-weight: 600; font-size: 27rpx; flex-wrap: wrap; gap: 4rpx 16rpx; }
-.step-meta .muted { font-weight: 400; }
-.step-title { font-weight: 650; color: #405575; margin: 5rpx 0; }
-.by-ride .step-title { color: #2145b1; font-size: 31rpx; }
-.point { font-size: 24rpx; color: #2746af; background: #edf2ff; padding: 3rpx 10rpx; margin-right: 8rpx; border-radius: 9rpx; }
-.segment { text-align: left; line-height: 1.5; padding: 16rpx 20rpx; }
-.source { border-top: 1rpx solid #e3e9f3; padding-top: 16rpx; margin-top: 18rpx; }
+@import "./assistant.wxss";
+
+.journey {
+  color: #102344; font-size: 15px;
+  min-height: 100vh; padding: 18rpx 28rpx calc(96px + env(safe-area-inset-bottom)); box-sizing: border-box;
+  background: linear-gradient(#e5f2ff, #f3f7fd 560px); overflow-wrap: anywhere;
+}
+.act {
+  display: flex; justify-content: center; align-items: center; box-sizing: border-box; line-height: 1.35;
+  min-width: 44px; min-height: 44px; padding: 8px 12px; border-radius: 18rpx;
+  margin: 0; font-size: 15px; font-weight: 600; background: transparent; color: #1554e8;
+}
+.act:active { opacity: .82; }
+.journey .act.main, .journey .on { color: white; background: #1554e8; }
+.journey .soft { background: #e9f1ff; }
+.journey .outline { border: 1px solid #baceef; color: #102344; }
+.journey .link { padding-right: 0; font-size: 14px; }
+.pair, .route, .departure, .line-name, .access, .place, .connection { display: flex; align-items: center; }
+.pair { justify-content: space-between; gap: 8px; }
+.pair .act:not(.link) { flex: 1; }
+.surface {
+  background: white; border-radius: 28rpx; padding: 24rpx;
+  box-shadow: 0 4rpx 14rpx rgba(33,77,133,.045);
+}
+.route, .strong, .emphasis { font-size: 17px; font-weight: 650; }
+.date { flex-shrink: 0; color: #425572; font-size: 14px; }
+.dot { flex-shrink: 0; border-radius: 50%; width: 10px; height: 10px; margin-right: 6px; background: #05ae85; }
+.gold { background: #f7b935; }
+.arrow { padding: 0 12rpx; }
+.summary { margin-top: 6rpx; font-size: 14px; }
+.sub, .access, .risk-note, .muted { font-weight: 400; font-size: 14px; color: #52647d; }
+.tabs { width: 100%; white-space: nowrap; margin-top: 16rpx; }
+.tab-hint { margin: 14rpx 8rpx 0; }
+.tabbar { display: inline-flex; min-width: 100%; gap: 14rpx; }
+.journey .tab { flex: 1 0 auto; border: 1px solid #d0dff8; min-width: 41vw; padding: 8px; background: white; color: #102344; }
+.journey .tab.on { background: #1554e8; color: white; }
+.boarding { margin-top: 18rpx; padding: 18rpx 20rpx 0; border: 1px solid #6d9ffb; }
+.boarding.missed { border-color: #ffca94; }
+.details { display: flex; gap: 12rpx; }
+.stop-info { flex: 1; min-width: 0; }
+.departure { font-size: 16px; line-height: 1.1; font-weight: 600; gap: 6px; }
+.hour { font-size: 36px; color: #1554e8; font-weight: 700; }
+.line-name { display: inline-flex; background: #ecf3ff; margin: 7px 0 5px; border-radius: 6px; padding: 1px 8px; font-weight: 600; }
+.place { font-weight: 600; }
+.place, .access, .line-name { gap: 4px; }
+.access { margin-top: 3px; }
+.mapbox { width: 36%; border-radius: 16rpx; overflow: hidden; position: relative; background: #eef5fd; }
+.thumbnail { width: 100%; height: 100%; position: absolute; }
+.act.picture { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; background: #f4f7fc; display: flex; flex-direction: column; }
+.picture .thumbnail { position: relative; height: 0; flex: 1; }
+.caption { display: block; font-size: 13px; line-height: 24px; color: #124cc6; font-weight: 500; }
+.enlarged { width: 100%; display: block; border-radius: 12px; margin: 8px 0 12px; }
+.risk { padding: 8px 12px; margin: 9px 0; background: #e3f8ef; color: #086445; border-radius: 16rpx; }
+.risk.warn { color: #815000; background: #fff5d1; }
+.risk.history { background: #f2f5fa; color: #435778; }
+.risk.tight, .risk.miss { color: #9a3609; background: #fff0e2; }
+.risk-note { color: inherit; }
+.risk-old, .count { font-size: 13px; }
+.risk .pair { flex-wrap: wrap; gap: 2px 4px; }
+.journey .maplink { margin-top: 8px; gap: 6px; font-size: 16px; }
+.journey .recalc.main, .replacement { margin: 10px 0; }
+.replacement { border-top: 1px solid #dbe3f0; padding-top: 10px; }
+.replacement .strong { color: #1554e8; }
+
+.timeline { margin-top: 20rpx; padding-top: 8rpx; }
+.heading { font-size: 19px; font-weight: 650; }
+.track { position: relative; padding-left: 36px; }
+.track::before {
+  content: ""; position: absolute; left: 10px; top: 18px; bottom: 18px; width: 0;
+  border-left: 3px dotted #bbc8d9;
+}
+.ride { position: relative; }
+/* 按下一行下车标记的中心收尾，站名换行时不延长乘车线。 */
+.rail { position: absolute; width: 8px; background: currentColor; top: 18px; bottom: -18px; border-radius: 6px; left: -28px; }
+.station {
+  position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+  padding: 5px 0; font-weight: 650; font-size: 17px; color: #102344;
+}
+.node, .exit {
+  position: absolute; left: -36px; top: 6px; width: 24px; height: 24px; border-radius: 50%;
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+}
+.node-start .node { background: #04ae85; }
+.node-end .node { background: #ed4848; }
+.exit { background: white; border: 3px solid; width: 20px; height: 20px; left: -34px; top: 8px; }
+.time { flex-shrink: 0; white-space: nowrap; font-size: 15px; font-weight: 600; color: #52647d; text-align: right; }
+.time.blue, .blue { color: #1554e8; }
+.connection { color: #415470; gap: 5px; font-size: 14px; min-height: 25px; }
+.direction { display: inline-flex; align-items: stretch; border: 1px solid; font-size: 15px; font-weight: 600; line-height: 1.4; border-radius: 8px; max-width: 100%; box-sizing: border-box; overflow: hidden; margin-top: 2px; }
+.line, .way { display: flex; align-items: center; padding: 3px 8px; }
+.line { color: white; flex-shrink: 0; max-width: 100%; box-sizing: border-box; }
+.way { background: #f8faff; }
+.journey .act.expand, .ride-info { font-size: 15px; font-weight: 550; text-align: left; color: inherit; justify-content: flex-start; padding: 3px 0; }
+.chevron { width: 8px; height: 8px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(45deg); margin: -4px 12px 0 5px; }
+.up { transform: rotate(225deg); margin-top: 4px; }
+.intermediate { color: #415470; position: relative; font-size: 15px; padding: 5px 0; }
+.intermediate::before { content: ""; position: absolute; background: white; border-radius: 100%; width: 4px; height: 4px; top: 46%; left: -26px; }
+.footnote, .source { margin-top: 16rpx; padding-top: 16rpx; border-top: 1px solid #e3eaf5; }
+.foot-line { margin-top: 5px; }
+.node-end { padding-bottom: 0; }
+.dock, .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: white; padding: 10px 28rpx calc(10px + env(safe-area-inset-bottom)); }
+.dock { display: flex; gap: 18rpx; box-shadow: 0 -2px 14px rgba(25,48,80,.07); z-index: 2; }
+.dock .act { flex: 1; font-size: 16px; gap: 7px; }
+.overlay, .shade { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 4; }
+.shade { background: rgba(10,27,56,.35); }
+.sheet { z-index: 5; padding: 12px 32rpx calc(20px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; }
+.sheet-body { max-height: 68vh; overflow-y: auto; overscroll-behavior: contain; }
+.sheet .act.segment { text-align: left; display: block; padding: 10px; margin-top: 8px; background: #f4f7fc; color: #102344; border: 1px solid #e4eafa; }
+.segment .sub { margin-top: 6px; }
+.ico { flex-shrink: 0; display: inline-block; width: 18px; height: 18px; background: center / contain no-repeat; }
+@media (max-width: 365px) {
+  .journey { padding-left: 18rpx; padding-right: 18rpx; }
+  .journey .tab, .summary, .sub, .access, .date, .risk-note, .muted { font-size: 13px; }
+  .route, .emphasis, .station { font-size: 16px; }
+  .direction { font-size: 14px; }
+  .way, .line { padding: 3px 5px; }
+  .mapbox { width: 31%; }
+  .hour { font-size: 31px; }
+  .track { padding-left: 31px; }
+  .track::before { left: 5px; }
+}
+.bus { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22%231554e8%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20rx%3D%223%22%20width%3D%2218%22%20height%3D%2215%22%2F%3E%3Cpath%20d%3D%22M3%2012h18M7%2020v1m10-1v1M7%2016h1m8%200h1%22%2F%3E%3C%2Fsvg%3E"); }
+.node .bus, .ride-symbol .bus { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22white%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20rx%3D%223%22%20width%3D%2218%22%20height%3D%2215%22%2F%3E%3Cpath%20d%3D%22M3%2012h18M7%2020v1m10-1v1M7%2016h1m8%200h1%22%2F%3E%3C%2Fsvg%3E"); }
+.metro { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22white%22%3E%3Crect%20x%3D%225%22%20y%3D%223%22%20rx%3D%224%22%20width%3D%2214%22%20height%3D%2215%22%2F%3E%3Cpath%20d%3D%22M5%2011h14M8%2018l-3%203m11-3%203%203M9%2014h.1m5%200h.1%22%2F%3E%3C%2Fsvg%3E"); }
+.walk { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22%231554e8%22%3E%3Ccircle%20cx%3D%2214%22%20cy%3D%224%22%20r%3D%221.6%22%2F%3E%3Cpath%20d%3D%22m5%2012%202-3%205-2%203%204%204%201m-8-4-2%206-4%207m5-7%205%202%202%205%22%2F%3E%3C%2Fsvg%3E"); }
+.pin { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22%231554e8%22%3E%3Cpath%20d%3D%22M12%2022S4%2014%204%209a8%208%200%200116%200c0%205-8%2013-8%2013Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%229%22%20r%3D%222.5%22%2F%3E%3C%2Fsvg%3E"); }
+.point { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22white%22%3E%3Cpath%20fill%3D%22white%22%20fill-rule%3D%22evenodd%22%20stroke%3D%22none%22%20d%3D%22M12%2022S4%2014%204%209a8%208%200%200116%200c0%205-8%2013-8%2013ZM9%209a3%203%200%20106%200%203%203%200%2010-6%200Z%22%2F%3E%3C%2Fsvg%3E"); }
+.wait { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22%23bb7300%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M12%206v6l4%202%22%2F%3E%3C%2Fsvg%3E"); }
+.chat { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22%23102344%22%3E%3Cpath%20d%3D%22M5%203h14q3%200%203%203v8q0%203-3%203h-7l-6%205v-5H5q-3%200-3-3V6q0-3%203-3Z%22%2F%3E%3C%2Fsvg%3E"); }
+.locate { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke%3D%22white%22%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M3%2010%2021%203%2014%2021%2011%2013Z%22%2F%3E%3C%2Fsvg%3E"); }

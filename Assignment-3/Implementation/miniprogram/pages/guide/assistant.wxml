@@ -1,0 +1,129 @@
+<view class="assistant {{keyboardHeight ? 'keyboard-open' : ''}} {{pickingSegment ? 'selecting' : ''}}"
+  style="bottom: {{keyboardHeight}}px; max-height: calc(100% - {{keyboardHeight}}px);">
+  <view class="assistant-head">
+    <view class="assistant-title">出行助手</view>
+    <button aria-label="关闭出行助手" class="act close-chat" bindtap="closeSheet"><view class="cross"></view></button>
+  </view>
+  <view wx:if="{{versionChanged}}" class="chat-warning">{{versionNotice}}</view>
+  <view wx:if="{{!liveGuide}}" class="chat-status">
+    <view>{{detailError || '正在读取行程…'}}</view>
+    <button wx:if="{{detailExpired}}" class="act soft" bindtap="requery">重新查询</button>
+    <button wx:elif="{{detailError}}" class="act soft" bindtap="retryDetails">重新加载</button>
+  </view>
+  <block wx:elif="{{pickingSegment}}">
+    <view class="choose-title">
+      <text>选择提问范围</text>
+      <button class="act" bindtap="toggleSegmentPicker">返回对话</button>
+    </view>
+    <scroll-view class="choose-segment" scroll-y>
+      <button class="act segment-choice {{!segment ? 'picked' : ''}}" data-step="all" bindtap="pickAskStep">
+        <view class="ride-symbol"><view class="ico pin"></view></view>
+        <view class="segment-info">整段行程<view class="segment-stops">根据提问自动识别线路</view></view>
+        <view class="{{!segment ? 'checkmark' : 'next-mark'}}"></view>
+      </button>
+      <button wx:for="{{liveGuide.segment_options}}" wx:key="step_index" data-step="{{item.step_index}}" bindtap="pickAskStep"
+        class="act segment-choice {{stepIndex === item.step_index ? 'picked' : ''}}">
+        <view class="ride-symbol" style="background-color: {{item.color}};"><view class="ico {{item.metro ? 'metro' : 'bus'}}"></view></view>
+        <view class="segment-info">
+          <view>{{item.start}}　{{item.label}}</view>
+          <view class="segment-stops">{{item.route}}</view>
+        </view>
+        <view class="{{stepIndex === item.step_index ? 'checkmark' : 'next-mark'}}"></view>
+      </button>
+    </scroll-view>
+  </block>
+  <block wx:else>
+    <view class="chat-context">
+      <button class="act active-segment" wx:if="{{liveGuide.state === 'needs_selection'}}" bindtap="toggleSegmentPicker"
+        aria-label="切换提问范围，当前为{{segment ? segment.line_name : '整段行程'}}">
+        <view wx:if="{{segment}}" class="ride-symbol" style="background-color: {{segment.color}};"><view class="ico {{segment.metro ? 'metro' : 'bus'}}"></view></view>
+        <text>{{segment ? segment.start + ' · ' + segment.label : '整段行程'}}</text><view class="down-mark"></view>
+      </button>
+      <view wx:else class="active-segment">
+        <view class="ride-symbol" style="background-color: {{segment.color}};"><view class="ico {{segment.metro ? 'metro' : 'bus'}}"></view></view>
+        <text>{{segment.start}} · {{segment.label}}</text>
+      </view>
+      <button class="act segment-map" aria-label="查看上车点地图" data-step="{{mapStep}}" disabled="{{openingMap}}" bindtap="openBoardingMap">
+        <view class="ico pin"></view>{{openingMap ? '打开中' : segment ? '上车点' : '首站上车点'}}
+      </button>
+    </view>
+    <view wx:if="{{mapError}}" class="chat-warning">{{mapError}}<view wx:if="{{mapTarget}}">{{mapTarget.name}} {{mapTarget.address}}</view></view>
+    <scroll-view scroll-y class="dialogue" scroll-into-view="{{chatAnchor}}">
+      <view wx:if="{{!turns.length}}" class="welcome">
+        <view class="welcome-route">{{segment ? segment.route : guide.name}}</view>
+        <view class="welcome-title">{{segment ? '想了解这趟车的什么信息？' : '这趟行程，想了解什么？'}}</view>
+        <button wx:for="{{prompts}}" wx:key="*this" class="act starter" data-question="{{item}}" bindtap="ask">
+          {{item}}<view class="ask-arrow"></view>
+        </button>
+        <button wx:if="{{!segment}}" class="act starter" data-question="晚 10 分钟出发会怎样？" bindtap="ask">
+          晚 10 分钟出发会怎样？<view class="ask-arrow"></view>
+        </button>
+      </view>
+      <view wx:for="{{turns}}" wx:for-item="turn" wx:key="id" class="exchange" id="question-{{turn.id}}">
+        <view class="user-message"><text user-select>{{turn.question}}</text></view>
+        <view class="reply" id="reply-{{turn.id}}">
+          <view wx:if="{{turn.pending}}" class="thinking">{{turn.changing ? '正在核对新条件和可用班次' : '正在查看行程'}}<text>…</text></view>
+          <view wx:elif="{{turn.choices}}" class="reply-content">
+            <view>你想问的是哪一段？</view>
+            <button wx:for="{{turn.choices}}" wx:key="step_index" class="act choice-row" disabled="{{asking || detailExpired}}"
+              data-retry="{{turn.id}}" data-choice="{{item.step_index}}" bindtap="ask">
+              <view class="ride-symbol" style="background-color: {{item.color}};"><view class="ico {{item.metro ? 'metro' : 'bus'}}"></view></view>
+              <text>{{item.start}} · {{item.label}}</text><view class="next-mark"></view>
+            </button>
+          </view>
+          <view wx:elif="{{turn.error}}" class="reply-content">
+            <view>{{turn.error}}</view>
+            <button wx:if="{{!detailExpired}}" class="act retry-ask" disabled="{{asking}}" data-retry="{{turn.id}}" bindtap="ask">重试</button>
+          </view>
+          <view wx:else class="reply-content">
+            <view wx:if="{{turn.routeLabel}}" class="reply-line">{{turn.routeLabel}}</view>
+            <text user-select>{{turn.text}}</text>
+            <block wx:if="{{turn.comparison}}">
+              <view class="trial-card">
+                <view class="trial-label">原计划</view>
+                <view class="trial-time">{{turn.comparison.before.start}} 出发 → {{turn.comparison.before.end}} 到达 · {{turn.comparison.before.fare}}</view>
+                <view class="trial-detail">{{turn.comparison.before.details}}</view>
+                <view class="trial-label revised">试算结果</view>
+                <view class="trial-time">{{turn.comparison.after.start}} 出发 → {{turn.comparison.after.end}} 到达 · {{turn.comparison.after.fare}}</view>
+                <view class="trial-detail">{{turn.comparison.after.details}}</view>
+                <view wx:if="{{turn.comparison.detail}}" class="trial-detail">{{turn.comparison.detail}}</view>
+              </view>
+              <view wx:if="{{trialId === turn.id}}" class="trial-actions">
+                <button class="act soft" bindtap="decideTrial" data-id="{{turn.id}}" data-action="keep" disabled="{{asking}}">保留原方案</button>
+                <button class="act trial-apply" bindtap="decideTrial" data-id="{{turn.id}}" data-action="apply" disabled="{{asking}}">{{asking ? '查询中…' : '采用并重查'}}</button>
+              </view>
+              <view wx:else class="trial-detail">{{turn.decision || '本次试算未采用。'}}</view>
+            </block>
+            <button wx:elif="{{turn.edit}}" class="act retry-ask" bindtap="requery">{{turn.course ? '核对课表条件' : '返回修改条件'}}</button>
+            <button wx:elif="{{turn.mode !== 'template_fallback'}}" class="act source-toggle" data-id="{{turn.id}}" bindtap="toggleAnswerSources" id="sources-{{turn.id}}">
+              <view class="ico book"></view>{{expandedTurn === turn.id ? '收起来源' : '查看来源'}}<view class="down-mark {{expandedTurn === turn.id ? 'fold' : ''}}"></view>
+            </button>
+            <view wx:if="{{expandedTurn === turn.id}}" class="source-detail">
+              <view class="answer-mode">{{turn.mode === 'model_assisted' ? 'AI 理解问题 · 依据当前攻略' : turn.mode === 'template_fallback' ? '未识别问题 · 参考当前攻略' : '根据本次攻略资料回答'}}</view>
+              <view wx:if="{{turn.missing.length}}" class="answer-note">资料未注明<text wx:for="{{turn.missing}}" wx:key="*this">{{index ? '、' : ''}}{{item}}</text></view>
+              <view wx:if="{{turn.sources.length}}" class="source-title">本方案资料</view>
+              <view wx:else>本方案未提供来源详情。</view>
+              <view wx:for="{{turn.sources}}" wx:key="evidence_id" class="source-name"><text user-select>{{item.title}}</text></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="composer" wx:if="{{detailExpired}}">
+      <button class="act soft" bindtap="requery">重新查询行程</button>
+    </view>
+    <view class="composer" wx:else>
+      <view wx:if="{{answerError}}" class="error">{{answerError}}</view>
+      <view wx:if="{{turns.length && prompts.length && !keyboardHeight && !canSend && !asking}}" class="prompt-line">
+        <button wx:for="{{prompts}}" wx:key="*this" class="act prompt" data-question="{{item}}" bindtap="ask">{{item}}</button>
+      </view>
+      <view class="question-box">
+        <textarea class="question-input" value="{{questionText}}" maxlength="120" fixed auto-height
+          placeholder="{{turns.length ? '继续问，或告诉我想改什么…' : '问行程，或说「改成 10 点出发」'}}" placeholder-class="question-placeholder"
+          aria-label="输入行程问题" confirm-type="send" show-confirm-bar="{{false}}" adjust-position="{{false}}"
+          bindkeyboardheightchange="resizeChat" bindblur="resizeChat" bindinput="typeQuestion" bindconfirm="ask" />
+        <button class="act send-question" aria-label="发送" disabled="{{!canSend || asking}}" bindtap="ask"><view class="send-icon"></view></button>
+      </view>
+    </view>
+  </block>
+</view>
