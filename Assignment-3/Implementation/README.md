@@ -84,6 +84,10 @@ $result.ranking
 
 接口字段见[服务接口与恢复约定](../../Assignment-2/Interfaces/服务接口与恢复约定.md)，公告核对见[维护端公告提取接入](server/maintenance/extractions/README.md)。
 
+## 课表截图识别
+
+同济 1 系统截图 OCR 使用独立依赖，从共用 Express 的 `POST /api/v1/timetables/ocr` 返回待核对课次。确认后继续调用现有课表导入接口。 [安装、请求与响应说明](timetable-ocr/README.md)
+
 ## 文件管理
 
 应用、测试、依赖清单和运行配置统一放在本目录，并记录实际启动及测试命令。其他阶段文档链接到此处。
