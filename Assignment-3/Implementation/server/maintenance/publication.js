@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { runPythonJson } from '../query.js';
-import { reviewFieldLabels, reviewFromPublished } from './review.js';
+import { isClockTime, reviewFieldLabels, reviewFromPublished, sourceParagraphs } from './review.js';
 
 const script = fileURLToPath(new URL('../../query-design/run_publish.py', import.meta.url));
 
@@ -17,6 +17,24 @@ export function scheduleUpdate(published, draft) {
     departure_time: draft.departure_time,
     change_summary: draft.change_summary,
   };
+}
+
+function arrivalReminders(check, published, arrival) {
+  const reminders = check.reminders ?? [];
+  const quote = arrival.evidence_quote?.trim();
+  const paragraph = sourceParagraphs(published.source)[arrival.evidence_paragraph - 1];
+  const time = arrival.value.trim();
+  if (check.state !== 'passed' || check.preview.arrival_time !== time ||
+      !quote?.includes(time) || !paragraph?.includes(quote) ||
+      !isClockTime(check.preview.departure_time) || !isClockTime(time) ||
+      !isClockTime(published.departure_time) || !isClockTime(published.arrival_time)) return reminders;
+
+  const minutes = clock => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3));
+  const duration = minutes(published.arrival_time) - minutes(published.departure_time);
+  if (duration <= 0 || minutes(time) - minutes(check.preview.departure_time) !== duration) return reminders;
+  return reminders.map(item => item.code === 'estimated_arrival' ? {
+    ...item, message: `公告预计 ${time} 到站，与按原班次 ${duration} 分钟估算的结果一致。`,
+  } : item);
 }
 
 export async function inspectScheduleUpdate(runPublish, published, draft, result) {
@@ -47,7 +65,7 @@ export async function inspectScheduleUpdate(runPublish, published, draft, result
     ...result,
     state: issues.length ? 'blocked' : 'passed',
     blocking_issues: issues,
-    warnings: [...result.warnings, ...(check.reminders ?? [])],
+    warnings: [...result.warnings, ...arrivalReminders(check, published, draft.review.fields.arrival_time)],
     publication_preview: issues.length ? null : check.preview,
   };
 }

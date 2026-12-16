@@ -5,6 +5,7 @@
 - read：读取方案当前公开版或指定版本的班次、上下车点与来源。草稿页据此显示原公开内容，
   发布结果不明时按目标版本号核查是否已发布。
 - check：按草稿的发车时刻生成新版并执行程序检查，不写入公开版本库。
+- impact：对同一份公开资料及其内存中的调整副本执行相同查询，仅返回维护预览所需的方案。
 - publish：重新执行检查，基线版本仍为当前公开版时在单事务内发布新版。
   同一请求在发布成功后重复提交，返回原发布结果，不生成第二个版本。
 
@@ -43,6 +44,8 @@ from run_query import (  # noqa: E402
     _configure_utf8_stdio,
     _StructuredArgumentParser,
     _validate_plan_data_structure,
+    _guide_snapshot,
+    run_query,
 )
 
 DEFAULT_BASE_DATA = ROOT / 'data' / 'demo-route.json'
@@ -56,6 +59,7 @@ ALLOWED_KEYS = {
     },
 }
 ALLOWED_KEYS['publish'] = ALLOWED_KEYS['check']
+ALLOWED_KEYS['impact'] = ALLOWED_KEYS['check'] | {'conditions'}
 
 
 def _issue(code, field, message):
@@ -258,6 +262,12 @@ def _parse_update_request(payload):
     )
 
 
+def _with_updated_plan(snapshot, new_plan):
+    candidate = deepcopy(snapshot)
+    candidate['plans'] = [new_plan if p['plan_id'] == new_plan['plan_id'] else p for p in candidate['plans']]
+    return candidate
+
+
 def _build_update(req, base_record, snapshot):
     """以基线版本为底生成新版并执行程序检查；班次不存在时返回 None。"""
     plan = base_record['plan']
@@ -314,8 +324,7 @@ def _build_update(req, base_record, snapshot):
             issues.append(_issue('plan_update_failed', 'departure_time', str(exc)))
 
     if new_plan is not None:
-        candidate = deepcopy(snapshot)
-        candidate['plans'] = [new_plan if p.get('plan_id') == new_plan['plan_id'] else p for p in candidate['plans']]
+        candidate = _with_updated_plan(snapshot, new_plan)
         try:
             _validate_plan_data_structure(candidate, '发布检查')
         except CliError as exc:
@@ -398,6 +407,45 @@ def check_update(db_path, payload):
     return result
 
 
+def _impact_plans(snapshot, conditions):
+    # 只投影维护端所需的时间、费用和乘车步骤，不生成公开结果访问凭据或反馈入口。
+    result = run_query(dict(query_id='maintenance-impact', request_revision=1, conditions=conditions), snapshot)
+    if not result['coverage_complete'] or result['overall_state'] not in ('results', 'no_match'):
+        return None
+    rides = _guide_snapshot(result, snapshot)
+    names = {plan['plan_id']: plan['name'] for plan in snapshot['plans']}
+    plans = {}
+    for outcome in result['candidate_outcomes']:
+        itinerary = outcome.get('itinerary')
+        if not itinerary:
+            continue
+        key = itinerary['itinerary_id']
+        labels = [{k: ride.get(k) for k in ('step_index', 'line_name', 'from_name', 'to_name')}
+                  for ride in rides[key]]
+        plans[key] = dict(
+            plan_id=outcome['plan_id'], name=names[outcome['plan_id']], rides=labels,
+            arrive_at=itinerary['arrive_at'], duration_s=itinerary['duration_s'],
+            total_fare_fen=itinerary['total_fare_fen'], steps=itinerary['steps'],
+        )
+    ranking = result['ranking']
+    return [plans[key] for key in ranking['ranked'] + ranking['unranked']]
+
+
+def preview_impact(db_path, payload):
+    conditions = payload.get('conditions')
+    if not isinstance(conditions, dict):
+        raise CliError(2, 'INVALID_REQUEST', '试算需要完整的查询条件。')
+    _, snapshot, _, result = _prepare('impact', db_path, payload)
+    updated = result.pop('_new_plan', None)
+    if result['state'] != 'passed':
+        return result
+    before = _impact_plans(snapshot, conditions)
+    after = _impact_plans(_with_updated_plan(snapshot, updated), conditions)
+    if before is None or after is None:
+        return dict(action='impact', state='incomplete', message='查询资料不完整，无法对比全部方案。')
+    return dict(action='impact', state='ready', preview=result['preview'], before=before, after=after)
+
+
 def _published_result(req, record, places, *, replayed):
     plan = record['plan']
     trip_id = req['new_trip_id'] or None
@@ -474,6 +522,7 @@ ACTIONS = {
     'init': init_store,
     'read': read_published,
     'check': check_update,
+    'impact': preview_impact,
     'publish': publish_update,
 }
 
@@ -499,7 +548,7 @@ def _parse_stdin(raw_text):
         raise CliError(2, 'INVALID_REQUEST', 'stdin 顶层须为 JSON 对象')
     action = payload.get('action')
     if action not in ACTIONS:
-        raise CliError(2, 'INVALID_ACTION', f'不支持的 action: {action!r}，可用 init / read / check / publish')
+        raise CliError(2, 'INVALID_ACTION', f'不支持的 action: {action!r}，可用 {" / ".join(ACTIONS)}')
     unknown = sorted(set(payload) - ALLOWED_KEYS[action])
     if unknown:
         raise CliError(2, 'INVALID_REQUEST', f'{action} 请求包含不支持的字段: {", ".join(unknown)}')

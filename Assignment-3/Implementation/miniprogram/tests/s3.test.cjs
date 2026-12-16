@@ -33,7 +33,13 @@ function mountPages(t, reply) {
     delete require.cache[require.resolve(path)];
     require(path);
     const page = { ...definition, data: structuredClone(definition.data),
-      setData(patch) { Object.assign(this.data, patch); } };
+      setData(patch) {
+        for (const [key, value] of Object.entries(patch)) {
+          const path = key.split('.');
+          const last = path.pop();
+          path.reduce((parent, part) => parent[part], this.data)[last] = value;
+        }
+      } };
     stack.push(page);
     page.onLoad?.();
     page.onShow?.();
@@ -784,6 +790,37 @@ test('课表未填身份先显示公共交通，补身份只重查一次，保�
   assert.equal(home.data.form.identityIndex, 0);
 });
 
+test('C5 有可行路线时折叠受阻项，全部受阻时展开，比较基准为用户的截止时间', {
+  skip: !process.env.JIGO_S3C_TEST_URL,
+}, async t => {
+  const { home, stack, pending, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const date = '2026-12-16';
+  home.edit({ ...formWithDeparture, date, time: '09:40', destinationIndex: 3, luggage: '', preferences: [],
+    arrivalDate: date, arrivalTime: '11:05' });
+  home.submit();
+  await pending.at(-1);
+  const page = stack.at(-1);
+  assert.deepEqual(page.data.view.plans.map(p => p.arrival), ['11:00']);
+  assert.equal(page.data.diagnosesExpanded, false);
+  assert.equal(page.data.diagnosisSummary, '另有 2 条路线无法在 11:05 前到达');
+  page.toggleDiagnoses();
+  page.onShow();
+  assert.equal(page.data.diagnosesExpanded, true);
+  assert.deepEqual(page.data.diagnoses.map(d => [d.deadline, d.earliest, d.delay, d.advance, d.suggested]).sort(), [
+    ['11:05', '11:31', '26 分钟', '50 分钟', '08:50'],
+    ['11:05', '13:15', '130 分钟', '196 分钟', '06:24'],
+  ]);
+  assert.equal(requests.length, 1);
+  assert.equal(queryState.readForm().time, '09:40');
+  page.edit();
+  home.edit({ arrivalTime: '10:05' });
+  home.submit();
+  await pending.at(-1);
+  assert.equal(stack.at(-1).data.view.plans.length, 0);
+  assert.equal(stack.at(-1).data.diagnoses.length, 3);
+  assert.equal(stack.at(-1).data.diagnosesExpanded, true);
+});
+
 test('公共交通赶不上时，结果页补选教职工查校车，沿用最晚到达时间', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
@@ -1148,6 +1185,8 @@ test('正式试算取消保持原结果，采纳后以新关联执行并更新�
   const original = queryState.read().response;
   const item = results.data.diagnoses.find(item => item.canApply);
   assert.ok(item, JSON.stringify(results.data.diagnoses));
+  assert.equal(results.data.diagnosesExpanded, !results.data.view.plans.length);
+  assert.ok(item.deadline && item.advance);
   assert.ok(item.delay && item.evidence && item.trialTrips);
   assert.match(item.evidence, /\d\d:\d\d.*班车/);
   assert.match(item.trialTrips, /12:15.*班车/);
@@ -1692,6 +1731,168 @@ test('S3B-02 RF-01 校区 3 与 4 分开，跨日拒绝并保留未收录校区�
   assert.match(courseInput.generate([courses[0], later], previous, target, formWithDeparture).error, /同日/);
 });
 
+test('C2 正式解析的现在出发先确认，取消、沿用与采用新需求分别生效', async t => {
+  const { home, requests, stack } = mountPages(t);
+  home.edit({ ...formWithDeparture, destinationIndex: 3 });
+  const original = queryState.readForm();
+  const ask = async action => {
+    home.changeNaturalText(event({}, '现在出发去虹桥火车站'));
+    const sending = home.sendNatural();
+    const count = requests.length;
+    await replyWithChanges(requests.at(-1), { destination: newTrip.destination }, {
+      departure_intent: 'now', clear_fields: ['departure_date', 'departure_time'],
+    });
+    await sending;
+    assert.equal(requests.length, count);
+    assert.deepEqual(queryState.readForm(), original);
+    assert.equal(home.data.timeChoice.queryAfter, true);
+    assert.match(home.data.timeChoice.proposed.route, /虹桥火车站/);
+    home.resolveTimeChoice(event({ action }));
+    assert.equal(requests.length, count + (action === 'cancel' ? 0 : 1));
+  };
+  await ask('cancel');
+  assert.deepEqual(queryState.readForm(), original);
+  await ask('keep');
+  assert.equal(requests.at(-1).data.conditions.departure_at, '2026-11-06T12:30:00+08:00');
+  assert.equal(requests.at(-1).data.conditions.destination.place_id, places[3].place_id);
+  stack.at(-1).edit();
+  await ask('now');
+  assert.equal(requests.at(-1).data.interaction_context.departure_intent, 'now');
+  assert.equal(requests.at(-1).data.conditions.departure_at, undefined);
+  assert.equal(requests.at(-1).data.conditions.destination.place_id, places[4].place_id);
+});
+
+test('出发和最晚到达时间可双向跨过首尾，取消、确认和过期操作相互隔离', t => {
+  const { home } = mountPages(t);
+  home.edit({ ...formWithDeparture, time: '23:59', arrivalDate: '2026-11-07', arrivalTime: '00:00' });
+  const open = field => home.openClock(event({ field, value: home.data.form[field] }));
+  const scroll = (h, m) => home.scrollClock(event({}, [h, m]));
+  const revision = queryState.readRevision();
+  open('time');
+  assert.deepEqual(home.data.clock.indices, [71, 179]);
+  scroll(71, 180);
+  assert.equal(home.data.clock.value, '23:00');
+  scroll(72, 180);
+  assert.equal(home.data.clock.value, '00:00');
+  home.cancelClock();
+  assert.equal(queryState.readRevision(), revision);
+  assert.equal(home.data.form.time, '23:59');
+  open('arrivalTime');
+  scroll(47, 119);
+  assert.equal(home.data.clock.value, '23:59');
+  scroll(0, 0);
+  assert.deepEqual(home.data.clock.indices, [48, 120]);
+  scroll(119, 299);
+  assert.deepEqual(home.data.clock.indices, [71, 179]);
+  home.confirmClock();
+  assert.equal(home.data.form.arrivalTime, '23:59');
+  assert.equal(home.data.form.arrivalDate, '2026-11-07');
+  open('time');
+  scroll(71, 180);
+  home.confirmClock();
+  assert.equal(home.data.form.time, '23:00');
+  assert.equal(home.data.form.arrivalTime, '23:59');
+  open('arrivalTime');
+  scroll(72, 180);
+  queryState.edit({ arrivalTime: '08:00' });
+  home.confirmClock();
+  assert.equal(queryState.readForm().arrivalTime, '08:00');
+});
+
+test('时间滚轮支持补问和冲突编辑，在最终确认前保留原表单', t => {
+  const { home, requests } = mountPages(t);
+  home.edit({ ...formWithDeparture, departureMode: 'earliest' });
+  home.changeIntent(event({ intent: 'now' }));
+  home.resolveTimeChoice(event({ action: 'edit' }));
+  home.openClock(event({ target: 'choice', field: 'time', value: '12:30' }));
+  home.scrollClock(event({}, [60, 151]));
+  home.confirmClock();
+  assert.equal(home.data.timeChoice.time, '12:31');
+  assert.equal(queryState.readForm().time, '12:30');
+  home.resolveTimeChoice(event({ action: 'cancel' }));
+  home.setData({ question: '请补充时间', replyGroups: [{ field: 'departure_time' }, { field: 'latest_arrival_time' }] });
+  home.openClock(event({ target: 'reply', field: 'latest_arrival_time' }));
+  assert.equal(home.data.clock.title, '最晚到达');
+  home.scrollClock(event({}, [62, 120]));
+  home.confirmClock();
+  assert.equal(home.data.answer, '最晚到达14:00');
+  assert.equal(requests.length, 0);
+});
+
+test('日期滚轮独立循环月日，跨年边界不改年，取消、过期和确定互不干扰', t => {
+  const { home } = mountPages(t);
+  home.edit({ ...formWithDeparture, date: '2026-12-31', arrivalDate: '' });
+  const open = field => home.openClock(event({ field, value: home.data.form[field] }));
+  function move(column, delta) {
+    const indices = [...home.data.clock.indices];
+    indices[column] += delta;
+    home.scrollClock(event({}, indices));
+    return home.data.clock.value;
+  }
+  open('date');
+  assert.equal(home.data.clock.weekday, '周四');
+  assert.equal(move(1, 1), '2026-01-31');
+  assert.equal(move(1, -1), '2026-12-31');
+  assert.equal(move(2, 1), '2026-12-01');
+  assert.equal(move(2, -1), '2026-12-31');
+  assert.equal(move(1, -1), '2026-11-30');
+  assert.equal(move(2, 1), '2026-11-01');
+  home.cancelClock();
+  assert.equal(home.data.form.date, '2026-12-31');
+  open('arrivalDate');
+  assert.equal(home.data.clock.value, '2026-12-31');
+  assert.equal(move(0, 2), '2028-12-31');
+  assert.equal(move(1, 2), '2028-02-29');
+  assert.equal(move(2, 1), '2028-02-01');
+  assert.equal(move(2, -1), '2028-02-29');
+  assert.equal(move(0, -1), '2027-02-28');
+  home.confirmClock();
+  assert.equal(home.data.form.date, '2026-12-31');
+  assert.equal(home.data.form.arrivalDate, '2027-02-28');
+  open('date');
+  queryState.edit({ date: '2026-12-22' });
+  home.confirmClock();
+  assert.equal(queryState.readForm().date, '2026-12-22');
+});
+
+test('日期滚轮反复滚动后显示和选中值一致，冲突编辑与课表补填只写入目标', t => {
+  const { home } = mountPages(t);
+  home.edit({ ...formWithDeparture, departureMode: 'earliest' });
+  home.changeIntent(event({ intent: 'now' }));
+  home.resolveTimeChoice(event({ action: 'edit' }));
+  home.openClock(event({ target: 'choice', field: 'date', value: '2026-11-06' }));
+  for (let i = 0; i < 72; i++) {
+    const [y,m,d] = home.data.clock.indices;
+    home.scrollClock(event({}, [y, m + 1, d - 1]));
+    const { value, years, months, days, indices } = home.data.clock;
+    assert.equal(value, [years[indices[0]], months[indices[1]].label, days[indices[2]].label].join('-'));
+    assert.ok(prepareConditions({ ...formWithDeparture, date: value }).conditions);
+  }
+  const expectedDate = home.data.clock.value;
+  home.confirmClock();
+  assert.equal(home.data.timeChoice.date, expectedDate);
+  assert.equal(queryState.readForm().date, formWithDeparture.date);
+  home.resolveTimeChoice(event({ action: 'cancel' }));
+  for (const [target, handler] of [['course', 'fillCourseField'], ['official', 'changeOfficialCourseField']]) {
+    let change;
+    home[handler] = e => { change = e; };
+    home.openClock(event({ target, id: 'lesson-7', field: 'date', value: '2028-02-29' }));
+    home.confirmClock();
+    assert.equal(change.currentTarget.dataset.id, 'lesson-7');
+    assert.equal(change.detail.value, '2028-02-29');
+    assert.equal(queryState.readForm().date, formWithDeparture.date);
+  }
+});
+
+test('月末、闰日与跨日的出发和到达时间分别校验', () => {
+  const trip = { ...formWithDeparture, date: '2026-12-31', time: '23:59', arrivalDate: '2027-01-01', arrivalTime: '00:00' };
+  assert.equal(prepareConditions(trip).conditions.latest_arrival_at, '2027-01-01T00:00:00+08:00');
+  assert.match(prepareConditions({ ...trip, date: '2026-11-31' }).error, /出发日期/);
+  assert.match(prepareConditions({ ...trip, arrivalDate: '2027-02-29' }).error, /最晚到达日期/);
+  assert.ok(prepareConditions({ ...trip, date: '2028-02-29', arrivalDate: '2028-03-01' }).conditions);
+  assert.match(prepareConditions({ ...trip, arrivalDate: trip.date }).error, /不能晚于/);
+});
+
 test('S3B-03 RF-03 时间按钮与自然语言共用冲突确认，取消无查询，保留与保存后续查', async (t) => {
   const { home, stack, requests } = mountPages(t);
   queryState.edit(courseInput.generate(courses, previous, target, formWithDeparture).draft);
@@ -1701,6 +1902,7 @@ test('S3B-03 RF-03 时间按钮与自然语言共用冲突确认，取消无查�
   const revision = queryState.readRevision();
   home.changeIntent(event({ intent: 'now' }));
   assert.equal(home.data.timeChoice.conflict, 'earliest');
+  assert.equal(home.data.timeChoice.queryAfter, false);
   home.submit();
   home.resolveTimeChoice(event({ action: 'cancel' }));
   assert.equal(requests.length, 0);
@@ -1708,6 +1910,7 @@ test('S3B-03 RF-03 时间按钮与自然语言共用冲突确认，取消无查�
   await send(home, 'now');
   assert.equal(requests.length, 0);
   assert.equal(home.data.timeChoice.conflict, 'earliest');
+  assert.equal(home.data.timeChoice.queryAfter, true);
   home.resolveTimeChoice(event({ action: 'cancel' }));
   home.resolveTimeChoice(event({ action: 'keep' }));
   assert.equal(requests.length, 0);
@@ -1735,6 +1938,13 @@ test('S3B-03 RF-03 时间按钮与自然语言共用冲突确认，取消无查�
 test('S3B-04 RF-04 现在出发的条件一致，按钮等待提交，完整自然语言自动提交', async (t) => {
   const { home, stack, requests } = mountPages(t);
   home.loadNormal();
+  const original = queryState.readForm();
+  home.changeIntent(event({ intent: 'now' }));
+  assert.equal(home.data.timeChoice.queryAfter, false);
+  home.resolveTimeChoice(event({ action: 'keep' }));
+  assert.deepEqual(queryState.readForm(), original);
+  assert.equal(home.data.timeChoice, null);
+  assert.equal(requests.length, 0);
   home.changeIntent(event({ intent: 'now' }));
   home.resolveTimeChoice(event({ action: 'now' }));
   assert.equal(requests.length, 0);

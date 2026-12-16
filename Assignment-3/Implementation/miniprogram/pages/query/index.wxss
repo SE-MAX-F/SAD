@@ -242,6 +242,24 @@
 .mode-active { color: #1554e8; font-weight: 650; background: white; box-shadow: 0 2rpx 8rpx rgba(23,68,150,.13); }
 .time-part { flex: .74; }
 .time-value { font-size: var(--title); color: #1554e8; font-weight: 650; }
+.clock-mask { z-index: 8; }
+.clock-sheet { z-index: 9; font-variant-numeric: tabular-nums; }
+.clock-header { padding-bottom: 6px; border-bottom: 1px solid #e4ebf6; }
+.clock-header .btn { background: transparent; color: #52647d; min-width: 48px; line-height: 44px; }
+.clock-header .clock-confirm { color: #1554e8; font-weight: 650; }
+.clock-wheel { max-width: 312px; position: relative; margin: 8px auto 0; }
+.clock-picker { height: 220px; width: 100%; }
+.date-heading { text-align: center; }
+.date-preview { color: #50648a; font-size: var(--hint); line-height: 1.55; }
+.date-picker .tick { font-size: 18px; white-space: nowrap; }
+.date-picker .active-tick { font-size: 20px; }
+.tick, .clock-colon { line-height: 44px; text-align: center; font-size: 21px; color: #556681; }
+.active-tick, .clock-colon { color: #1554e8; font-size: 24px; font-weight: 650; }
+.clock-colon { position: absolute; top: 88px; left: 0; right: 0; pointer-events: none; }
+@media (max-height: 480px) {
+  .clock-picker { height: 132px; }
+  .clock-colon { top: 44px; }
+}
 .time-types { display: flex; margin-top: 8rpx; }
 .time-type { min-width: 0; flex: auto; justify-content: flex-start; text-align: left; font-size: var(--body); color: #485d79; background: transparent; }
 .type-active { color: #102344; font-weight: 550; }

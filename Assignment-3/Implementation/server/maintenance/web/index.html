@@ -163,6 +163,7 @@
             <div class="review-ops">
               <button id="save-draft" class="btn outline" type="submit" disabled>保存草稿</button>
               <button id="check-draft" class="btn outline" type="button" disabled>检查资料</button>
+              <button id="preview-impact" class="btn outline" aria-haspopup="dialog" type="button" hidden disabled>预览发布影响</button>
               <button id="preview-publish" class="btn outline" type="button" disabled>查看发布确认</button>
             </div>
             <button id="reload-draft" class="text-link review-reread" type="button">重新读取草稿</button>
@@ -172,7 +173,7 @@
               <div id="publication-detail"></div>
             </section>
             <section id="version-query" hidden>
-              <h3>查询验证</h3>
+              <h3>公开版查询验证</h3>
               <p id="verification-conditions" class="hint"></p>
               <button id="verify-version" class="btn outline" type="button" disabled>按同一条件查询</button>
               <div id="query-output" aria-live="polite"></div>
@@ -192,6 +193,27 @@
       <form method="dialog"><button class="btn outline" type="submit">关闭</button></form>
     </header>
     <div id="query-plans-list"></div>
+  </dialog>
+  <dialog id="impact-preview" aria-labelledby="impact-heading" aria-describedby="impact-context">
+    <header class="query-plans-header">
+      <div>
+        <h2 id="impact-heading">发布影响预览 <span>草稿未发布</span></h2>
+        <p id="impact-context"></p>
+      </div>
+      <form method="dialog"><button class="btn outline" type="submit" autofocus>返回核对</button></form>
+    </header>
+    <section class="impact-overview" aria-labelledby="impact-title">
+      <h3 id="impact-title"></h3>
+      <dl id="impact-metrics"></dl>
+    </section>
+    <div class="impact-list-title">
+      <h3>候选方案</h3>
+      <span>展开查看步行、候车和乘车步骤</span>
+    </div>
+    <div class="impact-grid impact-columns" aria-hidden="true">
+      <span>路线</span><span>当前公开版</span><span>草稿试算版</span><span>变化</span>
+    </div>
+    <div id="impact-routes"></div>
   </dialog>
   <dialog id="publish-preview" aria-labelledby="preview-heading">
     <h2 id="preview-heading">确认班次调整</h2>

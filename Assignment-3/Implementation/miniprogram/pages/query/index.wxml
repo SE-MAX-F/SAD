@@ -32,9 +32,7 @@
         </view>
         <view wx:elif="{{courseReleased}}" class="row trip-limit">
           <text>已解除课表限制</text>
-          <picker mode="time" data-field="time" bindchange="changeTime" disabled="{{parsing || opening}}">
-            <view class="pick-departure">重新选择出发时间</view>
-          </picker>
+          <view class="pick-departure" aria-role="button" data-field="time" bindtap="openClock">重新选择出发时间</view>
         </view>
       </view>
       <block wx:if="{{naturalEnabled}}">
@@ -45,7 +43,7 @@
         <button class="btn secondary stack" bindtap="enableApiNatural">切回正式解析</button>
       </block>
       <view wx:if="{{!question}}" class="sentence-box {{typing ? 'is-typing' : ''}}">
-        <view wx:if="{{courseChoice || timeChoice || sheet || parsing || opening}}" class="wrap {{naturalText ? '' : 'query-placeholder'}}">{{naturalText || demoText || sentenceHint}}</view>
+        <view wx:if="{{courseChoice || timeChoice || sheet || clock || parsing || opening}}" class="wrap {{naturalText ? '' : 'query-placeholder'}}">{{naturalText || demoText || sentenceHint}}</view>
         <textarea wx:else class="sentence" maxlength="500" value="{{naturalText}}" cursor-spacing="70"
           confirm-type="search" bindconfirm="confirmNatural"
           placeholder-class="query-placeholder" placeholder="{{demoText || sentenceHint}}"
@@ -66,12 +64,11 @@
           <view class="clarify-label" wx:if="{{replyGroups.length > 1}}">{{group.label}}</view>
           <button wx:for="{{group.options}}" wx:key="value" class="btn answer-option {{group.value === item.value ? 'answered' : ''}}"
             data-field="{{group.field}}" data-option="{{item.value}}" disabled="{{parsing || opening}}" bindtap="chooseReply">{{item.title}}</button>
-          <picker wx:if="{{group.time}}" mode="time" data-field="{{group.field}}" disabled="{{parsing || opening}}" bindchange="chooseReply">
-            <view class="answer-option {{group.value ? 'answered' : ''}}"><view class="icon calendar"></view>{{group.value || '选择时间'}}</view>
-          </picker>
+          <view wx:if="{{group.time}}" aria-role="button" data-field="{{group.field}}" data-value="{{group.value}}" data-target="reply"
+            bindtap="openClock" class="answer-option {{group.value ? 'answered' : ''}}"><view class="icon calendar"></view>{{group.value || '选择时间'}}</view>
         </view>
         <view class="reply-input {{typing ? 'is-typing' : ''}}">
-          <view wx:if="{{courseChoice || timeChoice || sheet}}" class="wrap">{{answer || '补充出行条件'}}</view>
+          <view wx:if="{{courseChoice || timeChoice || sheet || clock}}" class="wrap">{{answer || '补充出行条件'}}</view>
           <input wx:else class="query-input" confirm-type="send" maxlength="500" value="{{answer}}" cursor-spacing="60"
             placeholder="{{replyTime ? '输入时间，如上午 9:40' : '补充出行条件'}}" placeholder-class="query-placeholder"
             bindfocus="setTyping" bindblur="setTyping" bindinput="changeAnswer" bindconfirm="sendNatural" />
@@ -167,10 +164,10 @@
             </view>
             <view class="row repair-field">
               <text>{{item.label}}</text>
-              <picker wx:if="{{item.field === 'date' || item.field === 'start_time' || item.field === 'end_time'}}" class="flex-copy"
-                mode="{{item.field === 'date' ? 'date' : 'time'}}" value="{{item.value}}" data-id="{{item.id}}" data-field="{{item.field}}" disabled="{{courseBusy}}" bindchange="changeOfficialCourseField">
+              <view wx:if="{{item.field === 'date' || item.field === 'start_time' || item.field === 'end_time'}}" class="flex-copy"
+                aria-role="button" aria-label="{{item.label}} {{item.value}}" data-target="official" data-value="{{item.value}}" data-id="{{item.id}}" data-field="{{item.field}}" bindtap="openClock">
                 <view class="field-box">{{item.value || '请选择' + item.label}}<view class="caret"></view></view>
-              </picker>
+              </view>
               <input wx:else class="field-box flex-copy" value="{{item.value}}" placeholder-class="sentence-hint" placeholder="{{item.field === 'campus' ? '例如，嘉定校区' : '请填写' + item.label}}"
                 cursor-spacing="80" data-id="{{item.id}}" data-field="{{item.field}}" disabled="{{courseBusy}}" bindinput="changeOfficialCourseField" />
             </view>
@@ -210,9 +207,9 @@
           <picker wx:if="{{item.field === 'campus_code'}}" range="{{courseCampuses}}" range-key="name" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
             <view class="field-box stack">选择校区<view class="caret"></view></view>
           </picker>
-          <picker wx:else mode="{{item.field === 'date' ? 'date' : 'time'}}" data-id="{{item.id}}" data-field="{{item.field}}" bindchange="fillCourseField">
+          <view wx:else aria-role="button" data-target="course" data-id="{{item.id}}" data-field="{{item.field}}" bindtap="openClock">
             <view class="field-box stack">补填{{item.label}}<view class="caret"></view></view>
-          </picker>
+          </view>
         </view>
 
         <view class="card window-card">
@@ -292,12 +289,12 @@
       </view>
       <block wx:if="{{form.departureIntent === 'scheduled'}}">
         <view class="date-row">
-          <picker class="date-part" mode="date" value="{{form.date}}" data-field="date" bindchange="changeTime">
+          <view class="date-part" aria-role="button" aria-label="出发日期 {{form.date}}" data-value="{{form.date}}" data-field="date" bindtap="openClock">
             <view class="field-box"><view class="icon calendar"></view>{{form.date || '出发日期'}}<view class="caret"></view></view>
-          </picker>
-          <picker class="time-part" mode="time" value="{{form.time}}" data-field="time" bindchange="changeTime">
+          </view>
+          <view class="time-part" aria-role="button" aria-label="出发时间 {{form.time}}" data-value="{{form.time}}" data-field="time" bindtap="openClock">
             <view class="field-box {{form.time ? 'time-value' : ''}}">{{form.time || '出发时间'}}<view class="caret"></view></view>
-          </picker>
+          </view>
         </view>
         <view class="time-types">
           <button class="btn time-type {{form.departureMode === 'fixed' ? 'type-active' : ''}}" data-mode="fixed" bindtap="changeDepartureMode">
@@ -321,19 +318,19 @@
           <button class="btn text-action" bindtap="clearArrival">清除限制</button>
         </view>
         <view wx:if="{{showDeadline || form.arrivalDate || form.arrivalTime}}" class="date-row">
-          <picker class="date-part" mode="date" value="{{form.arrivalDate}}" data-field="arrivalDate" bindchange="changeTime">
+          <view class="date-part" aria-role="button" aria-label="到达日期 {{form.arrivalDate}}" data-value="{{form.arrivalDate}}" data-field="arrivalDate" bindtap="openClock">
             <view class="field-box"><view class="icon calendar"></view>{{form.arrivalDate || '到达日期'}}<view class="caret"></view></view>
-          </picker>
-          <picker class="time-part" mode="time" value="{{form.arrivalTime}}" data-field="arrivalTime" bindchange="changeTime">
+          </view>
+          <view class="time-part" aria-role="button" aria-label="最晚到达 {{form.arrivalTime}}" data-value="{{form.arrivalTime}}" data-field="arrivalTime" bindtap="openClock">
             <view class="field-box {{form.arrivalTime ? 'time-value' : ''}}">{{form.arrivalTime || '到达时间'}}<view class="caret"></view></view>
-          </picker>
+          </view>
         </view>
         <view wx:if="{{form.courseSources.latest_arrival_at}}" class="muted stack wrap course-source">{{form.courseSources.latest_arrival_at}}</view>
       </view>
     </view>
     <view class="card luggage-row">
       <view class="field-title"><view class="icon bag"></view>行李</view>
-      <view wx:if="{{courseChoice || timeChoice || sheet}}" class="flex-copy muted wrap">{{form.luggage || '行李说明（选填）'}}</view>
+      <view wx:if="{{courseChoice || timeChoice || sheet || clock}}" class="flex-copy muted wrap">{{form.luggage || '行李说明（选填）'}}</view>
       <input wx:else class="query-input flex-copy" value="{{form.luggage}}" placeholder="例如，带一个行李箱" placeholder-class="sentence-hint" cursor-spacing="100" bindinput="changeLuggage" />
     </view>
   </block>
@@ -534,24 +531,62 @@
     <view class="card time-dialog">
       <view class="heading">确认出发条件</view>
       <view wx:if="{{timeChoice.conflict === 'earliest'}}" class="stack">现在出发与最早可离开条件冲突。可保留原条件，或明确修改出发时间。</view>
+      <view wx:elif="{{timeChoice.proposed}}" class="stack">新需求为 {{timeChoice.proposed.route}}，{{timeChoice.proposed.time}}。确认后按新需求查询。</view>
       <view wx:else class="stack">确认切换后，查询使用服务端当前时间。指定时刻保留在草稿。</view>
       <view wx:if="{{timeChoice.lowerBound}}" class="muted stack">课程最早可离开 {{timeChoice.lowerBound}}</view>
       <view wx:if="{{timeChoice.arrival}}" class="muted">最晚到达 {{timeChoice.arrival}}</view>
       <view wx:if="{{!timeChoice.editing}}" class="muted">已填出发时间 {{timeChoice.date}} {{timeChoice.time}}</view>
       <block wx:if="{{timeChoice.editing}}">
         <view class="date-row">
-          <picker class="date-part" mode="date" value="{{timeChoice.date}}" data-field="date" bindchange="editTimeChoice"><view class="control">{{timeChoice.date || '选择日期'}} ›</view></picker>
-          <picker class="date-part" mode="time" value="{{timeChoice.time}}" data-field="time" bindchange="editTimeChoice"><view class="control">{{timeChoice.time || '选择时间'}} ›</view></picker>
+          <view class="date-part" aria-role="button" aria-label="出发日期 {{timeChoice.date}}" data-value="{{timeChoice.date}}" data-field="date" data-target="choice" bindtap="openClock"><view class="control">{{timeChoice.date || '选择日期'}} ›</view></view>
+          <view class="date-part" aria-role="button" data-value="{{timeChoice.time}}" data-field="time" data-target="choice" bindtap="openClock"><view class="control">{{timeChoice.time || '选择时间'}} ›</view></view>
         </view>
         <view wx:if="{{timeChoice.error}}" class="callout error stack">{{timeChoice.error}}</view>
         <button class="btn primary stack" data-action="save" bindtap="resolveTimeChoice">保存出发条件</button>
       </block>
       <block wx:else>
-        <button class="btn primary stack" data-action="keep" bindtap="resolveTimeChoice">保留原条件</button>
+        <button class="btn primary stack" data-action="keep" bindtap="resolveTimeChoice">{{timeChoice.queryAfter ? '按原条件查询' : '保留原时间'}}</button>
         <button wx:if="{{timeChoice.conflict === 'earliest'}}" class="btn secondary stack" data-action="edit" bindtap="resolveTimeChoice">修改出发时间</button>
         <button wx:else class="btn secondary stack" data-action="now" bindtap="resolveTimeChoice">确认现在出发</button>
       </block>
-      <button class="btn secondary stack" data-action="cancel" bindtap="resolveTimeChoice">取消本次切换</button>
+      <button wx:if="{{timeChoice.queryAfter || timeChoice.editing}}" class="btn secondary stack" data-action="cancel" bindtap="resolveTimeChoice">取消</button>
     </view>
   </view>
+
+  <block wx:if="{{clock}}">
+    <view class="sheet-mask clock-mask" catchtap="cancelClock" catchtouchmove="true"></view>
+    <view class="sheet clock-sheet">
+      <view class="row clock-header">
+        <button class="btn" bindtap="cancelClock">取消</button>
+        <view wx:if="{{clock.years}}" class="date-heading">
+          <view class="heading">{{clock.title}}</view>
+          <view class="date-preview">{{clock.value}}　{{clock.weekday}}</view>
+        </view>
+        <view wx:else class="heading">{{clock.title}} · {{clock.value}}</view>
+        <button class="btn clock-confirm" bindtap="confirmClock">确定</button>
+      </view>
+      <view class="clock-wheel">
+        <picker-view wx:if="{{clock.years}}" class="clock-picker date-picker" indicator-style="height:44px" value="{{clock.indices}}" bindchange="scrollClock">
+          <picker-view-column aria-label="年份">
+            <view wx:for="{{clock.years}}" wx:key="*this" class="tick {{index === clock.indices[0] ? 'active-tick' : ''}}">{{item}}年</view>
+          </picker-view-column>
+          <picker-view-column aria-label="月份">
+            <view wx:for="{{clock.months}}" wx:key="id" class="tick {{index === clock.indices[1] ? 'active-tick' : ''}}">{{item.label}}月</view>
+          </picker-view-column>
+          <picker-view-column aria-label="日期">
+            <view wx:for="{{clock.days}}" wx:key="id" class="tick {{index === clock.indices[2] ? 'active-tick' : ''}}">{{item.label}}日</view>
+          </picker-view-column>
+        </picker-view>
+        <picker-view wx:else class="clock-picker" indicator-style="height:44px" value="{{clock.indices}}" bindchange="scrollClock">
+          <picker-view-column aria-label="小时">
+            <view wx:for="{{clock.hours}}" wx:key="id" class="tick {{index === clock.indices[0] ? 'active-tick' : ''}}">{{item.label}}</view>
+          </picker-view-column>
+          <picker-view-column aria-label="分钟">
+            <view wx:for="{{clock.minutes}}" wx:key="id" class="tick {{index === clock.indices[1] ? 'active-tick' : ''}}">{{item.label}}</view>
+          </picker-view-column>
+        </picker-view>
+        <view wx:if="{{!clock.years}}" class="clock-colon">:</view>
+      </view>
+    </view>
+  </block>
 </view>

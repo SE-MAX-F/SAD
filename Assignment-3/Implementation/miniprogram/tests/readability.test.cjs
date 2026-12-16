@@ -43,7 +43,7 @@ test('开发者工具首次显示占位示例，直接查询才将示例作为�
   assert.equal(page.data.demoText, '');
 });
 
-test('手动输入直接替代提示，仅开发者工具点新建查询后可再次使用示例', async t => {
+test('开发者工具删空后恢复占位示例，真机及已有条件不代填', async t => {
   let platform = 'devtools';
   const page = mount(t, 'query', { getDeviceInfo: () => ({ platform }), request: () => assert.fail('空白不能发起查询') });
   t.mock.method(queryState, 'readRevision', () => 0);
@@ -56,21 +56,24 @@ test('手动输入直接替代提示，仅开发者工具点新建查询后可�
   assert.equal(page.data.naturalText, '明天下午去四平路校区');
   await page.sendNatural();
   page.changeNaturalText({ detail: { value: '' } });
-  await page.sendNatural();
-  assert.deepEqual(sent, ['明天下午去四平路校区']);
-  assert.match(page.data.naturalError, /请先输入/);
-  page.newQuery();
-  page.onShow();
   const example = page.data.demoText;
   assert.match(example, /^明天上午 9:40 .*虹桥火车站。$/);
   assert.equal(page.data.naturalText, '');
   assert.deepEqual(sent, ['明天下午去四平路校区']);
-  page.natural.send = async text => { sent.push(text); return { error: '模拟解析失败' }; };
   await page.sendNatural();
   assert.deepEqual(sent, ['明天下午去四平路校区', example]);
+  page.newQuery();
+  page.onShow();
+  assert.equal(page.data.demoText, example);
+  assert.equal(page.data.naturalText, '');
+  page.natural.send = async text => { sent.push(text); return { error: '模拟解析失败' }; };
+  await page.sendNatural();
+  assert.deepEqual(sent, ['明天下午去四平路校区', example, example]);
   platform = 'ios';
   page.onLoad();
   page.newQuery();
+  page.updateSentence('临时输入');
+  page.updateSentence('');
   assert.equal(page.data.naturalText, '');
   assert.equal(page.data.demoText, '');
   await page.sendNatural();
@@ -79,8 +82,29 @@ test('手动输入直接替代提示，仅开发者工具点新建查询后可�
   page.onLoad();
   assert.equal(page.data.demoText, example);
   page.edit({ destinationIndex: 3 });
+  page.updateSentence('改成明天');
+  page.updateSentence('');
   assert.equal(page.data.naturalText, '');
   assert.equal(page.data.demoText, '');
+});
+
+test('补问、课表约束、显式时间和合成输入下删空不会带入虹桥样例', t => {
+  const page = mount(t, 'query', { getDeviceInfo: () => ({ platform: 'devtools' }) });
+  page.onLoad();
+  for (const patch of [{ date: '2026-12-17' }, { departureCleared: true }, { arrivalTime: '11:05' },
+    { departureOrigin: 'user' }, { courseLowerBound: '2026-11-06T09:40:00+08:00' }]) {
+    page.newQuery();
+    page.edit(patch);
+    page.updateSentence('一些文字');
+    page.updateSentence('');
+    assert.equal(page.data.demoText, '');
+  }
+  for (const pending of [{ question: '几点出发？' }, { naturalEnabled: true }]) {
+    page.newQuery();
+    page.setData(pending);
+    page.updateSentence('');
+    assert.equal(page.data.demoText, '');
+  }
 });
 
 test('回车只提交一次，粘贴多行文字和输入法组合输入不触发查询', async t => {

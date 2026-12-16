@@ -12,9 +12,18 @@ const timetableService = require('../../services/timetables');
 const { destinations, navigationMetrics, formLabels, homeActions } = require('./home');
 const { leads, importClock, calendar, windowLabel, hasRepair, courseActions } = require('./course');
 const { initialSchedule, scheduleActions } = require('./schedule');
+const { clockActions } = require('./clock');
 const hasCredential = (text) => /\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24,})\b/i.test(text);
 
 const demoSentence = '明天上午 9:40 从同济大学嘉定校区去上海虹桥火车站。';
+
+function canShowDemo(form) {
+  return form.originIndex < 0 && form.destinationIndex < 0 &&
+    !form.date && !form.time && !form.arrivalDate && !form.arrivalTime &&
+    form.departureIntent === 'now' && form.departureMode === 'fixed' &&
+    !form.departureCleared && form.departureOrigin === 'default' &&
+    !form.courseLowerBound && !Object.keys(form.courseSources).length;
+}
 
 const courseFields = { date: '上课日期', start_time: '上课时间', end_time: '下课时间', campus_code: '校区' };
 const courseCampuses = courseInput.campuses;
@@ -61,7 +70,9 @@ Page({
   ...homeActions,
   ...courseActions,
   ...scheduleActions,
+  ...clockActions,
   data: {
+    clock: null,
     ...initialSchedule,
     homeView: config.MODE === 'MOCK' ? 'manual' : 'home',
     sheet: '',
@@ -219,7 +230,7 @@ Page({
     if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseNatural);
     // 保留已导入课表，取消正在使用的课次和时间限制。
     this.syncForm({
-      homeView: config.MODE === 'MOCK' ? 'manual' : 'home', sheet: '', typing: false,
+      homeView: config.MODE === 'MOCK' ? 'manual' : 'home', sheet: '', typing: false, clock: null,
       defaultIdentity: queryState.readDefaultIdentity(), identityError: '',
       naturalEnabled: false, naturalText: '', demoText: this.data.devtools ? demoSentence : '',
       previousIndex: 0, targetIndex: 0, showTools: config.MODE === 'MOCK',
@@ -237,7 +248,7 @@ Page({
     const courseActive = Boolean(form.courseLowerBound || Object.keys(form.courseSources).length);
     const currentTrip = courseActive || form.destinationIndex >= 0 || form.originIndex >= 0 ||
       form.date || form.arrivalDate ? tripSummary(form) : null;
-    if (currentTrip || form.time || form.arrivalTime || form.departureCleared ||
+    if (!canShowDemo(form) ||
         ('naturalText' in data && !('demoText' in data))) data.demoText = '';
     if (!form.departureCleared || courseActive) data.courseReleased = false;
     const canReuse = !prepareConditions(form).error;
@@ -334,7 +345,7 @@ Page({
     else this.edit({ departureIntent: 'scheduled', departureOrigin: 'user' });
   },
 
-  requestNow(inputSource) {
+  requestNow(inputSource, proposal) {
     const form = queryState.readForm();
     this.cancelNatural();
     const conflict = nowConflict(form);
@@ -343,9 +354,11 @@ Page({
       if (inputSource) this.openResults(inputSource);
       return;
     }
-    this.intentOperation = { inputSource, revision: queryState.readRevision() };
+    this.intentOperation = { inputSource, proposal, revision: queryState.readRevision() };
     this.setData({ timeChoice: {
-      conflict, date: form.date, time: form.time, arrival: [form.arrivalDate, form.arrivalTime].filter(Boolean).join(' '),
+      conflict, queryAfter: Boolean(inputSource),
+      proposed: proposal ? tripSummary(proposal.patch) : null,
+      date: form.date, time: form.time, arrival: [form.arrivalDate, form.arrivalTime].filter(Boolean).join(' '),
       lowerBound: form.courseLowerBound ? form.courseLowerBound.slice(0, 16).replace('T', ' ') : '',
       editing: false, error: '',
     }, error: '' });
@@ -376,13 +389,13 @@ Page({
         departureCleared: false,
       });
     } else if (action === 'now' && choice.conflict === 'scheduled') {
-      this.edit(nowPatch);
+      this.edit(operation.proposal?.patch || nowPatch);
     } else if (action !== 'keep') {
       this.cancelNatural();
       return;
     }
     this.cancelNatural();
-    if (operation.inputSource) this.openResults(operation.inputSource);
+    if (operation.inputSource) this.openResults(operation.inputSource, action === 'now' ? operation.proposal?.request : undefined);
   },
 
   editTimeChoice(event) {
@@ -523,12 +536,15 @@ Page({
   },
 
   updateSentence(value) {
+    const { devtools, naturalEnabled, question, courseChoice, timeChoice } = this.data;
+    const restore = value === '' && devtools && !naturalEnabled && !question && !courseChoice &&
+      !timeChoice && canShowDemo(queryState.readForm());
     this.cancelNatural();
     if (hasCredential(value)) {
       this.setData({ demoText: '', naturalText: '', naturalError: '输入中包含访问凭据，已清除。请填写出行需求。' });
       return;
     }
-    this.setData({ demoText: '', naturalText: value });
+    this.setData({ demoText: restore ? demoSentence : '', naturalText: value });
   },
 
   confirmNatural(event) {
@@ -613,7 +629,7 @@ Page({
       return;
     }
     if (result.chooseNow) {
-      this.requestNow(naturalInput.source);
+      this.requestNow(source, result.proposal);
       return;
     }
     this.continueNatural(result, source);

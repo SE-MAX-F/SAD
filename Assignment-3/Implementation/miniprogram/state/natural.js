@@ -1,3 +1,5 @@
+const { nowConflict } = require('../domain/conditions');
+
 function createNaturalFlow(queryState, parse) {
   let task = null;
   let sequence = 0;
@@ -43,6 +45,11 @@ function createNaturalFlow(queryState, parse) {
         task.alternative = result.courseConflict;
         task.revision = request.revision;
         return { courseConflict: result.courseConflict };
+      }
+      // 正式解析会同时返回新表单和查询请求。完成时间选择前，两者都不覆盖原行程。
+      const form = queryState.readForm();
+      if (result.request && result.patch.departureIntent === 'now' && !form.departureCleared && nowConflict(form)) {
+        return { chooseNow: true, proposal: result };
       }
       return apply(result);
     } catch (error) {

@@ -104,19 +104,27 @@
       </view>
     </view>
   </block>
-  <view wx:if="{{diagnoses.length}}" class="panel">
-    <view class="heading">受阻方案与调整</view>
-    <view wx:for="{{diagnoses}}" wx:key="id" wx:for-item="diagnosis" class="diagnosis stack">
-      <view class="plan-name">{{diagnosis.name}}</view>
-      <view wx:if="{{diagnosis.leg && diagnosis.leg !== diagnosis.name}}" class="muted">受阻路段 · {{diagnosis.leg}}</view>
-      <view wx:if="{{diagnosis.delay}}">最早 {{diagnosis.earliest}} 到达，晚了 {{diagnosis.delay}}</view>
-      <block wx:else><view wx:for="{{diagnosis.reasons}}" wx:key="*this" class="muted">{{item}}</view></block>
-      <view wx:if="{{diagnosis.evidence}}" class="muted">原定出发时能赶上 {{diagnosis.evidence}}</view>
-      <view wx:if="{{diagnosis.suggested}}" class="stack">改为 {{diagnosis.suggested}} 出发，预计 {{diagnosis.trialArrival}} 到达</view>
-      <view wx:if="{{diagnosis.trialTrips}}" class="muted">可搭乘 {{diagnosis.trialTrips}}</view>
-      <view wx:for="{{diagnosis.issues}}" wx:key="*this" class="muted">{{item}}</view>
-      <button wx:if="{{diagnosis.canApply}}" class="primary stack" data-id="{{diagnosis.id}}" bindtap="confirmAdjustment">确认采纳并重新查询</button>
-    </view>
+  <view wx:if="{{diagnoses.length}}" class="panel diagnosis-panel">
+    <button class="diagnosis-toggle" bindtap="toggleDiagnoses" aria-expanded="{{diagnosesExpanded}}" hover-class="pressed">
+      <text>{{diagnosisSummary}}</text>
+      <view class="diagnosis-action">{{diagnosesExpanded ? '收起' : '展开'}}<view class="chevron {{diagnosesExpanded ? 'up' : ''}}"></view></view>
+    </button>
+    <block wx:if="{{diagnosesExpanded}}">
+      <view wx:for="{{diagnoses}}" wx:key="id" wx:for-item="diagnosis" class="diagnosis">
+        <view class="plan-name">{{diagnosis.name}}</view>
+        <view wx:if="{{diagnosis.leg && diagnosis.leg !== diagnosis.name}}" class="muted">受阻路段 · {{diagnosis.leg}}</view>
+        <view wx:if="{{diagnosis.delay && diagnosis.earliest}}">最早 {{diagnosis.earliest}} 到达，<text class="late">比{{diagnosis.deadline ? '截止时间 ' + diagnosis.deadline : '到达期限'}} 晚 {{diagnosis.delay}}</text></view>
+        <block wx:else><view wx:for="{{diagnosis.reasons}}" wx:key="*this" class="muted">{{item}}</view></block>
+        <view wx:if="{{diagnosis.evidence}}" class="muted">原定出发时能赶上 {{diagnosis.evidence}}</view>
+        <view wx:if="{{diagnosis.suggested}}" class="stack">
+          <view class="suggestion">{{diagnosis.advance ? '提前 ' + diagnosis.advance + '，' : '改为 '}}{{diagnosis.suggested}} 出发</view>
+          <view wx:if="{{diagnosis.trialArrival}}">预计 {{diagnosis.trialArrival}} 到达</view>
+        </view>
+        <view wx:if="{{diagnosis.trialTrips}}" class="muted">可搭乘 {{diagnosis.trialTrips}}</view>
+        <view wx:for="{{diagnosis.issues}}" wx:key="*this" class="muted">{{item}}</view>
+        <button wx:if="{{diagnosis.canApply}}" class="primary stack" data-id="{{diagnosis.id}}" bindtap="confirmAdjustment">确认采纳并重新查询</button>
+      </view>
+    </block>
   </view>
   <view wx:if="{{view.canRetry || !view.route || view.status !== 'results'}}" class="actions">
     <button class="secondary" hover-class="secondary-hover" bindtap="edit">返回修改条件</button>

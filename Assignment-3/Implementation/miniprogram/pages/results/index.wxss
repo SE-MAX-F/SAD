@@ -148,7 +148,18 @@ page { background: #f3f7fd; }
 .comparison .secondary { background: #edf3ff; color: #1554e8; }
 .comparison .primary { background: #1554e8; color: #fff; }
 .comparison .callout, .diagnosis { padding: 12px; margin-top: 12px; border-radius: 12px; font-size: 14px; }
-.diagnosis { background: #f4f7fc; }
+.diagnosis-panel { padding-top: 4px; padding-bottom: 4px; }
+.diagnosis-toggle, .diagnosis-action { display: flex; align-items: center; gap: 8px; }
+.diagnosis-toggle {
+  width: 100%; min-height: 46px; padding: 6px 0; justify-content: space-between;
+  text-align: left; background: transparent; color: #314868; font-size: 14px; line-height: 1.5;
+}
+.diagnosis-action { flex: none; color: #1554e8; }
+.diagnosis-action .chevron { transform: rotate(135deg); margin-top: -4px; }
+.diagnosis-action .up { transform: rotate(-45deg); margin-top: 4px; }
+.diagnosis { background: #f4f7fc; margin: 0 0 10px; }
+.diagnosis .late { color: #94430d; }
+.diagnosis .suggestion { color: #143fa9; font-weight: 600; }
 .diagnosis .plan-name { margin-top: 0; }
 .diagnosis .muted { font-size: 14px; margin-top: 5px; }
 @media (max-width: 360px) {
