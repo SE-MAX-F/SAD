@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>公告核对与草稿 · 济时出发</title>
+  <title>公告核对与发布 · 济时出发</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./hifi.css">
   <style>
@@ -15,11 +15,11 @@
     .review-toolbar .draft-stage { width: fit-content; background: var(--blue-soft); color: var(--blue); }
     .review-toolbar .draft-stage[data-state="passed"], .review-toolbar .draft-stage[data-state="published"] { background: #e6f5ef; color: #236b56; }
     .review-toolbar .draft-stage[data-state="blocked"], .review-toolbar .draft-stage[data-state="outcome_unknown"] { background: #fff1f0; color: #973a3a; }
-    .source-metadata { margin: 12px 0 0; }
+    .source-metadata { margin: 10px 0 0; }
     .source-metadata dt { color: var(--sub); font-size: 11px; margin-bottom: 5px; }
     .source-metadata dd { margin: 0; padding: 8px; min-height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; font-size: 12px; overflow-wrap: anywhere; }
     .review-card #evidence-location { color: var(--sub); }
-    .published-snapshot { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
+    .published-snapshot { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
     .published-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
     .published-times div { background: var(--blue-soft); border-radius: 8px; padding: 8px 10px; }
     .published-times dt { color: var(--sub); font-size: 11px; }
@@ -31,8 +31,8 @@
     .draft-fields .r4-field-head label { margin: 0; }
     .draft-fields input { font-variant-numeric: tabular-nums; }
     .draft-fields textarea { display: block; }
-    .review-card .review-instruction { margin: 9px 0; }
-    .extraction-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 9px 0 11px; }
+    .review-card .review-instruction { margin: 4px 0 10px; }
+    .extraction-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 6px 0 10px; }
     .extraction-toolbar .btn { width: auto; min-height: 34px; padding: 6px 12px; }
     .extraction-toolbar .hint { margin: 0; }
     #extraction-status { color: var(--sub); margin: 0 0 12px; }
@@ -49,10 +49,10 @@
 
     .review-card .draft-status { margin-top: 10px; color: var(--teal); }
     .review-card .draft-status.error { color: #a51a24; }
-    #check-results { margin: 10px 0 14px; }
+    #check-results { margin: 14px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
     #check-results ul { margin: 4px 0 0; padding-inline-start: 18px; }
     #check-results section { margin-top: 10px; }
-    .review-reread { margin-top: 12px; padding: 0; }
+    .review-reread { padding: 0; }
     #publication-summary, #version-query { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
     #publication-summary p, #query-output p { margin: 7px 0; overflow-wrap: anywhere; }
     #publication-summary strong { color: #236b56; }
@@ -71,14 +71,15 @@
     <aside class="sidebar">
       <div class="admin-brand">JiGo<small>维护后台</small></div>
       <nav class="side-nav" aria-label="维护导航">
-        <a href="./feedback.html">反馈工作台</a>
-        <a class="active" href="#review-workspace" aria-current="page">公告与草稿</a>
+        <a href="./timetable.html">班车时刻表</a>
+        <a class="active" href="./?draft=publish-demo" aria-current="page">公告核对与发布</a>
+        <a href="./feedback.html">用户反馈</a>
       </nav>
     </aside>
 
     <main class="admin-main">
       <header class="admin-top">
-        <div class="breadcrumb">维护后台 / <strong>核对与编辑</strong></div>
+        <div class="breadcrumb">维护后台 / <strong>公告核对与发布</strong></div>
         <label class="maintenance-font-control">字号
           <select id="maintenance-font-size">
             <option value="standard">标准</option>
@@ -89,14 +90,18 @@
       </header>
       <div class="admin-heading">
         <div>
-          <h1>公告核对与草稿</h1>
+          <h1>公告核对与发布</h1>
           <p id="route-label">正在读取班次资料</p>
-          <a class="text-link maintenance-actions-link" href="#operations-heading">前往保存、检查与发布</a>
         </div>
+        <a class="btn outline" href="./timetable.html">查看完整时刻表</a>
       </div>
 
       <section class="r4-toolbar card review-toolbar" aria-label="公告核对进度" id="review-workspace">
-        <div class="r4-tabs"><strong>修订现有班次</strong></div>
+        <ol class="step-bar" aria-label="操作步骤">
+          <li id="step-1" class="is-active"><span>1</span>核对原文与改动</li>
+          <li id="step-2"><span>2</span>保存并检查</li>
+          <li id="step-3"><span>3</span>预览并发布</li>
+        </ol>
         <label id="sample-control" hidden>公告样例<select id="review-sample" disabled></select></label>
         <div class="r4-status">
           <span id="draft-stage" class="badge draft-stage" role="status">正在读取草稿</span>
@@ -105,51 +110,57 @@
       </section>
 
       <form id="draft-form">
-        <div class="r4-grid">
+        <div class="r4-grid r4-two-col">
           <section class="card review-card r4-source" aria-labelledby="source-heading">
-            <h2 id="source-heading"><span class="r4-step" aria-hidden="true">01</span>原文与来源</h2>
-            <dl class="r4-meta source-metadata">
-              <div><dt>发布方</dt><dd id="source-publisher">—</dd></div>
-              <div><dt>公告标题</dt><dd id="source-title">—</dd></div>
-              <div class="wide"><dt>链接或文件入口</dt><dd id="source-entry">—</dd></div>
-              <div><dt>公告发布时间</dt><dd id="source-date">—</dd></div>
-              <div class="wide"><dt>适用方向</dt><dd id="source-direction">—</dd></div>
-            </dl>
-            <h3 class="r4-source-heading">原文定位视图</h3>
-            <p id="source-original" class="source-paper" tabindex="0">正在读取公告原文…</p>
-            <p id="evidence-location" role="status" hidden></p>
             <div class="published-snapshot">
-              <h3>当前公开班次</h3>
+              <h2 id="source-heading">当前公开班次</h2>
               <p id="version-label"></p>
               <dl class="published-times">
                 <div><dt>发车时间</dt><dd id="published-departure">—</dd></div>
                 <div><dt>到站时间</dt><dd id="published-arrival">—</dd></div>
               </dl>
             </div>
+
+            <h3 class="r4-source-heading">公告原文（点击右侧字段可定位原句）</h3>
+            <p id="source-original" class="source-paper" tabindex="0">正在读取公告原文…</p>
+            <p id="evidence-location" role="status" hidden></p>
+
+            <details class="source-details">
+              <summary>查看公告来源详情</summary>
+              <dl class="r4-meta source-metadata">
+                <div><dt>发布方</dt><dd id="source-publisher">—</dd></div>
+                <div><dt>公告标题</dt><dd id="source-title">—</dd></div>
+                <div class="wide"><dt>链接或文件入口</dt><dd id="source-entry">—</dd></div>
+                <div><dt>公告发布时间</dt><dd id="source-date">—</dd></div>
+                <div class="wide"><dt>适用方向</dt><dd id="source-direction">—</dd></div>
+              </dl>
+            </details>
           </section>
 
           <section class="card review-card r4-fields" aria-labelledby="draft-heading">
-            <h2 id="draft-heading"><span class="r4-step" aria-hidden="true">02</span>字段、依据与人工核对</h2>
-            <p class="hint review-instruction">核对草稿字段和原句，点击依据定位公告原文。</p>
-            <div class="extraction-toolbar">
-              <button id="extract-fields" class="btn outline" type="button" disabled>AI 提取候选</button>
-              <span id="extraction-mode" class="hint"></span>
+            <div class="r4-fields-head">
+              <div>
+                <h2 id="draft-heading">修订内容与发布</h2>
+                <p class="hint review-instruction">只核对并修改有变化的字段；原文依据默认折叠，需要时点开或定位。</p>
+              </div>
+              <div class="extraction-toolbar">
+                <button id="extract-fields" class="btn outline" type="button" disabled>AI 提取候选</button>
+                <span id="extraction-mode" class="hint"></span>
+              </div>
             </div>
             <p id="extraction-status" role="status"></p>
+
             <fieldset id="draft-fields" class="draft-fields" disabled>
               <div id="maintenance-form" tabindex="0" aria-label="公告草稿字段"></div>
-              <label class="r4-label" for="change-summary">相对原版的变更摘要</label>
+              <label class="r4-label" for="change-summary">变更摘要（给用户与核验人看）</label>
               <textarea id="change-summary" rows="2"></textarea>
               <div class="r4-field review-verified">
-                <label><input id="review-verified" type="checkbox">已人工核对公告来源和草稿字段</label>
+                <label><input id="review-verified" type="checkbox">已人工核对公告来源和改动字段</label>
               </div>
             </fieldset>
-          </section>
 
-          <aside class="card review-card r4-operations" aria-labelledby="operations-heading">
-            <h2 id="operations-heading"><span class="r4-step" aria-hidden="true">03</span>保存、检查与发布</h2>
             <div id="check-results" aria-live="polite">
-              <h3>检查结果</h3>
+              <h3>校验与发布</h3>
               <p id="check-status"></p>
               <section class="r4-blocking" hidden>
                 <h3>发布前需修正</h3>
@@ -160,14 +171,17 @@
                 <ul id="check-warnings"></ul>
               </section>
             </div>
-            <div class="review-ops">
-              <button id="save-draft" class="btn outline" type="submit" disabled>保存草稿</button>
-              <button id="check-draft" class="btn outline" type="button" disabled>检查资料</button>
+
+            <div class="review-ops-bar">
+              <button id="save-and-check" class="btn" type="button" disabled>保存并检查</button>
               <button id="preview-impact" class="btn outline" aria-haspopup="dialog" type="button" hidden disabled>预览发布影响</button>
               <button id="preview-publish" class="btn outline" type="button" disabled>查看发布确认</button>
+              <button id="save-draft" class="btn outline" type="submit" disabled>仅保存草稿</button>
+              <button id="check-draft" class="btn outline" type="button" hidden disabled>检查资料</button>
+              <button id="reload-draft" class="text-link review-reread" type="button">重新读取</button>
             </div>
-            <button id="reload-draft" class="text-link review-reread" type="button">重新读取草稿</button>
             <p id="save-status" class="draft-status" role="status"></p>
+
             <section id="publication-summary" aria-live="polite" hidden>
               <h3>发布结果</h3>
               <div id="publication-detail"></div>
@@ -179,7 +193,7 @@
               <div id="query-output" aria-live="polite"></div>
               <button id="view-query-plans" class="btn outline" type="button" aria-haspopup="dialog" hidden>查看本次完整方案</button>
             </section>
-          </aside>
+          </section>
         </div>
       </form>
     </main>

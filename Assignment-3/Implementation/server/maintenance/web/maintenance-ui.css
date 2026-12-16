@@ -530,3 +530,176 @@
   margin-top: 8px;
   padding: 6px 14px;
 }
+
+/* 两栏重构与步骤条 */
+.admin[data-r4] .r4-grid.r4-two-col {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .admin[data-r4] .r4-grid.r4-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.step-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.step-bar li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--maintenance-small);
+  color: var(--sub);
+  font-weight: 500;
+}
+
+.step-bar li span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #edf1f7;
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.step-bar li.is-active {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.step-bar li.is-active span {
+  background: var(--blue);
+  color: #fff;
+}
+
+.step-bar li.is-done {
+  color: #236b56;
+}
+
+.step-bar li.is-done span {
+  background: #e6f5ef;
+  color: #236b56;
+}
+
+.source-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.source-details summary {
+  cursor: pointer;
+  font-size: var(--maintenance-small);
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.r4-fields-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.review-ops-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.review-ops-bar .btn {
+  width: auto;
+}
+
+/* 班车时刻表总览 */
+.tt-stats {
+  margin-bottom: 16px;
+}
+
+.tt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.tt-toolbar label {
+  display: grid;
+  gap: 6px;
+  font-size: var(--maintenance-small);
+  font-weight: 600;
+  color: var(--sub);
+}
+
+.tt-toolbar .tt-search {
+  flex: 1 1 220px;
+}
+
+.tt-toolbar .btn {
+  width: auto;
+}
+
+.tt-list {
+  display: grid;
+  gap: 16px;
+}
+
+.tt-plan-card {
+  display: grid;
+  gap: 14px;
+}
+
+.tt-plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.tt-plan-head h2 {
+  margin: 0;
+  font-size: var(--maintenance-heading);
+}
+
+.tt-plan-meta {
+  margin: 4px 0 0;
+  font-size: var(--maintenance-small);
+  color: var(--sub);
+}
+
+.tt-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tt-badges .btn.small {
+  width: auto;
+  min-height: 32px;
+  padding: 4px 12px;
+}
+
+.tt-table td:first-child {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

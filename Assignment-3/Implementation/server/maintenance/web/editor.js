@@ -17,6 +17,7 @@ const extractButton = document.getElementById('extract-fields');
 const extractionStatus = document.getElementById('extraction-status');
 const saveButton = document.getElementById('save-draft');
 const checkButton = document.getElementById('check-draft');
+const saveAndCheckButton = document.getElementById('save-and-check');
 const reloadButton = document.getElementById('reload-draft');
 const impactButton = document.getElementById('preview-impact');
 const previewButton = document.getElementById('preview-publish');
@@ -27,7 +28,7 @@ const statusMessage = document.getElementById('save-status');
 const checkStatus = document.getElementById('check-status');
 const blockingList = document.getElementById('blocking-issues');
 const warningList = document.getElementById('check-warnings');
-const workflowActions = [saveButton, checkButton, impactButton, previewButton, reloadButton, queryButton];
+const workflowActions = [saveAndCheckButton, saveButton, checkButton, impactButton, previewButton, reloadButton, queryButton];
 const reviewInputs = new Map();
 const fieldOrder = [
   'boarding_point', 'alighting_point', 'direction', 'effective_from', 'effective_until',
@@ -58,6 +59,7 @@ function updateButtons() {
   saveButton.disabled = editDisabled;
   extractButton.disabled = editDisabled || !published?.source?.source_snapshot_id;
   checkButton.disabled = editDisabled || dirty || !draft?.draft_revision || draft.base_version_id !== published.version_id;
+  saveAndCheckButton.disabled = editDisabled || (Boolean(draft) && draft.base_version_id !== published.version_id);
   previewButton.disabled = checkButton.disabled || checked?.state !== 'passed';
   publishButton.disabled = previewButton.disabled || !checked?.publication_preview;
   impactButton.hidden = locked || !published?.publish_enabled || !published.preview_query_conditions;
@@ -110,20 +112,30 @@ function showCheck() {
     checkStatus.textContent = '公开班次已变更，当前草稿基于旧版，无法检查和发布。';
   } else if (dirty || !draft.draft_revision) {
     draftStage.textContent = dirty ? '有未保存修改' : '待保存草稿';
-    checkStatus.textContent = '核对字段后，点击「保存草稿」。';
-    nextAction = saveButton;
+    checkStatus.textContent = '核对字段后，点击「保存并检查」。';
+    nextAction = saveAndCheckButton;
   } else if (!checked) {
     draftStage.textContent = '已保存 · 待检查';
-    checkStatus.textContent = '草稿已保存，点击「检查资料」。';
-    nextAction = checkButton;
+    checkStatus.textContent = '草稿已保存，点击「保存并检查」完成校验。';
+    nextAction = saveAndCheckButton;
   } else if (checked.state === 'passed') {
     draftStage.textContent = '检查通过';
     const canCompare = checked.publication_preview && published.preview_query_conditions;
-    checkStatus.textContent = canCompare ? '检查通过。可先对比方案，再查看发布确认。' : '检查通过，点击「查看发布确认」。';
+    checkStatus.textContent = canCompare ? '检查通过。可先预览发布影响，再确认发布。' : '检查通过，点击「查看发布确认」。';
     nextAction = canCompare ? impactButton : previewButton;
   } else {
     draftStage.textContent = '有问题需要修正';
-    checkStatus.textContent = '修正下方问题后，保存草稿并重新检查。';
+    checkStatus.textContent = '修正下方问题后，再次点击「保存并检查」。';
+    nextAction = saveAndCheckButton;
+  }
+  const activeStep = publication?.state === 'published' ? 3
+    : checked?.state === 'passed' ? 3
+    : (dirty || !draft?.draft_revision || !checked) ? 2 : 2;
+  for (const [index, id] of ['step-1', 'step-2', 'step-3'].entries()) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    el.classList.toggle('is-done', index + 1 < activeStep || publication?.state === 'published');
+    el.classList.toggle('is-active', index + 1 === activeStep && publication?.state !== 'published');
   }
   for (const button of workflowActions) {
     if (button === nextAction) button.setAttribute('aria-current', 'step');
@@ -464,10 +476,7 @@ form.addEventListener('input', (event) => {
   markEdited(event.target !== verified && event.target !== summary);
 });
 
-form.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  if (!draft || saveButton.disabled) return;
-
+async function saveCurrentDraft() {
   const review = collectReview();
   const input = {
     base_version_id: draft.base_version_id,
@@ -476,14 +485,30 @@ form.addEventListener('submit', async (event) => {
     change_summary: summary.value,
     review,
   };
+  showDraft(await requestDraft(draftUrl, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }));
+}
+
+async function runCurrentCheck() {
+  const input = { base_version_id: draft.base_version_id, draft_revision: draft.draft_revision };
+  const payload = await requestDraft(`${draftUrl}/checks`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  checked = payload.check;
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!draft || saveButton.disabled) return;
   setBusy(true);
   showStatus('正在保存草稿…');
   try {
-    showDraft(await requestDraft(draftUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    }));
+    await saveCurrentDraft();
     showStatus('草稿已保存。');
   } catch (error) {
     showStatus(error.message, true);
@@ -499,14 +524,28 @@ checkButton.addEventListener('click', async () => {
   showCheck();
   showStatus('正在检查资料…');
   try {
-    const input = { base_version_id: draft.base_version_id, draft_revision: draft.draft_revision };
-    const payload = await requestDraft(`${draftUrl}/checks`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
-    checked = payload.check;
+    await runCurrentCheck();
     showStatus('已保存检查结果。');
+  } catch (error) {
+    showStatus(error.message, true);
+  } finally {
+    setBusy(false);
+    showCheck();
+  }
+});
+
+saveAndCheckButton.addEventListener('click', async () => {
+  if (!draft || saveAndCheckButton.disabled) return;
+  setBusy(true);
+  checked = null;
+  showCheck();
+  showStatus(dirty || !draft.draft_revision ? '正在保存并检查资料…' : '正在检查资料…');
+  try {
+    if (dirty || !draft.draft_revision) {
+      await saveCurrentDraft();
+    }
+    await runCurrentCheck();
+    showStatus(checked?.state === 'passed' ? '保存并检查通过，可预览影响或确认发布。' : '已完成检查，请处理下方提示。', checked?.state !== 'passed');
   } catch (error) {
     showStatus(error.message, true);
   } finally {
