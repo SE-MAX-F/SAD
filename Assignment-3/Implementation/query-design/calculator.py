@@ -1,5 +1,6 @@
 """离线班次衔接设计试验：仅处理已展开服务日期的测试班次与固定步行数据。"""
 from datetime import date, datetime, time, timedelta, timezone
+from itertools import groupby
 
 SHANGHAI = timezone(timedelta(hours=8))
 
@@ -231,8 +232,25 @@ def rank(itineraries, preferences):
     supported = {'duration_s', 'total_fare_fen', 'walk_distance_m', 'transfer_count'}
     if any(key not in supported for key in keys) or len(set(keys)) != len(keys):
         raise ValueError('偏好须为不重复的已支持指标')
-    comparable = [item for item in itineraries if all(item.get(key) is not None for key in keys)]
-    incomplete = [item for item in itineraries if any(item.get(key) is None for key in keys)]
-    return dict(
-        ranked=sorted(comparable, key=lambda item: tuple(item[key] for key in keys)+(item['plan_id'],)),
-        unranked=sorted(incomplete, key=lambda item: item['plan_id']))
+    def known(item, key):
+        return item.get(key) is not None and (key != 'total_fare_fen' or item.get('fare_complete', True))
+
+    def priority(item):
+        return tuple(item[key] for key in keys)
+
+    comparable, incomplete = [], []
+    for item in itineraries:
+        (comparable if all(known(item, key) for key in keys) else incomplete).append(item)
+    # 先稳定排列完全并列的方案。编号只决定展示顺序，不产生推荐理由。
+    comparable.sort(key=lambda item: priority(item) + (item['plan_id'],))
+    result = dict(ranked=[], unranked=sorted(incomplete, key=lambda item: item['plan_id']))
+    secondary = 'total_fare_fen' if keys[0] == 'duration_s' else 'duration_s'
+    for _, group in groupby(comparable, key=priority):
+        peers = list(group)
+        # 多项偏好遵循用户给出的顺序。附加指标缺项时只跳过这一组的二次比较。
+        if (len(keys) == 1 and len(peers) > 1 and all(known(row, secondary) for row in peers)
+                and len({row[secondary] for row in peers}) > 1):
+            peers.sort(key=lambda row: row[secondary])
+            result['tie_breaker'] = secondary
+        result['ranked'].extend(peers)
+    return result

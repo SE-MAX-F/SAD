@@ -42,9 +42,31 @@
         class="sort {{view.activeSort === item.key ? 'active' : ''}}" hover-class="pressed" bindtap="changeSort"
         aria-label="{{item.label + (view.activeSort === item.key ? '，当前排序' : '，重新查询')}}">{{item.label}}</button>
     </view>
+    <view wx:if="{{explanation || explanationAction || view.walkWarning}}" class="advice {{view.walkWarning ? 'time-caution' : ''}}">
+      <view class="advice-top">
+        <view wx:if="{{view.walkWarning && !advice.length}}" class="caution-label">到达时间提醒</view>
+        <view wx:else class="ai-label"><view class="ai-spark"></view>AI 出行建议</view>
+        <button wx:if="{{advice.length > 1 || longAdvice}}" class="link advice-toggle" bindtap="toggleAdvice"
+          hover-class="pressed" aria-expanded="{{adviceExpanded}}">{{adviceExpanded ? '收起' : '展开全部'}}<view class="chevron {{adviceExpanded ? 'up' : ''}}"></view></button>
+      </view>
+      <block wx:if="{{advice.length}}">
+        <block wx:for="{{advice}}" wx:key="id" wx:for-item="paragraph">
+          <view wx:if="{{index === 0 || adviceExpanded}}" class="{{index === 0 ? 'advice-lead' : 'advice-detail'}} {{longAdvice && !adviceExpanded ? 'clamped' : ''}}">
+            <text wx:for="{{paragraph.parts}}" wx:for-item="part" wx:for-index="pos" wx:key="id" class="{{part.strong ? 'emphasis' : ''}}">{{part.text}}</text>
+          </view>
+        </block>
+      </block>
+      <view wx:elif="{{view.walkWarning && explanationAction !== 'requery'}}">{{view.walkWarning}}</view>
+      <view wx:if="{{!advice.length && (explanation || explanationAction)}}" class="advice-status">
+        <text>{{explanation}}</text>
+        <button wx:if="{{!explanationLoading && (explanationAction === 'request' || explanationAction === 'retry')}}" class="link" hover-class="pressed" bindtap="loadExplanation">{{explanationAction === 'retry' ? '重新获取建议' : '获取 AI 建议'}}</button>
+        <button wx:elif="{{explanationAction === 'requery'}}" class="link" hover-class="pressed" bindtap="retry">重新查询</button>
+      </view>
+    </view>
+    <view wx:elif="{{view.explanationNote}}" class="note indent">{{view.explanationNote}}</view>
     <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按耗时排序</view>
     <view wx:elif="{{view.showPreferenceOrder}}" class="note indent">排序优先级 · {{view.sort}}</view>
-    <view wx:if="{{view.tied}}" class="note indent">前两项按当前偏好并列，点击方案查看详情。</view>
+    <view wx:if="{{view.tied}}" class="note indent">{{view.tiedCount}} 个方案按当前偏好并列{{view.hasLaterTie && !showLater ? '，可展开更晚的班次。' : '。'}}</view>
     <view wx:if="{{view.detail}}" class="callout">
       <view>{{view.detail}}</view>
       <view wx:for="{{view.issues}}" wx:key="*this" class="small">{{item}}</view>
@@ -88,18 +110,7 @@
         <text>{{item.transfers === '0 次' ? '无需换乘' : '换乘 ' + item.transfers}}</text>
       </view>
       <view wx:if="{{item.fareSubtotal || item.fareDetails}}" class="note fare">{{item.fareSubtotal}}{{item.fareSubtotal && item.fareDetails ? ' · ' : ''}}{{item.fareDetails}}</view>
-      <view wx:if="{{item.id === explanationPlan && (explanation || (!explanationAction && view.explanationNote))}}" class="explanation">
-        <view wx:if="{{!explanationAction && explanation}}" class="ai-label"><view class="ai-spark"></view>AI 建议</view>{{explanation || view.explanationNote}}
-      </view>
-      <view wx:elif="{{index === 0 && firstAdvice && item.id !== explanationPlan}}" class="explanation">
-        <view class="ai-label"><view class="ai-spark"></view>AI 建议</view>{{firstAdvice}}
-      </view>
       <view class="card-actions">
-        <block wx:if="{{item.id === explanationPlan}}">
-          <button wx:if="{{!explanationLoading && (explanationAction === 'request' || explanationAction === 'retry')}}" class="link explain" hover-class="pressed"
-            catchtap="loadExplanation">{{explanationAction === 'retry' ? '重新获取建议' : '获取 AI 建议'}}</button>
-          <button wx:elif="{{explanationAction === 'requery'}}" class="link" hover-class="pressed" catchtap="retry">重新查询</button>
-        </block>
         <button class="link guide" hover-class="pressed" data-id="{{item.id}}" catchtap="openGuide">{{item.selected ? '已选 · ' : ''}}查看攻略<view class="chevron"></view></button>
       </view>
     </view>

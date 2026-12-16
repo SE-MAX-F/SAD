@@ -228,7 +228,7 @@ def main():
                ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1'],
                unranked=[]))
 
-    # 3. 按费用排序：北安跨线 2 元排第一，双校车 5 元并列
+    # 3. 北安跨线 2 元排第一，两条校车同价时按耗时排序。
     req_fare = make_jd_sp_request(
         'Q-DEMO-FRI-FARE',
         '2026-12-04T09:40:00+08:00',
@@ -238,11 +238,12 @@ def main():
     )
     res_fare = run_query(req_fare, demo)
     fare_by_plan = {c['plan_id']: c['itinerary'] for c in res_fare['candidate_outcomes']}
-    check(checks, '按费用排序：北安跨线 2 元排第一，双校车 5 元并列进入 ranked',
+    check(checks, '按费用排序：北安跨线 2 元排第一，同为 5 元的校车中教师班车更快',
           [res_fare['ranking'], fare_by_plan['P-JD-SP-BEIAN']['total_fare_fen'],
            fare_by_plan['P-JD-SP-BEIAN']['fare_complete']],
           [dict(preferences_used=['total_fare_fen'],
-                ranked=['I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1', 'I-JD-SP-TEACHER-1'],
+                ranked=['I-JD-SP-BEIAN-1', 'I-JD-SP-TEACHER-1', 'I-JD-SP-SHUTTLE-1'],
+                tie_breaker='duration_s',
                 unranked=[]),
            200, True])
 
@@ -255,7 +256,7 @@ def main():
     check(checks, '注入未知票价回归：缺项方案归入 unranked 且 total_fare_fen=None',
           [res_unknown_fare['ranking'], beian_u_it['total_fare_fen'], beian_u_it['fare_complete']],
           [dict(preferences_used=['total_fare_fen'],
-                ranked=['I-JD-SP-SHUTTLE-1', 'I-JD-SP-TEACHER-1'],
+                ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-SHUTTLE-1'], tie_breaker='duration_s',
                 unranked=['I-JD-SP-BEIAN-1']),
            None, False])
 
@@ -274,7 +275,9 @@ def main():
         check(checks, f'{identity} 北安跨线总价为 200 分且参与费用排序',
               [itineraries['P-JD-SP-BEIAN']['total_fare_fen'], itineraries['P-JD-SP-BEIAN']['fare_complete'],
                result['ranking']],
-              [200, True, res_fare['ranking']])
+              [200, True, dict(res_fare['ranking'], ranked=[
+                  'I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1'
+              ]) if identity == 'staff' else res_fare['ranking']])
         guide = _guide_snapshot(result, demo)['I-JD-SP-TEACHER-1'][0]
         reservation = guide['reservation']
         check(checks, f'{identity} 教师班车上车点、方向、路线说明及预约提示与身份一致',
@@ -451,7 +454,7 @@ def main():
               hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['total_fare_fen'],
               hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['fare_complete'],
           ],
-          [['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'], [], 1000, 0, 1000, 1000, True])
+          [['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1'], [], 1000, 0, 1000, 1000, True])
 
     req_hq_walk = make_jd_hq_request('Q-DEMO-HQ-FRI-WALK', '2026-12-04T15:55:00+08:00', preferences=['walk_distance_m'])
     res_hq_walk = run_query(req_hq_walk, demo)

@@ -520,6 +520,7 @@ def run_query(request, plan_data, *, result_id=None):
             preferences_used=preferences_used,
             ranked=[item['itinerary_id'] for item in ranked['ranked']],
             unranked=[item['itinerary_id'] for item in ranked['unranked']],
+            **({'tie_breaker': ranked['tie_breaker']} if 'tie_breaker' in ranked else {}),
         ),
         sources=sources,
         explanation=dict(state='not_requested', result_id=resolved_result_id, text=None),

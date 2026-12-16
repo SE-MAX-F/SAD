@@ -52,6 +52,8 @@
 .origin-picker { display: inline-flex; align-items: center; min-height: 44px; background: transparent; color: inherit; line-height: 1.4; padding-right: 10rpx; }
 .origin-pill { display: flex; align-items: center; padding: 0 28rpx 0 18rpx; height: 66rpx; background: rgba(255,255,255,.95); border-radius: 44rpx; font-size: var(--body); font-weight: 600; box-shadow: 0 5rpx 16rpx rgba(23,69,140,.09); }
 .origin-pill .pin { width: 32rpx; height: 34rpx; margin-right: 8rpx; }
+.location-note { display: flex; align-items: center; color: #415b83; margin-bottom: 16rpx; font-size: var(--hint); }
+.location-note .pin { width: 28rpx; height: 30rpx; margin-right: 8rpx; }
 .search-card { position: relative; margin: -29rpx auto 0; padding: 18rpx 30rpx 0; border-radius: 32rpx; background: #fff; box-shadow: 0 12rpx 36rpx rgba(33,81,157,.09); }
 .search-head { min-height: 84rpx; }
 .ai-heading, .section-title { display: flex; align-items: center; font-size: var(--heading); font-weight: 700; line-height: 1.36; }
@@ -280,7 +282,8 @@
 .sheet .sheet-list { padding: 24rpx 0 16rpx; }
 .sheet-list .heading { margin: 12rpx 0 20rpx; }
 .locate-block, .import-help { padding: 16rpx 20rpx; background: #f0f6ff; border-radius: 18rpx; margin-bottom: 12rpx; }
-.locate-action { justify-content: flex-start; font-size: var(--body); }
+.locate-action { justify-content: flex-start; flex: 1; font-size: var(--body); }
+.locate-again { margin-left: 24rpx; font-size: var(--hint); font-weight: 400; }
 .warning-copy { color: #984c00; }
 .btn.sheet-item, .btn.import-item { width: 100%; padding: 20rpx 8rpx; min-height: 48px; font-size: var(--body); text-align: left; line-height: 1.45; color: inherit; background: transparent; border-radius: 0; }
 .btn.sheet-item + .sheet-item, .btn.import-item + .import-item { border-top: 1px solid #e7edf6; }

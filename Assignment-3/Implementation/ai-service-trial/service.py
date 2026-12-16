@@ -40,6 +40,15 @@ stops（途经站点，包括半道在哪儿停）、transfers（全程换乘次
 arrival（终点到达时刻）、fare（全程费用）、walk（全程步行距离）。
 不推断未表达的意图。无法理解、超出这些内容或要求修改行程，返回空数组。
 """,
+    "overview": """
+为出行比较页选择首屏最值得看的一个事实。按 preferences 的顺序兼顾用户目标与代价，
+主指标相同时优先体现 tie_breaker 的差异。choices 依照备选路线的排名排列。
+有多个对比时优先考虑最接近首选的备选，兼顾时间、票价、换乘、步行和预约要求。
+walk_warning 为 true 时，少步行方案晚到至少一小时。此时 choices 是同一对路线的两种提醒，
+选择更方便用户判断是否多走一段路、赶上更早班次的表述。兼顾预约、费用和换乘限制。
+只有一项时选择此项。context 和 reminders 仅作参考。不要改写内容或产生新的数值。
+仅返回 JSON {"result_id":"原样复制输入的 result_id","fact_id":"从 choices 中选的一个 fact_id"}。
+""",
     "explain": """
 根据 JSON 中的 result_id 和 facts 选择解释计划，仅输出 JSON。
 格式 {"result_id":"原结果ID","statements":[{"kind":"summary","subject_ref":"依据所属对象",

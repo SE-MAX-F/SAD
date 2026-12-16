@@ -43,7 +43,7 @@ test('开发者工具首次显示占位示例，直接查询才将示例作为�
   assert.equal(page.data.demoText, '');
 });
 
-test('开发者工具删空后恢复占位示例，真机及已有条件不代填', async t => {
+test('开发者工具删空后恢复占位示例，版本不明的手机及已有条件不代填', async t => {
   let platform = 'devtools';
   const page = mount(t, 'query', { getDeviceInfo: () => ({ platform }), request: () => assert.fail('空白不能发起查询') });
   t.mock.method(queryState, 'readRevision', () => 0);
@@ -87,6 +87,28 @@ test('开发者工具删空后恢复占位示例，真机及已有条件不代�
   assert.equal(page.data.naturalText, '');
   assert.equal(page.data.demoText, '');
 });
+
+for (const envVersion of ['develop', 'trial', 'release', undefined]) {
+  const enabled = envVersion === 'develop' || envVersion === 'trial';
+  test('手机空白查询 · ' + (envVersion || '未知版本') + (enabled ? ' 发送示例' : ' 保留空白'), async t => {
+    const page = mount(t, 'query', { getDeviceInfo: () => ({ platform: 'android' }),
+      getAccountInfoSync: () => ({ miniProgram: { envVersion } }) });
+    t.mock.method(queryState, 'readRevision', () => 0);
+    page.onLoad();
+    page.onShow();
+    assert.equal(!!page.data.demoText, enabled);
+    page.newQuery();
+    const sent = [];
+    page.natural.send = async text => { sent.push(text); return { error: '模拟响应' }; };
+    page.updateSentence('临时输入');
+    page.updateSentence('');
+    assert.equal(page.data.naturalText, '');
+    assert.deepEqual(sent, []);
+    await page.sendNatural();
+    assert.deepEqual(sent, enabled ? ['明天上午 9:40 从同济大学嘉定校区去上海虹桥火车站。'] : []);
+    if (!enabled) assert.match(page.data.naturalError, /请先输入/);
+  });
+}
 
 test('补问、课表约束、显式时间和合成输入下删空不会带入虹桥样例', t => {
   const page = mount(t, 'query', { getDeviceInfo: () => ({ platform: 'devtools' }) });

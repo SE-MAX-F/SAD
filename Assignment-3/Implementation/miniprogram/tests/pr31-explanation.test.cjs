@@ -66,7 +66,7 @@ test('RF-PR31-02 有效结果请求和重试解释，失败可再试且结果保
   assert.deepEqual(retryBinding, binding);
   assert.equal(binding.query_id, result.query_id);
   assert.equal(binding.request_revision, result.request_revision);
-  assert.equal(binding.itinerary_id, result.ranking.ranked[0]);
+  assert.equal(Object.hasOwn(binding, 'itinerary_id'), false);
   assert.ok(calls[2].url.endsWith('/results/' + result.result_id + '/explanations'));
   assert.equal(calls[2].header.Authorization, 'Bearer ' + result.result_access.token);
   calls[2].fail({ errMsg: 'request:fail timeout' });
@@ -104,19 +104,23 @@ test('RF-PR31-02 本地凭据过期跳过解释，重新查询复用原条件', 
   assert.strictEqual(queryState.readForm(), before);
 });
 
-test('首张卡片保留已收到的建议，查看备选再返回不重复调用，重查不继承旧建议', async t => {
+test('综合建议展开后查看备选再返回仍然保留，重查不继承旧建议', async t => {
   const { page, calls, result, alternative } = mountResults(t, '手动填写');
   await settle();
-  answer(calls[1], result);
+  answer(calls[1], result, '同价早到 6 小时 2 分钟。\n多走 50 米。');
   await settle();
-  assert.equal(page.data.firstAdvice, '当前方案解释');
+  assert.equal(page.data.advice.length, 2);
+  assert.equal(page.data.adviceExpanded, false);
+  page.toggleAdvice();
   page.openGuide({ currentTarget: { dataset: { id: alternative } } });
   page.onShow();
-  assert.equal(page.data.explanation, '');
-  assert.equal(page.data.firstAdvice, '当前方案解释');
+  assert.match(page.data.explanation, /早到.*\n多走/);
+  assert.equal(page.data.adviceExpanded, true);
+  assert.equal(page.data.advice[1].parts.some(part => part.text === '50 米' && part.strong), true);
   assert.equal(calls.length, 2);
   page.retry();
-  assert.equal(page.data.firstAdvice, '');
+  assert.equal(page.data.explanation, '');
+  assert.equal(page.data.adviceExpanded, false);
 });
 
 test('RF-PR31-02 在途 HTTP 410 转为重查，换方案后仍禁止使用原凭据', async t => {
@@ -133,24 +137,22 @@ test('RF-PR31-02 在途 HTTP 410 转为重查，换方案后仍禁止使用原�
   assert.equal(page.data.view.plans.length, result.ranking.ranked.length);
 });
 
-test('RF-PR31-02 切换方案或查询时忽略旧解释成功与失败', async t => {
+test('RF-PR31-02 查看攻略保留在途解释，切换排序后忽略旧解释成功与失败', async t => {
   const { page, calls, result, alternative } = mountResults(t, '自然语言 · 正式解析');
   await settle();
   calls[1].success({ statusCode: 504, data: { explanation: { state: 'failed' } } });
   await settle();
-  const old = page.loadExplanation();
+  const current = page.loadExplanation();
   page.openGuide({ currentTarget: { dataset: { id: alternative } } });
   page.onShow();
-  assert.equal(page.data.explanationAction, 'request');
-  const current = page.loadExplanation();
-  assert.equal(calls[3].data.itinerary_id, alternative);
-  answer(calls[2], result, '上一方案的解释');
-  await old;
+  assert.equal(page.data.explanationAction, 'retry');
+  await page.loadExplanation();
+  assert.equal(calls.length, 3);
   assert.equal(page.data.explanationLoading, true);
-  assert.doesNotMatch(page.data.explanation, /上一方案/);
-  page.retry();
-  calls[3].fail({ errMsg: 'request:fail timeout' });
+  page.changeSort({ currentTarget: { dataset: { key: 'total_fare_fen', resultId: result.result_id } } });
+  answer(calls[2], result, '上次查询的建议');
   await current;
+  assert.equal(page.data.explanation, '');
   assert.equal(page.data.explanationAction, '');
   assert.equal(page.data.explanationLoading, false);
   assert.equal(page.data.view.status, 'loading');

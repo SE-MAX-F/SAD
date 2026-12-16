@@ -86,13 +86,19 @@ function cardDetails(plan, candidate, response, day) {
 }
 
 // 比较服务端排在前两位的可比较方案。金额不全、指标并列时不宣称优势。
-function advantage(cards, itineraries, preferences) {
+function advantage(cards, itineraries, preferences, secondary) {
   if (cards.length < 2 || cards[0].unranked || cards[1].unranked) return '';
   const [first, next] = itineraries;
   const key = preferences.find(field => first[field] !== next[field]);
   if (!key || !Number.isFinite(next[key]) || !Number.isFinite(first[key])) return '';
   const delta = next[key] - first[key];
   if (delta <= 0) return '';
+  if (key === secondary) {
+    if (key === 'total_fare_fen') return '同等耗时下票价最低';
+    if (preferences[0] === 'total_fare_fen') return '同价方案中耗时最短';
+    if (preferences[0] === 'walk_distance_m') return '步行距离相同，耗时更短';
+    return first.transfer_count === 0 ? '直达方案中耗时最短' : '换乘次数相同，耗时更短';
+  }
   const alternative = cards[1];
   const line = alternative.lines[0];
   const otherLine = line && line.name !== cards[0].lines[0]?.name;
@@ -136,26 +142,38 @@ function comparisonView(context, view) {
   const candidates = view.plans.map(plan => response.candidate_outcomes.find(item =>
     item.state === 'applicable' && item.itinerary?.itinerary_id === plan.id));
   const allPlans = view.plans.map((plan, index) => cardDetails(plan, candidates[index], response, day));
-  // 没有到达期限时，比首选方案晚 1 小时以上才发车的方案收进「更晚的班次」，不参与推荐对比。
+  // 收起晚班仅影响卡片展示，推荐理由和 AI 建议仍然比较完整结果。
   const firstStart = Date.parse(firstRideStart(candidates[0]));
   const later = allPlans.map((card, index) => index > 0 && !conditions.latest_arrival_at &&
     Date.parse(firstRideStart(candidates[index])) - firstStart > LATER_GAP_MS);
   const plans = allPlans.map((card, index) => later[index] ? { ...card, later: true } : card);
-  const timely = plans.filter((card, index) => !later[index]);
-  const advantageText = timely.length > 1
-    ? advantage(timely, candidates.filter((item, index) => !later[index]).map(item => item.itinerary), preferences)
-    : later.some(Boolean) ? '其余班次需多等 1 小时以上' : '';
-  // 同分时服务端只按编号决定显示顺序，不能据此推荐第一项。
+  // 按完整排序判断并列。即使第二项折叠，也不能把显示顺序当成推荐依据。
   const firstItinerary = candidates[0].itinerary;
-  const tied = response.ranking.ranked.length > 1 && preferences.length > 0 &&
-    preferences.every(key => Number.isFinite(firstItinerary[key]) && firstItinerary[key] === candidates[1].itinerary[key]);
+  const peers = plans.filter((plan, index) => !plan.unranked && preferences.length > 0 &&
+    preferences.every(key => Number.isFinite(firstItinerary[key]) &&
+      firstItinerary[key] === candidates[index].itinerary[key]));
+  const secondary = response.ranking.tie_breaker;
+  const byId = new Map(candidates.map(c => [c.itinerary.itinerary_id, c.itinerary]));
+  const applySecondary = secondary && peers.length > 1 && peers.every(plan => {
+    const trip = byId.get(plan.id);
+    return Number.isFinite(trip[secondary]) && (secondary !== 'total_fare_fen' || trip.fare_complete);
+  });
+  const tiedPlans = applySecondary ? peers.filter(plan => byId.get(plan.id)[secondary] === firstItinerary[secondary]) : peers;
+  const tied = tiedPlans.length > 1;
+  const laterCount = later.filter(Boolean).length;
+  const warning = preferences[0] === 'walk_distance_m' ? response.walk_time_warning : null;
+  const earlier = warning && plans.find((p, i) => i > 0 && !p.unranked && p.id === warning.alternative_id);
+  const walkWarning = earlier ? warning.text : '';
+  const advantageText = tied || walkWarning ? '' : advantage(plans, candidates.map(item => item.itinerary),
+    applySecondary ? [...preferences, secondary] : preferences, secondary);
   const firstStop = candidates.map(item => item.itinerary.steps.find(step => step.type === 'ride')?.from);
   const commonStop = plans.length > 1 && firstStop[0] && firstStop.every(stop => stop === firstStop[0]) &&
     plans.every(card => card.boardingName === plans[0].boardingName) ? plans[0].boardingName : '';
   return {
     ...view, ...header, plans, commonStop, advantageText, activeSort: preferences[0] || '',
-    laterCount: later.filter(Boolean).length,
-    tied, showPreferenceOrder: preferences.length > 1,
+    walkWarning, earlierLine: earlier?.lines[0]?.name || '',
+    laterCount, tied, tiedCount: tiedPlans.length, hasLaterTie: tiedPlans.some(plan => plan.later),
+    showPreferenceOrder: preferences.length > 1,
   };
 }
 

@@ -1,6 +1,6 @@
 import { completeModel } from './model.js';
 import { answerTurn } from './guide-dialogue.js';
-import { comparisonFacts } from './comparison-facts.js';
+import { comparisonFacts, overviewFacts } from './comparison-facts.js';
 import { getResult } from './result-access.js';
 import { nowInShanghai, runCalculation } from './query.js';
 
@@ -103,12 +103,15 @@ export async function handleGuideAnswer(request, response) {
   });
 }
 
-function buildFacts(result, itineraryId) {
+function buildFacts(result, itineraryId, overview) {
   const facts = [];
   const add = (subject_ref, kind, text, required = false) =>
     facts.push({ fact_id: `F-${facts.length + 1}`, subject_ref, kind, text, required });
-  const applicable = result.candidate_outcomes.filter(candidate => candidate.itinerary);
-  for (const candidate of result.candidate_outcomes) {
+  if (overview) {
+    for (const text of overview.choices) add(result.result_id, 'comparison', text);
+    for (const text of overview.notes) add(result.result_id, 'limitation', text, true);
+  }
+  for (const candidate of overview ? [] : result.candidate_outcomes) {
     const trip = candidate.itinerary;
     if (itineraryId && trip?.itinerary_id !== itineraryId) continue;
     if (trip) {
@@ -135,12 +138,6 @@ function buildFacts(result, itineraryId) {
       candidate.candidate_id, 'adjustment',
       `可考虑于 ${candidate.diagnosis.trial_adjustment.suggested_departure_at.slice(11, 16)} 出发，采纳时系统会重新计算。`);
   }
-  if (!itineraryId && result.coverage_complete && applicable.length > 1) {
-    const first = applicable.find(candidate => candidate.itinerary.itinerary_id === result.ranking.ranked[0]);
-    if (first && applicable.every(candidate => candidate.itinerary.duration_s >= first.itinerary.duration_s)) {
-      add(first.itinerary.itinerary_id, 'comparison', '该方案在本次适用方案中耗时最短或并列最短。');
-    }
-  }
   if (result.can_add_identity) {
     add(result.result_id, 'limitation', '未选择乘车身份，本次只比较公共交通。', true);
   }
@@ -151,9 +148,27 @@ function buildFacts(result, itineraryId) {
 }
 
 export async function explainResult(result, itineraryId, model = completeModel) {
-  const facts = buildFacts(result, itineraryId);
-  const required = facts.filter(fact => fact.required).map(fact => fact.text);
+  let required = [];
   try {
+    const overview = !itineraryId && result.overall_state === 'results' ? overviewFacts(result) : null;
+    const facts = buildFacts(result, itineraryId, overview);
+    required = facts.filter(fact => fact.required).map(fact => fact.text);
+    if (overview) {
+      const choices = facts.filter(f => f.kind === 'comparison' && f.subject_ref === result.result_id)
+        .map(({ fact_id, text }) => ({ fact_id, text }));
+      const { output } = await model('overview', {
+        result_id: result.result_id, preferences: result.ranking.preferences_used,
+        tie_breaker: result.ranking.tie_breaker, context: overview.intro, choices,
+        walk_warning: overview.walkWarning,
+        reminders: required.concat(overview.details),
+      });
+      const lead = choices.find(f => f.fact_id === output.fact_id);
+      if (!lead || output.result_id !== result.result_id) throw new Error('INVALID_COMPARISON');
+      const more = overview.walkWarning ? overview.details :
+        choices.filter(f => f !== lead).map(f => f.text).concat(overview.details);
+      const text = [overview.intro + lead.text + required.join(''), ...more].join('\n');
+      return { status: 200, explanation: { state: 'ready', result_id: result.result_id, text } };
+    }
     const { output } = await model('explain', {
       result_id: result.result_id, preferences: result.ranking?.preferences_used, facts,
     });
