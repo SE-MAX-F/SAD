@@ -15,7 +15,7 @@ QUERY_DESIGN_DIR = Path(__file__).resolve().parent
 if str(QUERY_DESIGN_DIR) not in sys.path:
     sys.path.insert(0, str(QUERY_DESIGN_DIR))
 
-from run_publish import check_update, init_store, publish_update, read_published  # noqa: E402
+from run_publish import check_update, init_store, preview_impact, publish_update, read_published  # noqa: E402
 from run_query import DATA_PATH_ENV, load_plan_data, run_query  # noqa: E402
 
 PUB_EXPECTED_PATH = QUERY_DESIGN_DIR / 'data' / 'expected' / '04-publish-version-update.json'
@@ -149,6 +149,23 @@ def main():
               read_published(db_path, dict(action='read', plan_id='P-JD-SP-SHUTTLE'))['version_id'],
               'V-JD-SP-SHUTTLE-1')
 
+        impact = dict(base_req, action='impact', conditions=conditions)
+        def shuttle_times(payload):
+            result = preview_impact(db_path, payload)
+            return [[item['arrive_at'][11:16] for item in result[side] if item['plan_id'] == payload['plan_id']]
+                    for side in ('before', 'after')]
+
+        earlier = dict(conditions, departure_at=conditions['departure_at'].replace('T16:26:', 'T16:20:'))
+        check(checks, '16:26 出发，试算新增可选定班车', shuttle_times(impact), [[], ['17:40']])
+        check(checks, '16:20 出发，两版均可选，试算显示到校时刻变化',
+              shuttle_times(dict(impact, conditions=earlier)), [['17:30'], ['17:40']])
+        check(checks, '发车提前至 16:25，试算后原来能乘坐的定班车不再可选',
+              shuttle_times(dict(impact, conditions=earlier, departure_time='16:25')), [['17:30'], []])
+        check(checks, '草稿未通过检查时不能试算',
+              preview_impact(db_path, dict(impact, departure_time='12:15'))['state'], 'blocked')
+        check(checks, '试算不改变公开版本', read_published(db_path, dict(action='read',
+              plan_id=base_req['plan_id']))['version_id'], base_req['base_version_id'])
+
         before, before_by_plan = query_snapshot(db_path, 'Q-DEMO-SP-04-V1', 1, conditions)
         check(checks, '发布前 16:26 查询与 04 样例 expected_before_publish 一致',
               [before['version_refs'], before['ranking'], before_by_plan['P-JD-SP-SHUTTLE']['state']],
@@ -157,6 +174,7 @@ def main():
 
         # 5. 发布与发布后查询
         published = publish_update(db_path, dict(base_req, action='publish'))
+        check(checks, '发布后拒绝按旧公开版本试算', preview_impact(db_path, impact)['state'], 'version_conflict')
         check(checks, 'publish 返回新版本与改后班次',
               [published['state'], published['replayed'], published['previous_version_id'],
                published['version_id'], published['trip']['trip_id'], published['trip']['departure_time'],

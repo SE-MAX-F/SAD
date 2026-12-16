@@ -48,16 +48,20 @@ function diagnosesView(context, form) {
     const day = result.conditions.departure_at?.slice(0, 10);
     const adjustment = diagnosis.trial_adjustment;
     const departure = adjustment?.suggested_departure_at;
+    const original = adjustment?.original_conditions?.departure_at || result.conditions.departure_at;
+    const advance = departure && original ? (Date.parse(original) - Date.parse(departure)) / 1000 : 0;
     const courseBlocked = Boolean(departure && form.courseLowerBound && departure < form.courseLowerBound);
     return {
       id: item.candidate_id, planId: item.plan_id, version: item.version_id,
       name: display.name || '受阻方案',
       reasons: item.reasons || [], leg: lines[diagnosis.blocked_leg_id] || '',
       earliest: journeyTime(diagnosis.earliest_possible_arrival, day),
+      deadline: journeyTime(result.conditions.latest_arrival_at, day),
       evidence: (display.earliest_rides || []).map(ride => rideLabel(ride.line_name, ride.departure)).filter(Boolean).join(' → '),
       delay: Number.isFinite(diagnosis.shortfall_s) ? minutes(diagnosis.shortfall_s) : '',
-      suggested: departure ? displayTime(departure) : '',
-      oldDeparture: adjustment?.original_conditions?.departure_at ? displayTime(adjustment.original_conditions.departure_at) : '',
+      advance: advance > 0 ? minutes(advance) : '',
+      suggested: journeyTime(departure, day),
+      oldDeparture: journeyTime(original, day),
       trialArrival: journeyTime(adjustment?.verification?.itinerary?.arrive_at, day),
       trialTrips: (adjustment?.verification?.itinerary?.steps || []).filter(step => step.type === 'ride')
         .map(step => rideLabel(lines[step.leg_id], journeyTime(step.start_at, day))).join(' → '),

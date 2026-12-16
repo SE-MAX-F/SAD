@@ -117,6 +117,7 @@ python -B query-design/check_http.py
 | `init` | 可选 `base_data`（默认 `data/demo-route.json`）、`overwrite` | `initialized`、`already_initialized` | 首次建库。`overwrite=true` 把公开版本恢复为基准资料，供演示排练前重置，不改动草稿表。 |
 | `read` | `plan_id`，可选 `version_id`、`trip_id` | `ok`、`not_found` | 返回版本、班次时刻、上下车点名称和来源。草稿页据此显示原公开内容；发布结果不明时按目标版本号读取，`ok` 表示已发布。 |
 | `check` | `plan_id`、`base_version_id`、`trip_id`、`departure_time`、`change_summary`，可选 `new_version_id`、`new_trip_id` | `passed`、`blocked`、`version_conflict`、`not_found` | 生成新版并执行程序检查，不写入。返回 `blocking_issues`、`reminders` 和 `preview`。 |
+| `impact` | 同 `check`，另传 `conditions` | `ready`、`incomplete`、`blocked`、`version_conflict`、`not_found` | 在公开快照和仅替换目标方案的副本上分别查询，返回两版可选方案、时刻、费用和步骤。资料不完整时停止对比。 |
 | `publish` | 同 `check` | `published`、`blocked`、`version_conflict`、`not_found` | 重新检查后在单事务内发布。发布成功后重复提交同一请求，返回原结果（`replayed=true`），不生成第二个新版。 |
 
 - **阻止发布的问题**：发车时间不是 24 小时制 `HH:MM`（`invalid_departure_time`）、与公开版相同（`unchanged_departure_time`）、与同一乘车段的其他班次同时发车（`duplicate_departure_time`）、变更摘要为空（`missing_change_summary`）、新班次号或新版本号已存在（`duplicate_trip_id`、`version_exists`）、原版本号不以数字结尾且未提供新版本号（`missing_new_version_id`）。

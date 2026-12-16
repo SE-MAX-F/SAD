@@ -1,4 +1,5 @@
 import { clearQueryPlans, showQueryPlans } from './query-plans.js';
+import { showImpact } from './impact.js';
 
 const draftId = new URL(location.href).searchParams.get('draft') ?? 'demo';
 const draftUrl = `/api/v1/admin/drafts/${encodeURIComponent(draftId)}`;
@@ -17,6 +18,7 @@ const extractionStatus = document.getElementById('extraction-status');
 const saveButton = document.getElementById('save-draft');
 const checkButton = document.getElementById('check-draft');
 const reloadButton = document.getElementById('reload-draft');
+const impactButton = document.getElementById('preview-impact');
 const previewButton = document.getElementById('preview-publish');
 const publishPreview = document.getElementById('publish-preview');
 const publishButton = document.getElementById('confirm-publish');
@@ -25,7 +27,7 @@ const statusMessage = document.getElementById('save-status');
 const checkStatus = document.getElementById('check-status');
 const blockingList = document.getElementById('blocking-issues');
 const warningList = document.getElementById('check-warnings');
-const workflowActions = [saveButton, checkButton, previewButton, reloadButton, queryButton];
+const workflowActions = [saveButton, checkButton, impactButton, previewButton, reloadButton, queryButton];
 const reviewInputs = new Map();
 const fieldOrder = [
   'boarding_point', 'alighting_point', 'direction', 'effective_from', 'effective_until',
@@ -58,6 +60,8 @@ function updateButtons() {
   checkButton.disabled = editDisabled || dirty || !draft?.draft_revision || draft.base_version_id !== published.version_id;
   previewButton.disabled = checkButton.disabled || checked?.state !== 'passed';
   publishButton.disabled = previewButton.disabled || !checked?.publication_preview;
+  impactButton.hidden = locked || !published?.publish_enabled || !published.preview_query_conditions;
+  impactButton.disabled = impactButton.hidden || publishButton.disabled;
   queryButton.disabled = busy || !published?.preview_query_conditions;
   reloadButton.disabled = busy;
   sampleSelect.disabled = busy || dirty || !draft;
@@ -114,8 +118,9 @@ function showCheck() {
     nextAction = checkButton;
   } else if (checked.state === 'passed') {
     draftStage.textContent = '检查通过';
-    checkStatus.textContent = '检查通过，点击「查看发布确认」。';
-    nextAction = previewButton;
+    const canCompare = checked.publication_preview && published.preview_query_conditions;
+    checkStatus.textContent = canCompare ? '检查通过。可先对比方案，再查看发布确认。' : '检查通过，点击「查看发布确认」。';
+    nextAction = canCompare ? impactButton : previewButton;
   } else {
     draftStage.textContent = '有问题需要修正';
     checkStatus.textContent = '修正下方问题后，保存草稿并重新检查。';
@@ -498,6 +503,35 @@ checkButton.addEventListener('click', async () => {
   } finally {
     setBusy(false);
     showCheck();
+  }
+});
+
+impactButton.addEventListener('click', async () => {
+  if (impactButton.disabled) return;
+  const revision = checked;
+  const input = { base_version_id: draft.base_version_id, draft_revision: draft.draft_revision };
+  setBusy(true);
+  impactButton.textContent = '正在试算…';
+  showStatus('正在按相同条件计算公开版和草稿版方案…');
+  try {
+    const result = await requestDraft(`${draftUrl}/impact`, post(input));
+    if (dirty || checked !== revision || result.draft_revision !== draft.draft_revision
+        || result.base_version_id !== draft.base_version_id) {
+      throw new Error('草稿已变化，请重新保存并检查。');
+    }
+    showImpact(result, revision.publication_preview);
+    impactButton.removeAttribute('aria-current');
+    previewButton.setAttribute('aria-current', 'step');
+    showStatus('');
+  } catch (error) {
+    if (error.knownFailure) {
+      checked = null;
+      showCheck();
+    }
+    showStatus(error.message, true);
+  } finally {
+    impactButton.textContent = '预览发布影响';
+    setBusy(false);
   }
 });
 

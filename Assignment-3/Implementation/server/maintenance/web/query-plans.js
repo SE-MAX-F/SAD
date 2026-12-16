@@ -5,21 +5,21 @@ const list = document.getElementById('query-plans-list');
 const stepTypes = { walk: '步行', wait: '候车', ride: '乘车' };
 viewButton.addEventListener('click', () => dialog.showModal());
 
-function element(tag, text, className) {
+export function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text) node.textContent = text;
   if (className) node.className = className;
   return node;
 }
 
-function timeOf(timestamp, departureDate) {
+export function timeOf(timestamp, departureDate) {
   if (!timestamp) return '—';
   const date = timestamp.slice(0, 10);
   const time = timestamp.slice(11, 16);
   return date === departureDate ? time : `${date.slice(5)} ${time}`;
 }
 
-function planCard(itinerary, rides, conditions, index) {
+export function planSteps(itinerary, rides, conditions) {
   const { origin, destination, departure_at: departure } = conditions;
   const departureDate = departure.slice(0, 10);
   const placeNames = new Map([[origin.place_id, origin.name], [destination.place_id, destination.name]]);
@@ -30,17 +30,6 @@ function planCard(itinerary, rides, conditions, index) {
     if (ride.to_name) placeNames.set(step.to, ride.to_name);
     if (ride.line_name) rideNames.set(ride.step_index, ride.line_name);
   }
-  const title = [...new Set(rideNames.values())].join(' → ') || `方案 ${index + 1}`;
-  const card = element('article', '', 'query-plan');
-  const firstRide = itinerary.steps.find(({ type }) => type === 'ride');
-  const start = firstRide?.start_at ?? departure;
-  const schedule = element('dl', '', 'query-plan-times');
-  for (const [label, timestamp] of [[firstRide ? '发车时间' : '出发时间', start], ['到达目的地', itinerary.arrive_at]]) {
-    const item = element('div');
-    item.append(element('dt', label), element('dd', timeOf(timestamp, departureDate)));
-    schedule.append(item);
-  }
-
   const steps = element('ol', '', 'query-plan-steps');
   itinerary.steps.forEach((step, i) => {
     const line = rideNames.size > 1 ? rideNames.get(i) : null;
@@ -53,7 +42,22 @@ function planCard(itinerary, rides, conditions, index) {
     item.append(element('strong', name), element('span', timeRange), element('p', place));
     steps.append(item);
   });
-  card.append(element('h3', title), schedule, steps);
+  return steps;
+}
+
+function planCard(itinerary, rides, conditions, index) {
+  const departure = conditions.departure_at;
+  const title = [...new Set(rides.map(ride => ride.line_name).filter(Boolean))].join(' → ') || `方案 ${index + 1}`;
+  const card = element('article', '', 'query-plan');
+  const firstRide = itinerary.steps.find(({ type }) => type === 'ride');
+  const start = firstRide?.start_at ?? departure;
+  const schedule = element('dl', '', 'query-plan-times');
+  for (const [label, timestamp] of [[firstRide ? '发车时间' : '出发时间', start], ['到达目的地', itinerary.arrive_at]]) {
+    const item = element('div');
+    item.append(element('dt', label), element('dd', timeOf(timestamp, departure.slice(0, 10))));
+    schedule.append(item);
+  }
+  card.append(element('h3', title), schedule, planSteps(itinerary, rides, conditions));
   return card;
 }
 

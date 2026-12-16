@@ -10,7 +10,7 @@ import { handleQuery } from '../query.js';
 import { handleGuideVersion } from '../result-handlers.js';
 import { createDraftRouter } from './drafts.js';
 import { createPreviewSamples } from './preview-samples.js';
-import { createPublisher } from './publication.js';
+import { createPublisher, inspectScheduleUpdate } from './publication.js';
 
 function sampleBase(name) {
   const { source_snapshot: source, response } = JSON.parse(readFileSync(
@@ -156,7 +156,33 @@ test('兼容已有的两字段草稿和保存请求', async (t) => {
   assert.deepEqual(saved.data.field_issues, [{ field: 'departure_time', message: '发车时间待补充。' }]);
 });
 
-test('提取使用当前草稿，发布后同一查询读取新版，重复请求返回原操作', async (t) => {
+test('到站估算缺少公告原句时保留原提醒，时刻冲突时阻止发布', async () => {
+  const published = {
+    publish_enabled: true, departure_time: '16:30', arrival_time: '17:25',
+    source: { paragraphs: ['预计17:35到达。'] },
+  };
+  const reminder = { code: 'estimated_arrival', field: 'arrival_time', message: '按原班次推算到达时间。' };
+  const run = async () => ({ state: 'passed', preview: { departure_time: '16:40', arrival_time: '17:35' }, reminders: [reminder] });
+  const inspect = (value, quote, paragraph = 1) => inspectScheduleUpdate(run, published, {
+    departure_time: '16:40', review: { fields: {
+      arrival_time: { value, evidence_quote: quote, evidence_paragraph: paragraph },
+    } },
+  }, { state: 'passed', warnings: [] });
+  for (const check of [await inspect('17:35', ''), await inspect('17:35', '预计17:35', 2),
+    await inspect('17:35', '公告写明17:35')]) {
+    assert.deepEqual(check.warnings, [reminder]);
+  }
+  assert.match((await inspect('17:35', '预计17:35')).warnings[0].message, /公告预计 17:35 到站/);
+  published.arrival_time = '17:20';
+  assert.deepEqual((await inspect('17:35', '预计17:35')).warnings, [reminder]);
+  published.arrival_time = '17:25';
+  const mismatch = await inspect('17:36', '预计17:36到达');
+  assert.equal(mismatch.state, 'blocked');
+  assert.match(mismatch.blocking_issues[0].message, /17:35/);
+  assert.deepEqual(mismatch.warnings, [reminder]);
+});
+
+test('试算对比已检查的草稿且不影响公开查询，发布后查询与试算一致，重复请求返回原操作', async (t) => {
   const directory = mkdtempSync(join(tmpdir(), 'jigo-p07-'));
   const databasePath = join(directory, 'publish#test.sqlite');
   const database = new DatabaseSync(databasePath);
@@ -224,15 +250,44 @@ test('提取使用当前草稿，发布后同一查询读取新版，重复请�
   assert.equal((await request('POST', `${path}/extractions`, extractionInput)).status, 409);
   assert.equal(shuttle(await query('after-save')).version_id, 'V-JD-SP-SHUTTLE-1');
 
-  const latest = identity(saved.data.draft);
+  const impact = (body) => request('POST', `${path}/impact`, body);
+  const first = identity(saved.data.draft);
+  assert.equal((await impact({})).status, 400);
+  assert.equal((await impact(first)).data.state, 'check_required');
+  await request('POST', `${path}/checks`, first);
+  const revised = await request('PUT', path, { ...input, ...first, change_summary: '定班车延后十分钟，16:40 发车。' });
+  const latest = identity(revised.data.draft);
+  assert.equal((await impact(first)).data.state, 'version_conflict');
+  assert.equal((await impact(latest)).data.state, 'check_required');
   const publicationInput = { ...latest, operation_key: 'test-publish' };
   const publish = () => request('POST', `${path}/publications`, publicationInput);
   assert.equal((await publish()).data.state, 'check_required');
   const { data: { check } } = await request('POST', `${path}/checks`, latest);
   assert.equal(check.state, 'passed', JSON.stringify(check.blocking_issues));
+  assert.match(check.warnings.find(item => item.code === 'estimated_arrival').message,
+    /公告预计 17:35 到站，与按原班次 55 分钟估算的结果一致/);
+  assert.ok(check.warnings.some(item => item.field === 'luggage'));
   assert.equal(check.publication_preview.version_id, 'V-JD-SP-SHUTTLE-2');
+  const preview = await impact({ ...latest, departure_time: '17:10', conditions: {} });
+  assert.equal(preview.status, 200, JSON.stringify(preview.data));
+  const { before, after, conditions } = preview.data;
+  assert.deepEqual(conditions, initial.published.preview_query_conditions);
+  assert.deepEqual(before.map(item => item.arrive_at.slice(11, 16)), ['18:20', '19:01']);
+  assert.deepEqual(after.slice(1), before);
+  assert.equal(after[0].plan_id, initial.published.plan_id);
+  assert.equal(after[0].duration_s, 74 * 60);
+  assert.equal(after[0].total_fare_fen, 500);
+  assert.deepEqual(after[0].steps.map(step => step.type), ['walk', 'wait', 'ride', 'walk']);
+  assert.equal(after[0].steps[2].start_at.slice(11, 16), '16:40');
+  assert.match(after[0].rides[0].from_name, /广楼/);
+  assert.doesNotMatch(JSON.stringify(preview.data), /result_access|feedback_context|result_id/);
+  assert.equal(shuttle(await query('after-impact')).state, 'ineligible');
+  assert.equal(database.prepare('SELECT COUNT(*) AS n FROM maintenance_publications').get().n, 0);
+  assert.equal(database.prepare('SELECT COUNT(*) AS n FROM published_plan_versions WHERE version_id = ?')
+    .get(check.publication_preview.version_id).n, 0);
   const { data: { publication } } = await publish();
   assert.equal(publication.state, 'published');
+  assert.equal((await impact(latest)).status, 409);
   assert.equal(publication.trip.departure_time, '16:40');
   assert.equal((await publish()).data.publication.operation_id, publication.operation_id);
   assert.equal((await request('GET', path)).data.publication.operation_id, publication.operation_id);
@@ -242,6 +297,8 @@ test('提取使用当前草稿，发布后同一查询读取新版，重复请�
   assert.equal(candidate.state, 'applicable');
   assert.equal(candidate.version_id, 'V-JD-SP-SHUTTLE-2');
   assert.equal(candidate.itinerary.arrive_at.slice(11, 16), '17:40');
+  assert.equal(candidate.itinerary.arrive_at, after[0].arrive_at);
+  assert.deepEqual(candidate.itinerary.steps, after[0].steps);
   assert.deepEqual(candidate.itinerary.selected_trips, ['JD-SP-DB-1640']);
   assert.equal(updated.data.ranking.ranked[0], candidate.itinerary.itinerary_id);
   const old = await request('GET', `/api/v1/plans/${candidate.plan_id}/versions/V-JD-SP-SHUTTLE-1/status`);

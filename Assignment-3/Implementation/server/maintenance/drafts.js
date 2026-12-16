@@ -135,6 +135,16 @@ export function createDraftRouter({
     return null;
   }
 
+  function checkedRevision(draftId, published, input) {
+    const current = readDraft.get(draftId);
+    if (!current || current.plan_id !== published.plan_id || current.base_version_id !== published.version_id
+        || current.base_version_id !== input.base_version_id || current.draft_revision !== input.draft_revision) {
+      return null;
+    }
+    const draft = draftWithReview(current, published, draftId);
+    return draftResponse(published, draft);
+  }
+
   const router = Router();
   router.use('/drafts', (_request, response, next) => {
     response.set('Cache-Control', 'no-store');
@@ -275,6 +285,49 @@ export function createDraftRouter({
     },
   }));
 
+  router.post('/drafts/:draftId/impact', authorizeMaintenance, json(), async (request, response) => {
+    const { draftId } = request.params;
+    const input = request.body;
+    if (typeof input?.base_version_id !== 'string' || !Number.isSafeInteger(input.draft_revision)
+        || input.draft_revision < 1) {
+      return response.status(400).json({ state: 'invalid_request', message: '试算请求缺少公开版本或草稿修订号。' });
+    }
+    const conflict = () => response.status(409).json({
+      state: 'version_conflict', message: '草稿、检查结果或公开班次已变化，请重新读取并检查。',
+    });
+    try {
+      const published = await readDraftBase(draftId);
+      if (!published?.publish_enabled || !published.preview_query_conditions || !runPublish) {
+        return response.status(409).json({ state: 'impact_unavailable', message: '当前公告没有可试算的班次。' });
+      }
+      const current = checkedRevision(draftId, published, input);
+      if (!current || publicationLock(draftId)) return conflict();
+      const { check, draft } = current;
+      if (check?.state !== 'passed' || !check.publication_preview) {
+        return response.status(409).json({ state: 'check_required', message: '请通过当前草稿的资料检查后再试算。' });
+      }
+      // 只使用服务端保存的草稿与同一组演示条件，试算不进入发布日志和用户查询缓存。
+      const conditions = published.preview_query_conditions;
+      const result = await runPublish({ action: 'impact', ...scheduleUpdate(published, draft), conditions });
+      if (result.state === 'incomplete') {
+        return response.status(422).json({ state: result.state, message: result.message });
+      }
+      if (result.state !== 'ready' || result.preview.version_id !== check.publication_preview.version_id
+          || result.preview.arrival_time !== check.publication_preview.arrival_time) return conflict();
+      const latest = await readDraftBase(draftId);
+      const latestCheck = latest && checkedRevision(draftId, latest, input)?.check;
+      if (publicationLock(draftId) || latestCheck?.state !== 'passed' || latestCheck.checked_at !== check.checked_at) {
+        return conflict();
+      }
+      return response.json({
+        draft_revision: draft.draft_revision, base_version_id: draft.base_version_id, conditions,
+        before: result.before, after: result.after,
+      });
+    } catch {
+      return response.status(503).json({ state: 'impact_unavailable', message: '暂时无法完成试算，请重试。' });
+    }
+  });
+
   router.post('/drafts/:draftId/publications', authorizeMaintenance, json(), async (request, response) => {
     const { draftId } = request.params;
     const input = request.body;
@@ -298,13 +351,11 @@ export function createDraftRouter({
     const locked = publicationLock(draftId);
     if (locked) return response.json({ publication: locked });
 
-    const current = readDraft.get(draftId);
-    if (!current || current.plan_id !== published.plan_id || current.base_version_id !== published.version_id
-        || current.base_version_id !== input.base_version_id || current.draft_revision !== input.draft_revision) {
+    const current = checkedRevision(draftId, published, input);
+    if (!current) {
       return response.status(409).json({ state: 'version_conflict', message: '公开版本或草稿已变化，请重新读取并检查。' });
     }
-    const draft = draftWithReview(current, published, draftId);
-    const { check } = draftResponse(published, draft);
+    const { draft, check } = current;
     if (check?.state !== 'passed' || !check.publication_preview) {
       return response.status(409).json({ state: 'check_required', message: '请通过当前草稿的资料检查，再确认发布。' });
     }

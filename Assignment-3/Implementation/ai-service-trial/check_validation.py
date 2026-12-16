@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import importlib.util
 
+from service import validate_parse
+
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("run_trial", HERE / "run_trial.py")
 rt = importlib.util.module_from_spec(spec)
@@ -56,4 +58,20 @@ except ValueError:
     check("分开处理时间先后时仍校验钟点格式", True)
 else:
     raise AssertionError("非法钟点未拦截")
+data = {**course, "place_catalog": suite["place_catalog"]}
+now = {**change, "changes": {"departure_intent": "now", "identity_category": "student"}}
+expected = {**change, "changes": {"identity_category": "student"}, "departure_intent": "now"}
+check("出发意图位于条件中时保留同行的身份", validate_parse(now, data) == expected)
+check("顶层出发意图保持不变", validate_parse(expected, data) == expected)
+for name, invalid in [
+    ("出发意图冲突", {**now, "departure_intent": None}),
+    ("未知出发意图", {**now, "changes": {"departure_intent": "later"}}),
+    ("混入未知条件", {**now, "changes": {"departure_intent": "now", "extra": True}}),
+]:
+    try:
+        validate_parse(invalid, data)
+    except ValueError:
+        check(name, True)
+    else:
+        raise AssertionError(name)
 print(f"{len(checks)}/{len(checks)} validation checks passed")

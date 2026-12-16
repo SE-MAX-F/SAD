@@ -20,7 +20,7 @@ function explanationItinerary(context) {
 Page({
   data: { mode: config.MODE, sortOptions, explanationPlan: '', view: resultsView(null), navigationError: '', explanation: '',
     explanationAction: '', explanationLoading: false, firstAdvice: '',
-    diagnoses: [], adjustmentMessage: '' },
+    diagnoses: [], diagnosesExpanded: false, diagnosisSummary: '', adjustmentMessage: '' },
 
   onLoad() {
     this.refresh();
@@ -49,13 +49,26 @@ Page({
 
   refresh() {
     const context = queryState.read();
+    const view = comparisonView(context, resultsView(context));
+    const diagnoses = diagnosesView(context, queryState.readForm());
+    const deadline = diagnoses[0]?.deadline;
+    const allLate = deadline && diagnoses.every(item => item.delay && item.earliest);
+    const hasPlans = view.plans.length > 0;
+    const changed = this.resultShown !== context?.response;
     this.resultShown = context?.response;
     this.setData({
-      view: comparisonView(context, resultsView(context)),
-      diagnoses: diagnosesView(context, queryState.readForm()),
+      view, diagnoses,
+      diagnosesExpanded: changed ? !hasPlans : this.data.diagnosesExpanded,
+      diagnosisSummary: hasPlans && allLate
+        ? `另有 ${diagnoses.length} 条路线无法在 ${deadline} 前到达`
+        : '受阻方案与调整',
       explanationPlan: explanationItinerary(context) || '',
     });
     this.refreshExplanation(context);
+  },
+
+  toggleDiagnoses() {
+    this.setData({ diagnosesExpanded: !this.data.diagnosesExpanded });
   },
 
   refreshExplanation(context) {
