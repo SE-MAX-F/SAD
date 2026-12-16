@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>班车时刻表总览 · 济时出发</title>
+  <title>班车时刻表管理 · 济时出发</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./hifi.css">
   <link rel="stylesheet" href="./maintenance-ui.css">
@@ -21,7 +21,7 @@
 
     <main class="admin-main">
       <header class="admin-top">
-        <div class="breadcrumb">维护后台 / <strong>班车时刻表总览</strong></div>
+        <div class="breadcrumb">维护后台 / <strong>班车时刻表管理</strong></div>
         <label class="maintenance-font-control">字号
           <select id="maintenance-font-size">
             <option value="standard">标准</option>
@@ -33,19 +33,24 @@
 
       <div class="admin-heading">
         <div>
-          <h1>当前公开班车时刻表</h1>
-          <p id="timetable-subtitle">正在读取当前公开版线路与班次…</p>
+          <h1>班车时刻表管理</h1>
+          <p id="timetable-subtitle">正在读取班车时刻表…</p>
         </div>
-        <a class="btn" href="./?draft=publish-demo">前往公告核对与发布</a>
+        <button id="add-trip-btn" class="btn" type="button">+ 添加班次</button>
       </div>
 
       <section class="stats tt-stats" aria-label="时刻表统计">
-        <div class="card stat-card"><div><small>公开线路数</small><strong id="stat-plans">—</strong></div></div>
-        <div class="card stat-card"><div><small>固定发车班次</small><strong id="stat-trips">—</strong></div></div>
-        <div class="card stat-card"><div><small>涉及站点</small><strong id="stat-places">—</strong></div></div>
+        <div class="card stat-card"><div><small>全部班次</small><strong id="stat-trips">—</strong></div></div>
+        <div class="card stat-card"><div><small>覆盖线路</small><strong id="stat-lines">—</strong></div></div>
+        <div class="card stat-card"><div><small>覆盖方向</small><strong id="stat-directions">—</strong></div></div>
       </section>
 
       <section class="card tt-toolbar" aria-label="筛选时刻表">
+        <label>线路
+          <select id="filter-line">
+            <option value="all">全部线路</option>
+          </select>
+        </label>
         <label>方向
           <select id="filter-direction">
             <option value="all">全部方向</option>
@@ -54,20 +59,101 @@
         <label>运行日
           <select id="filter-day">
             <option value="all">全部运行日</option>
-            <option value="workday">工作日</option>
-            <option value="weekend">双休日及节假日</option>
+            <option value="工作日">工作日</option>
+            <option value="双休日">双休日</option>
+            <option value="法定节假日">法定节假日</option>
+            <option value="周六">仅周六</option>
+            <option value="每日">每日运行</option>
           </select>
         </label>
-        <label class="tt-search">搜索线路或站点
-          <input id="filter-keyword" type="search" placeholder="例如：教师班车、曹杨八村、16:30">
+        <label class="tt-search">搜索时刻或站点
+          <input id="filter-keyword" type="search" placeholder="例如：17:20、曹杨八村、仰望星空">
         </label>
-        <button id="reload-timetable" class="btn outline" type="button">刷新数据</button>
+        <button id="reload-timetable" class="btn outline" type="button">刷新</button>
       </section>
 
       <p id="timetable-status" class="feedback-status" role="status"></p>
       <div id="timetable-list" class="tt-list"></div>
     </main>
   </div>
+
+  <dialog id="trip-modal" aria-labelledby="trip-modal-title">
+    <form id="trip-form" class="tt-modal-form">
+      <header class="query-plans-header">
+        <div>
+          <h2 id="trip-modal-title">添加班次</h2>
+          <p class="hint">单列填写后保存，立即更新到当前时刻表。</p>
+        </div>
+        <button id="close-trip-modal" class="btn outline" type="button">取消</button>
+      </header>
+
+      <div class="tt-form-stack">
+        <label>线路名称 *
+          <input id="f-line" required placeholder="例如：定班车、教师班车、北安跨线" list="line-options">
+          <datalist id="line-options">
+            <option value="定班车">
+            <option value="教师班车">
+            <option value="北安跨线">
+          </datalist>
+        </label>
+        <label>方向 *
+          <input id="f-direction" required placeholder="例如：嘉定 → 四平路" list="direction-options">
+          <datalist id="direction-options">
+            <option value="嘉定 → 四平路">
+            <option value="四平路 → 嘉定">
+            <option value="嘉定 → 曹杨八村">
+            <option value="曹杨八村 → 嘉定">
+            <option value="嘉定 → 沪西校区">
+            <option value="沪西校区 → 嘉定">
+            <option value="嘉定 → 三门路同济北苑">
+            <option value="三门路同济北苑 → 嘉定">
+          </datalist>
+        </label>
+        <label>发车时刻 *
+          <input id="f-time" required placeholder="例如：16:30 或 08:XX（8:00~8:45坐满发车）">
+        </label>
+        <label>上车点 *
+          <input id="f-boarding" required placeholder="例如：复楼（F楼）南侧">
+        </label>
+        <label>下车点 *
+          <input id="f-alighting" required placeholder="例如：四平路西南门停车场（西苑食堂南边）">
+        </label>
+        <label>运行日历 *
+          <input id="f-calendar" required placeholder="例如：工作日、双休日及法定节假日、仅周六" list="calendar-options">
+          <datalist id="calendar-options">
+            <option value="工作日">
+            <option value="双休日及法定节假日">
+            <option value="工作日、双休日及法定节假日">
+            <option value="每日运行">
+            <option value="仅周六（法定节假日小长假不开行）">
+            <option value="工作日（双休日停运）">
+            <option value="法定节假日（双休日停运）">
+          </datalist>
+        </label>
+        <label>路线类型（选填）
+          <input id="f-route-type" placeholder="例如：中环直达、内环线（蓝色班次）">
+        </label>
+        <label>途径停靠与备注（选填）
+          <input id="f-stops" placeholder="例如：停靠曹杨八村、曹杨路兰溪路">
+        </label>
+        <label>票价说明（选填）
+          <input id="f-fare" placeholder="例如：教职工 2 元 / 学生 5 元（刷本人一卡通）">
+        </label>
+        <label>预约说明（选填）
+          <input id="f-reservation" placeholder="例如：学生须在「同济大学移动门户」预约">
+        </label>
+        <label>预计行驶时长（选填）
+          <input id="f-duration" placeholder="例如：45~75min">
+        </label>
+      </div>
+
+      <p id="trip-form-error" class="draft-status error" role="status"></p>
+      <div class="tt-modal-actions">
+        <button id="save-trip-btn" class="btn" type="submit">保存班次</button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="module" src="./maintenance-ui.js"></script>
   <script type="module" src="./timetable.js"></script>
 </body>

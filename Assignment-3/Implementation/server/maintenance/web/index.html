@@ -110,7 +110,7 @@
       </section>
 
       <form id="draft-form">
-        <div class="r4-grid r4-two-col">
+        <div class="r4-single-col">
           <section class="card review-card r4-source" aria-labelledby="source-heading">
             <div class="published-snapshot">
               <h2 id="source-heading">当前公开班次</h2>
@@ -121,12 +121,10 @@
               </dl>
             </div>
 
-            <h3 class="r4-source-heading">公告原文（点击右侧字段可定位原句）</h3>
-            <p id="source-original" class="source-paper" tabindex="0">正在读取公告原文…</p>
-            <p id="evidence-location" role="status" hidden></p>
-
-            <details class="source-details">
-              <summary>查看公告来源详情</summary>
+            <details class="source-details" open>
+              <summary>公告原文与来源</summary>
+              <p id="source-original" class="source-paper" tabindex="0">正在读取公告原文…</p>
+              <p id="evidence-location" role="status" hidden></p>
               <dl class="r4-meta source-metadata">
                 <div><dt>发布方</dt><dd id="source-publisher">—</dd></div>
                 <div><dt>公告标题</dt><dd id="source-title">—</dd></div>

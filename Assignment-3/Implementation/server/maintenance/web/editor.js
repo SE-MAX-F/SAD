@@ -318,7 +318,7 @@ function showDraft(payload) {
   const source = published.source;
   const reference = source?.reference;
   document.getElementById('route-label').textContent = `${published.origin} → ${published.destination}`;
-  document.getElementById('version-label').textContent = `版本 ${published.version_id}`;
+  document.getElementById('version-label').textContent = '当前公开生效中';
   document.getElementById('published-departure').textContent = published.departure_time;
   document.getElementById('published-arrival').textContent = published.arrival_time;
   document.getElementById('source-title').textContent = source?.title || '待补充';
@@ -332,8 +332,8 @@ function showDraft(payload) {
   ].filter(Boolean).join(' · ');
   document.getElementById('source-entry').textContent = sourceEntry || '待补充';
   document.getElementById('draft-revision').textContent = draft.updated_at
-    ? `原公开版 ${draft.base_version_id} · 草稿修订 ${draft.draft_revision}`
-    : `从原公开版 ${published.version_id} 开始编辑`;
+    ? `草稿修订 ${draft.draft_revision}`
+    : '新建修订草稿';
   document.getElementById('extraction-mode').textContent = published.extraction_mode === 'sample' ? '演示样例模式' : '';
   document.getElementById('field-issue').textContent = issues.map(({ message }) => message).join(' ');
   summary.value = draft.change_summary;

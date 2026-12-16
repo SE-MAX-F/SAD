@@ -698,8 +698,67 @@
   padding: 4px 12px;
 }
 
+/* 单栏布局与弹窗表单 */
+.r4-single-col {
+  display: grid;
+  gap: 16px;
+  max-width: 920px;
+}
+
 .tt-table td:first-child {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.tt-row-actions {
+  display: flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.tt-delete-link {
+  color: #a51a24;
+}
+
+#trip-modal {
+  width: min(560px, calc(100% - 32px));
+  max-height: 88vh;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  color: var(--ink);
+}
+
+#trip-modal::backdrop {
+  background: #172b4e70;
+}
+
+.tt-modal-form {
+  display: grid;
+  gap: 14px;
+}
+
+.tt-form-stack {
+  display: grid;
+  gap: 12px;
+}
+
+.tt-form-stack label {
+  display: grid;
+  gap: 5px;
+  font-size: var(--maintenance-small);
+  font-weight: 600;
+}
+
+.tt-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.tt-modal-actions .btn {
+  width: auto;
 }

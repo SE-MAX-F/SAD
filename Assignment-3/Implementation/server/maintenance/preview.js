@@ -11,6 +11,7 @@ import { createDraftRouter } from './drafts.js';
 import { createPreviewSamples, feedbackDemoScenario } from './preview-samples.js';
 import { createPublisher } from './publication.js';
 import { todayInShanghai } from './review.js';
+import { createTimetableStore } from './timetable-store.js';
 import { createMaintenanceWebRouter } from './web-router.js';
 
 const host = '127.0.0.1';
@@ -38,6 +39,7 @@ try {
 process.env.JISHICHUFA_PLAN_DATA = databasePath;
 const { readDraftBase, sampleModel } = createPreviewSamples(runPublish, extractionMode);
 const feedbackStore = createFeedbackStore(database);
+const timetableStore = createTimetableStore(database);
 const app = express();
 
 function authorizePreview(request, response, next) {
@@ -53,26 +55,28 @@ app.use('/maintenance', authorizePreview, createMaintenanceWebRouter());
 app.get('/maintenance/feedback-demo-scenario', authorizePreview, (_request, response) => response.json(feedbackDemoScenario));
 app.get('/api/v1/admin/timetable', authorizePreview, (_request, response) => {
   response.set('Cache-Control', 'no-store');
-  const snapshotRow = database.prepare('SELECT payload_json, updated_at FROM published_snapshots LIMIT 1').get();
-  const planRows = database.prepare(
-    'SELECT plan_id, version_id, plan_json, change_summary, published_at FROM published_plan_versions WHERE is_current = 1 ORDER BY rowid ASC',
-  ).all();
-  if (!snapshotRow) {
-    return response.status(404).json({ state: 'not_found', message: '未找到公开版时刻表快照。' });
+  return response.json(timetableStore.list());
+});
+app.post('/api/v1/admin/timetable/trips', authorizePreview, express.json(), (request, response) => {
+  try {
+    return response.status(201).json({ trip: timetableStore.create(request.body) });
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ message: error.message });
   }
-  const snapshot = JSON.parse(snapshotRow.payload_json);
-  const plans = planRows.map((row) => ({
-    ...JSON.parse(row.plan_json),
-    version_id: row.version_id,
-    change_summary: row.change_summary,
-    published_at: row.published_at,
-  }));
-  return response.json({
-    updated_at: snapshotRow.updated_at,
-    places: snapshot.places ?? {},
-    sources: snapshot.sources ?? {},
-    plans,
-  });
+});
+app.put('/api/v1/admin/timetable/trips/:id', authorizePreview, express.json(), (request, response) => {
+  try {
+    return response.json({ trip: timetableStore.update(request.params.id, request.body) });
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ message: error.message });
+  }
+});
+app.delete('/api/v1/admin/timetable/trips/:id', authorizePreview, (request, response) => {
+  try {
+    return response.json(timetableStore.remove(request.params.id));
+  } catch (error) {
+    return response.status(error.status ?? 400).json({ message: error.message });
+  }
 });
 app.post('/api/v1/queries', authorizePreview, express.json(), handleQuery, handleQueryBodyError);
 app.get('/api/v1/results/:result_id/guides', authorizePreview, handleGuide);
