@@ -51,7 +51,7 @@
     </view>
     <view wx:if="{{view.commonStop}}" class="shared with-icon"><view class="icon pin"></view>均在{{view.commonStop}}上车</view>
 
-    <view wx:for="{{view.plans}}" wx:key="id" class="panel plan {{index === 0 && view.advantageText ? 'preferred' : ''}}"
+    <view wx:for="{{view.plans}}" wx:key="id" wx:if="{{!item.later || showLater}}" class="panel plan {{index === 0 && view.advantageText ? 'preferred' : ''}}"
       bindtap="openGuide" data-id="{{item.id}}" hover-class="plan-pressed">
       <view wx:if="{{item.unranked}}" class="warning">比较指标缺项，未纳入排序</view>
       <view wx:elif="{{index === 0 && view.advantageText}}" class="reason">
@@ -103,6 +103,9 @@
         <button class="link guide" hover-class="pressed" data-id="{{item.id}}" catchtap="openGuide">{{item.selected ? '已选 · ' : ''}}查看攻略<view class="chevron"></view></button>
       </view>
     </view>
+    <button wx:if="{{view.laterCount}}" class="later-toggle" hover-class="pressed" bindtap="toggleLater" aria-expanded="{{showLater}}">
+      {{showLater ? '收起更晚的班次' : '另有 ' + view.laterCount + ' 个更晚的班次'}}<view class="chevron {{showLater ? 'up' : ''}}"></view>
+    </button>
   </block>
   <view wx:if="{{diagnoses.length}}" class="panel diagnosis-panel">
     <button class="diagnosis-toggle" bindtap="toggleDiagnoses" aria-expanded="{{diagnosesExpanded}}" hover-class="pressed">

@@ -176,3 +176,7 @@ page { background: #f3f7fd; }
   .chip { padding: 3px 5px; }
   .metrics { gap: 3px 6px; }
 }
+.later-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0 12px; padding: 10px 0; color: #1554e8; font-size: 14px; background: transparent; }
+.later-toggle::after { border: none; }
+.later-toggle .chevron { transform: rotate(135deg); margin-top: -4px; }
+.later-toggle .up { transform: rotate(-45deg); margin-top: 4px; }

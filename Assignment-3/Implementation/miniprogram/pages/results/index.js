@@ -20,7 +20,7 @@ function explanationItinerary(context) {
 Page({
   data: { mode: config.MODE, sortOptions, explanationPlan: '', view: resultsView(null), navigationError: '', explanation: '',
     explanationAction: '', explanationLoading: false, firstAdvice: '',
-    diagnoses: [], diagnosesExpanded: false, diagnosisSummary: '', adjustmentMessage: '' },
+    diagnoses: [], diagnosesExpanded: false, showLater: false, diagnosisSummary: '', adjustmentMessage: '' },
 
   onLoad() {
     this.refresh();
@@ -59,12 +59,17 @@ Page({
     this.setData({
       view, diagnoses,
       diagnosesExpanded: changed ? !hasPlans : this.data.diagnosesExpanded,
+      showLater: changed ? false : this.data.showLater,
       diagnosisSummary: hasPlans && allLate
         ? `另有 ${diagnoses.length} 条路线无法在 ${deadline} 前到达`
         : '受阻方案与调整',
       explanationPlan: explanationItinerary(context) || '',
     });
     this.refreshExplanation(context);
+  },
+
+  toggleLater() {
+    this.setData({ showLater: !this.data.showLater });
   },
 
   toggleDiagnoses() {

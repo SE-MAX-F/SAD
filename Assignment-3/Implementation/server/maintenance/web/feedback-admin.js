@@ -130,11 +130,15 @@ function showDetail(feedback, version) {
   get('start-review').textContent = state === 'pending' ? '开始核验' : '继续核验';
   get('open-publish-draft').hidden = state !== 'needs_update' || feedback.plan_id !== 'P-JD-SP-SHUTTLE';
   const canLink = updated && ['reviewing', 'needs_update'].includes(state);
+  // 待资料更新且尚无新版时，下一步是去更新公告，「前往公告核对」作主按钮。
+  const publishNext = !get('open-publish-draft').hidden && !canLink;
+  get('open-publish-draft').classList.toggle('outline', !publishNext);
+  get('start-review').classList.toggle('outline', publishNext);
   const instructions = {
     pending: '查看反馈和班次版本后，点击「开始核验」。',
     reviewing: '填写核验依据和结论，选择处理结果，再点击「保存核验记录」。',
     needs_evidence: '补齐依据后，点击「继续核验」。',
-    needs_update: canLink ? '核对新版资料，确认问题已解决后，填写依据和结论并保存。' : '更新资料后重新读取；也可继续核验，补充处理记录。',
+    needs_update: canLink ? '核对新版资料，确认问题已解决后，填写依据和结论并保存。' : publishNext ? '点击「前往公告核对」更新班次，发布后回到这里重新读取。' : '更新资料后重新读取；也可继续核验，补充处理记录。',
   };
   get('review-next').textContent = instructions[state] ?? '';
   for (const option of reviewAction.options) {

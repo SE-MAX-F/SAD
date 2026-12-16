@@ -808,7 +808,7 @@ test('C5 有可行路线时折叠受阻项，全部受阻时展开，比较基�
   assert.equal(page.data.diagnosesExpanded, true);
   assert.deepEqual(page.data.diagnoses.map(d => [d.deadline, d.earliest, d.delay, d.advance, d.suggested]).sort(), [
     ['11:05', '11:31', '26 分钟', '50 分钟', '08:50'],
-    ['11:05', '13:15', '130 分钟', '196 分钟', '06:24'],
+    ['11:05', '13:15', '2 小时 10 分钟', '3 小时 16 分钟', '06:24'],
   ]);
   assert.equal(requests.length, 1);
   assert.equal(queryState.readForm().time, '09:40');

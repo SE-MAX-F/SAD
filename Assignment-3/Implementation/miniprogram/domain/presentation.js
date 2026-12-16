@@ -39,6 +39,13 @@ function minutes(seconds) {
   return Math.floor(seconds / 60) + ' 分钟' + (seconds % 60 ? ' ' + seconds % 60 + ' 秒' : '');
 }
 
+// 受阻方案的提前量和差额常超过 1 小时，按时分显示，与方案卡片一致。
+function span(seconds) {
+  const total = Math.round(seconds / 60);
+  const hours = Math.floor(total / 60);
+  return (hours ? hours + ' 小时' + (total % 60 ? ' ' : '') : '') + (total % 60 || !hours ? total % 60 + ' 分钟' : '');
+}
+
 function diagnosesView(context, form) {
   const result = context?.response;
   return (result?.candidate_outcomes ?? []).filter(item => item.diagnosis).map(item => {
@@ -58,8 +65,8 @@ function diagnosesView(context, form) {
       earliest: journeyTime(diagnosis.earliest_possible_arrival, day),
       deadline: journeyTime(result.conditions.latest_arrival_at, day),
       evidence: (display.earliest_rides || []).map(ride => rideLabel(ride.line_name, ride.departure)).filter(Boolean).join(' → '),
-      delay: Number.isFinite(diagnosis.shortfall_s) ? minutes(diagnosis.shortfall_s) : '',
-      advance: advance > 0 ? minutes(advance) : '',
+      delay: Number.isFinite(diagnosis.shortfall_s) ? span(diagnosis.shortfall_s) : '',
+      advance: advance > 0 ? span(advance) : '',
       suggested: journeyTime(departure, day),
       oldDeparture: journeyTime(original, day),
       trialArrival: journeyTime(adjustment?.verification?.itinerary?.arrive_at, day),

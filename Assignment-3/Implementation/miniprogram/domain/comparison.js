@@ -95,10 +95,13 @@ function advantage(cards, itineraries, preferences) {
   if (delta <= 0) return '';
   const alternative = cards[1];
   const line = alternative.lines[0];
+  const otherLine = line && line.name !== cards[0].lines[0]?.name;
+  // 不在同一上车点时，只说发车时刻会被读成同一线路的下一班，改用线路名。
+  const sameStop = Boolean(cards[0].boardingName) && cards[0].boardingName === alternative.boardingName;
   const uniqueTime = alternative.departure &&
     cards.filter(card => card.departure === alternative.departure).length === 1;
-  const reference = uniqueTime ? ' ' + alternative.departure + ' 班次' :
-    line && line.name !== cards[0].lines[0]?.name ? line.name : '第 2 个方案';
+  const reference = otherLine && !sameStop ? line.name : uniqueTime ? ' ' + alternative.departure + ' 班次' :
+    otherLine ? line.name : '第 2 个方案';
   let change;
   if (key === 'duration_s') {
     change = Date.parse(next.arrive_at) - Date.parse(first.arrive_at) === delta * 1000 ?
@@ -111,6 +114,9 @@ function advantage(cards, itineraries, preferences) {
   }
   return change ? '比' + reference + change : '';
 }
+
+const LATER_GAP_MS = 3600 * 1000;
+const firstRideStart = candidate => candidate.itinerary.steps.find(step => step.type === 'ride')?.start_at;
 
 function comparisonView(context, view) {
   const response = context?.response;
@@ -129,8 +135,16 @@ function comparisonView(context, view) {
   const preferences = response.ranking.preferences_used;
   const candidates = view.plans.map(plan => response.candidate_outcomes.find(item =>
     item.state === 'applicable' && item.itinerary?.itinerary_id === plan.id));
-  const plans = view.plans.map((plan, index) => cardDetails(plan, candidates[index], response, day));
-  const advantageText = advantage(plans, candidates.map(item => item.itinerary), preferences);
+  const allPlans = view.plans.map((plan, index) => cardDetails(plan, candidates[index], response, day));
+  // 没有到达期限时，比首选方案晚 1 小时以上才发车的方案收进「更晚的班次」，不参与推荐对比。
+  const firstStart = Date.parse(firstRideStart(candidates[0]));
+  const later = allPlans.map((card, index) => index > 0 && !conditions.latest_arrival_at &&
+    Date.parse(firstRideStart(candidates[index])) - firstStart > LATER_GAP_MS);
+  const plans = allPlans.map((card, index) => later[index] ? { ...card, later: true } : card);
+  const timely = plans.filter((card, index) => !later[index]);
+  const advantageText = timely.length > 1
+    ? advantage(timely, candidates.filter((item, index) => !later[index]).map(item => item.itinerary), preferences)
+    : later.some(Boolean) ? '其余班次需多等 1 小时以上' : '';
   // 同分时服务端只按编号决定显示顺序，不能据此推荐第一项。
   const firstItinerary = candidates[0].itinerary;
   const tied = response.ranking.ranked.length > 1 && preferences.length > 0 &&
@@ -140,6 +154,7 @@ function comparisonView(context, view) {
     plans.every(card => card.boardingName === plans[0].boardingName) ? plans[0].boardingName : '';
   return {
     ...view, ...header, plans, commonStop, advantageText, activeSort: preferences[0] || '',
+    laterCount: later.filter(Boolean).length,
     tied, showPreferenceOrder: preferences.length > 1,
   };
 }

@@ -140,7 +140,8 @@ function showSource(name = null, focus = false) {
   highlightedField = name;
   const field = reviewInputs.get(name);
   const paragraphs = announcementParagraphs();
-  const quote = field?.quote.value.trim();
+  // 未填依据时定位公告候选的原句，采用前即可核对。
+  const quote = field?.quote.value.trim() || candidateQuote(name);
   const index = quote ? paragraphs.findIndex((paragraph) => paragraph.includes(quote)) : -1;
   const original = paragraphs.join('\n\n');
   evidenceLocation.hidden = !field;
@@ -172,6 +173,10 @@ function currentCandidates() {
   return extraction?.fields ?? published.review_fields ?? [];
 }
 
+function candidateQuote(name) {
+  return currentCandidates().find((item) => item.field === name)?.evidence_quote?.trim() ?? '';
+}
+
 function refreshFieldCards() {
   const publicValues = {
     departure_time: published.departure_time,
@@ -191,7 +196,9 @@ function refreshFieldCards() {
       comparison.push(`${versionLabel} ${publicValues[name]}`);
     }
     if (draft.draft_revision && changed) comparison.push(`已保存 ${saved.value || '缺项'}`);
+    const pendingQuote = candidate?.evidence_quote?.trim() ?? '';
     if (candidate && candidateValue(candidate) !== value.value) comparison.push(`公告候选 ${candidateValue(candidate)}`);
+    if (pendingQuote && quote.value.trim() && pendingQuote !== quote.value.trim()) comparison.push(`候选原句「${pendingQuote}」`);
     const conflict = extraction?.conflicts.find((item) => item.field === name);
     const issue = extraction?.field_issues.find((item) => item.field === name);
     if (conflict) comparison.push(`候选有冲突：${conflict.candidates.map(candidateValue).join(' / ')}`);
@@ -199,12 +206,13 @@ function refreshFieldCards() {
     note.textContent = comparison.join(' · ');
     note.hidden = comparison.length === 0;
     let fieldState = changed ? '待保存' : '';
-    if (!quote.value.trim()) fieldState = '待补依据';
+    if (!quote.value.trim()) fieldState = pendingQuote ? '待核对候选' : '待补依据';
     if (!value.value.trim()) fieldState = '待补充';
     status.textContent = fieldState;
     status.hidden = !status.textContent;
-    locate.textContent = quote.value.trim() ? `↗ 定位原文 · ${quote.value.trim()}` : '原文依据待补充';
-    locate.disabled = !quote.value.trim();
+    locate.textContent = quote.value.trim() ? `↗ 定位原文 · ${quote.value.trim()}`
+      : pendingQuote ? `↗ 候选原句 · ${pendingQuote}` : '原文依据待补充';
+    locate.disabled = !quote.value.trim() && !pendingQuote;
     adopt.hidden = !candidate?.evidence_quote
       || (candidateValue(candidate) === value.value && candidate.evidence_quote === quote.value.trim());
   }
@@ -249,8 +257,9 @@ function buildReviewFields(labels) {
     locate.addEventListener('click', () => showSource(highlightedField === name ? null : name, true));
     const adopt = document.createElement('button');
     adopt.type = 'button';
-    adopt.className = 'text-link adopt-candidate';
+    adopt.className = 'btn small secondary adopt-candidate';
     adopt.textContent = '采用公告候选';
+    adopt.setAttribute('aria-label', `采用公告候选：${caption}`);
     adopt.addEventListener('click', () => {
       const candidate = currentCandidates().find((item) => item.field === name);
       if (!candidate?.evidence_quote) return;
