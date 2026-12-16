@@ -131,10 +131,31 @@ page { background: #f3f7fd; }
 .metrics { gap: 3px 14rpx; margin-top: 8px; color: #334c70; font-size: 14px; }
 .sep { width: 3px; height: 3px; background: #8d9eb5; border-radius: 50%; }
 .fare { margin-top: 3px; }
-.explanation { padding: 10px 12px; margin-top: 10px; border-radius: 10px; background: #eff5ff; color: #214070; font-size: 15px; line-height: 1.55; }
-.ai-label { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 16px; font-weight: 600; color: #1554e8; }
+.advice {
+  background: linear-gradient(112deg,#e5efff,#eef5ff);
+  border: 1px solid #d3e3fc;
+  border-radius: 24rpx;
+  margin: 10px 0;
+  padding: 10px 24rpx 12px;
+  color: #284669;
+  font-size: 15px;
+  line-height: 24px;
+}
+.advice-top, .advice-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.advice-top { margin-bottom: 4px; }
+.ai-label { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #1554e8; }
+.advice .advice-toggle { margin: -10px 0; gap: 8px; color: #2355a4; }
+.advice-toggle .chevron { transform: rotate(135deg); margin: -3px 1px 0 0; }
+.advice-toggle .up { transform: rotate(-45deg); margin-top: 4px; }
+.advice-detail { margin-top: 7px; padding-top: 7px; border-top: 1px solid #d0e0f5; }
+.advice .emphasis { color: #163968; font-weight: 600; }
+.advice.time-caution { background: #fff8ea; border-color: #f3d7a1; color: #573619; }
+.time-caution .emphasis, .caution-label { color: #8c4200; font-weight: 600; }
+.time-caution .advice-detail { border-color: #f3d7a1; }
+.time-caution .advice-status { margin-top: 5px; }
+.advice .clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.advice-status { color: #425a78; }
 .card-actions { border-top: 1px solid #e8eff9; margin-top: 12px; flex-wrap: wrap; }
-.explain { margin-left: -4px; }
 .guide { margin-left: auto; padding-right: 0; font-size: 15px; font-weight: 600; }
 .chevron { border-color: #1554e8; margin-right: 3px; }
 .comparison .actions { margin: 12px 0 0; }

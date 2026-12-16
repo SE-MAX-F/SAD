@@ -105,6 +105,16 @@ ordered = rank([unknown, itinerary, cheaper], ['total_fare_fen'])
 check('费用排序及不可比较组', [[x['plan_id'] for x in ordered[k]] for k in ('ranked','unranked')], [['P-DEMO-B', 'P-DEMO-A'], ['P-DEMO-C']])
 check('无偏好按耗时排序', [x['plan_id'] for x in rank([cheaper, itinerary], [])['ranked']], ['P-DEMO-A', 'P-DEMO-B'])
 cheaper.update(duration_s=5700, walk_distance_m=1200)
+check('同耗时按完整票价比较', rank([itinerary, cheaper], [])['ranked'][0]['plan_id'], 'P-DEMO-B')
+for key in ('total_fare_fen', 'transfer_count', 'walk_distance_m'):
+    faster = dict(itinerary, plan_id='P-FAST', duration_s=5400)
+    check('单项相同再比较耗时 ' + key, rank([itinerary, faster], [key])['ranked'][0]['plan_id'], 'P-FAST')
+unknown_price = dict(cheaper, total_fare_fen=None, fare_complete=False)
+check('同耗时有未知票价时保留并列', 'tie_breaker' in rank([itinerary, unknown_price], []), False)
+check('完全相同按编号稳定展示', [t['plan_id'] for t in rank(
+    [dict(itinerary, plan_id='Z'), itinerary], ['transfer_count'])['ranked']], ['P-DEMO-A', 'Z'])
+check('明确选择两项时不插入额外指标', rank([itinerary, dict(faster, walk_distance_m=3000)],
+      ['transfer_count', 'walk_distance_m'])['ranked'][0]['plan_id'], 'P-DEMO-A')
 check('按明确优先级比较多个指标', [x['plan_id'] for x in rank([itinerary, cheaper], ['duration_s','walk_distance_m'])['ranked']], ['P-DEMO-B','P-DEMO-A'])
 try:
     rank([itinerary], ['unsupported'])

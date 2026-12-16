@@ -6,8 +6,161 @@ function describe(result, id) {
   const trip = row.itinerary;
   const ride = trip.steps?.find(step => step.type === 'ride');
   const name = info?.line_names?.[ride?.leg_id]?.replace(/（.*$/, '');
-  if (!name || !ride || info.version_id !== row.version_id || row.version_id !== trip.version_id) return;
+  if (!name || !ride || info.version_id !== row.version_id || row.version_id !== trip.version_id ||
+      row.plan_id !== trip.plan_id || trip.query_id !== result.query_id) return;
   return { trip, ride, name, reservation: info.reservation?.status };
+}
+
+function span(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor(seconds / 60) % 60;
+  const s = seconds % 60;
+  return [h && h + ' 小时', m && m + ' 分钟', s && s + ' 秒'].filter(Boolean).join(' ');
+}
+
+const duration = 'duration_s', fare = 'total_fare_fen', walk = 'walk_distance_m', transfers = 'transfer_count';
+const known = (trip, key) => Number.isInteger(trip[key]) && (key !== fare || trip.fare_complete);
+const WALK_DELAY_MS = 60 * 60 * 1000;
+
+// 排序保持不变。只比较本次可排序的行程，按实际到达时刻找出较早的选择。
+export function walkTimeWarning(result) {
+  const ranking = result.ranking;
+  if (result.overall_state !== 'results' || ranking?.preferences_used?.[0] !== walk ||
+      ranking.ranked.length < 2) return;
+  const [first, ...others] = ranking.ranked.map(id => describe(result, id));
+  if (!first || !known(first.trip, walk)) return;
+  let earlier;
+  for (const route of others) {
+    if (!route || !known(route.trip, walk) || route.trip[walk] <= first.trip[walk]) continue;
+    const gap = Date.parse(first.trip.arrive_at) - Date.parse(route.trip.arrive_at);
+    if (gap >= WALK_DELAY_MS && (!earlier || gap > earlier.gap)) earlier = { route, gap };
+  }
+  if (!earlier) return;
+  const { route, gap } = earlier;
+  const meters = route.trip[walk] - first.trip[walk];
+  const delay = span(gap / 1000);
+  const label = first.name === route.name ? '首个方案比另一方案' : first.name + '比' + route.name;
+  return { alternative_id: route.trip.itinerary_id, extra_walk_m: meters, earlier_by_s: gap / 1000,
+    text: label + '少走 ' + meters + ' 米，但晚到 ' + delay + '。' };
+}
+
+function equalText(key, trip) {
+  if (key === fare) return '票价均为 ' + trip[fare] / 100 + ' 元';
+  if (key === transfers) return trip[transfers] ? '均换乘 ' + trip[transfers] + ' 次' : '均可直达';
+  if (key === walk) return '均需步行 ' + trip[walk] + ' 米';
+  return '耗时相同';
+}
+
+function deltaText(key, a, b) {
+  const diff = a[key] - b[key];
+  const amount = Math.abs(diff);
+  if (key === fare) return (diff < 0 ? '省 ' : '多花 ') + amount / 100 + ' 元';
+  if (key === walk) return (diff < 0 ? '少走 ' : '多走 ') + amount + ' 米';
+  if (key === transfers) return (diff < 0 ? '少换乘 ' : '多换乘 ') + amount + ' 次';
+  const comparableArrival = Date.parse(a.arrive_at) - Date.parse(b.arrive_at) === diff * 1000;
+  const verb = comparableArrival ? (diff < 0 ? '早到 ' : '晚到 ') : (diff < 0 ? '少用 ' : '多用 ');
+  return verb + span(amount);
+}
+
+// 在同一对方案内陈述收益与代价，避免把不同备选的最低费用、最少步行拼成一条路线。
+function comparePair(first, other, preferences, common) {
+  const a = first.trip, b = other.trip;
+  const positives = [], negatives = [];
+  for (const key of new Set([...preferences, duration, fare, walk, transfers])) {
+    if (!known(a, key) || !known(b, key) || a[key] === b[key]) continue;
+    (a[key] < b[key] ? positives : negatives).push(deltaText(key, a, b));
+  }
+  const equal = preferences[0];
+  const intro = !common && known(a, equal) && a[equal] === b[equal] ? '两者' + equalText(equal, a) + '。' : '';
+  const gains = positives.join('，');
+  const losses = negatives.join('，');
+  const changes = gains && losses ? gains + '，但' + losses : gains || losses;
+  if (!changes) return first.name + '与' + other.name + '的已知指标相同。';
+  return intro + first.name + '比' + other.name + changes + '。';
+}
+
+function tripStamp(at, departure) {
+  return (at.slice(0, 10) === departure?.slice(0, 10) ? '' : at.slice(5, 10) + ' ') + at.slice(11, 16);
+}
+
+function singleSummary(trip, line, conditions) {
+  const ride = trip.steps.find(step => step.type === 'ride');
+  const stamp = at => tripStamp(at, conditions.departure_at);
+  const start = ride ? (line?.name || '首段') + ' ' + stamp(ride.start_at) + ' 发车，' : '';
+  const wait = trip.steps.find(step => step.type === 'wait');
+  const buffer = wait && trip.steps.indexOf(wait) < trip.steps.indexOf(ride) && wait.duration_s <= 180 ?
+    (wait.duration_s ? '预计仅提前 ' + span(wait.duration_s) + ' 到站，请留意步行时间。' : '到站后没有候车余量。') : '';
+  const slack = (Date.parse(conditions.latest_arrival_at) - Date.parse(trip.arrive_at)) / 1000;
+  const margin = slack === 0 ? '恰好赶上最晚到达时间。' : slack > 0 ? '距最晚到达还有 ' + span(slack) + '。' : '';
+  return start + '预计 ' + stamp(trip.arrive_at) + ' 到达。' + buffer + margin;
+}
+
+// 两种提醒都须指出代价和具体可乘班次。模型只能选其一，不得删除提醒或更改数值。
+function walkingAdvice(first, earlier, warning, departure) {
+  const walkMore = '多走 ' + warning.extra_walk_m + ' 米';
+  const arriveSooner = '早到 ' + span(warning.earlier_by_s);
+  const ride = tripStamp(earlier.ride.start_at, departure) + ' 的' + earlier.name;
+  const arrival = '预计 ' + tripStamp(earlier.trip.arrive_at, departure) + ' 到达';
+  const action = earlier.reservation === 'required' ? '如已预约，建议优先乘 ' : '建议优先乘 ';
+  return [
+    warning.text + action + ride + '，' + arrival + '。',
+    action + ride + '，' + arrival + '。比' + first.name + walkMore + '，可' + arriveSooner + '。',
+  ];
+}
+
+// 整页建议覆盖排序中的所有路线，包含小程序收起的晚班。只让模型选择首屏要解释的对比。
+export function overviewFacts(result) {
+  const { ranked, unranked, preferences_used: prefs, tie_breaker: secondary } = result.ranking;
+  const ids = ranked.concat(unranked);
+  const trips = ids.map(id => result.candidate_outcomes.find(c =>
+    c.state === 'applicable' && c.itinerary?.itinerary_id === id)?.itinerary);
+  const routes = ids.map(id => describe(result, id));
+  const notes = [], details = [];
+  const overview = { intro: '', choices: [], notes, details };
+  const first = routes[0];
+  if (trips.some(t => !t)) throw new Error('INVALID_RANKING');
+  if (trips.some(t => !t.fare_complete)) notes.push(trips.length === 1 ? '总票价未知。' : '部分路线票价未知。');
+  if (trips.length === 1) {
+    overview.choices.push(singleSummary(trips[0], first, result.conditions));
+    if (first?.reservation === 'required') notes.push('乘车需提前预约。');
+    return overview;
+  }
+  const warning = result.walk_time_warning;
+  const earlier = warning && routes.slice(1, ranked.length).find(r => r?.trip.itinerary_id === warning.alternative_id);
+  const complete = result.coverage_complete || (result.can_add_identity && result.recovery?.stage === 'eligibility');
+  if (!complete || routes.some(r => !r) || new Set(routes.map(r => r.name)).size !== ids.length || !ranked.length) {
+    if (earlier) notes.push(warning.text);
+    overview.choices.push('已查到 ' + ids.length + ' 个方案，请查看各方案的发车和到达时间。');
+    return overview;
+  }
+  if (unranked.length) notes.push(unranked.length + ' 个方案未纳入排序。');
+  if (ranked.length === 1) {
+    overview.choices.push(singleSummary(first.trip, first, result.conditions));
+  } else {
+    const group = routes.slice(0, ranked.length);
+    const primary = prefs[0];
+    const same = group.every(r => known(r.trip, primary) && r.trip[primary] === first.trip[primary]);
+    overview.intro = same ? group.length + ' 条' + (unranked.length ? '可比' : '') + '路线' +
+      equalText(primary, first.trip) + '。' : '';
+    const keys = secondary ? [...prefs, secondary] : prefs;
+    if (earlier) {
+      overview.walkWarning = true;
+      overview.choices = walkingAdvice(first, earlier, warning, result.conditions.departure_at);
+      const otherMetrics = [fare, transfers].filter(key => known(earlier.trip, key) && known(first.trip, key)
+        && earlier.trip[key] !== first.trip[key]).map(key => deltaText(key, earlier.trip, first.trip));
+      if (otherMetrics.length) notes.push(earlier.name + '比' + first.name + otherMetrics.join('，') + '。');
+    }
+    for (const other of group.slice(1)) {
+      if (other !== earlier) (earlier ? details : overview.choices).push(comparePair(first, other, keys, same));
+    }
+    const backup = sameStopBackup(result, first, group[1]);
+    if (backup) details.push(backup);
+  }
+  for (const route of routes) {
+    if (route.reservation !== 'required') continue;
+    (route === first || route === earlier ? notes : details).push(route.name + '需提前预约。');
+  }
+  return overview;
 }
 
 function difference(a, b, preference) {
@@ -28,6 +181,23 @@ function difference(a, b, preference) {
   return pieces.join('，');
 }
 
+function sameTravelDay(result, primary, other) {
+  const day = result.conditions.departure_at?.slice(0, 10);
+  return [primary, other].every(({ ride, trip }) =>
+    day && ride.start_at.slice(0, 10) === day && trip.arrive_at.slice(0, 10) === day);
+}
+
+function sameStopBackup(result, primary, other) {
+  const time = at => at.slice(11, 16);
+  const a = primary.ride;
+  const b = other.ride;
+  if (result.ranking.preferences_used?.[0] === duration && sameTravelDay(result, primary, other) &&
+      a.from && a.from === b.from && Date.parse(a.start_at) < Date.parse(b.start_at) && other.reservation === 'not_required') {
+    return '若错过 ' + time(a.start_at) + ' 的' + primary.name + '，可在原站改乘 ' +
+      time(b.start_at) + ' 的' + other.name + '，预计 ' + time(other.trip.arrive_at) + ' 到达。';
+  }
+}
+
 export function comparisonFacts(result, id) {
   const ranked = result.ranking?.ranked;
   if (!result.coverage_complete || !ranked?.includes(id) || ranked.length < 2) return [];
@@ -35,23 +205,12 @@ export function comparisonFacts(result, id) {
   const other = describe(result, ranked.find(key => key !== id));
   if (!primary || !other || primary.name === other.name) return [];
   const options = [];
-  const day = result.conditions.departure_at?.slice(0, 10);
-  const sameDay = [primary, other].every(({ ride, trip }) =>
-    day && ride.start_at.slice(0, 10) === day && trip.arrive_at.slice(0, 10) === day);
-  const time = at => at.slice(11, 16);
-  const a = primary.ride;
-  const b = other.ride;
-  const preference = result.ranking.preferences_used?.[0];
-  // 主动切换排序后，建议先解释这一项的差异。时间优先时再提供同站备选班次。
-  if ((!preference || preference === 'duration_s') && sameDay && a.from && a.from === b.from && Date.parse(a.start_at) < Date.parse(b.start_at) &&
-      other.reservation === 'not_required') {
-    options.push('若错过 ' + time(a.start_at) + ' 的' + primary.name + '，可在原站改乘 ' +
-      time(b.start_at) + ' 的' + other.name + '，预计 ' + time(other.trip.arrive_at) + ' 到达。');
-  }
-  const diff = difference(primary.trip, other.trip, preference);
+  const backup = sameStopBackup(result, primary, other);
+  if (backup) options.push(backup);
+  const diff = difference(primary.trip, other.trip, result.ranking.preferences_used?.[0]);
   if (diff) options.push(primary.name + '与' + other.name + '相比，' + diff + '。');
-  if (primary.reservation === 'required' && other.reservation === 'not_required' && sameDay) {
-    options.push(primary.name + '需要预约。未预约可考虑 ' + time(b.start_at) + ' 的' + other.name + '，请留意上车点。');
+  if (primary.reservation === 'required' && other.reservation === 'not_required' && sameTravelDay(result, primary, other)) {
+    options.push(primary.name + '需要预约。未预约可考虑 ' + other.ride.start_at.slice(11, 16) + ' 的' + other.name + '，请留意上车点。');
   }
   return options;
 }

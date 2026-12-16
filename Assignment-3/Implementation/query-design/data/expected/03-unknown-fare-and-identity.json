@@ -36,14 +36,15 @@
       },
       "manual_derivation": [
         "北安跨线全程单一票价 200 分（2 元，fare_complete=true），低于学生校车 500 分，按费用优先排首位：I-JD-SP-BEIAN-1。",
-        "直达定班车与教师班车学生票价均为 500 分（5 元，fare_complete=true），并列后依 plan_id 升序排入 ranked：I-JD-SP-SHUTTLE-1、I-JD-SP-TEACHER-1；三方案均无缺项，unranked 为空。"
+        "两种校车学生票价均为 500 分，耗时 80 分钟的教师班车排在耗时 215 分钟的定班车之前。"
       ],
       "expected_output": {
         "overall_state": "results",
         "coverage_complete": true,
         "ranking": {
           "preferences_used": ["total_fare_fen"],
-          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+          "tie_breaker": "duration_s",
+          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-TEACHER-1", "I-JD-SP-SHUTTLE-1"],
           "unranked": []
         },
         "beian_fare": {
@@ -133,7 +134,7 @@
         }
       },
       "manual_derivation": [
-        "教职工身份下直达定班车、教师班车与北安跨线票价均为 200 分（2 元，fare_complete=true），按 total_fare_fen 并列后依 plan_id 升序排入 ranked：I-JD-SP-BEIAN-1、I-JD-SP-SHUTTLE-1、I-JD-SP-TEACHER-1。",
+        "教职工乘坐三条路线均为 200 分，按耗时依次为教师班车、北安跨线、直达定班车。",
         "教职工属于教师班车 reservation_exempt_identities，攻略显示无需预约。"
       ],
       "expected_output": {
@@ -141,7 +142,8 @@
         "coverage_complete": true,
         "ranking": {
           "preferences_used": ["total_fare_fen"],
-          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+          "tie_breaker": "duration_s",
+          "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"],
           "unranked": []
         },
         "fares_by_plan": {

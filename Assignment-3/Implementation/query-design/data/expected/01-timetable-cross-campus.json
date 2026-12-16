@@ -79,7 +79,8 @@
     },
     "ranking_by_fare": {
       "preferences_used": ["total_fare_fen"],
-      "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+      "tie_breaker": "duration_s",
+      "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-TEACHER-1", "I-JD-SP-SHUTTLE-1"],
       "unranked": []
     },
     "candidates": {

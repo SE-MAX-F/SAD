@@ -4,10 +4,10 @@ const { requestJson } = require('./http');
 const call = (path, method, data, token) => requestJson(wx, config, '/api/v1' + path, method, data, token);
 const resultPath = (result) => '/results/' + encodeURIComponent(result.result_id);
 
-function explain(result, itineraryId, operationId) {
+function explain(result, operationId) {
   return call(resultPath(result) + '/explanations', 'POST', {
     query_id: result.query_id, request_revision: result.request_revision,
-    itinerary_id: itineraryId, explanation_operation_id: operationId,
+    explanation_operation_id: operationId,
   }, result.result_access.token);
 }
 

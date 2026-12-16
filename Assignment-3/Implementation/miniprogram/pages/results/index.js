@@ -12,14 +12,19 @@ const explanationAccessErrors = {
   EXPLANATION_ATTEMPTS_EXHAUSTED: '本次结果的解释次数已用完，请重新查询。',
 };
 
-function explanationItinerary(context) {
-  const ranking = context?.response?.ranking;
-  return context?.selection?.candidate.itinerary.itinerary_id ?? ranking?.ranked?.[0] ?? ranking?.unranked?.[0];
+function adviceParagraphs(text, view) {
+  const line = view.earlierLine || (view.advantageText && view.plans[0]?.lines[0]?.name);
+  const escape = name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const values = /\d+(?::\d+|(?:\.\d+)? ?(?:小时|分钟|秒|米|元|次))/;
+  const emphasis = new RegExp('(' + (line ? escape(line) + '|' : '') + values.source + ')', 'g');
+  return text.split('\n').filter(Boolean).map((row, id) => ({
+    id, parts: row.split(emphasis).map((part, i) => ({ id: i, text: part, strong: i % 2 === 1 })).filter(part => part.text),
+  }));
 }
 
 Page({
-  data: { mode: config.MODE, sortOptions, explanationPlan: '', view: resultsView(null), navigationError: '', explanation: '',
-    explanationAction: '', explanationLoading: false, firstAdvice: '',
+  data: { mode: config.MODE, sortOptions, view: resultsView(null), navigationError: '', explanation: '',
+    explanationAction: '', explanationLoading: false, advice: [], adviceExpanded: false, longAdvice: false,
     diagnoses: [], diagnosesExpanded: false, showLater: false, diagnosisSummary: '', adjustmentMessage: '' },
 
   onLoad() {
@@ -63,7 +68,6 @@ Page({
       diagnosisSummary: hasPlans && allLate
         ? `另有 ${diagnoses.length} 条路线无法在 ${deadline} 前到达`
         : '受阻方案与调整',
-      explanationPlan: explanationItinerary(context) || '',
     });
     this.refreshExplanation(context);
   },
@@ -72,24 +76,24 @@ Page({
     this.setData({ showLater: !this.data.showLater });
   },
 
+  toggleAdvice() {
+    this.setData({ adviceExpanded: !this.data.adviceExpanded });
+  },
+
   toggleDiagnoses() {
     this.setData({ diagnosesExpanded: !this.data.diagnosesExpanded });
   },
 
   refreshExplanation(context) {
     const response = context?.response;
-    const itineraryId = explanationItinerary(context);
-    const target = this.explanationTarget;
-    if (target?.response !== response || target?.itineraryId !== itineraryId) {
-      if (target?.response !== response) {
-        this.explanationAccessFailure = '';
-        this.setData({ firstAdvice: '' });
-      }
-      this.explanationTarget = response?.result_access?.token && itineraryId ? { response, itineraryId } : null;
+    // 整页建议只与本次查询绑定。查看任一攻略不会改变解释对象和在途请求。
+    const target = response?.result_access?.token && this.data.view.status === 'results' ? response : null;
+    if (this.explanationTarget !== target) {
+      this.explanationTarget = target;
+      this.explanationAccessFailure = '';
       this.explanationOperation = null;
-      const cached = response?.ranking?.ranked?.[0] === itineraryId ? this.data.firstAdvice : '';
-      this.setData({ explanation: cached, explanationLoading: false,
-        explanationAction: this.explanationTarget && !cached ? 'request' : '' });
+      this.setData({ explanation: '', explanationLoading: false, advice: [], adviceExpanded: false,
+        longAdvice: false, explanationAction: target ? 'request' : '' });
     }
     if (!this.explanationTarget) return;
     const accessFailure = this.explanationAccessFailure ||
@@ -102,7 +106,7 @@ Page({
     this.explanationAccessFailure = message;
     this.explanationOperation = null;
     const readyText = this.data.explanationAction === '' && this.data.explanation;
-    this.setData({ explanation: readyText ? readyText + '\n' + message : message,
+    this.setData({ explanation: readyText ? readyText + '\n' + message : message, advice: [],
       explanationAction: 'requery', explanationLoading: false });
   },
 
@@ -181,25 +185,27 @@ Page({
     this.refreshExplanation(queryState.read());
     const target = this.explanationTarget;
     if (!target || this.explanationOperation || !['request', 'retry'].includes(this.data.explanationAction)) return;
-    const { response, itineraryId } = target;
+    const response = target;
     const operation = 'explain-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
     this.explanationOperation = operation;
-    const current = () => {
-      const context = queryState.read();
-      return this.explanationOperation === operation && context?.response === response &&
-        explanationItinerary(context) === itineraryId;
-    };
-    this.setData({ explanation: '正在核对这次查询的方案…', explanationLoading: true });
+    const current = () => this.explanationOperation === operation && queryState.read()?.response === response;
+    this.setData({ explanation: '正在比较本次方案…', explanationLoading: true });
     try {
-      const answer = await explain(response, itineraryId, operation);
+      const answer = await explain(response, operation);
       if (!current()) return;
       if (answer.query_id !== response.query_id || answer.request_revision !== response.request_revision ||
           answer.explanation_operation_id !== operation || answer.explanation?.result_id !== response.result_id ||
-          answer.explanation.state !== 'ready' || typeof answer.explanation.text !== 'string') {
+          answer.explanation.state !== 'ready' || typeof answer.explanation.text !== 'string' || !answer.explanation.text.trim()) {
         throw new Error('解释未返回。');
       }
-      this.setData({ explanation: answer.explanation.text, explanationAction: '',
-        ...(itineraryId === response.ranking.ranked[0] ? { firstAdvice: answer.explanation.text } : {}) });
+      const text = answer.explanation.text;
+      this.setData({ explanation: text, explanationAction: '', advice: adviceParagraphs(text, this.data.view),
+        adviceExpanded: false, longAdvice: false }, () => {
+        if (!this.createSelectorQuery || this.explanationTarget !== response) return;
+        this.createSelectorQuery().select('.advice-lead').boundingClientRect(rect => {
+          if (this.explanationTarget === response && rect && rect.height > 97) this.setData({ longAdvice: true });
+        }).exec();
+      });
     } catch (error) {
       if (!current()) return;
       const code = error.body?.error_code;

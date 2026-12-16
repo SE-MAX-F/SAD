@@ -1,5 +1,5 @@
 {
-  "executed_at_utc": "2026-11-14T11:59:36.239096+00:00",
+  "executed_at_utc": "2026-12-16T16:28:15.355151+00:00",
   "scope": "15 组本地交换样例、3 组上下文关联和 12 组错配拒绝检查；未调用 HTTP 服务或操作页面",
   "passed": 30,
   "total": 30,
@@ -126,9 +126,9 @@
     }
   ],
   "source_sha256": {
-    "Assignment-2/Interfaces/query-examples.json": "d6b3e90ef03557c6c53dc0df4e39989eac85dec1f94bb7b1a550fd69529d6917",
-    "Assignment-3/Implementation/query-contract/build_examples.py": "c2d3d8cc864481dbe63ee899b5453214d89730c241f79bcf78658b1c2d970d5c",
-    "Assignment-3/Implementation/query-contract/check_contract.py": "0be44bf8d42089b36182fb999c3a561c2602dece3a4741ecf01a2f37fdccb3b8",
-    "Assignment-3/Implementation/query-design/results.json": "2268218ff0950fe49ea83dbb7ad9eddb914b5ba5c794064f24fe35747bc45038"
+    "Assignment-2/Interfaces/query-examples.json": "f8cbca9c20fb7ebeb3b9f1f18d403cdd178b3fbbfc1256648824ff59016fc5f6",
+    "Assignment-3/Implementation/query-contract/build_examples.py": "4386f3e0a693fd74ac0d3c78ef5c60911ecf92b19d71a355465e9a3aa600497b",
+    "Assignment-3/Implementation/query-contract/check_contract.py": "0428c08ee4d5fbfb03a2170a749fa6434d798f22261d5117ae74c75f9d502685",
+    "Assignment-3/Implementation/query-design/results.json": "99e7837d965f20951e42b9e24a8e290ef0a890fa42d035bc340e57b21ad0a76d"
   }
 }

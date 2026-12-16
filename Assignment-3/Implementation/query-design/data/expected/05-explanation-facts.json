@@ -75,13 +75,13 @@
     },
     {
       "case_id": "sp_fare_unknown_ranking",
-      "title": "按费用优先排序（北安跨线 2 元排第一，双校车 5 元并列）",
+      "title": "按费用优先排序（北安跨线 2 元排第一，两条 5 元校车按耗时排序）",
       "source_scenario": "03-unknown-fare-and-identity.json",
       "facts": [
         {
           "fact_id": "F-SP2-RANK-FARE",
           "value": {
-            "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-TEACHER-1"],
+            "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-TEACHER-1", "I-JD-SP-SHUTTLE-1"],
             "unranked": []
           }
         },
@@ -96,7 +96,7 @@
       ],
       "required_points": [
         "北安跨线全程单一票价 2 元（fare_complete=true），按费用优先排第一位（10:10 发车，111 分钟）",
-        "直达定班车与教师班车学生单程均为 5 元（刷一卡通，不收现金），并列排在北安跨线之后"
+        "直达定班车与教师班车学生单程均为 5 元（刷一卡通，不收现金），同价时教师班车耗时更短，排在定班车之前"
       ],
       "required_limitations": [
         "须说明北安跨线为社会公交，耗时 111 分钟长于教师班车 80 分钟，发车班次以公交公司现场公布为准",

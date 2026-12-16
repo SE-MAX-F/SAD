@@ -12,6 +12,10 @@ python Assignment-3/Implementation/query-design/check_examples.py
 
 成功时输出断言数量并更新 `results.json`；断言失败时以错误退出，不覆盖上一份成功结果。复核时同时检查退出状态及结果内的源文件哈希，不能用旧结果替代当前失败。
 
+### 并列排序
+
+`ranking.preferences_used` 保留用户的有序偏好，未指定时为 `duration_s`。只选一项时，费用、换乘次数或步行距离相同的方案再按耗时比较，耗时相同的方案再按完整票价比较。某组附加指标不全时保留该组并列。服务端实际用附加指标区分了方案时，`ranking.tie_breaker` 返回该指标。明确指定多项时只按指定顺序比较。仍然并列时按方案编号稳定展示，首项不单独标为推荐。
+
 ## 文件与输入边界
 
 | 文件 | 用途 |
@@ -147,7 +151,7 @@ $env:JISHICHUFA_PLAN_DATA = "$PWD\tmp\a3-published\published.sqlite"
 
 试算按首段班次发车时刻减首段步行时长生成同日更早出发候选，从晚到早调用完整 `calculate`，仅在 `applicable` 时返回成功建议。成功证据保留调整前后条件、变更字段、方案和版本、完整行程以及到达余量；普通查询和试算使用相同的当日首段及计费检查。调用 `calculate(..., diagnose=False)` 阻止试算递归生成新诊断。全部候选均不满足条件时返回 `no_feasible_same_day_departure`；资料不足、服务失败或缺少必要条件阻止试算完成时返回 `incomplete` 和逐项 `trial_issues`。
 
-`check_examples.py` 执行 47 项断言，覆盖精确班次分支、计量、关键状态、排序、最晚到达约束及诊断建议。运行日历展开由 `check_calendar.py` 核对，覆盖匹配与多方案汇总由 `check_run_query.py` 核对，公开版本发布切换由 `check_published_store.py` 核对，维护后台发布入口由 `check_run_publish.py` 核对。行李规则解释、同车拆段归并、预计时长分支、外部步行服务、微信端和并发性能不在本目录检查范围内。
+`check_examples.py` 覆盖精确班次分支、计量、关键状态、排序、最晚到达约束及诊断建议。运行日历展开由 `check_calendar.py` 核对，覆盖匹配与多方案汇总由 `check_run_query.py` 核对，公开版本发布切换由 `check_published_store.py` 核对，维护后台发布入口由 `check_run_publish.py` 核对。行李规则解释、同车拆段归并、预计时长分支、外部步行服务、微信端和并发性能不在本目录检查范围内。
 
 `fixtures.json` 中的地点、班次、步行和费用均为测试数据。排序用方案 B/C 是独立指标记录，只有结果文件中的 normal、overnight 两项保留完整行程步骤。
 

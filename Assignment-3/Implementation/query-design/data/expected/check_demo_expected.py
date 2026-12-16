@@ -253,7 +253,7 @@ def main():
     bn3a = next(c for c in res3a['candidate_outcomes'] if c['plan_id'] == 'P-JD-SP-BEIAN')['itinerary']
     check(
         checks,
-        '03A 按费用排序北安跨线 200 分排第一，双校车 500 分并列',
+        '03A 按费用排序北安跨线 200 分排第一，双校车 500 分按耗时排序',
         dict(
             overall_state=res3a['overall_state'],
             coverage_complete=res3a['coverage_complete'],
@@ -287,7 +287,7 @@ def main():
     res3c = run_query(v3c['request'], demo)
     check(
         checks,
-        '03C staff 身份三条方案均 200 分入榜且按 plan_id 稳定排序',
+        '03C staff 身份三条方案均 200 分，按耗时排序',
         dict(
             overall_state=res3c['overall_state'],
             coverage_complete=res3c['coverage_complete'],

@@ -235,7 +235,7 @@ def check_hongqiao_guide(call):
     result = query(call, request)
     check('虹桥费用排序双方案均完整入榜', result['ranking'], dict(
         preferences_used=['total_fare_fen'],
-        ranked=['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'],
+        ranked=['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1'], tie_breaker='duration_s',
         unranked=[],
     ))
     l11_trip = next(c['itinerary'] for c in result['candidate_outcomes'] if c['plan_id'] == 'P-JD-HQ-L11-METRO')

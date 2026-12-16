@@ -48,6 +48,77 @@ test('比较页按服务端顺序展示，推荐理由明确说明和哪趟车�
   assert.equal(present(context).tied, true);
 });
 
+test('同价、同换乘或同步行按服务端的耗时比较，保留旧响应与明确多项偏好', () => {
+  const context = contextWithAlternatives();
+  const { conditions, ranking } = context.response;
+  conditions.latest_arrival_at = null;
+  const other = secondCandidate(context).itinerary;
+  other.steps.find(step => step.type === 'ride').start_at = '2026-11-02T19:11:00+08:00';
+  other.arrive_at = '2026-11-02T20:26:00+08:00';
+  other.duration_s += 40 * 60;
+  for (const key of ['total_fare_fen', 'transfer_count', 'walk_distance_m']) {
+    ranking.preferences_used = [key];
+    delete ranking.tie_breaker;
+    const view = present(context);
+    assert.equal(view.laterCount, 1);
+    assert.equal(view.plans[1].later, true);
+    assert.equal(view.tied, true);
+    assert.equal(view.tiedCount, 2);
+    assert.equal(view.hasLaterTie, true);
+    assert.equal(view.advantageText, '');
+    ranking.tie_breaker = 'duration_s';
+    assert.equal(present(context).tied, false);
+    assert.match(present(context).advantageText, /耗时更短|耗时最短/);
+  }
+  delete ranking.tie_breaker;
+  // 增加耗时作为第二偏好后，票价相同的两条路线有明确先后。
+  ranking.preferences_used = ['total_fare_fen', 'duration_s'];
+  assert.equal(present(context).tied, false);
+  assert.match(present(context).advantageText, /早到 1 小时 1 分钟/);
+  conditions.latest_arrival_at = '2026-11-02T21:00:00+08:00';
+  assert.equal(present(context).laterCount, 0);
+  assert.match(present(context).advantageText, /早到 1 小时 1 分钟/);
+});
+
+test('统计所有并列方案，排除未排序项，折叠的第二项也不能跳过后拿第三项作推荐对比', () => {
+  const context = contextWithAlternatives();
+  const { conditions, ranking, candidate_outcomes } = context.response;
+  conditions.latest_arrival_at = null;
+  ranking.preferences_used = ['transfer_count'];
+  const second = secondCandidate(context);
+  second.itinerary.duration_s = candidate_outcomes.find(row => row.itinerary).itinerary.duration_s;
+  ranking.tie_breaker = 'duration_s';
+  const third = structuredClone(second);
+  third.plan_id = third.itinerary.plan_id = 'test-plan-C';
+  third.itinerary.itinerary_id = 'test-itinerary-C';
+  candidate_outcomes.push(third);
+  ranking.ranked.push(third.itinerary.itinerary_id);
+  second.itinerary.steps.find(step => step.type === 'ride').start_at = '2026-11-02T19:20:00+08:00';
+  assert.equal(present(context).tiedCount, 3);
+  assert.equal(present(context).laterCount, 1);
+  third.itinerary.transfer_count += 1;
+  assert.equal(present(context).tiedCount, 2);
+  assert.equal(present(context).advantageText, '');
+  third.itinerary.transfer_count -= 1;
+  ranking.unranked.push(ranking.ranked.pop());
+  assert.equal(present(context).tiedCount, 2);
+  assert.equal(present(context).advantageText, '');
+});
+
+test('同耗时采用完整总价比较，票价缺项或同价保持并列', () => {
+  const context = contextWithAlternatives();
+  const { ranking, candidate_outcomes } = context.response;
+  const a = candidate_outcomes.find(row => row.itinerary).itinerary;
+  const b = secondCandidate(context).itinerary;
+  b.duration_s = a.duration_s;
+  ranking.tie_breaker = 'total_fare_fen';
+  assert.equal(present(context).tied, true);
+  b.total_fare_fen = a.total_fare_fen + 100;
+  assert.match(present(context).advantageText, /票价最低/);
+  b.fare_complete = false;
+  assert.equal(present(context).advantageText, '');
+});
+
 test('版本失配不显示旧线路，站名相同但位置不同不合并上车点', () => {
   const context = contextWithAlternatives();
   const other = secondCandidate(context);
@@ -150,6 +221,192 @@ test('切换排序只请求一次，等待服务端返回后按新结果打开�
   page.openGuide({ currentTarget: { dataset: { id: page.data.view.plans[0].id } } });
   assert.equal(queryState.read().selection.resultId, newResponse.result_id);
   assert.equal(queryState.read().selection.candidate.itinerary.itinerary_id, newResponse.ranking.ranked[0]);
+});
+
+test('整页建议比较三条路线，模型只能选择这次查询中的首段对比，保留预约提醒', async () => {
+  const { explainResult } = await import('../../server/result-handlers.js');
+  const { response } = contextWithAlternatives();
+  const first = response.candidate_outcomes.find(c => c.itinerary);
+  response.plan_display[first.plan_id].reservation = { status: 'required' };
+  const third = structuredClone(first);
+  third.plan_id = third.itinerary.plan_id = 'test-plan-C';
+  third.itinerary.itinerary_id = 'test-itinerary-C';
+  third.itinerary.arrive_at = '2026-11-02T20:55:00+08:00';
+  third.itinerary.duration_s += 90 * 60;
+  third.itinerary.walk_distance_m -= 50;
+  third.itinerary.total_fare_fen += 300;
+  response.plan_display[third.plan_id] = {
+    version_id: third.version_id, line_names: { L1: '第三条线路' },
+  };
+  response.candidate_outcomes.push(third);
+  response.ranking.ranked.push(third.itinerary.itinerary_id);
+  response.ranking.preferences_used = ['transfer_count'];
+  response.ranking.tie_breaker = 'duration_s';
+  const calls = [];
+  const choose = (fact_id, result_id = response.result_id) => async (task, data) => {
+    calls.push({ task, data });
+    return { output: { result_id, fact_id, text: '虚构票价' } };
+  };
+  const reply = await explainResult(response, undefined, choose('F-2'));
+  assert.equal(reply.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].task, 'overview');
+  assert.equal(calls[0].data.choices.length, 2);
+  assert.equal(calls[0].data.tie_breaker, 'duration_s');
+  const [lead, detail] = reply.explanation.text.split('\n');
+  assert.match(lead, /3 条路线均换乘 1 次。测试公交比第三条线路早到 1 小时 30 分钟，省 3 元，但多走 50 米。测试公交需提前预约/);
+  assert.equal(detail, '测试公交比测试短驳车早到 21 分钟。');
+  assert.doesNotMatch(reply.explanation.text, /虚构票价/);
+  for (const invalid of [choose('F-999'), choose('F-1', 'other-result'), choose('F-3')]) {
+    const failed = await explainResult(response, undefined, invalid);
+    assert.equal(failed.status, 502);
+    assert.equal(failed.explanation.text, null);
+    assert.deepEqual(failed.reminders, ['测试公交需提前预约。']);
+  }
+});
+
+test('整页建议不使用票价小计比价，资料或版本不完整时不推断路线优势', async () => {
+  const { overviewFacts } = await import('../../server/comparison-facts.js');
+  const { response } = contextWithAlternatives();
+  const other = response.candidate_outcomes.at(-1);
+  Object.assign(other.itinerary, { fare_complete: false, total_fare_fen: null, known_fare_subtotal_fen: 100 });
+  const comparison = overviewFacts(response);
+  assert.match(comparison.choices[0], /早到 21 分钟/);
+  assert.doesNotMatch(comparison.choices[0], /省|多花|票价/);
+  assert.deepEqual(comparison.notes, ['部分路线票价未知。']);
+  response.ranking.preferences_used = ['total_fare_fen'];
+  response.ranking.unranked.push(response.ranking.ranked.pop());
+  const partial = overviewFacts(response);
+  assert.deepEqual(partial.notes, ['部分路线票价未知。', '1 个方案未纳入排序。']);
+  assert.doesNotMatch(partial.choices[0], /早到|省|多花|最低/);
+  response.plan_display[other.plan_id].version_id = 'old';
+  assert.match(overviewFacts(response).choices[0], /已查到 2 个方案/);
+  response.plan_display[other.plan_id].version_id = other.version_id;
+  response.coverage_complete = false;
+  assert.match(overviewFacts(response).choices[0], /已查到 2 个方案/);
+});
+
+function walkingContext() {
+  const context = contextWithAlternatives();
+  const { response } = context;
+  response.ranking.preferences_used = ['walk_distance_m'];
+  const first = response.candidate_outcomes.find(row => row.itinerary).itinerary;
+  first.walk_distance_m -= 50;
+  first.arrive_at = '2026-11-02T20:46:00+08:00';
+  first.duration_s += 81 * 60;
+  return context;
+}
+
+test('少步行首项晚到一小时起保留次序、撤下推荐，短时间差及其他偏好不触发', async () => {
+  const { saveResult } = await import('../../server/result-access.js');
+  const { walkTimeWarning } = await import('../../server/comparison-facts.js');
+  const context = walkingContext();
+  const { response } = context;
+  const first = response.candidate_outcomes.find(c => c.itinerary).itinerary;
+  const before = structuredClone(response.ranking.ranked);
+  const marked = saveResult(response);
+  const view = present({ ...context, response: marked });
+  assert.deepEqual(view.plans.map(plan => plan.id), before);
+  assert.equal(view.tied, false);
+  assert.equal(view.advantageText, '');
+  assert.equal(view.earlierLine, '测试短驳车');
+  assert.match(view.walkWarning, /少走 50 米，但晚到 1 小时/);
+  assert.equal(marked.walk_time_warning.earlier_by_s, 3600);
+  first.arrive_at = '2026-11-02T20:45:59+08:00';
+  first.duration_s -= 1;
+  assert.equal(walkTimeWarning(response), undefined);
+  assert.match(present({ ...context, response: saveResult(response) }).advantageText, /少走 50 米/);
+  first.arrive_at = '2026-11-03T00:02:00+08:00';
+  assert.equal(walkTimeWarning(response).earlier_by_s, (4 * 60 + 16) * 60);
+  for (const key of ['total_fare_fen', 'transfer_count', 'duration_s']) {
+    response.ranking.preferences_used = [key];
+    assert.equal(walkTimeWarning(response), undefined);
+    assert.equal(present({ ...context, response: marked }).walkWarning, '');
+  }
+});
+
+test('跨方案寻找最早到达的备选，保留预约和票价差异，拒绝未排序和失配的行程', async () => {
+  const { saveResult } = await import('../../server/result-access.js');
+  const { walkTimeWarning } = await import('../../server/comparison-facts.js');
+  const { explainResult } = await import('../../server/result-handlers.js');
+  const { response } = walkingContext();
+  const third = structuredClone(response.candidate_outcomes.at(-1));
+  third.plan_id = third.itinerary.plan_id = 'test-plan-C';
+  third.itinerary.itinerary_id = 'test-itinerary-C';
+  third.itinerary.arrive_at = '2026-11-02T19:30:00+08:00';
+  third.itinerary.duration_s -= 16 * 60;
+  third.itinerary.walk_distance_m += 150;
+  third.itinerary.total_fare_fen += 200;
+  response.plan_display[third.plan_id] = {
+    version_id: third.version_id, line_names: { L1: '快线' }, reservation: { status: 'required' },
+  };
+  response.candidate_outcomes.push(third);
+  response.ranking.ranked.push(third.itinerary.itinerary_id);
+  const result = saveResult(response);
+  assert.equal(result.walk_time_warning.alternative_id, third.itinerary.itinerary_id);
+  assert.equal(result.walk_time_warning.extra_walk_m, 200);
+  for (const fact_id of ['F-1', 'F-2']) {
+    let payload;
+    const reply = await explainResult(result, undefined, async (task, data) => {
+      payload = data;
+      return { output: { result_id: data.result_id, fact_id, text: '虚构建议' } };
+    });
+    assert.equal(payload.walk_warning, true);
+    assert.equal(reply.status, 200);
+    const [lead, detail] = reply.explanation.text.split('\n');
+    assert.match(lead, /如已预约，建议优先乘 18:31 的快线，预计 19:30 到达/);
+    assert.match(lead, /200 米/);
+    assert.match(lead, /1 小时 16 分钟/);
+    assert.match(lead, /多花 2 元/);
+    assert.match(detail, /测试短驳车/);
+    assert.equal(reply.explanation.text.match(/建议优先乘/g).length, 1);
+    assert.doesNotMatch(reply.explanation.text, /虚构建议/);
+  }
+  response.plan_display[third.plan_id].version_id = 'outdated';
+  assert.equal(walkTimeWarning(response).alternative_id, response.ranking.ranked[1]);
+  response.plan_display[third.plan_id].version_id = third.version_id;
+  response.ranking.unranked.push(response.ranking.ranked.pop());
+  assert.equal(walkTimeWarning(response).alternative_id, response.ranking.ranked[1]);
+  response.ranking.unranked.push(response.ranking.ranked.pop());
+  assert.equal(walkTimeWarning(response), undefined);
+});
+
+test('09:50 嘉定至虹桥同价和同换乘时优先 1 小时 58 分钟的短驳车，少步行仍按距离', {
+  skip: !process.env.JIGO_DEMO_API_TEST_URL,
+}, async () => {
+  const { overviewFacts } = await import('../../server/comparison-facts.js');
+  for (const key of ['total_fare_fen', 'transfer_count', 'walk_distance_m']) {
+    queryState.edit({ ...initialForm, originIndex: 2, destinationIndex: 4, identityIndex: 1,
+      preferences: [key], departureIntent: 'scheduled', departureOrigin: 'user', date: '2026-12-17', time: '09:50' });
+    const { request } = queryState.start();
+    const result = await fetch(new URL('/api/v1/queries', process.env.JIGO_DEMO_API_TEST_URL), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request),
+    });
+    assert.equal(result.status, 200);
+    const response = await result.json();
+    const view = present({ request, response, status: 'complete' });
+    const facts = overviewFacts(response);
+    if (key === 'walk_distance_m') {
+      assert.deepEqual(view.plans.map(item => item.arrival), ['17:50', '11:48']);
+      assert.equal(view.advantageText, '');
+      assert.equal(view.earlierLine, '11号线短驳车');
+      assert.match(view.walkWarning, /少走 50 米，但晚到 6 小时 2 分钟/);
+      assert.match(facts.choices[0], /少走 50 米，但晚到 6 小时 2 分钟/);
+      for (const choice of facts.choices) {
+        assert.match(choice, /建议优先乘 10:10 的11号线短驳车，预计 11:48 到达/);
+        assert.match(choice, /6 小时 2 分钟/);
+      }
+    } else {
+      assert.equal(view.walkWarning, '');
+      assert.ok(view.advantageText);
+      assert.equal(response.ranking.tie_breaker, 'duration_s');
+      assert.deepEqual(view.plans.map(item => item.arrival), ['11:48', '17:50']);
+      assert.equal(view.laterCount, 1);
+      assert.equal(view.tied, false);
+      assert.match(facts.intro, key === 'total_fare_fen' ? /均为 10 元/ : /均换乘 2 次/);
+      assert.match(facts.choices[0], /早到 6 小时 2 分钟，但多走 50 米/);
+    }
+  }
 });
 
 test('嘉定至虹桥的比较页使用实际接口返回的发车、联程票价和地点', {

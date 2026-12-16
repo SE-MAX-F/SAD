@@ -19,7 +19,10 @@
         <view class="ai-heading"><view class="ai-spark"></view>AI 一句话查询</view>
         <button class="btn new-query" hover-class="pressed" bindtap="confirmNewQuery">＋ 新建查询</button>
       </view>
-      <view wx:if="{{currentTrip && !question && !naturalEnabled}}" class="active-trip">
+      <view wx:if="{{usingLocation && !question}}" class="location-note">
+        <view class="icon pin"></view>按{{originName}}参考点估算步行
+      </view>
+      <view wx:if="{{currentTrip && !question && !naturalEnabled && (!usingLocation || form.destinationIndex >= 0 || form.date || form.arrivalDate || courseActive)}}" class="active-trip">
         <view class="row">
           <text class="active-tag">{{courseActive ? '已应用课表' : '当前条件'}}</text>
           <button class="btn trip-edit" bindtap="openManual">修改条件</button>
@@ -252,7 +255,7 @@
           <view class="route-dot"></view>
           <view class="point-body row">
             <view class="flex-copy">
-              <view class="point-label">{{form.courseSources.origin ? '出发地 · 上一门课' : '出发地'}}</view>
+              <view class="point-label">{{usingLocation ? '我的位置 · 按参考点估算步行' : form.courseSources.origin ? '出发地 · 上一门课' : '出发地'}}</view>
               <view class="{{originPicker ? 'point-name' : 'point-placeholder'}} wrap">{{originPicker ? originName : '选择出发地'}}</view>
             </view>
             <view class="chevron"></view>
@@ -358,15 +361,21 @@
     <view wx:if="{{sheet === 'origin'}}" class="card sheet-list">
       <view class="heading">选择出发地</view>
       <view wx:if="{{mode === 'API'}}" class="locate-block">
-        <button class="btn text-action locate-action" hover-class="pressed" loading="{{locating}}" disabled="{{locating}}" bindtap="locateOrigin">
-          <view wx:if="{{!locating}}" class="icon locate"></view>{{locating ? '正在定位' : locationStatus ? '重新定位' : '获取当前位置'}}
-        </button>
-        <view class="muted {{locationStatus === 'denied' || locationStatus === 'failed' ? 'warning-copy' : ''}}">{{locationMessage || '定位可查看最近的收录地点。路线按你选择的出发地计算。'}}</view>
+        <view class="row">
+          <button class="btn text-action locate-action" hover-class="pressed" loading="{{locating}}" disabled="{{locating}}" bindtap="locateOrigin">
+            <view wx:if="{{!locating}}" class="icon locate"></view>
+            {{locating ? '正在定位' : usingLocation ? '我的位置' : locationStatus ? '重新定位' : '获取当前位置'}}
+            <text wx:if="{{usingLocation && !locating}}" class="locate-again">重新定位</text>
+          </button>
+          <view wx:if="{{usingLocation}}" class="check-mark"></view>
+        </view>
+        <view class="muted {{locationStatus && locationStatus !== 'located' && !locating ? 'warning-copy' : ''}}">{{locationMessage || '定位后自动选取附近的收录地点，按该地点的参考点估算步行。'}}</view>
+        <view wx:if="{{usingLocation && locationStatus !== 'located' && !locating}}" class="muted">仍按原出发地{{originName}}查询。</view>
       </view>
-      <button wx:for="{{placeOptions}}" wx:key="index" class="btn row sheet-item {{form.originIndex === item.index ? 'selected' : ''}}"
+      <button wx:for="{{placeOptions}}" wx:key="index" class="btn row sheet-item {{!usingLocation && form.originIndex === item.index ? 'selected' : ''}}"
         data-index="{{item.index}}" hover-class="pressed" bindtap="pickOrigin">
         <text>{{item.index === -1 ? '暂不选择' : item.name}}</text>
-        <view wx:if="{{form.originIndex === item.index}}" class="check-mark"></view>
+        <view wx:if="{{!usingLocation && form.originIndex === item.index}}" class="check-mark"></view>
       </button>
     </view>
 
@@ -451,7 +460,7 @@
     <view wx:if="{{sheet === 'privacy'}}" class="card sheet-list">
       <view class="heading">隐私说明</view>
       <view>记住身份后，默认选项保存在本机。查询时会将所选身份发送给服务端，用于匹配班车和票价。</view>
-      <view class="stack">点「获取当前位置」时才请求定位。当前按你选择的出发地查询。</view>
+      <view class="stack">点「获取当前位置」或「重新定位」时获取一次位置。手机在本地匹配附近的收录地点，查询使用该地点的参考点。手机精确坐标不上传、不保存。</view>
       <view class="stack">导入课表时，课程信息会发送给服务端处理。请勿在查询或反馈里填写学号、密码等个人信息。</view>
     </view>
     <view wx:if="{{sheet === 'about'}}" class="card sheet-list">

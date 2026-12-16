@@ -88,6 +88,10 @@ def validate(case):
         require(set(i['source_refs'])<=sources and i['source_refs'],'来源引用失联')
     rk=r['ranking']
     require(set(rk['preferences_used'])<=METRICS,'不支持的排序指标')
+    if 'tie_breaker' in rk:
+        prefs = rk['preferences_used']
+        require(len(prefs) == 1 and rk['tie_breaker'] == (
+            'total_fare_fen' if prefs[0] == 'duration_s' else 'duration_s'), '并列排序指标不符')
     ids=rk['ranked']+rk['unranked']
     require(len(ids)==len(set(ids)) and set(ids)==set(items),'排序项不完整或重复')
     for key in rk['ranked']:
