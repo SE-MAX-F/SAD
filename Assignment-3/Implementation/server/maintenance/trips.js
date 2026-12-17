@@ -3,6 +3,7 @@ import { Router, json } from 'express';
 import { isClockTime } from './review.js';
 
 const demoData = new URL('../../query-design/data/demo-route.json', import.meta.url);
+const returnData = new URL('../../query-design/data/shuttle-return.json', import.meta.url);
 const typesByPlan = {
   'P-JD-SP-SHUTTLE': 'fixed_shuttle',
   'P-JD-SP-TEACHER': 'teacher_shuttle',
@@ -119,6 +120,38 @@ function initialTrips(database) {
   });
 }
 
+function reverseTrips() {
+  const { groups, source } = JSON.parse(readFileSync(returnData, 'utf8'));
+  const { places, plans } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
+  return groups.flatMap((group, index) => {
+    const plan = plans.find(({ plan_id }) => typesByPlan[plan_id] === group.type);
+    const calendar = plan.calendars[group.calendar];
+    return group.times.map((time) => ({
+      id: `SP-JD-${group.type}-${index}-${time.replace(':', '')}`,
+      details: {
+        type: group.type, origin: placeNames.get('CAMPUS-SP'), destination: placeNames.get('CAMPUS-JD'),
+        boarding_stop: placeNames.get('STOP-SP-CHIFENG200'), alighting_stop: placeNames.get(group.stop),
+        departure_kind: group.departure_end ? 'when_full' : 'fixed', departure_start: time,
+        departure_end: group.departure_end ?? null,
+        weekdays: group.weekdays ?? calendar.weekdays,
+        valid_from: plan.valid_from, valid_to: plan.valid_to,
+        holiday_policy: group.holiday_policy ?? 'follow_weekdays',
+        exceptions: Object.entries(calendar?.exceptions ?? {}).map(([date, action]) => ({ date, action })).sort((a, b) => a.date.localeCompare(b.date)),
+        calendar_note: group.calendar_note ?? (group.calendar ? '按对应日期运行，具体以校方临时通知为准。' : ''),
+        stops: group.stops ?? [], route_note: group.route_note ?? '',
+        duration_min: group.minutes, duration_max: group.minutes, source,
+        trip_note: '预计车程沿用离线演示参考耗时。',
+      },
+    }));
+  });
+}
+
+function missingReverseTrips(trips) {
+  return reverseTrips().filter(({ id, details }) => !trips.some((trip) =>
+    trip.id === id || (trip.type === details.type && trip.origin === details.origin && trip.destination === details.destination)));
+}
+
 function typeRules(details) {
   return Object.fromEntries(Object.keys(ruleLabels).map((key) => [key, details[key] ?? '']));
 }
@@ -173,6 +206,13 @@ function initializeTrips(database) {
         insert.run(id, JSON.stringify(withoutTypeRules(details, rules.get(details.type))), origin_version, importedAt);
       }
     }
+    const savedTrips = database.prepare('SELECT id, details_json FROM maintenance_trips').all().map(record);
+    const insertReturn = database.prepare(`
+      INSERT INTO maintenance_trips (id, revision, details_json, updated_at) VALUES (?, 1, ?, ?)
+    `);
+    for (const { id, details } of missingReverseTrips(savedTrips)) {
+      insertReturn.run(id, JSON.stringify(details), new Date().toISOString());
+    }
     database.exec('COMMIT');
   } catch (error) {
     database.exec('ROLLBACK');
@@ -189,7 +229,10 @@ export function readShuttleTimetable(database) {
     ? database.prepare('SELECT id, details_json FROM maintenance_trips').all().map(record)
     : null;
   const seed = tripRows?.length ? [] : initialTrips(database);
-  const trips = tripRows?.length ? tripRows : seed.map(({ id, details }) => ({ id, ...details }));
+  const initial = tripRows?.length ? tripRows : seed.map(({ id, details }) => ({ id, ...details }));
+  const trips = initial.concat(missingReverseTrips(initial).map(({ id, details }) => ({ id, ...details })));
+  const { places } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const byName = new Map(places.map(({ name, longitude, latitude }) => [name, { name, longitude, latitude }]));
   const ruleRows = hasTable(database, 'maintenance_trip_rules')
     ? database.prepare('SELECT type, details_json FROM maintenance_trip_rules').all().map(record)
     : seed.map(({ details }) => details);
@@ -198,6 +241,7 @@ export function readShuttleTimetable(database) {
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
       exceptions, calendar_note, route_note, duration_min, duration_max }) => ({
       id, type, origin, destination, boarding_stop, alighting_stop, stops,
+      boarding_point: byName.get(boarding_stop) ?? null, alighting_point: byName.get(alighting_stop) ?? null,
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
       exceptions, calendar_note, route_note, duration_min, duration_max,
     })),

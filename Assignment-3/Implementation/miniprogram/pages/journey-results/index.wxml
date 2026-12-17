@@ -1,0 +1,44 @@
+<view class="screen journey-results">
+  <view class="card result-summary">
+    <view class="heading">{{origin}} → {{destination}}</view>
+    <view class="row summary-bottom">
+      <text class="muted">{{departure ? departure + ' 出发' : ''}}</text>
+      <button class="secondary compact" bindtap="edit">修改条件</button>
+    </view>
+  </view>
+  <view wx:if="{{error}}" class="callout error">
+    <view>{{error}}</view>
+    <button class="secondary stack" bindtap="loadResults">重试</button>
+  </view>
+  <view wx:for="{{sections}}" wx:key="kind" wx:for-item="section" class="route-group">
+    <view class="row group-heading">
+      <view class="heading">{{section.title}}</view><text class="muted">{{section.source}}</text>
+    </view>
+    <view wx:if="{{loading}}" class="card muted">正在查询{{section.title}}…</view>
+    <view wx:elif="{{!error && section.message}}" class="callout group-note">{{section.message}}</view>
+    <view wx:for="{{section.plans}}" wx:key="id" wx:for-item="plan" class="card candidate">
+      <button class="candidate-toggle" bindtap="toggle" data-id="{{plan.id}}" aria-expanded="{{openId === plan.id}}">
+        <view class="row candidate-time"><text class="number">{{plan.arrival}}</text><text class="muted">预计到达 · {{plan.minutes}} 分钟</text></view>
+        <view class="name">{{plan.title}}</view>
+        <view wx:if="{{plan.boarding}}" class="board">{{plan.shuttle_at}} 在{{plan.boarding}}上车</view>
+        <view wx:if="{{plan.fare_yuan != null || plan.walk_distance_m != null}}" class="muted">
+          <text wx:if="{{plan.fare_yuan != null}}">{{plan.fare_yuan}} 元</text>
+          <text wx:if="{{plan.walk_distance_m != null}}">　步行 {{plan.walk_distance_m}} 米</text>
+        </view>
+        <view wx:if="{{plan.reservation}}" class="muted reservation">{{plan.reservation}}</view>
+        <view class="action-label">{{openId === plan.id ? '收起攻略' : '查看攻略'}}</view>
+      </button>
+      <view wx:if="{{openId === plan.id}}" class="details">
+        <view wx:if="{{plan.board_by}}" class="callout">建议最晚 {{plan.board_by}} 到达上车点。</view>
+        <view wx:for="{{plan.legs}}" wx:key="index" wx:for-item="leg" class="trip-step">
+          <view class="step-title">{{leg.kind}} {{leg.title}} {{leg.time}}</view>
+          <view wx:if="{{leg.to}}" class="muted">{{leg.from ? leg.from + ' → ' : ''}}{{leg.to}}</view>
+          <view wx:if="{{leg.distance_m != null}}" class="muted">{{leg.distance_m}} 米</view>
+          <button wx:if="{{leg.point}}" class="secondary compact stack" data-point="{{leg.point}}" bindtap="showPoint">打开地图</button>
+        </view>
+        <view wx:if="{{plan.fare_text}}" class="muted">{{plan.fare_text}}</view>
+        <view wx:if="{{plan.boarding_note}}" class="muted">{{plan.boarding_note}}</view>
+      </view>
+    </view>
+  </view>
+</view>

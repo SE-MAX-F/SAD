@@ -1,0 +1,197 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { defaultFeedbackDatabase } from './feedback/store.js';
+import { createAmapRouting, clockLabel } from './amap-routing.js';
+import { readShuttleTimetable } from './maintenance/trips.js';
+
+const dayOffset = 8 * 3600000;
+const cityCenter = { longitude: 121.47, latitude: 31.23 };
+const walkingConnectionMeters = 4000;
+const boardingMarginSeconds = 120;
+let liveAmap;
+
+const labels = { fixed_shuttle: '同济定班车', teacher_shuttle: '同济教师班车' };
+const timePattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\+08:00$/;
+
+function dateValue(value) {
+  if (!timePattern.test(value ?? '')) return NaN;
+  const time = Date.parse(value);
+  if (!Number.isFinite(time) || clockLabel(time) !== value.slice(0, 16)) return NaN;
+  return time;
+}
+
+function pointValid(point) {
+  return typeof point?.name === 'string' && point.name.trim() && point.name.length <= 120 &&
+    point.coordinate_system === 'GCJ-02' && Number.isFinite(point.longitude) && Math.abs(point.longitude) <= 180 &&
+    Number.isFinite(point.latitude) && Math.abs(point.latitude) <= 90;
+}
+
+function metersBetween(a, b) {
+  const rad = Math.PI / 180;
+  const lat = (b.latitude - a.latitude) * rad;
+  const lon = (b.longitude - a.longitude) * rad;
+  const sum = Math.sin(lat / 2) ** 2 + Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(lon / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(Math.min(1, sum)));
+}
+
+function savedTimetable() {
+  const filename = resolve(process.env.JIGO_MAINTENANCE_DB ?? defaultFeedbackDatabase);
+  if (!existsSync(filename)) return readShuttleTimetable();
+  const database = new DatabaseSync(filename, { readOnly: true });
+  try {
+    database.exec('PRAGMA busy_timeout = 3000; BEGIN');
+    return readShuttleTimetable(database);
+  } finally {
+    database.close();
+  }
+}
+
+export function runsOn(trip, date, weekday) {
+  if ((trip.valid_from && date < trip.valid_from) || (trip.valid_to && date > trip.valid_to)) return false;
+  const override = trip.exceptions.find(item => item.date === date);
+  if (override) return override.action === 'run';
+  // The bundled calendar defines the 2026 National Day and 2027 New Year periods.
+  const isHoliday = (date >= '2026-10-01' && date <= '2026-10-07') ||
+    (date >= '2027-01-01' && date <= '2027-01-03');
+  if (isHoliday && trip.holiday_policy !== 'follow_weekdays') return trip.holiday_policy === 'run';
+  return trip.weekdays.includes(weekday);
+}
+
+const finished = (kind, plans, message = '', state = plans.length ? 'results' : 'no_match') => ({ kind, state, plans, message });
+
+async function shuttleRoutes(amap, input, departure, deadline, timetable) {
+  const { origin, destination, identity_category: identity } = input;
+  const date = clockLabel(departure).slice(0, 10);
+  const weekday = new Date(departure + dayOffset).getUTCDay() || 7;
+  const { trips, rules } = timetable;
+  const inRange = trips.filter(trip => labels[trip.type] && trip.boarding_point && trip.alighting_point &&
+    metersBetween(origin, trip.boarding_point) < metersBetween(origin, trip.alighting_point) &&
+    metersBetween(destination, trip.alighting_point) < metersBetween(destination, trip.boarding_point));
+  if (!inRange.length) return finished('shuttle', [], '起终点附近暂无已收录的校车接驳。');
+  const running = inRange.filter(trip => runsOn(trip, date, weekday));
+  if (!running.length) return finished('shuttle', [], '所选日期暂无已收录的校车班次。');
+  if (!identity) return finished('shuttle', [], '请选择学生或教职工身份，以核对乘车资格。', 'needs_identity');
+
+  const connections = new Map();
+  const path = (a, b, at) => {
+    const onFoot = metersBetween(a, b) <= walkingConnectionMeters;
+    const key = [a.longitude, a.latitude, b.longitude, b.latitude, onFoot ? 'walk' : clockLabel(at)].join(',');
+    if (!connections.has(key)) {
+      const result = onFoot ? amap.walking(a, b) : amap.transit(a, b, at).then((routes) => {
+        const best = routes.reduce((first, route) => !first || route.duration_s < first.duration_s ? route : first, null);
+        return best && { seconds: best.duration_s, meters: best.walk_distance_m, transit: best };
+      });
+      connections.set(key, result);
+    }
+    return connections.get(key);
+  };
+  // Route variants with the same boarding and alighting stops reuse the first
+  // feasible departure of each kind instead of querying every later connection.
+  const byService = new Map();
+  for (const trip of running.filter(item => item.departure_kind === 'fixed')
+    .sort((a, b) => a.departure_start.localeCompare(b.departure_start))) {
+    const key = JSON.stringify([trip.type, trip.boarding_stop, trip.alighting_stop, trip.route_note, trip.stops]);
+    if (!byService.has(key)) byService.set(key, []);
+    byService.get(key).push(trip);
+  }
+  let failed = false;
+  let missed = false;
+  const plans = await Promise.all(Array.from(byService.values(), async (service) => {
+    const a = service[0].boarding_point;
+    const b = service[0].alighting_point;
+    if (!service.some(trip => dateValue(date + 'T' + trip.departure_start + ':00+08:00') >= departure)) return null;
+    try {
+      const first = await path(origin, a, departure);
+      if (!first) {
+        failed = true;
+        return null;
+      }
+      const atStop = departure + first.seconds * 1000;
+      const trip = service.find(item => Number.isFinite(item.duration_max) && item.duration_max > 0 &&
+        dateValue(date + 'T' + item.departure_start + ':00+08:00') >= atStop + boardingMarginSeconds * 1000);
+      if (!trip) {
+        missed = true;
+        return null;
+      }
+      const start = dateValue(date + 'T' + trip.departure_start + ':00+08:00');
+      const alight = start + trip.duration_max * 60000;
+      const last = await path(b, destination, alight);
+      if (!last) {
+        failed = true;
+        return null;
+      }
+      const arrive = alight + last.seconds * 1000;
+      if (arrive > deadline) return null;
+      const rule = rules[trip.type] ?? {};
+      const fare = [rule.fare];
+      for (const connection of [first, last]) {
+        if (connection.transit) {
+          const cost = connection.transit.fare_yuan;
+          fare.push(cost === null ? '公交地铁接驳费用待核对' : '公交地铁接驳约 ' + cost + ' 元');
+        }
+      }
+      return {
+        id: trip.id, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil((arrive - departure) / 1000),
+        shuttle_at: trip.departure_start, board_by: clockLabel(start - boardingMarginSeconds * 1000),
+        boarding: trip.boarding_stop, alighting: trip.alighting_stop,
+        walk_distance_m: first.meters === null || last.meters === null ? null : first.meters + last.meters,
+        fare_text: fare.filter(Boolean).join('；'),
+        reservation: trip.type === 'teacher_shuttle' && identity === 'staff' ? '教职工免预约，按规定刷一卡通乘车。' : rule.reservation,
+        boarding_note: rule.boarding_note,
+        legs: [
+          ...(first.transit?.legs ?? [{ kind: '步行到上车点', to: trip.boarding_stop, distance_m: first.meters, point: a }]),
+          { kind: '候车', title: '预计 ' + clockLabel(atStop).slice(11) + ' 到上车点', point: a },
+          { kind: '乘车', title: labels[trip.type], from: trip.boarding_stop, to: trip.alighting_stop, time: trip.departure_start, point: b },
+          ...(last.transit?.legs ?? [{ kind: '下车后步行', to: destination.name, distance_m: last.meters, point: destination }]),
+        ],
+      };
+    } catch {
+      failed = true;
+      return null;
+    }
+  }));
+  const feasible = plans.filter(Boolean).sort((a, b) => a.duration_s - b.duration_s);
+  let message = failed ? '部分接驳路线未取得数据。' : '';
+  if (!feasible.length) {
+    message ||= missed ? '按到站时间赶不上已收录班次，或其余班次不符合条件。' :
+      '暂无符合时刻或到达限制的班次。坐满发车的班次可在时刻表查看。';
+  }
+  return finished('shuttle', feasible.slice(0, 5), message, feasible.length ? 'results' : failed ? 'unavailable' : 'no_match');
+}
+
+export async function compareJourneys(input, { now = Date.now, amap, timetable = savedTimetable } = {}) {
+  const { origin, destination, departure_mode, departure_at, latest_arrival_at, identity_category } = input ?? {};
+  if (!pointValid(origin) || !pointValid(destination)) throw new RangeError('请选择有效的出发地和目的地。');
+  if (metersBetween(origin, destination) < 1) throw new RangeError('请选择不同的出发地和目的地。');
+  if (metersBetween(origin, cityCenter) > 100000 || metersBetween(destination, cityCenter) > 100000) {
+    throw new RangeError('当前支持上海市内出行，请重新选择地点。');
+  }
+  if (!['now', 'scheduled'].includes(departure_mode)) throw new RangeError('请选择出发时间。');
+  if (identity_category != null && !['student', 'staff'].includes(identity_category)) throw new RangeError('乘车身份不受支持。');
+  const departure = departure_mode === 'now' ? now() : dateValue(departure_at);
+  const deadline = latest_arrival_at ? dateValue(latest_arrival_at) : Infinity;
+  if (!Number.isFinite(departure) || Number.isNaN(deadline) || deadline < departure) {
+    throw new RangeError('请核对出发时间和最晚到达时间。');
+  }
+  const maps = amap ?? (liveAmap ??= createAmapRouting());
+  const groups = await Promise.all([
+    maps.transit(origin, destination, departure).then((routes) => {
+      const plans = routes.filter(route => departure + route.duration_s * 1000 <= deadline);
+      return finished('public', plans, plans.length ? '' : '高德暂无符合条件的公交或地铁方案。');
+    }).catch(() => finished('public', [], '高德公交和地铁查询暂不可用，请检查地图配置后重试。', 'unavailable')),
+    Promise.resolve().then(() => shuttleRoutes(maps, input, departure, deadline, timetable()))
+      .catch(() => finished('shuttle', [], '校车资料暂不可用，请稍后重试。', 'unavailable')),
+  ]);
+  return { departure_at: clockLabel(departure), groups };
+}
+
+export async function handleJourneyComparison(request, response) {
+  response.set('Cache-Control', 'no-store');
+  try {
+    return response.json(await compareJourneys(request.body));
+  } catch (error) {
+    if (error instanceof RangeError) return response.status(422).json({ message: error.message });
+    return response.status(503).json({ message: '出行查询暂不可用，请稍后重试。' });
+  }
+}

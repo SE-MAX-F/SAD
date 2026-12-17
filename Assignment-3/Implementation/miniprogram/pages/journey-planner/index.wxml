@@ -1,0 +1,43 @@
+<view class="screen planner-screen">
+  <view class="card endpoint-card">
+    <view class="endpoint">
+      <view class="muted">出发地</view>
+      <view class="heading">{{origin ? origin.name : locateByDefault ? '当前位置' : '选择出发地'}}</view>
+      <view class="endpoint-actions">
+        <button class="secondary" loading="{{locating}}" disabled="{{locating}}" bindtap="locateManually">使用当前位置</button>
+        <button class="secondary" data-field="origin" bindtap="pickMap">地图选点</button>
+        <button wx:for="{{campuses}}" wx:key="place_id" class="secondary" data-field="origin" data-index="{{index}}" bindtap="pickCampus">{{item.place_id === 'CAMPUS-JD' ? '嘉定校区' : '四平路校区'}}</button>
+      </view>
+      <view wx:if="{{locateByDefault}}" class="muted privacy-note">定位坐标仅用于本次路线规划，会发送给地图服务。</view>
+    </view>
+    <view class="endpoint">
+      <view class="muted">目的地</view>
+      <view class="heading">{{destination ? destination.name : '选择目的地'}}</view>
+      <view class="endpoint-actions">
+        <button class="secondary" data-field="destination" bindtap="pickMap">地图选点</button>
+        <button wx:for="{{campuses}}" wx:key="place_id" class="secondary" data-field="destination" data-index="{{index}}" bindtap="pickCampus">{{item.place_id === 'CAMPUS-JD' ? '嘉定校区' : '四平路校区'}}</button>
+      </view>
+    </view>
+  </view>
+  <view class="card time-card">
+    <view class="heading">出发时间</view>
+    <view class="endpoint-actions">
+      <button class="{{departureMode === 'now' ? 'primary' : 'secondary'}}" data-mode="now" bindtap="setDepartureMode">现在出发</button>
+      <button class="{{departureMode === 'scheduled' ? 'primary' : 'secondary'}}" data-mode="scheduled" bindtap="setDepartureMode">指定时间</button>
+    </view>
+    <view wx:if="{{departureMode === 'scheduled'}}" class="time-pickers">
+      <picker mode="date" value="{{departDate}}" data-field="departDate" bindchange="changeTime"><view class="control">{{departDate}}</view></picker>
+      <picker mode="time" value="{{departTime}}" data-field="departTime" bindchange="changeTime"><view class="control">{{departTime}}</view></picker>
+    </view>
+    <view class="row deadline"><text>最晚到达</text><switch checked="{{deadlineEnabled}}" bindchange="toggleDeadline" color="#3157d5" /></view>
+    <view wx:if="{{deadlineEnabled}}" class="time-pickers">
+      <picker mode="date" value="{{arrivalDate}}" data-field="arrivalDate" bindchange="changeTime"><view class="control">{{arrivalDate}}</view></picker>
+      <picker mode="time" value="{{arrivalTime}}" data-field="arrivalTime" bindchange="changeTime"><view class="control">{{arrivalTime || '选择时间'}}</view></picker>
+    </view>
+    <picker range="{{identityOptions}}" value="{{identityIndex}}" bindchange="changeIdentity">
+      <view class="row identity"><text>校车乘车身份</text><text>{{identityOptions[identityIndex]}} ›</text></view>
+    </picker>
+  </view>
+  <view wx:if="{{error}}" class="callout error">{{error}}</view>
+  <button class="primary submit" loading="{{locating || opening}}" disabled="{{locating || opening}}" bindtap="submit">查询公交地铁和校车</button>
+</view>

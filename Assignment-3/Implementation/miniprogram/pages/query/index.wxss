@@ -323,3 +323,6 @@
 .shuttle-entry-title { font-weight: 700; }
 .shuttle-entry-note { color: #526078; font-size: 23rpx; }
 .shuttle-entry-arrow { flex: none; color: #3157d5; font-size: 40rpx; line-height: 1; }
+
+.journey-primary-entry { position: relative; margin-top: -36rpx; }
+.search-card.journey-assistant-card { margin-top: 18rpx; }
