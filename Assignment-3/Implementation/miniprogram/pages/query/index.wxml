@@ -45,13 +45,21 @@
         </view>
         <button class="btn secondary stack" bindtap="enableApiNatural">切回正式解析</button>
       </block>
-      <view wx:if="{{!question}}" class="sentence-box {{typing ? 'is-typing' : ''}}">
+      <view wx:if="{{!question}}" class="sentence-box {{typing ? 'is-typing' : ''}} {{voiceAvailable ? 'has-voice' : ''}}">
         <view wx:if="{{courseChoice || timeChoice || sheet || clock || parsing || opening}}" class="wrap {{naturalText ? '' : 'query-placeholder'}}">{{naturalText || demoText || sentenceHint}}</view>
         <textarea wx:else class="sentence" maxlength="500" value="{{naturalText}}" cursor-spacing="70"
           confirm-type="search" bindconfirm="confirmNatural"
           placeholder-class="query-placeholder" placeholder="{{demoText || sentenceHint}}"
           aria-label="输入出行需求" bindinput="changeNaturalText" bindfocus="setTyping" bindblur="setTyping" />
+        <button wx:if="{{voiceAvailable}}" class="btn voice-btn {{voiceState}}" hover-class="pressed"
+          loading="{{voiceState === 'transcribing'}}"
+          disabled="{{parsing || opening || voiceState === 'starting' || voiceState === 'transcribing' || (voiceState === 'idle' && (courseChoice || timeChoice || sheet || clock))}}"
+          aria-label="{{voiceState === 'recording' ? '结束录音并识别' : '语音输入出行需求'}}" bindtap="toggleVoice">
+          <view wx:if="{{voiceState !== 'transcribing'}}" class="icon {{voiceState === 'recording' ? 'stop' : 'mic'}}"></view>
+        </button>
       </view>
+      <view wx:if="{{!question && voiceState === 'recording'}}" class="voice-status recording" aria-live="polite">正在录音，说完后再点一次结束（最长 60 秒）</view>
+      <view wx:elif="{{!question && voiceState === 'transcribing'}}" class="voice-status" aria-live="polite">正在识别语音…</view>
       <view wx:else class="followup">
         <scroll-view scroll-y class="followup-log" scroll-into-view="{{'reply-' + followups.length}}">
           <view wx:for="{{followups}}" wx:key="id" class="exchange">

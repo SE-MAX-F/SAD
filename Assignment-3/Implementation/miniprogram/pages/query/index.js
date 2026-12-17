@@ -6,6 +6,7 @@ const { naturalInput, courseInput, parseNatural, apiNaturalSource } = require('.
 const { validCoordinates, nearestPlace } = require('../../domain/coordinates');
 const { courseLabel, reserveCampusTime } = require('../../domain/timetable');
 const { createNaturalFlow } = require('../../state/natural');
+const { createVoiceInput } = require('../../services/speech');
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
 const timetableService = require('../../services/timetables');
@@ -114,6 +115,8 @@ Page({
     replyTime: false,
     parsing: false,
     naturalError: '',
+    voiceAvailable: false,
+    voiceState: 'idle',
     timeChoice: null,
     courseChoice: null,
     courseReleased: false,
@@ -156,6 +159,15 @@ Page({
     const allowDemo = config.MODE === 'API' && preview;
     this.setData({ ...navigationMetrics(), defaultIdentity: queryState.readDefaultIdentity(), devtools, allowDemo });
     if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseNatural);
+    if (config.MODE === 'API' && typeof wx.getRecorderManager === 'function') {
+      this.voice = createVoiceInput({
+        client: wx,
+        onState: voiceState => this.setData({ voiceState }),
+        onText: text => this.applyVoiceText(text),
+        onError: naturalError => this.setData({ naturalError }),
+      });
+      this.setData({ voiceAvailable: true });
+    }
     if (!queryState.readRevision() && !queryState.read() && !this.data.naturalText) {
       this.setData({ demoText: allowDemo ? demoSentence : '' });
     }
@@ -173,7 +185,12 @@ Page({
     this.expireCourseIfDue();
   },
 
+  onHide() {
+    this.voice?.cancel();
+  },
+
   onUnload() {
+    this.voice?.cancel();
     this.scanTask = null;
     this.natural?.cancel();
     this.locationRequest = null;
@@ -536,10 +553,30 @@ Page({
   },
 
   cancelNatural() {
+    this.voice?.cancel();
     this.intentOperation = null;
     this.natural?.cancel();
     this.setData({ parsing: false, question: '', answer: '', followups: [], replyGroups: [], replyTime: false, replyDate: '',
       naturalError: '', timeChoice: null, courseChoice: null });
+  },
+
+  // 点一次开始录音，再点一次结束并识别。识别出的文字填入输入框后按一句话查询处理。
+  toggleVoice() {
+    if (!this.voice) return;
+    const state = this.voice.state();
+    if (state === 'recording') return this.voice.stop();
+    const { parsing, opening, question, sheet, clock, courseChoice, timeChoice } = this.data;
+    if (state !== 'idle' || parsing || opening || question || sheet || clock || courseChoice || timeChoice) return;
+    this.setData({ naturalError: '' });
+    this.voice.start();
+  },
+
+  applyVoiceText(text) {
+    this.updateSentence(text);
+    if (hasCredential(text)) return;
+    const { parsing, opening, question, sheet, clock, courseChoice, timeChoice } = this.data;
+    if (parsing || opening || question || sheet || clock || courseChoice || timeChoice) return;
+    return this.sendNatural();
   },
 
   chooseExample(event) {

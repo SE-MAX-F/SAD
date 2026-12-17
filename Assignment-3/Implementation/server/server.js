@@ -6,6 +6,7 @@ import { generateTimetableConditions, importTimetable } from './timetable.js';
 import { recognizeTimetable } from './timetable-ocr.js';
 import { handleShuttleTimetable } from './shuttle-timetable.js';
 import { handleParse } from './parse.js';
+import { handleTranscribe } from './speech.js';
 import { handleExplanation, handleGuide, handleGuideAnswer, handleGuideVersion } from './result-handlers.js';
 
 const app = express();
@@ -31,6 +32,7 @@ app.post('/api/v1/timetables/imports', express.json(), importTimetable, handleQu
 app.post('/api/v1/timetables/ocr', express.json({ limit: '7mb' }), recognizeTimetable, handleQueryBodyError);
 app.post('/api/v1/timetables/:timetable_id/conditions', express.json(), generateTimetableConditions, handleQueryBodyError);
 app.post('/api/v1/ai/parse', express.json(), handleParse, handleQueryBodyError);
+app.post('/api/v1/ai/transcribe', express.json({ limit: '2mb' }), handleTranscribe, handleQueryBodyError);
 app.get('/api/v1/results/:result_id/guides', handleGuide);
 app.post('/api/v1/results/:result_id/explanations', express.json(), handleExplanation, handleQueryBodyError);
 app.post('/api/v1/results/:result_id/guide-answers', express.json(), handleGuideAnswer, handleQueryBodyError);
