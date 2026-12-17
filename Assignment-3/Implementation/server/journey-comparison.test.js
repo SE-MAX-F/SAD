@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { compareJourneys } from './journey-comparison.js';
-import { readShuttleTimetable } from './maintenance/trips.js';
+import { createTripRouter, readShuttleTimetable } from './maintenance/trips.js';
 
 const date = '2026-12-18';
 const asPoint = (name, longitude, latitude) => ({ name, longitude, latitude, coordinate_system: 'GCJ-02' });
@@ -22,9 +23,32 @@ test('嘉定与四平路往返都返回公交组和校车组，校车匹配实�
     const { groups } = await compareJourneys(request(a, b, '07:30'), { amap: map, timetable: readShuttleTimetable });
     assert.deepEqual(groups.map(({ kind, state }) => [kind, state]), [['public', 'results'], ['shuttle', 'results']]);
     assert.match(groups[1].plans[0].boarding, boarding);
-    assert.match(groups[1].plans[0].reservation, /预约/);
+    const teacher = groups[1].plans.find(({ vehicle_type }) => vehicle_type === 'teacher_shuttle');
+    assert.match(teacher.reservation, /学生请提前预约.*未预约的学生可现场排队，临发车时仍有余座方可上车/);
     assert.equal(groups[1].plans[0].legs[0].distance_m, 440);
   }
+});
+
+test('已有维护库升级教师班车旧默认规则并保留自定义字段', (t) => {
+  const database = new DatabaseSync(':memory:');
+  t.after(() => database.close());
+  const options = { database, authorizeMaintenance: (_request, _response, next) => next() };
+  createTripRouter(options);
+  const read = database.prepare("SELECT revision, details_json FROM maintenance_trip_rules WHERE type = 'teacher_shuttle'");
+  const seeded = read.get();
+  const previous = {
+    ...JSON.parse(seeded.details_json),
+    reservation: '微信「同济大学移动门户」小程序「班车预约」；每天 6:00 开放次日班次预约，所乘班次须与预约班次一致。学生须出示预约成功凭证，持校医院转诊单可免预约乘坐一次。',
+    fare: '按本校公开票价刷卡。',
+  };
+  database.prepare("UPDATE maintenance_trip_rules SET details_json = ? WHERE type = 'teacher_shuttle'").run(JSON.stringify(previous));
+  assert.match(readShuttleTimetable(database).rules.teacher_shuttle.reservation, /临发车时仍有余座方可上车/);
+  assert.equal(JSON.parse(read.get().details_json).reservation, previous.reservation);
+  createTripRouter(options);
+  createTripRouter(options);
+  const updated = read.get();
+  assert.equal(updated.revision, seeded.revision + 1);
+  assert.deepEqual(JSON.parse(updated.details_json), { ...JSON.parse(seeded.details_json), fare: previous.fare });
 });
 
 test('旧版补查只读取所缺的校车车型，并沿用维护端发车时刻', async () => {
