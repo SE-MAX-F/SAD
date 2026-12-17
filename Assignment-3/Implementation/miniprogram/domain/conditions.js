@@ -1,5 +1,6 @@
 const { request: normal } = require('../fixtures/normal');
 const { campusPlaces } = require('../fixtures/courses-v1');
+const { validCoordinates } = require('./coordinates');
 
 const hongqiaoRail = {
   place_id: 'HUB-HQ-RAIL', name: '上海虹桥火车站', longitude: 121.320081, latitude: 31.193964,
@@ -14,6 +15,36 @@ const identities = [
   { label: '学生', value: 'student' },
   { label: '教职工', value: 'staff' },
 ];
+
+// 一次定位仅供当前查询使用。与现有结果有效期一致，15 分钟后使用收录参考点。
+function activeLocation(form, now = Date.now()) {
+  const fix = form.locationFix;
+  return fix && form.departureIntent === 'now' && !form.departureCleared &&
+    !form.courseSources.origin && !form.courseLowerBound &&
+    fix.index === form.originIndex && validCoordinates(fix.latitude, fix.longitude) &&
+    Number.isFinite(fix.receivedAt) && now >= fix.receivedAt && now - fix.receivedAt < 15 * 60_000 ? fix : null;
+}
+
+// AI 与课表接口继续接收目录地点。只有正式行程请求使用本次授权的实际点。
+function withQueryLocation(payload, form) {
+  const origin = payload.conditions?.origin;
+  const place = places[form.originIndex];
+  const fix = activeLocation(form);
+  if (origin && place?.place_id === origin.place_id && fix &&
+      payload.interaction_context?.departure_intent === 'now' && !payload.conditions.departure_at &&
+      payload.conditions.departure_mode !== 'earliest' && payload.interaction_context.condition_origins?.origin !== 'course' &&
+      payload.interaction_context.condition_origins?.departure_at !== 'course') {
+    return { ...payload, conditions: { ...payload.conditions, origin: {
+      ...origin, latitude: fix.latitude, longitude: fix.longitude,
+      coordinate_system: 'GCJ-02', selection_source: 'authorized_location',
+    } } };
+  }
+  if (origin?.selection_source === 'authorized_location') {
+    const reference = places.find(item => item.place_id === origin.place_id);
+    if (reference) return { ...payload, conditions: { ...payload.conditions, origin: reference } };
+  }
+  return payload;
+}
 
 function canChooseIdentity(response) {
   if (response?.overall_state === 'results') return response.can_add_identity === true;
@@ -107,7 +138,7 @@ function prepareConditions(form) {
     if (field === 'origin' || field === 'destination') placePrecision[field] = 'campus';
   }
 
-  return {
+  return withQueryLocation({
     conditions: {
       origin,
       destination,
@@ -124,18 +155,21 @@ function prepareConditions(form) {
       condition_origins: conditionOrigins,
       ...(Object.keys(placePrecision).length ? { place_precision: placePrecision } : {}),
     },
-  };
+  }, form);
 }
 
 function editForm(form, patch) {
-  if ('courseSources' in patch) return { ...form, ...patch };
   const courseSources = { ...form.courseSources };
-  if ('originIndex' in patch) delete courseSources.origin;
-  if ('destinationIndex' in patch) delete courseSources.destination;
-  if (['date', 'time', 'departureIntent'].some((key) => key in patch && patch[key] !== form[key])) delete courseSources.departure_at;
-  if ('departureMode' in patch && patch.departureMode !== form.departureMode) delete courseSources.departure_mode;
-  if ('arrivalDate' in patch || 'arrivalTime' in patch) delete courseSources.latest_arrival_at;
-  return { ...form, ...patch, courseSources };
+  if (!('courseSources' in patch)) {
+    if ('originIndex' in patch) delete courseSources.origin;
+    if ('destinationIndex' in patch) delete courseSources.destination;
+    if (['date', 'time', 'departureIntent'].some((key) => key in patch && patch[key] !== form[key])) delete courseSources.departure_at;
+    if ('departureMode' in patch && patch.departureMode !== form.departureMode) delete courseSources.departure_mode;
+    if ('arrivalDate' in patch || 'arrivalTime' in patch) delete courseSources.latest_arrival_at;
+  }
+  const next = { ...form, courseSources, ...patch };
+  if (('originIndex' in patch && !('locationFix' in patch)) || !activeLocation(next)) delete next.locationFix;
+  return next;
 }
 
 function nowConflict(form) {
@@ -153,5 +187,5 @@ const clearDeparturePatch = {
 
 module.exports = {
   places, identities, canChooseIdentity, preferenceLabels, initialForm, normalForm, scheduledTime, prepareConditions, editForm,
-  nowConflict, nowPatch, clearDeparturePatch,
+  nowConflict, nowPatch, clearDeparturePatch, activeLocation, withQueryLocation,
 };
