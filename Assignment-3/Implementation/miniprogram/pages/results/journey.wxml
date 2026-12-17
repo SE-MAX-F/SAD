@@ -37,9 +37,9 @@
       <view class="plan-arrival">{{arrivalTime}}</view>
     </view>
     <view class="plan-duration">
-      <view class="note">{{shuttle ? '乘车时长' : '全程用时'}}</view>
+      <view class="note">{{rideOnly ? '乘车时长' : '全程用时'}}</view>
       <view class="plan-duration-value">
-        <text wx:if="{{shuttle && durationParts.length}}">约</text>
+        <text wx:if="{{rideOnly && durationParts.length}}">约</text>
         <text wx:for="{{durationParts}}" wx:key="unit" wx:for-item="part"><text class="duration-digit">{{part.value}}</text>{{part.unit}}</text>
         <text wx:if="{{!durationParts.length}}">待核对</text>
       </view>
@@ -51,7 +51,7 @@
   <view class="panel plan journey-plan">
     <view bindtap="toggleJourney" data-id="{{plan.id}}">
       <template is="plan-timing"
-        data="{{arrivalTime: plan.arrivalTime, arrivalDay: plan.arrivalDay, durationParts: plan.durationParts, shuttle}}" />
+        data="{{arrivalTime: plan.arrivalTime, arrivalDay: plan.arrivalDay, durationParts: plan.durationParts, rideOnly: shuttle}}" />
       <block wx:if="{{shuttle}}">
         <view class="lines"><view class="chip bus"><view class="icon vehicle"></view>{{plan.title}}</view></view>
         <view class="departure with-icon"><view class="icon clock"></view>{{plan.shuttle_at ? plan.shuttle_at + ' 发车' : '发车时间待核对'}}</view>

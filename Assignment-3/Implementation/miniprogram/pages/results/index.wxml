@@ -83,7 +83,7 @@
         <text class="advantage">{{view.advantageText}}</text>
       </view>
       <template is="plan-timing"
-        data="{{arrivalTime: item.arrival, arrivalDay: item.arrivalDay, durationParts: item.durationParts, shuttle: item.schoolShuttleType}}" />
+        data="{{arrivalTime: item.arrival, arrivalDay: item.arrivalDay, durationParts: item.durationParts, rideOnly: item.rideOnly}}" />
       <view wx:if="{{item.deadlineTight}}" class="warning">预计恰好在最晚时刻到达，没有预留时间。</view>
       <view wx:if="{{item.lines.length}}" class="lines">
         <view wx:for="{{item.lines}}" wx:key="step" wx:for-item="line" wx:for-index="segment" class="leg">
@@ -92,8 +92,8 @@
         </view>
       </view>
       <view wx:else class="plan-name">{{item.name || item.title}}</view>
-      <view wx:if="{{item.departure || item.schoolShuttleType || item.reservation}}" class="departure">
-        <view wx:if="{{item.departure || item.schoolShuttleType}}" class="with-icon"><view class="icon clock"></view>{{item.departure ? item.departure + ' 发车' : '发车时间待核对'}}</view>
+      <view wx:if="{{item.departureText || item.rideOnly || item.reservation}}" class="departure">
+        <view wx:if="{{item.departureText || item.rideOnly}}" class="with-icon"><view class="icon clock"></view>{{item.departureText || '发车时间待核对'}}</view>
         <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
       </view>
       <view wx:if="{{item.reservationStandby}}" class="note">{{item.reservationStandby}}</view>
