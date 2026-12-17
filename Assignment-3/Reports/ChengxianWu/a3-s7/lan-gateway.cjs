@@ -17,7 +17,7 @@ const routes = {
     /^\/api\/v1\/feedback-submissions\/[A-Za-z0-9_-]+$/,
   ],
   POST: [
-    /^\/api\/v1\/(queries|ai\/parse|timetables\/imports|timetables\/ocr|feedback|feedback-submissions)$/,
+    /^\/api\/v1\/(queries|journey-comparison|ai\/parse|timetables\/imports|timetables\/ocr|feedback|feedback-submissions)$/,
     /^\/api\/v1\/timetables\/[A-Za-z0-9_-]+\/conditions$/,
     /^\/api\/v1\/results\/[A-Za-z0-9_-]+\/(explanations|guide-answers)$/,
   ],
