@@ -43,7 +43,7 @@ function placePicker(form, withExamples) {
 }
 const preferenceSummary = (form) =>
   (form.preferences.length ? form.preferences.map((key) => preferenceLabels[key]).join(' → ') :
-    form.preferenceNotes.map((key) => preferenceLabels[key]).join('、')) || '按耗时';
+    form.preferenceNotes.map((key) => preferenceLabels[key]).join('、')) || '按预计到达时间';
 
 function replyFields(protocol) {
   if (!protocol) return [];

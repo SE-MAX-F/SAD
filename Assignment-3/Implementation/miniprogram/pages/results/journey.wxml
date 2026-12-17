@@ -53,22 +53,28 @@
   </view>
 </template>
 
+<template name="school-shuttle-times">
+  <view class="shuttle-times">
+    <view class="shuttle-clock">
+      <view class="shuttle-clock-label">班车发车</view>
+      <view class="shuttle-clock-value">{{departure || '待核对'}}</view>
+    </view>
+    <view class="route-arrow"></view>
+    <view class="shuttle-clock shuttle-clock-end">
+      <view class="shuttle-clock-label">预计到达目的地</view>
+      <view class="shuttle-clock-value"><text wx:if="{{arrivalDay}}" class="note">{{arrivalDay}} </text>{{arrivalTime}}</view>
+    </view>
+  </view>
+  <view class="shuttle-ride-duration">{{rideDurationText ? '乘车约 ' + rideDurationText : '乘车时长待核对'}}</view>
+</template>
+
 <template name="school-shuttle-card">
   <view class="panel plan live-shuttle-plan">
-    <view class="times">
-      <view class="duration">
-        <view wx:for="{{plan.durationParts}}" wx:key="unit" wx:for-item="part" class="unit-group">
-          <text class="number">{{part.value}}</text>{{part.unit}}
-        </view>
-      </view>
-      <view class="eta">
-        <view wx:if="{{plan.arrivalDay}}" class="note">{{plan.arrivalDay}}</view>
-        预计 <text class="arrival">{{plan.arrivalTime}}</text> 到达
-      </view>
-    </view>
+    <template is="school-shuttle-times"
+      data="{{departure: plan.shuttle_at, arrivalTime: plan.arrivalTime, arrivalDay: plan.arrivalDay, rideDurationText: plan.rideDurationText}}" />
     <view class="lines"><view class="chip bus"><view class="icon vehicle"></view>{{plan.title}}</view></view>
-    <view class="departure"><view class="with-icon"><view class="icon clock"></view>{{plan.shuttle_at}} 发车</view></view>
     <view class="boarding with-icon"><view class="icon pin"></view>{{plan.boarding}}上车</view>
+    <view wx:if="{{plan.boardingDeadline}}" class="note">建议 {{plan.boardingDeadline}} 前到上车点</view>
     <view class="note">{{plan.alighting}}下车</view>
     <view wx:if="{{plan.walk_distance_m != null}}" class="metrics">步行 {{plan.walk_distance_m}} 米</view>
     <view wx:if="{{plan.reservation}}" class="note">{{plan.reservation}}</view>
@@ -78,7 +84,11 @@
       </button>
     </view>
     <view wx:if="{{openJourneyId === plan.id}}" class="details">
-      <view wx:if="{{plan.board_by}}" class="callout">建议最晚 {{plan.board_by}} 到达上车点。</view>
+      <view wx:if="{{plan.phases.length}}" class="shuttle-phases">
+        <view wx:for="{{plan.phases}}" wx:key="label" wx:for-item="phase" class="row">
+          <text>{{phase.label}}</text><text>约 {{phase.duration}}</text>
+        </view>
+      </view>
       <view wx:for="{{plan.legs}}" wx:key="index" wx:for-item="leg" class="trip-step">
         <view class="step-title">{{leg.kind}} {{leg.title}} {{leg.time}}</view>
         <view wx:if="{{leg.to}}" class="muted">{{leg.from ? leg.from + ' → ' : ''}}{{leg.to}}</view>

@@ -7,7 +7,7 @@ const hongqiaoRail = {
 };
 const places = [normal.conditions.origin, normal.conditions.destination, campusPlaces['3'], campusPlaces['1'], hongqiaoRail];
 const preferenceLabels = {
-  duration_s: '总耗时', total_fare_fen: '费用', walk_distance_m: '步行距离', transfer_count: '换乘次数',
+  duration_s: '最早到达', total_fare_fen: '费用', walk_distance_m: '步行距离', transfer_count: '换乘次数',
 };
 const identities = [
   { label: '未填写', value: null },

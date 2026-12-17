@@ -66,7 +66,7 @@
       </view>
     </view>
     <view wx:elif="{{view.explanationNote}}" class="note indent">{{view.explanationNote}}</view>
-    <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按耗时排序</view>
+    <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按预计到达时间排序</view>
     <view wx:elif="{{view.showPreferenceOrder}}" class="note indent">排序优先级 · {{view.sort}}</view>
     <view wx:if="{{view.tied}}" class="note indent">{{view.tiedCount}} 个方案按当前偏好并列{{view.hasLaterTie && !showLater ? '，可展开更晚的班次。' : '。'}}</view>
     <view wx:if="{{view.detail}}" class="callout">
@@ -82,7 +82,11 @@
         <text class="ribbon">推荐方案</text>
         <text class="advantage">{{view.advantageText}}</text>
       </view>
-      <view class="times">
+      <block wx:if="{{item.schoolShuttleType}}">
+        <template is="school-shuttle-times"
+          data="{{departure: item.departure, arrivalTime: item.arrival, arrivalDay: item.arrivalDay, rideDurationText: item.rideDurationText}}" />
+      </block>
+      <view wx:else class="times">
         <view class="duration">
           <view wx:for="{{item.durationParts}}" wx:key="unit" wx:for-item="part" class="unit-group">
             <text class="number">{{part.value}}</text>{{part.unit}}
@@ -102,8 +106,8 @@
         </view>
       </view>
       <view wx:else class="plan-name">{{item.name || item.title}}</view>
-      <view wx:if="{{item.departure || item.reservation}}" class="departure">
-        <view wx:if="{{item.departure}}" class="with-icon"><view class="icon clock"></view>{{item.departure}} 发车</view>
+      <view wx:if="{{(!item.schoolShuttleType && item.departure) || item.reservation}}" class="departure">
+        <view wx:if="{{!item.schoolShuttleType && item.departure}}" class="with-icon"><view class="icon clock"></view>{{item.departure}} 发车</view>
         <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
       </view>
       <view wx:if="{{item.boardingName && !view.commonStop}}" class="boarding with-icon"><view class="icon pin"></view>{{item.boardingName}}上车</view>

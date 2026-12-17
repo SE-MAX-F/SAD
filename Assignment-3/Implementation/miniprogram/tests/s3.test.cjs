@@ -170,14 +170,20 @@ test('两校区旧查询无匹配时补查校车并保留原方案页', async t 
   supplement.success({ statusCode: 200, data: {
     departure_at: '2026-12-18T09:30', groups: [{ kind: 'shuttle', state: 'results',
       plans: [{ id: 'school-trip', vehicle_type: 'fixed_shuttle', title: '同济定班车',
-        arrive_at: '2026-12-18T10:56', duration_s: 5160, shuttle_at: '09:55',
+        arrive_at: '2026-12-18T10:56', duration_s: 5160, shuttle_at: '09:55', board_by: '2026-12-18T09:53',
+        shuttle_timing: { access: { mode: 'walk', duration_s: 360 }, wait_s: 1140, ride_s: 3300,
+          egress: { mode: 'walk', duration_s: 360 } },
         boarding: '广楼南侧', alighting: '四平校区西南门', legs: [] }],
     }],
   } });
   await new Promise(setImmediate);
   const results = stack.at(-1);
   assert.equal(results.data.journeyMode, false);
-  assert.equal(results.data.campusShuttles.plans[0].arrivalTime, '10:56');
+  const card = results.data.campusShuttles.plans[0];
+  assert.equal(card.arrivalTime, '10:56');
+  assert.equal(card.boardingDeadline, '09:53');
+  assert.equal(card.rideDurationText, '55 分钟');
+  assert.deepEqual(card.phases.map(phase => phase.duration), ['6 分钟', '19 分钟', '55 分钟', '6 分钟']);
   results.toggleJourney(event({ id: 'school-trip' }));
   assert.equal(results.data.openJourneyId, 'school-trip');
 });

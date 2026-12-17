@@ -132,7 +132,8 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
         return null;
       }
       const start = dateValue(date + 'T' + trip.departure_start + ':00+08:00');
-      const alight = start + trip.duration_max * 60000;
+      const rideSeconds = trip.duration_max * 60;
+      const alight = start + rideSeconds * 1000;
       const last = await path(b, destination, alight);
       if (!last) {
         failed = true;
@@ -151,6 +152,12 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
       return {
         id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil((arrive - departure) / 1000),
         shuttle_at: trip.departure_start, board_by: clockLabel(start - boardingMarginSeconds * 1000),
+        shuttle_timing: {
+          access: { mode: first.transit ? 'transit' : 'walk', duration_s: first.seconds },
+          wait_s: (start - atStop) / 1000,
+          ride_s: rideSeconds,
+          egress: { mode: last.transit ? 'transit' : 'walk', duration_s: last.seconds },
+        },
         boarding: trip.boarding_stop, alighting: trip.alighting_stop,
         walk_distance_m: first.meters === null || last.meters === null ? null : first.meters + last.meters,
         fare_text: fare.filter(Boolean).join('；'),
