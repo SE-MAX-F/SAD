@@ -48,8 +48,8 @@ test('旧版方案比较直接展示可乘校车，即使班次晚于第一条�
   ] });
   assert.equal(view.plans[1].schoolShuttleType, 'fixed_shuttle');
   assert.equal(view.plans[1].departure, '12:15');
-  assert.equal(view.plans[1].rideDurationText, '55 分钟');
-  assert.deepEqual(view.plans[1].durationParts, []);
+  assert.deepEqual(view.plans[0].durationParts, [{ value: 2, unit: '小时' }]);
+  assert.deepEqual(view.plans[1].durationParts, [{ value: 55, unit: '分钟' }]);
   assert.equal(Boolean(view.plans[1].later), false);
   assert.equal(view.laterCount, 0);
 });

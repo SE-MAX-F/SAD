@@ -40,20 +40,20 @@ function shortTime(value, day) {
   return prefix + value.slice(11, 16);
 }
 
-function timeParts(seconds) {
+function timeParts(seconds, roundToMinute = false) {
   if (!Number.isFinite(seconds) || seconds < 0) return [];
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor(seconds / 60) % 60;
+  const duration = roundToMinute ? Math.ceil(seconds / 60) * 60 : seconds;
+  const hours = Math.floor(duration / 3600);
+  const minutes = Math.floor(duration / 60) % 60;
   return [
     { value: hours, unit: '小时' },
     { value: minutes, unit: '分钟' },
-    { value: seconds % 60, unit: '秒' },
-  ].filter(part => part.value || (seconds === 0 && part.unit === '分钟'));
+    { value: duration % 60, unit: '秒' },
+  ].filter(part => part.value || (duration === 0 && part.unit === '分钟'));
 }
 
 function durationLabel(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return '';
-  return timeParts(Math.ceil(seconds / 60) * 60).map(part => part.value + ' ' + part.unit).join(' ');
+  return timeParts(seconds, true).map(part => part.value + ' ' + part.unit).join(' ');
 }
 
 function lineInfo(name) {
@@ -92,9 +92,8 @@ function cardDetails(plan, candidate, response, day) {
   const schoolShuttleType = schoolShuttleTypes[candidate.plan_id] || '';
   return {
     ...plan,
-    durationParts: schoolShuttleType ? [] : timeParts(itinerary.duration_s),
+    durationParts: schoolShuttleType ? timeParts(first?.duration_s, true) : timeParts(itinerary.duration_s),
     schoolShuttleType,
-    rideDurationText: schoolShuttleType ? durationLabel(first?.duration_s) : '',
     lines: lines.every(line => line.name) ? lines : [],
     boardingName,
     departure: shortTime(first?.start_at, day),
@@ -196,4 +195,4 @@ function comparisonView(context, view) {
   };
 }
 
-module.exports = { sortOptions, sortRequest, comparisonView, isCampusPair, durationLabel };
+module.exports = { sortOptions, sortRequest, comparisonView, isCampusPair, durationLabel, timeParts };

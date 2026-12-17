@@ -1,6 +1,6 @@
 const config = require('../../config/runtime');
 const { requestJson } = require('../../services/http');
-const { durationLabel } = require('../../domain/comparison');
+const { durationLabel, timeParts } = require('../../domain/comparison');
 
 const sections = [
   { kind: 'public', title: '公交 / 地铁', source: '高德地图' },
@@ -21,7 +21,7 @@ function journeyInput({ conditions, interaction_context: context }) {
 }
 
 function shuttleTiming(plan, departure) {
-  const { shuttle_timing: timing, arrive_at: arrival, board_by: boardBy } = plan;
+  const { shuttle_timing: timing, board_by: boardBy } = plan;
   const day = departure.slice(0, 10);
   const phases = timing ? [
     { label: timing.access?.mode === 'transit' ? '首段公交接驳' : '步行到上车点', seconds: timing.access?.duration_s },
@@ -30,10 +30,7 @@ function shuttleTiming(plan, departure) {
     { label: timing.egress?.mode === 'transit' ? '下车后公交接驳' : '下车后步行', seconds: timing.egress?.duration_s },
   ] : [];
   return {
-    rideDurationText: durationLabel(timing?.ride_s),
-    arrivalDay: arrival.slice(0, 10) === day ? '' : arrival.slice(0, 10),
     boardingDeadline: boardBy ? (boardBy.slice(0, 10) === day ? boardBy.slice(11, 16) : displayTime(boardBy)) : '',
-    arrivalTime: arrival.slice(11, 16),
     phases: phases.filter(phase => Number.isFinite(phase.seconds) && phase.seconds >= 0)
       .map(phase => ({ label: phase.label, duration: durationLabel(phase.seconds) })),
   };
@@ -51,12 +48,14 @@ async function compare(request, { shuttleTypes } = {}) {
     sections: sections.filter(section => !shuttleTypes || section.kind === 'shuttle').map(section => {
       const group = result.groups.find(item => item.kind === section.kind);
       if (!Array.isArray(group?.plans)) throw new Error('服务返回的方案格式有误，请重试。');
+      const shuttle = section.kind === 'shuttle';
       return {
         ...section, ...group, plans: group.plans.map(plan => ({
-          ...plan, minutes: Math.ceil(plan.duration_s / 60),
-          ...(section.kind === 'shuttle' ? shuttleTiming(plan, result.departure_at) : {}),
-          arrival: (plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(5, 10) + ' ') +
-            plan.arrive_at.slice(11, 16),
+          ...plan,
+          durationParts: timeParts(shuttle ? plan.shuttle_timing?.ride_s : plan.duration_s, true),
+          ...(shuttle ? shuttleTiming(plan, result.departure_at) : {}),
+          arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
+          arrivalTime: plan.arrive_at.slice(11, 16),
           legs: plan.legs.map((leg, index) => ({ ...leg, index })),
         })),
       };

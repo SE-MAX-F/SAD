@@ -182,7 +182,7 @@ test('两校区旧查询无匹配时补查校车并保留原方案页', async t 
   const card = results.data.campusShuttles.plans[0];
   assert.equal(card.arrivalTime, '10:56');
   assert.equal(card.boardingDeadline, '09:53');
-  assert.equal(card.rideDurationText, '55 分钟');
+  assert.deepEqual(card.durationParts, [{ value: 55, unit: '分钟' }]);
   assert.deepEqual(card.phases.map(phase => phase.duration), ['6 分钟', '19 分钟', '55 分钟', '6 分钟']);
   results.toggleJourney(event({ id: 'school-trip' }));
   assert.equal(results.data.openJourneyId, 'school-trip');
@@ -222,7 +222,9 @@ test('手动高德选点和 AI 更新时间沿用同一新版结果，单组失�
   const results = stack.at(-1);
   assert.deepEqual(results.data.journey.sections.map(group => [group.kind, group.state]),
     [['public', 'results'], ['shuttle', 'unavailable']]);
-  assert.equal(results.data.journey.sections[0].plans[0].arrival, '08:30');
+  const publicPlan = results.data.journey.sections[0].plans[0];
+  assert.equal(publicPlan.arrivalTime, '08:30');
+  assert.deepEqual(publicPlan.durationParts, [{ value: 1, unit: '小时' }]);
   const retry = results.retry();
   assert.equal(requests[3].url, requests[1].url);
   assert.deepEqual(requests[3].data.conditions, requests[1].data.conditions);
