@@ -17,7 +17,12 @@
   min-width: 0;
 }
 .trip-toolbar select { min-width: 9em; }
-.trip-toolbar .btn { margin-inline-start: auto; }
+.trip-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.trip-shared { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.trip-shared summary { color: var(--blue); cursor: pointer; font-weight: 650; }
+.trip-shared dl, .trip-shared dd { margin: 0; }
+.trip-shared dt { margin-top: 10px; font-weight: 650; }
+.trip-shared dd { white-space: pre-wrap; overflow-wrap: anywhere; }
 .trip-status { margin: 10px 20px; color: var(--sub); }
 .trip-table-wrap { overflow-x: auto; }
 .trip-table { border-collapse: collapse; width: 100%; text-align: left; }
@@ -87,7 +92,7 @@
 
 @media (max-width: 640px) {
   .trip-fields { grid-template-columns: minmax(0, 1fr); }
-  .trip-toolbar .btn { margin-inline-start: 0; }
+  .trip-toolbar-actions { margin-inline-start: 0; }
   .trip-table th, .trip-table td { padding: 8px 10px; min-width: 7em; }
   .trip-table th:last-child, .trip-table td:last-child { min-width: auto; }
   .trip-dialog-header, .trip-dialog-footer, .trip-form-body { padding-inline: 12px; }

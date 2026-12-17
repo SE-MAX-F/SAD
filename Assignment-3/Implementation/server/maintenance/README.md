@@ -12,17 +12,20 @@ node maintenance/preview.js
 
 1. 打开[班次维护](http://127.0.0.1:3001/maintenance/)，按车型或方向筛选，点击「查看与编辑」核对班次信息。
 2. 点击「新增班次」，选择教师班车、定班车或北安跨线。填写方向、上下车点、发车时刻和经停站。坐满发车填写起止时刻，同刻发车的不同班次分别保存。
-3. 设置每周运行日、节假日和适用期。加班或停班用例外日期覆盖。填写乘车资格、预约、票价、支付方式和资料来源。
+3. 设置每周运行日、节假日和适用期。加班或停班用例外日期覆盖。填写资料来源及班次补充说明。「查看此车型的乘车规则」显示当前车型共用的资格、预约、票价与说明。
 4. 点击「保存班次」，回到列表查看结果。首次启动从当前公开库导入已收录的班次，之后以维护库记录为准。
 
-维护数据存放在 SQLite 的 `maintenance_trips` 表，默认文件为 `tmp/a3-maintenance-drafts/drafts.sqlite`。用 `JIGO_MAINTENANCE_DB` 指定文件，用 `JIGO_MAINTENANCE_PORT` 指定端口。维护库与查询公开版本分别存储。后续联动时，由发布适配器将核对后的班次转换为查询方案和运行日历。
+在列表上方点「车型规则」，按车型统一修改乘车资格、预约、票价及通用乘车说明。保存后，该车型的所有班次均显示最新版规则。运行日、节假日和临时调整仍按班次设置。
+
+班次和车型规则分别存放在 SQLite 的 `maintenance_trips`、`maintenance_trip_rules` 表，默认文件为 `tmp/a3-maintenance-drafts/drafts.sqlite`。用 `JIGO_MAINTENANCE_DB` 指定文件，用 `JIGO_MAINTENANCE_PORT` 指定端口。维护库与查询公开版本分别存储。后续联动时，由发布适配器将核对后的班次转换为查询方案和运行日历。
 
 ## 班次接口
 
 `preview.js` 挂载班次接口。本机预览检查请求来源，部署时沿用维护会话及写入防护。
 
-- `GET /api/v1/admin/trips` 返回班次和修订号。
+- `GET /api/v1/admin/trips` 返回班次列表和按车型索引的共用规则，两类记录分别记录修订号。
 - `PUT /api/v1/admin/trips/{id}` 保存单条班次。新增时生成唯一编号并传 `revision: 0`，编辑时提交列表返回的修订号。服务端校验发车时刻、运行日、例外日期及必要字段。成功返回已保存班次，修订冲突返回 HTTP 409。
+- `PUT /api/v1/admin/trips/rules/{type}` 更新车型规则。提交该车型的规则修订号，使用 `eligibility`、`reservation`、`fare`、`boarding_note` 保存字段。
 
 ## 既有草稿和发布接口
 

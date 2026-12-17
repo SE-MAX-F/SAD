@@ -51,7 +51,10 @@
           <label>方向
             <select id="direction-filter"><option value="">全部方向</option></select>
           </label>
-          <button class="btn outline" id="reload-trips" type="button">重新读取</button>
+          <div class="trip-toolbar-actions">
+            <button class="btn outline" id="open-rules" type="button" disabled>车型规则</button>
+            <button class="btn outline" id="reload-trips" type="button">重新读取</button>
+          </div>
         </div>
         <p id="trip-status" class="trip-status" role="status">正在读取班次…</p>
         <div class="trip-table-wrap" tabindex="0" role="region" aria-label="班次列表">
@@ -143,25 +146,46 @@
         </fieldset>
 
         <fieldset>
-          <legend>乘车规则与来源</legend>
+          <legend>班次补充说明与来源</legend>
           <div class="trip-fields">
-            <label class="trip-wide">乘车资格<textarea name="eligibility" rows="2" maxlength="3000" required></textarea></label>
-            <label class="trip-wide">预约规则 <small>可填写预约入口、开放时间和免预约条件</small>
-              <textarea name="reservation" rows="2" maxlength="3000" required></textarea>
-            </label>
-            <label class="trip-wide">票价及支付方式<textarea name="fare" rows="2" maxlength="3000" required></textarea></label>
-            <label class="trip-wide">其他乘车说明 <small>可填写证件、排队和载客限制</small>
-              <textarea name="boarding_note" rows="2" maxlength="3000"></textarea>
-            </label>
+            <label class="trip-wide">班次补充说明<textarea name="trip_note" rows="2" maxlength="15000"></textarea></label>
             <label class="trip-wide">资料来源 <small>填写时刻表标题、版本、链接或核对日期</small>
               <textarea name="source" rows="3" maxlength="3000" required></textarea>
             </label>
           </div>
+          <details class="trip-shared">
+            <summary>查看此车型的乘车规则</summary>
+            <dl id="trip-shared-rules"></dl>
+          </details>
         </fieldset>
       </div>
       <footer class="trip-dialog-footer">
         <p id="trip-form-status" role="status"></p>
         <button class="btn" id="save-trip" type="submit">保存班次</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="rules-dialog" class="trip-dialog" aria-labelledby="rules-heading">
+    <form id="rules-form">
+      <header class="trip-dialog-header">
+        <div>
+          <h2 id="rules-heading">车型规则</h2>
+          <p class="hint">保存后应用于该车型的全部班次。</p>
+        </div>
+        <button class="btn outline" id="close-rules" type="button">关闭</button>
+      </header>
+      <div class="trip-form-body">
+        <div class="trip-fields">
+          <label class="trip-wide">车型<select name="type" required></select></label>
+          <label class="trip-wide">乘车资格<textarea name="eligibility" rows="2" maxlength="3000" required></textarea></label>
+          <label class="trip-wide">预约规则<textarea name="reservation" rows="2" maxlength="3000" required></textarea></label>
+          <label class="trip-wide">票价及支付方式<textarea name="fare" rows="2" maxlength="3000" required></textarea></label>
+          <label class="trip-wide">通用乘车说明<textarea name="boarding_note" rows="2" maxlength="3000"></textarea></label>
+        </div>
+      </div>
+      <footer class="trip-dialog-footer">
+        <p id="rules-status" role="status"></p>
+        <button class="btn" id="save-rules" type="submit">保存车型规则</button>
       </footer>
     </form>
   </dialog>

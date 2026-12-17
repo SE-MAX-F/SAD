@@ -12,9 +12,10 @@ const types = new Set(Object.values(typesByPlan));
 const holidayPolicies = new Set(['follow_weekdays', 'run', 'stop', 'by_notice']);
 const requiredText = {
   origin: '出发区域', destination: '到达区域', boarding_stop: '上车点', alighting_stop: '下车点',
-  eligibility: '乘车资格', reservation: '预约规则', fare: '票价及支付方式', source: '资料来源',
+  source: '资料来源',
 };
-const optionalText = ['calendar_note', 'route_note', 'boarding_note'];
+const ruleLabels = { eligibility: '乘车资格', reservation: '预约规则', fare: '票价及支付方式', boarding_note: '通用乘车说明' };
+const optionalText = ['calendar_note', 'route_note', 'trip_note'];
 const tripIdPattern = /^[A-Za-z0-9_-]{1,120}$/;
 const validDate = (value) => {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -35,7 +36,8 @@ function validateTrip(body) {
   }
   for (const key of optionalText) {
     const value = body[key] ?? '';
-    if (typeof value !== 'string' || value.length > 3000) return { error: '每项说明最多 3000 字。' };
+    const limit = key === 'trip_note' ? 15000 : 3000;
+    if (typeof value !== 'string' || value.length > limit) return { error: '班次说明超出长度限制。' };
     trip[key] = value.trim();
   }
   if (!types.has(type)) return { error: '请选择车型。' };
@@ -102,12 +104,28 @@ function initialTrips(database) {
           reservation: plan.reservation_state === 'not_required' ? '无需预约' :
             [plan.reservation_channel, plan.reservation_deadline_rule].filter(Boolean).join('；'),
           fare: plan.fare_components.map(({ note }) => note).join('\n'),
-          boarding_note: [plan.credential_note, '预计车程为原查询库中的演示估算。'].filter(Boolean).join('\n'),
+          boarding_note: plan.credential_note ?? '',
+          trip_note: '预计车程为原查询库中的演示估算。',
           source,
         },
       };
     }));
   });
+}
+
+function typeRules(details) {
+  return Object.fromEntries(Object.keys(ruleLabels).map((key) => [key, details[key] ?? '']));
+}
+
+function withoutTypeRules(details, shared) {
+  const { eligibility, reservation, fare, boarding_note, ...trip } = details;
+  const estimate = '预计车程为原查询库中的演示估算。';
+  const legacyRules = { eligibility, reservation, fare, boarding_note: boarding_note?.replace(estimate, '').trim() };
+  const extras = Object.entries(legacyRules)
+    .filter(([key, value]) => value && value !== shared[key])
+    .map(([key, value]) => `${ruleLabels[key]}原班次记录：${value}`);
+  const oldEstimate = boarding_note?.includes(estimate) ? estimate : '';
+  return { ...trip, trip_note: [trip.trip_note || oldEstimate, ...extras].filter(Boolean).join('\n') };
 }
 
 function initializeTrips(database) {
@@ -120,15 +138,33 @@ function initializeTrips(database) {
         details_json TEXT NOT NULL,
         origin_version TEXT,
         updated_at TEXT NOT NULL
-      ) STRICT
+      ) STRICT;
+      CREATE TABLE IF NOT EXISTS maintenance_trip_rules (
+        type TEXT PRIMARY KEY,
+        revision INTEGER NOT NULL CHECK (revision > 0),
+        details_json TEXT NOT NULL
+      ) STRICT;
     `);
-    if (!database.prepare('SELECT 1 FROM maintenance_trips LIMIT 1').get()) {
+    const hasTrips = database.prepare('SELECT 1 FROM maintenance_trips LIMIT 1').get();
+    const hasRules = database.prepare('SELECT 1 FROM maintenance_trip_rules LIMIT 1').get();
+    const initial = hasTrips && hasRules ? [] : initialTrips(database);
+    const rules = new Map(initial.map(({ details }) => [details.type, typeRules(details)]));
+    if (!hasRules) {
+      const insertRule = database.prepare('INSERT INTO maintenance_trip_rules (type, revision, details_json) VALUES (?, 1, ?)');
+      const removeLegacy = database.prepare('UPDATE maintenance_trips SET details_json = ? WHERE id = ?');
+      for (const type of types) insertRule.run(type, JSON.stringify(rules.get(type) ?? typeRules({})));
+      for (const { id, details_json } of database.prepare('SELECT id, details_json FROM maintenance_trips').all()) {
+        const details = JSON.parse(details_json);
+        removeLegacy.run(JSON.stringify(withoutTypeRules(details, rules.get(details.type) ?? {})), id);
+      }
+    }
+    if (!hasTrips) {
       const insert = database.prepare(`
         INSERT INTO maintenance_trips (id, revision, details_json, origin_version, updated_at) VALUES (?, 1, ?, ?, ?)
       `);
       const importedAt = new Date().toISOString();
-      for (const { id, origin_version, details } of initialTrips(database)) {
-        insert.run(id, JSON.stringify(details), origin_version, importedAt);
+      for (const { id, origin_version, details } of initial) {
+        insert.run(id, JSON.stringify(withoutTypeRules(details, rules.get(details.type))), origin_version, importedAt);
       }
     }
     database.exec('COMMIT');
@@ -146,6 +182,12 @@ export function createTripRouter({ database, authorizeMaintenance }) {
   initializeTrips(database);
   const router = Router();
   const readAll = database.prepare('SELECT * FROM maintenance_trips');
+  const readRules = database.prepare('SELECT * FROM maintenance_trip_rules');
+  const updateRule = database.prepare(`
+    UPDATE maintenance_trip_rules SET details_json = ?, revision = revision + 1
+    WHERE type = ? AND revision = ? RETURNING *
+  `);
+  const parseJson = json({ limit: '96kb' });
   const create = database.prepare(`
     INSERT INTO maintenance_trips (id, revision, details_json, updated_at) VALUES (?, 1, ?, ?)
     ON CONFLICT(id) DO NOTHING RETURNING *
@@ -158,8 +200,29 @@ export function createTripRouter({ database, authorizeMaintenance }) {
     response.set('Cache-Control', 'no-store');
     next();
   });
-  router.get('/', (_request, response) => response.json({ trips: readAll.all().map(record) }));
-  router.put('/:id', json({ limit: '96kb' }), (request, response) => {
+  router.get('/', (_request, response) => response.json({
+    trips: readAll.all().map(record),
+    rules: Object.fromEntries(readRules.all().map((row) => [row.type, record(row)])),
+  }));
+  router.put('/rules/:type', parseJson, (request, response) => {
+    const { type } = request.params;
+    const revision = request.body?.revision;
+    if (!types.has(type) || !Number.isSafeInteger(revision) || revision < 1) {
+      return response.status(400).json({ message: '车型或规则修订号无效。' });
+    }
+    const rule = {};
+    for (const [key, label] of Object.entries(ruleLabels)) {
+      const value = request.body[key];
+      if (typeof value !== 'string' || value.length > 3000 || (key !== 'boarding_note' && !value.trim())) {
+        return response.status(422).json({ message: `请核对${label}（最多 3000 字）。` });
+      }
+      rule[key] = value.trim();
+    }
+    const saved = updateRule.get(JSON.stringify(rule), type, revision);
+    if (!saved) return response.status(409).json({ message: '车型规则已更新。请关闭窗口，重新读取后再修改。' });
+    return response.json({ rule: record(saved) });
+  });
+  router.put('/:id', parseJson, (request, response) => {
     const { id } = request.params;
     const revision = request.body?.revision;
     if (!tripIdPattern.test(id) || !Number.isSafeInteger(revision) || revision < 0) {

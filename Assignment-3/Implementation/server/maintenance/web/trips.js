@@ -12,12 +12,21 @@ const newButton = get('new-trip');
 const reloadButton = get('reload-trips');
 const saveButton = get('save-trip');
 const closeButton = get('close-trip');
+const rulesButton = get('open-rules');
+const rulesDialog = get('rules-dialog');
+const rulesForm = get('rules-form');
+const rulesStatus = get('rules-status');
+const ruleType = rulesForm.elements.type;
+const saveRulesButton = get('save-rules');
+const closeRulesButton = get('close-rules');
+const ruleLabels = { eligibility: '乘车资格', reservation: '预约规则', fare: '票价及支付方式', boarding_note: '通用乘车说明' };
 const types = Object.fromEntries(Array.from(typeFilter.options, ({ value, text }) => [value, text]));
 const weekdayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 const holidayLabels = { run: '节假日运行', stop: '节假日停运', by_notice: '节假日按通知' };
 const textFields = ['origin', 'destination', 'boarding_stop', 'alighting_stop', 'calendar_note',
-  'route_note', 'eligibility', 'reservation', 'fare', 'boarding_note', 'source'];
+  'route_note', 'trip_note', 'source'];
 let trips = [];
+let rules = {};
 let editing;
 
 async function request(url, options) {
@@ -94,17 +103,82 @@ function render(message) {
 async function loadTrips() {
   reloadButton.disabled = true;
   newButton.disabled = true;
+  rulesButton.disabled = true;
   try {
-    ({ trips } = await request(api));
+    ({ trips, rules } = await request(api));
+    ruleType.replaceChildren(...Object.keys(rules).map((type) => new Option(types[type], type)));
     fillDirections();
     render();
     newButton.disabled = false;
+    rulesButton.disabled = false;
   } catch (error) {
     displayStatus(status, error.message, true);
   } finally {
     reloadButton.disabled = false;
   }
 }
+
+function showSharedRules() {
+  const list = get('trip-shared-rules');
+  list.replaceChildren();
+  const rule = rules[fields.type.value];
+  if (!rule) {
+    const prompt = document.createElement('dd');
+    prompt.textContent = '选择车型后查看适用规则。';
+    list.append(prompt);
+    return;
+  }
+  for (const [key, label] of Object.entries(ruleLabels)) {
+    const term = document.createElement('dt');
+    const value = document.createElement('dd');
+    term.textContent = label;
+    value.textContent = rule[key] || '待补充';
+    list.append(term, value);
+  }
+}
+
+function fillRulesForm() {
+  const rule = rules[ruleType.value];
+  for (const key of Object.keys(ruleLabels)) rulesForm.elements[key].value = rule[key];
+  displayStatus(rulesStatus, '');
+}
+
+rulesButton.addEventListener('click', () => {
+  ruleType.value = typeFilter.value || 'teacher_shuttle';
+  fillRulesForm();
+  rulesDialog.showModal();
+});
+ruleType.addEventListener('change', fillRulesForm);
+closeRulesButton.addEventListener('click', () => rulesDialog.close());
+rulesDialog.addEventListener('cancel', (event) => {
+  if (saveRulesButton.disabled) event.preventDefault();
+});
+rulesForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (saveRulesButton.disabled) return;
+  const type = ruleType.value;
+  const body = { ...Object.fromEntries(new FormData(rulesForm)), revision: rules[type].revision };
+  saveRulesButton.disabled = true;
+  closeRulesButton.disabled = true;
+  ruleType.disabled = true;
+  displayStatus(rulesStatus, '正在保存…');
+  try {
+    const { rule } = await request(`${api}/rules/${type}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    rules[type] = rule;
+    rulesDialog.close();
+    render(`已保存${types[type]}规则，适用于该车型的全部班次。`);
+  } catch (error) {
+    displayStatus(rulesStatus, error.message, true);
+  } finally {
+    saveRulesButton.disabled = false;
+    closeRulesButton.disabled = false;
+    ruleType.disabled = false;
+  }
+});
 
 function showDepartureFields() {
   const timedWindow = fields.departure_kind.value === 'when_full';
@@ -149,6 +223,8 @@ function openTrip(trip) {
     fields.type.value = typeFilter.value;
   }
   showDepartureFields();
+  showSharedRules();
+  get('trip-shared-rules').closest('details').open = false;
   dialog.querySelector('.trip-form-body').scrollTop = 0;
   dialog.showModal();
 }
@@ -197,6 +273,7 @@ form.addEventListener('submit', async (event) => {
 typeFilter.addEventListener('change', () => render());
 directionFilter.addEventListener('change', () => render());
 fields.departure_kind.addEventListener('change', showDepartureFields);
+fields.type.addEventListener('change', showSharedRules);
 get('add-exception').addEventListener('click', () => addException({ date: '', action: 'run' }, true));
 closeButton.addEventListener('click', () => dialog.close());
 dialog.addEventListener('cancel', (event) => {
