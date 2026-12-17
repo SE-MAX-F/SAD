@@ -44,7 +44,7 @@
 <template name="plan-timing">
   <view class="times">
     <view class="duration">
-      <view wx:for="{{durationParts}}" wx:key="unit" wx:for-item="part" class="unit-group">
+      <view wx:for="{{durationParts}}" wx:key="unit" wx:for-item="part" wx:if="{{part.unit !== '秒' || durationParts.length === 1}}" class="unit-group">
         <text class="number">{{part.value}}</text>{{part.unit}}
       </view>
       <text wx:if="{{!durationParts.length}}">耗时未知</text>
@@ -79,17 +79,16 @@
       <block wx:if="{{shuttle}}">
         <view class="departure">
           <view class="with-icon"><view class="icon clock"></view>{{plan.shuttle_at ? plan.shuttle_at + ' 发车' : '发车时间待核对'}}</view>
-          <text wx:if="{{plan.shuttleRideDuration}}" class="note">校车车程约 {{plan.shuttleRideDuration}}</text>
+          <view wx:if="{{plan.reservationBadge}}" class="{{plan.reservationBadge === '需提前预约' ? 'required' : 'note'}}">{{plan.reservationBadge}}</view>
         </view>
-        <view wx:if="{{plan.reservation}}" class="note">{{plan.reservation}}</view>
         <view class="boarding with-icon"><view class="icon pin"></view>{{plan.boarding}}上车</view>
-        <view wx:if="{{plan.boardingDeadline}}" class="note">建议 {{plan.boardingDeadline}} 前到上车点</view>
-        <view class="note">{{plan.alighting}}下车</view>
       </block>
-      <view wx:if="{{plan.fare_yuan != null || plan.walk_distance_m != null}}" class="metrics">
+      <view wx:if="{{plan.fare_yuan != null || plan.walkText || plan.transferText}}" class="metrics">
         <text wx:if="{{plan.fare_yuan != null}}">{{plan.fare_yuan}} 元</text>
-        <text wx:if="{{plan.fare_yuan != null && plan.walk_distance_m != null}}" class="sep"></text>
-        <text wx:if="{{plan.walk_distance_m != null}}">步行 {{plan.walk_distance_m}} 米</text>
+        <text wx:if="{{plan.fare_yuan != null && (plan.walkText || plan.transferText)}}" class="sep"></text>
+        <text wx:if="{{plan.walkText}}">步行 {{plan.walkText}}</text>
+        <text wx:if="{{plan.walkText && plan.transferText}}" class="sep"></text>
+        <text wx:if="{{plan.transferText}}">{{plan.transferText}}</text>
       </view>
     </view>
     <view class="card-actions">
@@ -98,6 +97,8 @@
       </button>
     </view>
     <view wx:if="{{openJourneyId === plan.id}}" class="details">
+      <view wx:if="{{shuttle && plan.boardingDeadline}}" class="muted">建议 {{plan.boardingDeadline}} 前到上车点 · {{plan.alighting}}下车</view>
+      <view wx:if="{{shuttle && plan.reservation}}" class="muted">{{plan.reservation}}</view>
       <view wx:if="{{shuttle && plan.phases.length}}" class="shuttle-phases">
         <view wx:for="{{plan.phases}}" wx:key="label" wx:for-item="phase" class="row">
           <text>{{phase.label}}</text><text>约 {{phase.duration}}</text>
