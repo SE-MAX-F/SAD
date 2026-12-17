@@ -88,6 +88,13 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
   const running = inRange.filter(trip => runsOn(trip, date, weekday));
   if (!running.length) return finished('shuttle', [], '所选日期暂无已收录的校车班次。');
   if (!identity) return finished('shuttle', [], '请选择学生或教职工身份，以核对乘车资格。', 'needs_identity');
+  const eligible = running.filter((trip) => {
+    const access = trip.access ?? rules[trip.type]?.access ?? 'campus';
+    if (access === 'public') return true;
+    if (access === 'campus') return identity === 'student' || identity === 'staff';
+    return access === identity;
+  });
+  if (!eligible.length) return finished('shuttle', [], '当前乘车身份不符合所选班次的乘车资格。');
 
   const connections = new Map();
   const cached = (key, load) => {
@@ -115,7 +122,7 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
   // Route variants with the same boarding and alighting stops reuse the first
   // feasible departure of each kind instead of querying every later connection.
   const byService = new Map();
-  for (const trip of running.filter(item => item.departure_kind === 'fixed')
+  for (const trip of eligible.filter(item => item.departure_kind === 'fixed')
     .sort((a, b) => a.departure_start.localeCompare(b.departure_start))) {
     const key = JSON.stringify([trip.type, trip.boarding_stop, trip.alighting_stop, trip.route_note, trip.stops]);
     if (!byService.has(key)) byService.set(key, []);
@@ -160,9 +167,10 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
       }
       const travelSeconds = first.seconds + boardingMarginSeconds + rideSeconds + last.seconds;
       const leaveAt = start - (boardingMarginSeconds + first.seconds) * 1000;
+      const expectedAtStop = start - boardingMarginSeconds * 1000;
       return {
         id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil(travelSeconds),
-        leave_at: clockLabel(leaveAt), shuttle_at: trip.departure_start, board_by: clockLabel(start - boardingMarginSeconds * 1000),
+        leave_at: clockLabel(leaveAt), shuttle_at: trip.departure_start, board_by: clockLabel(expectedAtStop),
         shuttle_timing: {
           access: { mode: first.transit ? 'transit' : 'walk', duration_s: first.seconds },
           wait_s: (start - atStop) / 1000,
@@ -176,8 +184,8 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
         boarding_note: rule.boarding_note,
         legs: [
           ...(first.transit?.legs ?? [{ kind: '步行到上车点', to: trip.boarding_stop, distance_m: first.meters, point: a }]),
-          { kind: '候车', title: '预计 ' + clockLabel(atStop).slice(11) + ' 到上车点', point: a },
-          { kind: '乘车', title: labels[trip.type], from: trip.boarding_stop, to: trip.alighting_stop, time: trip.departure_start, point: b },
+          { kind: '候车', title: '预计 ' + clockLabel(expectedAtStop).slice(11) + ' 到上车点', point: a },
+          { kind: '乘车', title: labels[trip.type], from: trip.boarding_stop, to: trip.alighting_stop, time: trip.departure_start, point: a },
           ...(last.transit?.legs ?? [{ kind: '下车后步行', to: destination.name, distance_m: last.meters, point: destination }]),
         ],
       };

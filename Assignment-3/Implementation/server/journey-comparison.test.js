@@ -71,6 +71,8 @@ test('旧版补查只读取所缺的校车车型，并沿用维护端发车时�
   assert.equal(plan.arrive_at, date + 'T10:56');
   assert.equal(plan.duration_s, 4140);
   assert.equal(plan.leave_at, date + 'T09:47');
+  assert.equal(plan.legs.find(leg => leg.kind === '候车').title, '预计 09:53 到上车点');
+  assert.equal(plan.legs.find(leg => leg.kind === '乘车').point.name, plan.boarding);
   assert.equal(transitCalls.length, 2);
   assert.ok(transitCalls.every(([a, b]) => a !== jd || b !== sp));
   assert.deepEqual(plan.shuttle_timing, {
@@ -163,4 +165,18 @@ test('公交地铁按偏好排序，校车继续单独分组', async () => {
     { amap, timetable: readShuttleTimetable });
   assert.deepEqual(result.groups[0].plans.map(plan => plan.id), ['lower-fare', 'faster', 'unknown-fare']);
   assert.equal(result.groups[1].state, 'results');
+});
+
+test('乘车资格限制生效：仅限教职工时排除学生并保留教职工', async () => {
+  const timetable = readShuttleTimetable(undefined, undefined, { includeReverse: true });
+  timetable.rules.fixed_shuttle = { ...timetable.rules.fixed_shuttle, access: 'staff' };
+  timetable.trips = timetable.trips.map(trip => trip.type === 'fixed_shuttle' ? { ...trip, access: 'staff' } : trip);
+  const studentRes = await compareJourneys({
+    ...request(jd, sp, '06:00'), shuttle_only: true, shuttle_types: ['fixed_shuttle'], identity_category: 'student',
+  }, { amap: map, timetable: () => timetable });
+  assert.equal(studentRes.groups[0].state, 'no_match');
+  const staffRes = await compareJourneys({
+    ...request(jd, sp, '06:00'), shuttle_only: true, shuttle_types: ['fixed_shuttle'], identity_category: 'staff',
+  }, { amap: map, timetable: () => timetable });
+  assert.equal(staffRes.groups[0].state, 'results');
 });

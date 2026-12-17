@@ -55,6 +55,40 @@ test('旧版方案比较直接展示可乘校车，即使班次晚于第一条�
   assert.equal(view.laterCount, 0);
 });
 
+test('学生教师班车含转诊免预约特例时仍显示需提前预约', async () => {
+  const { compare } = require('../pages/results/journey');
+  global.wx = {
+    request({ success }) {
+      success({
+        statusCode: 200,
+        data: {
+          departure_at: '2026-12-18T06:00',
+          groups: [
+            { kind: 'public', state: 'no_match', plans: [] },
+            {
+              kind: 'shuttle',
+              state: 'results',
+              plans: [{
+                id: 't1', vehicle_type: 'teacher_shuttle', title: '同济教师班车',
+                arrive_at: '2026-12-18T07:20', duration_s: 4000, shuttle_at: '06:20',
+                boarding: '复楼南侧', alighting: '四平校区西南门',
+                reservation: '学生请提前预约。持校医院转诊单可免预约乘坐一次。未预约的学生可现场排队候补。',
+                legs: [{ kind: '乘车', title: '同济教师班车', from: '复楼南侧', to: '四平校区西南门' }],
+              }],
+            },
+          ],
+        },
+      });
+    },
+  };
+  try {
+    const out = await compare({ conditions: { origin: places[2], destination: places[3], identity_category: 'student' } });
+    assert.equal(out.sections[0].plans[0].reservationBadge, '需提前预约');
+  } finally {
+    delete global.wx;
+  }
+});
+
 test('附近收录点只用同一坐标系，缺少合法坐标时不猜测地点', () => {
   assert.equal(nearestPlace({ ...places[2], latitude: 91 }, places), null);
   assert.equal(nearestPlace(places[2], [{ ...places[2], coordinate_system: 'WGS-84' }]), null);

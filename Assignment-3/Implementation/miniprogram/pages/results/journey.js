@@ -112,8 +112,9 @@ async function compare(request, { shuttleTypes } = {}) {
           const rideLegs = legs.filter(leg => leg.kind === '乘车' && leg.title);
           const lines = rideLegs.map(leg => ({ ...lineInfo(leg.title), step: leg.index }));
           const reservationText = plan.reservation || '';
-          const reservationBadge = /无需预约|免预约/.test(reservationText) ? '免预约'
-            : /预约/.test(reservationText) ? '需提前预约' : '';
+          const reservationBadge = /提前预约|须预约/.test(reservationText) ? '需提前预约'
+            : /无需预约|免预约/.test(reservationText) ? '免预约'
+              : /预约/.test(reservationText) ? '需提前预约' : '';
           const walkText = plan.walk_distance_m == null ? ''
             : plan.walk_distance_m >= 1000 ? `${(plan.walk_distance_m / 1000).toFixed(1)} 公里` : `${plan.walk_distance_m} 米`;
           const transferCount = Math.max(0, lines.length - 1);
