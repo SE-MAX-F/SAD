@@ -7,7 +7,6 @@ import { readShuttleTimetable } from './maintenance/trips.js';
 
 const dayOffset = 8 * 3600000;
 const cityCenter = { longitude: 121.47, latitude: 31.23 };
-const walkingConnectionMeters = 4000;
 const boardingMarginSeconds = 120;
 const labels = { fixed_shuttle: '同济定班车', teacher_shuttle: '同济教师班车' };
 const timePattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\+08:00$/;
@@ -91,17 +90,27 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
   if (!identity) return finished('shuttle', [], '请选择学生或教职工身份，以核对乘车资格。', 'needs_identity');
 
   const connections = new Map();
-  const path = (a, b, at) => {
-    const onFoot = metersBetween(a, b) <= walkingConnectionMeters;
-    const key = [a.longitude, a.latitude, b.longitude, b.latitude, onFoot ? 'walk' : clockLabel(at)].join(',');
-    if (!connections.has(key)) {
-      const result = onFoot ? amap.walking(a, b) : amap.transit(a, b, at).then((routes) => {
-        const best = routes.reduce((first, route) => !first || route.duration_s < first.duration_s ? route : first, null);
-        return best && { seconds: best.duration_s, meters: best.walk_distance_m, transit: best };
-      });
-      connections.set(key, result);
-    }
+  const cached = (key, load) => {
+    if (!connections.has(key)) connections.set(key, Promise.resolve().then(load));
     return connections.get(key);
+  };
+  const path = async (a, b, at) => {
+    if (a.longitude === b.longitude && a.latitude === b.latitude) return { seconds: 0, meters: 0 };
+    const endpoints = [a.longitude, a.latitude, b.longitude, b.latitude].join(',');
+    // 步行只与端点有关。公交地铁还要按出发时刻区分，尤其是校车下车时间不同的班次。
+    const [walkResult, transitResult] = await Promise.allSettled([
+      cached('walk:' + endpoints, () => amap.walking(a, b)),
+      cached('transit:' + endpoints + ':' + clockLabel(at), () => amap.transit(a, b, at)),
+    ]);
+    const walk = walkResult.status === 'fulfilled' ? walkResult.value : null;
+    const transit = transitResult.status === 'fulfilled'
+      ? transitResult.value.filter(route => route.legs.some(leg => leg.kind === '乘车'))
+        .reduce((best, route) => !best || route.duration_s < best.duration_s ? route : best, null)
+      : null;
+    if (transit && (!walk || transit.duration_s < walk.seconds)) {
+      return { seconds: transit.duration_s, meters: transit.walk_distance_m, transit };
+    }
+    return walk;
   };
   // Route variants with the same boarding and alighting stops reuse the first
   // feasible departure of each kind instead of querying every later connection.

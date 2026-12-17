@@ -170,9 +170,9 @@ test('两校区旧查询无匹配时补查校车并保留原方案页', async t 
   supplement.success({ statusCode: 200, data: {
     departure_at: '2026-12-18T09:30', groups: [{ kind: 'shuttle', state: 'results',
       plans: [{ id: 'school-trip', vehicle_type: 'fixed_shuttle', title: '同济定班车',
-        arrive_at: '2026-12-18T10:56', duration_s: 5160, shuttle_at: '09:55', board_by: '2026-12-18T09:53',
-        shuttle_timing: { access: { mode: 'walk', duration_s: 360 }, wait_s: 1140, ride_s: 3300,
-          egress: { mode: 'walk', duration_s: 360 } },
+        arrive_at: '2026-12-18T10:56', duration_s: 5189, shuttle_at: '09:55', board_by: '2026-12-18T09:53',
+        shuttle_timing: { access: { mode: 'walk', duration_s: 345 }, wait_s: 1155, ride_s: 3300,
+          egress: { mode: 'walk', duration_s: 389 } },
         boarding: '广楼南侧', alighting: '四平校区西南门', legs: [] }],
     }],
   } });
@@ -182,8 +182,9 @@ test('两校区旧查询无匹配时补查校车并保留原方案页', async t 
   const card = results.data.campusShuttles.plans[0];
   assert.equal(card.arrivalTime, '10:56');
   assert.equal(card.boardingDeadline, '09:53');
-  assert.deepEqual(card.durationParts, [{ value: 55, unit: '分钟' }]);
-  assert.deepEqual(card.phases.map(phase => phase.duration), ['6 分钟', '19 分钟', '55 分钟', '6 分钟']);
+  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 26, unit: '分钟' }, { value: 29, unit: '秒' }]);
+  assert.equal(card.shuttleRideDuration, '55 分钟');
+  assert.deepEqual(card.phases.map(phase => phase.duration), ['5 分钟 45 秒', '19 分钟 15 秒', '55 分钟', '6 分钟 29 秒']);
   results.toggleJourney(event({ id: 'school-trip' }));
   assert.equal(results.data.openJourneyId, 'school-trip');
 });

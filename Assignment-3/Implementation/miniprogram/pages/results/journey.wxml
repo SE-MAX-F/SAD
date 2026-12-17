@@ -72,10 +72,13 @@
   <view class="panel plan journey-plan">
     <view bindtap="toggleJourney" hover-class="plan-pressed" data-id="{{plan.id}}">
       <template is="plan-timing"
-        data="{{arrivalTime: plan.arrivalTime, arrivalDay: plan.arrivalDay, durationParts: plan.durationParts, rideOnly: shuttle}}" />
+        data="{{arrivalTime: plan.arrivalTime, arrivalDay: plan.arrivalDay, durationParts: plan.durationParts}}" />
       <template is="plan-lines" data="{{lines: plan.lines, title: plan.title}}" />
       <block wx:if="{{shuttle}}">
-        <view class="departure with-icon"><view class="icon clock"></view>{{plan.shuttle_at ? plan.shuttle_at + ' 发车' : '发车时间待核对'}}</view>
+        <view class="departure">
+          <view class="with-icon"><view class="icon clock"></view>{{plan.shuttle_at ? plan.shuttle_at + ' 发车' : '发车时间待核对'}}</view>
+          <text wx:if="{{plan.shuttleRideDuration}}" class="note">校车车程约 {{plan.shuttleRideDuration}}</text>
+        </view>
         <view wx:if="{{plan.reservation}}" class="note">{{plan.reservation}}</view>
         <view class="boarding with-icon"><view class="icon pin"></view>{{plan.boarding}}上车</view>
         <view wx:if="{{plan.boardingDeadline}}" class="note">建议 {{plan.boardingDeadline}} 前到上车点</view>
