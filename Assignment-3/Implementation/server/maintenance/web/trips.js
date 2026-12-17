@@ -1,0 +1,284 @@
+const api = '/api/v1/admin/trips';
+const get = (id) => document.getElementById(id);
+const typeFilter = get('type-filter');
+const directionFilter = get('direction-filter');
+const status = get('trip-status');
+const formStatus = get('trip-form-status');
+const dialog = get('trip-dialog');
+const form = get('trip-form');
+const fields = form.elements;
+const exceptionList = get('trip-exceptions');
+const newButton = get('new-trip');
+const reloadButton = get('reload-trips');
+const saveButton = get('save-trip');
+const closeButton = get('close-trip');
+const rulesButton = get('open-rules');
+const rulesDialog = get('rules-dialog');
+const rulesForm = get('rules-form');
+const rulesStatus = get('rules-status');
+const ruleType = rulesForm.elements.type;
+const saveRulesButton = get('save-rules');
+const closeRulesButton = get('close-rules');
+const ruleLabels = { eligibility: '乘车资格', reservation: '预约规则', fare: '票价及支付方式', boarding_note: '通用乘车说明' };
+const types = Object.fromEntries(Array.from(typeFilter.options, ({ value, text }) => [value, text]));
+const weekdayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+const holidayLabels = { run: '节假日运行', stop: '节假日停运', by_notice: '节假日按通知' };
+const textFields = ['origin', 'destination', 'boarding_stop', 'alighting_stop', 'calendar_note',
+  'route_note', 'trip_note', 'source'];
+let trips = [];
+let rules = {};
+let editing;
+
+async function request(url, options) {
+  const response = await fetch(url, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || '维护服务暂时无法处理请求，请重试。');
+  return data;
+}
+
+function displayStatus(target, message, error = false) {
+  target.textContent = message;
+  target.classList.toggle('trip-error', error);
+}
+
+function direction(trip) {
+  return `${trip.origin} → ${trip.destination}`;
+}
+
+function departure(trip) {
+  return trip.departure_kind === 'when_full' ? `${trip.departure_start}–${trip.departure_end}` : trip.departure_start;
+}
+
+function calendar(trip) {
+  const days = trip.weekdays.join(',');
+  const labels = [
+    ({ '1,2,3,4,5,6,7': '每周一至周日', '1,2,3,4,5': '周一至周五', '6,7': '周六和周日' })[days]
+      ?? trip.weekdays.map((day) => weekdayNames[day - 1]).join('、'),
+    holidayLabels[trip.holiday_policy],
+  ].filter(Boolean);
+  return labels.join(' · ') || '按指定日期';
+}
+
+function fillDirections() {
+  const current = directionFilter.value;
+  const directions = [...new Set(trips.map(direction))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  directionFilter.replaceChildren(new Option('全部方向', ''), ...directions.map((value) => new Option(value, value)));
+  if (directions.includes(current)) directionFilter.value = current;
+}
+
+function cell(row, text, detail) {
+  const td = row.insertCell();
+  td.textContent = text;
+  if (detail) {
+    const small = document.createElement('small');
+    small.textContent = detail;
+    td.append(small);
+  }
+  return td;
+}
+
+function render(message) {
+  const results = trips.filter((trip) => (!typeFilter.value || trip.type === typeFilter.value)
+    && (!directionFilter.value || direction(trip) === directionFilter.value))
+    .sort((a, b) => a.departure_start.localeCompare(b.departure_start) || direction(a).localeCompare(direction(b), 'zh-CN'));
+  const rows = document.createDocumentFragment();
+  for (const trip of results) {
+    const row = rows.appendChild(document.createElement('tr'));
+    cell(row, departure(trip), trip.departure_kind === 'when_full' ? '坐满发车' : '');
+    cell(row, types[trip.type], direction(trip));
+    cell(row, calendar(trip), trip.exceptions.length ? `${trip.exceptions.length} 个例外日期` : '');
+    cell(row, `上车 · ${trip.boarding_stop}`, `下车 · ${trip.alighting_stop}`);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn outline';
+    button.textContent = '查看与编辑';
+    button.setAttribute('aria-label', `查看与编辑 ${departure(trip)} ${types[trip.type]} ${direction(trip)}，${trip.route_note || trip.id}`);
+    button.addEventListener('click', () => openTrip(trip));
+    row.insertCell().append(button);
+  }
+  get('trip-list').replaceChildren(rows);
+  displayStatus(status, message ?? (results.length ? `显示 ${results.length} 条班次` : '当前筛选范围内没有班次。'));
+}
+
+async function loadTrips() {
+  reloadButton.disabled = true;
+  newButton.disabled = true;
+  rulesButton.disabled = true;
+  try {
+    ({ trips, rules } = await request(api));
+    ruleType.replaceChildren(...Object.keys(rules).map((type) => new Option(types[type], type)));
+    fillDirections();
+    render();
+    newButton.disabled = false;
+    rulesButton.disabled = false;
+  } catch (error) {
+    displayStatus(status, error.message, true);
+  } finally {
+    reloadButton.disabled = false;
+  }
+}
+
+function showSharedRules() {
+  const list = get('trip-shared-rules');
+  list.replaceChildren();
+  const rule = rules[fields.type.value];
+  if (!rule) {
+    const prompt = document.createElement('dd');
+    prompt.textContent = '选择车型后查看适用规则。';
+    list.append(prompt);
+    return;
+  }
+  for (const [key, label] of Object.entries(ruleLabels)) {
+    const term = document.createElement('dt');
+    const value = document.createElement('dd');
+    term.textContent = label;
+    value.textContent = rule[key] || '待补充';
+    list.append(term, value);
+  }
+}
+
+function fillRulesForm() {
+  const rule = rules[ruleType.value];
+  for (const key of Object.keys(ruleLabels)) rulesForm.elements[key].value = rule[key];
+  displayStatus(rulesStatus, '');
+}
+
+rulesButton.addEventListener('click', () => {
+  ruleType.value = typeFilter.value || 'teacher_shuttle';
+  fillRulesForm();
+  rulesDialog.showModal();
+});
+ruleType.addEventListener('change', fillRulesForm);
+closeRulesButton.addEventListener('click', () => rulesDialog.close());
+rulesDialog.addEventListener('cancel', (event) => {
+  if (saveRulesButton.disabled) event.preventDefault();
+});
+rulesForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (saveRulesButton.disabled) return;
+  const type = ruleType.value;
+  const body = { ...Object.fromEntries(new FormData(rulesForm)), revision: rules[type].revision };
+  saveRulesButton.disabled = true;
+  closeRulesButton.disabled = true;
+  ruleType.disabled = true;
+  displayStatus(rulesStatus, '正在保存…');
+  try {
+    const { rule } = await request(`${api}/rules/${type}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    rules[type] = rule;
+    rulesDialog.close();
+    render(`已保存${types[type]}规则，适用于该车型的全部班次。`);
+  } catch (error) {
+    displayStatus(rulesStatus, error.message, true);
+  } finally {
+    saveRulesButton.disabled = false;
+    closeRulesButton.disabled = false;
+    ruleType.disabled = false;
+  }
+});
+
+function showDepartureFields() {
+  const timedWindow = fields.departure_kind.value === 'when_full';
+  get('departure-label').textContent = timedWindow ? '时段开始' : '发车时间';
+  get('departure-end-field').hidden = !timedWindow;
+  fields.departure_end.disabled = !timedWindow;
+  fields.departure_end.required = timedWindow;
+}
+
+function addException(exception, focus = false) {
+  const row = get('exception-template').content.firstElementChild.cloneNode(true);
+  const date = row.querySelector('input');
+  date.value = exception.date;
+  row.querySelector('select').value = exception.action;
+  row.querySelector('button').addEventListener('click', () => {
+    row.remove();
+    get('add-exception').focus();
+  });
+  exceptionList.append(row);
+  if (focus) date.focus();
+}
+
+function openTrip(trip) {
+  editing = trip ?? { id: crypto.randomUUID(), revision: 0 };
+  form.reset();
+  displayStatus(formStatus, '');
+  get('trip-dialog-title').textContent = trip ? '查看与编辑班次' : '新增班次';
+  get('trip-version').textContent = trip
+    ? `维护修订 ${trip.revision}${trip.origin_version ? ` · 导入自 ${trip.origin_version}` : ''}`
+    : '';
+  get('trip-version').hidden = !trip;
+  exceptionList.replaceChildren();
+  if (trip) {
+    for (const name of [...textFields, 'type', 'departure_kind', 'departure_start', 'departure_end',
+      'holiday_policy', 'valid_from', 'valid_to', 'duration_min', 'duration_max']) {
+      fields[name].value = trip[name] ?? '';
+    }
+    fields.stops.value = trip.stops.join('\n');
+    for (const checkbox of fields.weekdays) checkbox.checked = trip.weekdays.includes(Number(checkbox.value));
+    for (const exception of trip.exceptions) addException(exception);
+  } else {
+    fields.type.value = typeFilter.value;
+  }
+  showDepartureFields();
+  showSharedRules();
+  get('trip-shared-rules').closest('details').open = false;
+  dialog.querySelector('.trip-form-body').scrollTop = 0;
+  dialog.showModal();
+}
+
+function readForm() {
+  const data = new FormData(form);
+  const lines = (name) => data.get(name).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const numeric = (name) => data.get(name) ? Number(data.get(name)) : null;
+  return {
+    ...Object.fromEntries(data), revision: editing.revision, stops: lines('stops'),
+    weekdays: data.getAll('weekdays').map(Number),
+    duration_min: numeric('duration_min'), duration_max: numeric('duration_max'),
+    exceptions: Array.from(exceptionList.children, (row) => ({
+      date: row.querySelector('input').value, action: row.querySelector('select').value,
+    })),
+  };
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (saveButton.disabled) return;
+  saveButton.disabled = true;
+  closeButton.disabled = true;
+  displayStatus(formStatus, '正在保存…');
+  try {
+    const { trip } = await request(`${api}/${editing.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(readForm()),
+    });
+    trips = [...trips.filter(({ id }) => id !== trip.id), trip];
+    fillDirections();
+    if (typeFilter.value && typeFilter.value !== trip.type) typeFilter.value = '';
+    if (directionFilter.value && directionFilter.value !== direction(trip)) directionFilter.value = '';
+    dialog.close();
+    render(`已保存 ${departure(trip)} ${types[trip.type]}，${direction(trip)}。`);
+    newButton.focus();
+  } catch (error) {
+    displayStatus(formStatus, error.message, true);
+  } finally {
+    saveButton.disabled = false;
+    closeButton.disabled = false;
+  }
+});
+
+typeFilter.addEventListener('change', () => render());
+directionFilter.addEventListener('change', () => render());
+fields.departure_kind.addEventListener('change', showDepartureFields);
+fields.type.addEventListener('change', showSharedRules);
+get('add-exception').addEventListener('click', () => addException({ date: '', action: 'run' }, true));
+closeButton.addEventListener('click', () => dialog.close());
+dialog.addEventListener('cancel', (event) => {
+  if (saveButton.disabled) event.preventDefault();
+});
+newButton.addEventListener('click', () => openTrip());
+reloadButton.addEventListener('click', loadTrips);
+void loadTrips();

@@ -15,6 +15,6 @@
 
 ## 接入实际接口
 
-在 `server` 下运行 `node maintenance/preview.js`，打开本机维护页并点击「AI 提取候选」。预览按页面当前的草稿修订号和来源快照读取原文，调用根目录 `.env.ai.local` 配置的 DeepSeek。离线演练使用 `JIGO_MAINTENANCE_EXTRACTION=sample`，由同一接口返回演示候选。
+旧版公告提取接口保留样例和接口检查。启动维护预览后，可通过草稿接口演练，详见[既有草稿和发布接口](../README.md#既有草稿和发布接口)。
 
 共用维护入口使用 [createExtractionHandler](extract.js)，在维护权限中间件之后挂载。传入 `readExtractionSource(draftId)`，从维护模块读取当前 `draft_revision`、`source_snapshot_id` 和 `paragraphs`。接口核对请求及返回对应的草稿修订，模型失败时回传可重试状态。公告候选继续由维护者核对后进入草稿保存与检查。
