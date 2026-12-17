@@ -107,14 +107,20 @@ def check_page_records(call):
         assert_contract_valid(request, original)
         replay = query(call, request)
         check('重查生成新结果', replay['result_id'] != original['result_id'], True)
-        for field in ('overall_state', 'coverage_complete', 'version_refs', 'sources'):
+        for field in ('overall_state', 'coverage_complete'):
             check(f"{request['query_id']} {field}", replay[field], original[field])
+        # 记录之后新增的方案只追加在末尾，记录中已有方案的版本、来源与行程保持不变。
+        recorded = [v['plan_id'] for v in original['version_refs']]
+        check(f"{request['query_id']} version_refs", replay['version_refs'],
+              original['version_refs'] + [v for v in sample['expected_output']['version_refs'] if v['plan_id'] not in recorded])
+        check(f"{request['query_id']} sources 保留原记录", [s for s in original['sources'] if s not in replay['sources']], [])
         check(f"{request['query_id']} ranking", replay['ranking'], ranking)
         orig_by_plan = {c['plan_id']: c for c in original['candidate_outcomes']}
         replay_by_plan = {c['plan_id']: c for c in replay['candidate_outcomes']}
-        check(f"{request['query_id']} 候选方案集合", list(replay_by_plan), list(orig_by_plan))
-        for pid, cand in replay_by_plan.items():
-            orig_cand = orig_by_plan[pid]
+        check(f"{request['query_id']} 候选方案集合", list(replay_by_plan),
+              [v['plan_id'] for v in sample['expected_output']['version_refs']])
+        for pid, orig_cand in orig_by_plan.items():
+            cand = replay_by_plan[pid]
             for field in ('version_id', 'state', 'reasons'):
                 check(f"{request['query_id']} {pid} {field}", cand[field], orig_cand[field])
             for field in ('selected_trips', 'steps', 'arrive_at', 'duration_s', 'walk_distance_m', 'transfer_count'):
@@ -141,16 +147,21 @@ def check_timetable(call):
     request = prepared['query_request']
     public = query(call, dict(request, query_id='Q-PUBLIC',
                               conditions=dict(request['conditions'], identity_category=None)))
-    check('课表未选身份时仅返回北安跨线', (public['can_add_identity'], public['ranking']['ranked']),
-          (True, ['I-JD-SP-BEIAN-1']))
+    check('课表未选身份时仅返回北安跨线与昌吉东路地铁', (public['can_add_identity'], public['ranking']['ranked']),
+          (True, ['I-JD-SP-BEIAN-1', 'I-JD-SP-CJDL-METRO-1']))
     check('保留课表时间', public['conditions']['latest_arrival_at'], request['conditions']['latest_arrival_at'])
     student = query(call, request)
     check('双课排名', student['ranking'], expected['ranking_by_duration'])
     check('资料版本', student['version_refs'], expected['version_refs'])
     for candidate in student['candidate_outcomes']:
         trip = candidate['itinerary']
-        guide = call(f"/api/v1/results/{student['result_id']}/guides?itinerary_id={trip['itinerary_id']}",
-                     token=student['result_access']['token'])
+        guide_url = f"/api/v1/results/{student['result_id']}/guides?itinerary_id={trip['itinerary_id']}"
+        guide = call(guide_url, token=student['result_access']['token'])
+        if len([s for s in trip['steps'] if s['type'] == 'ride']) > 1:
+            # 多段地铁方案先返回待选乘车段，再按第一段取攻略。
+            check('多段方案返回待选乘车段', guide['state'], 'needs_selection')
+            first = guide['segment_options'][0]
+            guide = call(f"{guide_url}&step_index={first['step_index']}", token=student['result_access']['token'])
         check('攻略版本', guide['version_id'], trip['version_id'])
         check('攻略上下车点地址与方向', (bool(guide['boarding_point']['address']),
               bool(guide['alighting_point']['address']), bool(guide['direction'])), (True, True, True))
@@ -208,7 +219,7 @@ def check_deadline(call):
     earliest = query(call, dict(request, query_id='Q-LOWER-BOUND',
                                conditions=dict(request['conditions'], departure_mode='earliest')))
     check('下界前的建议不可采纳', earliest['adjustment_options'], [])
-    check('三条线路的下界判断',
+    check('全部线路的下界判断',
           {i['plan_id'] for i in earliest['adjustment_issues'] if i['code'] == 'before_earliest_departure'},
           set(case['expected_output']['diagnoses']))
 
@@ -235,7 +246,7 @@ def check_hongqiao_guide(call):
     result = query(call, request)
     check('虹桥费用排序双方案均完整入榜', result['ranking'], dict(
         preferences_used=['total_fare_fen'],
-        ranked=['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1'], tie_breaker='duration_s',
+        ranked=['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-CJDL-METRO-1'], tie_breaker='duration_s',
         unranked=[],
     ))
     l11_trip = next(c['itinerary'] for c in result['candidate_outcomes'] if c['plan_id'] == 'P-JD-HQ-L11-METRO')

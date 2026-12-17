@@ -98,11 +98,11 @@ def main():
     demo_path = DATA_DIR / 'demo-route.json'
     demo = load_plan_data(demo_path)
 
-    # 1. 核对五条方案（嘉定→四平 3 条 + 嘉定→虹桥火车站 2 条）、官方发车时刻数量及来源链接完整性
+    # 1. 核对七条方案（嘉定→四平 4 条 + 嘉定→虹桥火车站 3 条）、官方发车时刻数量及来源链接完整性
     plans_by_id = {p['plan_id']: p for p in demo['plans']}
-    check(checks, '收录主线 3 条与补充线 2 条共 5 条方案', list(plans_by_id.keys()),
+    check(checks, '收录主线 4 条与补充线 3 条共 7 条方案', list(plans_by_id.keys()),
           ['P-JD-SP-SHUTTLE', 'P-JD-SP-TEACHER', 'P-JD-SP-BEIAN',
-           'P-JD-HQ-L11-METRO', 'P-JD-HQ-DZ1-METRO'])
+           'P-JD-HQ-L11-METRO', 'P-JD-HQ-DZ1-METRO', 'P-JD-SP-CJDL-METRO', 'P-JD-HQ-CJDL-METRO'])
     check(checks, '定班车官方发车时刻核对',
           [t['departure_time_official'] for t in plans_by_id['P-JD-SP-SHUTTLE']['legs'][0]['trips']],
           ['06:30', '12:15', '16:30'])
@@ -138,9 +138,11 @@ def main():
           ['06:50', '08:10', '09:50', '16:10', '17:35', '19:10'])
 
     source_ids = {s['evidence_id'] for s in demo['sources']}
-    check(checks, '全部来源均为同济、上海市政府或上海地铁官方 HTTPS 链接',
-          all(s['reference'].startswith(('https://jiading.tongji.edu.cn/', 'https://www.tongji.edu.cn/',
+    check(checks, '官方来源均为同济、上海市政府或上海地铁 HTTPS 链接，开放地图数据来自 OpenStreetMap',
+          all(s['reference'].startswith(('https://www.openstreetmap.org/',) if s['kind'] == 'open_map_data' else
+                                        ('https://jiading.tongji.edu.cn/', 'https://www.tongji.edu.cn/',
                                          'https://www.shanghai.gov.cn/', 'https://service.shmetro.com/'))
+              and s['kind'] in ('official_web', 'open_map_data')
               for s in demo['sources']),
           True)
     for plan in demo['plans']:
@@ -148,15 +150,15 @@ def main():
               bool(plan['source_refs']) and set(plan['source_refs']) <= source_ids,
               True)
 
-    # 1.5 核对全部 16 个站点坐标与方案步行/乘车路段地点引用完整性
+    # 1.5 核对全部 20 个站点坐标与方案步行/乘车路段地点引用完整性
     places_by_id = {}
     for place in demo['places']:
         pid = place['place_id']
         if pid in places_by_id:
             raise AssertionError(f'重复地点标识: {pid}')
         places_by_id[pid] = place
-    check(checks, '收录 16 个地点节点（3 个校区/枢纽级 + 13 个具体上下车点与地铁站）',
-          len(demo['places']), 16)
+    check(checks, '收录 20 个地点节点（3 个校区/枢纽级 + 17 个具体上下车点、出校门与地铁站）',
+          len(demo['places']), 20)
     coords_valid = all(
         place.get('coordinate_system') == 'GCJ-02'
         and isinstance(place.get('longitude'), (int, float))
@@ -167,8 +169,8 @@ def main():
         and 31.1 <= place['latitude'] <= 31.4
         for place in demo['places']
     )
-    check(checks, '全部 16 个地点节点具备有效上海范围 GCJ-02 经纬度', coords_valid, True)
-    check(checks, '全部 16 个地点节点具备非空位置说明 address',
+    check(checks, '全部 20 个地点节点具备有效上海范围 GCJ-02 经纬度', coords_valid, True)
+    check(checks, '全部 20 个地点节点具备非空位置说明 address',
           all(isinstance(place.get('address'), str) and bool(place['address'].strip()) for place in demo['places']),
           True)
     check(checks, '常用站点名称与原官方称谓 official_labels 核对',
@@ -200,6 +202,50 @@ def main():
     check(checks, '全部方案步行与乘车段起终点均存在于 places',
           referenced_place_ids <= set(places_by_id), True)
 
+    # 1.6 昌吉东路方案：北门与出入口坐标、上海地铁公布坐标、站序、首末班车、票价与步行依据
+    north_gate = places_by_id['STOP-JD-NORTH-GATE']
+    cjdl = places_by_id['METRO-CHANGJIDONGLU']
+    cjdl_entrances = {e['entrance_id']: e for e in cjdl['entrances']}
+    check(checks, '嘉定校区北门与昌吉东路站坐标（OSM 换算与上海地铁公布高德坐标）',
+          [[north_gate['longitude'], north_gate['latitude'], north_gate['coordinate_basis']],
+           [cjdl['longitude'], cjdl['latitude'], cjdl['coordinate_basis'], cjdl['shmetro_station_id']]],
+          [[121.217688, 31.291064, 'osm_wgs84_to_gcj02'],
+           [121.200384, 31.293581, 'shmetro_official_gcj02', '1119']])
+    check(checks, '昌吉东路站 1号口昌吉东路、2号口雅丹路坐标，北门步行取1号口',
+          {k: (e['name'], e['street'], e['longitude'], e['latitude'], e.get('recommended_from'))
+           for k, e in cjdl_entrances.items()},
+          {'1': ('1号出入口', '昌吉东路', 121.200946, 31.294229, 'STOP-JD-NORTH-GATE'),
+           '2': ('2号出入口', '雅丹路', 121.200035, 31.293745, None)})
+    check(checks, '昌吉东路两个出入口距车站坐标均在 120 米内',
+          all(abs(e['longitude'] - cjdl['longitude']) < 0.0012 and abs(e['latitude'] - cjdl['latitude']) < 0.0011
+              for e in cjdl['entrances']), True)
+    check(checks, '交通大学、同济大学两站取上海地铁公布的高德坐标',
+          [(places_by_id[pid]['shmetro_station_id'], places_by_id[pid]['longitude'], places_by_id[pid]['latitude'])
+           for pid in ('METRO-JIAOTONGDAXUE', 'METRO-TONGJIDAXUE')],
+          [('1148/1050', 121.434564, 31.202204), ('1062', 121.506479, 31.282562)])
+    cjdl_sp = plans_by_id['P-JD-SP-CJDL-METRO']
+    cjdl_hq = plans_by_id['P-JD-HQ-CJDL-METRO']
+    check(checks, '昌吉东路方案均经北门步行至昌吉东路站（OSM 2636 米，取整 34 分钟）',
+          [(p['walks'][0]['from'], p['walks'][0]['to'], p['walks'][0]['via'], p['walks'][0]['distance_m'],
+            p['walks'][0]['duration_s'], p['walks'][0]['walk_basis']) for p in (cjdl_sp, cjdl_hq)],
+          [('CAMPUS-JD', 'METRO-CHANGJIDONGLU', ['STOP-JD-NORTH-GATE'], 2636, 2040, 'osm_foot_route_estimate')] * 2)
+    check(checks, '昌吉东路方案不限身份、无需预约、一票通乘 10 元',
+          [(p['eligibility_state'], p['reservation_state'], [(f['covered_leg_ids'], f['amount_fen']) for f in p['fare_components']])
+           for p in (cjdl_sp, cjdl_hq)],
+          [('unrestricted', 'not_required', [(['LEG-JD-SP-CJDL-M11', 'LEG-JD-SP-M10-FROM-JTDX'], 1000)]),
+           ('unrestricted', 'not_required', [(['LEG-JD-HQ-CJDL-M11', 'LEG-JD-HQ-CJDL-M2-FROM-JSL'], 1000)])])
+    check(checks, '昌吉东路方案各段官方行车耗时、首末班车与站内换乘耗时',
+          [[(l['leg_id'], l['official_ride_duration_s'], l['official_first_train'], l['official_last_train'])
+            for l in p['legs']] + [p['walks'][1]['duration_s']] for p in (cjdl_sp, cjdl_hq)],
+          [[('LEG-JD-SP-CJDL-M11', 2820, '05:40', '22:14'), ('LEG-JD-SP-M10-FROM-JTDX', 1620, '05:45', '22:50'), 240],
+           [('LEG-JD-HQ-CJDL-M11', 2580, '05:40', '22:14'), ('LEG-JD-HQ-CJDL-M2-FROM-JSL', 1320, '05:44', '23:38'), 420]])
+    m11_shift = {w['window_id'].split('-', 1)[1]: (w['first_departure_s'], w['last_departure_s'], w['headway_s'])
+                 for w in plans_by_id['P-JD-HQ-L11-METRO']['legs'][1]['trip_windows']}
+    check(checks, '11号线昌吉东路班次与上海汽车城同一列车顺延 3 分钟',
+          all((w['first_departure_s'] - 180, w['last_departure_s'] - 180, w['headway_s'])
+              == m11_shift[w['window_id'].split('-', 3)[3]]
+              for p in (cjdl_sp, cjdl_hq) for w in p['legs'][0]['trip_windows']), True)
+
     # 2. 工作日（周五 2026-12-04）课间跨校区查询：09:40 最早离开、14:00 前到达
     req_fri = make_jd_sp_request(
         'Q-DEMO-FRI-DUR',
@@ -210,10 +256,11 @@ def main():
     )
     res_fri = run_query(req_fri, demo)
     by_plan = {c['plan_id']: c for c in res_fri['candidate_outcomes']}
-    check(checks, '周五 09:40→14:00 三条方案均适用',
+    check(checks, '周五 09:40→14:00 四条方案均适用',
           [res_fri['overall_state'], res_fri['coverage_complete'],
            {k: v['state'] for k, v in by_plan.items()}],
-          ['results', True, {'P-JD-SP-SHUTTLE': 'applicable', 'P-JD-SP-TEACHER': 'applicable', 'P-JD-SP-BEIAN': 'applicable'}])
+          ['results', True, {'P-JD-SP-SHUTTLE': 'applicable', 'P-JD-SP-TEACHER': 'applicable', 'P-JD-SP-BEIAN': 'applicable',
+                             'P-JD-SP-CJDL-METRO': 'applicable'}])
     check(checks, '周五 09:40→14:00 各方案选中班次与到达时刻',
           {k: (v['itinerary']['selected_trips'], v['itinerary']['arrive_at'], v['itinerary']['duration_s'])
            for k, v in by_plan.items()},
@@ -221,11 +268,19 @@ def main():
               'P-JD-SP-TEACHER': (['JD-SP-JS-1000'], '2026-12-04T11:00:00+08:00', 4800),
               'P-JD-SP-BEIAN': (['BEIAN-JD-SP-1010'], '2026-12-04T11:31:00+08:00', 6660),
               'P-JD-SP-SHUTTLE': (['JD-SP-DB-1215'], '2026-12-04T13:15:00+08:00', 12900),
+              'P-JD-SP-CJDL-METRO': (['M11-CJDL-JTDX-1015', 'M10-JTDX-TJDX-1108'], '2026-12-04T11:42:00+08:00', 7320),
           })
-    check(checks, '周五按耗时排序：教师班车 → 北安跨线 → 定班车',
+    check(checks, '周五昌吉东路方案：10:14 到站赶 10:15 的11号线，交通大学 11:06 换乘赶 11:08 的10号线',
+          [(s['type'], s['start_at'][11:16], s['end_at'][11:16]) for s in by_plan['P-JD-SP-CJDL-METRO']['itinerary']['steps']]
+          + [by_plan['P-JD-SP-CJDL-METRO']['itinerary']['transfer_count'],
+             by_plan['P-JD-SP-CJDL-METRO']['itinerary']['walk_distance_m']],
+          [('walk', '09:40', '10:14'), ('wait', '10:14', '10:15'), ('ride', '10:15', '11:02'),
+           ('walk', '11:02', '11:06'), ('wait', '11:06', '11:08'), ('ride', '11:08', '11:35'),
+           ('walk', '11:35', '11:42'), 1, 3365])
+    check(checks, '周五按耗时排序：教师班车 → 北安跨线 → 昌吉东路地铁 → 定班车',
           res_fri['ranking'],
           dict(preferences_used=['duration_s'],
-               ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1'],
+               ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-CJDL-METRO-1', 'I-JD-SP-SHUTTLE-1'],
                unranked=[]))
 
     # 3. 北安跨线 2 元排第一，两条校车同价时按耗时排序。
@@ -238,11 +293,11 @@ def main():
     )
     res_fare = run_query(req_fare, demo)
     fare_by_plan = {c['plan_id']: c['itinerary'] for c in res_fare['candidate_outcomes']}
-    check(checks, '按费用排序：北安跨线 2 元排第一，同为 5 元的校车中教师班车更快',
+    check(checks, '按费用排序：北安跨线 2 元排第一，同为 5 元的校车中教师班车更快，地铁 10 元排最后',
           [res_fare['ranking'], fare_by_plan['P-JD-SP-BEIAN']['total_fare_fen'],
            fare_by_plan['P-JD-SP-BEIAN']['fare_complete']],
           [dict(preferences_used=['total_fare_fen'],
-                ranked=['I-JD-SP-BEIAN-1', 'I-JD-SP-TEACHER-1', 'I-JD-SP-SHUTTLE-1'],
+                ranked=['I-JD-SP-BEIAN-1', 'I-JD-SP-TEACHER-1', 'I-JD-SP-SHUTTLE-1', 'I-JD-SP-CJDL-METRO-1'],
                 tie_breaker='duration_s',
                 unranked=[]),
            200, True])
@@ -256,7 +311,7 @@ def main():
     check(checks, '注入未知票价回归：缺项方案归入 unranked 且 total_fare_fen=None',
           [res_unknown_fare['ranking'], beian_u_it['total_fare_fen'], beian_u_it['fare_complete']],
           [dict(preferences_used=['total_fare_fen'],
-                ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-SHUTTLE-1'], tie_breaker='duration_s',
+                ranked=['I-JD-SP-TEACHER-1', 'I-JD-SP-SHUTTLE-1', 'I-JD-SP-CJDL-METRO-1'], tie_breaker='duration_s',
                 unranked=['I-JD-SP-BEIAN-1']),
            None, False])
 
@@ -276,7 +331,7 @@ def main():
               [itineraries['P-JD-SP-BEIAN']['total_fare_fen'], itineraries['P-JD-SP-BEIAN']['fare_complete'],
                result['ranking']],
               [200, True, dict(res_fare['ranking'], ranked=[
-                  'I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1'
+                  'I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1', 'I-JD-SP-CJDL-METRO-1'
               ]) if identity == 'staff' else res_fare['ranking']])
         guide = _guide_snapshot(result, demo)['I-JD-SP-TEACHER-1'][0]
         reservation = guide['reservation']
@@ -292,7 +347,7 @@ def main():
     check(checks, '教职工提前出发的试算行程沿用本人票价',
           {c['plan_id']: c['diagnosis']['trial_adjustment']['verification']['itinerary']['total_fare_fen']
            for c in blocked['candidate_outcomes']},
-          {'P-JD-SP-SHUTTLE': 200, 'P-JD-SP-TEACHER': 200, 'P-JD-SP-BEIAN': 200})
+          {'P-JD-SP-SHUTTLE': 200, 'P-JD-SP-TEACHER': 200, 'P-JD-SP-BEIAN': 200, 'P-JD-SP-CJDL-METRO': 1000})
 
     # 只破坏教师班车的资料，其他方案仍应可查。
     base_fare = plans_by_id['P-JD-SP-TEACHER']['fare_components'][0]
@@ -308,14 +363,15 @@ def main():
         check(checks, label, [partial['overall_state'], partial['coverage_complete'],
               {c['plan_id']: c['state'] for c in partial['candidate_outcomes']}],
               ['results', False, {'P-JD-SP-TEACHER': 'data_insufficient', 'P-JD-SP-SHUTTLE': 'applicable',
-                                  'P-JD-SP-BEIAN': 'applicable'}])
+                                  'P-JD-SP-BEIAN': 'applicable', 'P-JD-SP-CJDL-METRO': 'applicable'}])
 
     req_visitor = make_jd_sp_request('Q-DEMO-VISITOR', '2026-12-04T09:40:00+08:00', identity_category='visitor')
     res_visitor = run_query(req_visitor, demo)
-    check(checks, 'visitor 身份仅社会公交北安跨线适用',
+    check(checks, 'visitor 身份仅北安跨线与昌吉东路地铁适用',
           [{c['plan_id']: c['state'] for c in res_visitor['candidate_outcomes']}, res_visitor['ranking']['ranked']],
-          [{'P-JD-SP-SHUTTLE': 'ineligible', 'P-JD-SP-TEACHER': 'ineligible', 'P-JD-SP-BEIAN': 'applicable'},
-           ['I-JD-SP-BEIAN-1']])
+          [{'P-JD-SP-SHUTTLE': 'ineligible', 'P-JD-SP-TEACHER': 'ineligible', 'P-JD-SP-BEIAN': 'applicable',
+            'P-JD-SP-CJDL-METRO': 'applicable'},
+           ['I-JD-SP-BEIAN-1', 'I-JD-SP-CJDL-METRO-1']])
 
     # 5. 周六（2026-12-05）15:50 出发：定班车无 16:30 班次，教师班车走周六内环 16:30，北安跨线 16:30
     req_sat = make_jd_sp_request('Q-DEMO-SAT', '2026-12-05T15:50:00+08:00')
@@ -388,9 +444,9 @@ def main():
         ),
     )
     chained_res = run_query(chained_req, demo)
-    check(checks, '选课生成条件直连 demo-route.json 查出 3 条适用方案（2026-11-06 09:40→14:00）',
+    check(checks, '选课生成条件直连 demo-route.json 查出 4 条适用方案（2026-11-06 09:40→14:00）',
           [chained_res['overall_state'], chained_res['ranking']['ranked']],
-          ['results', ['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-SHUTTLE-1']])
+          ['results', ['I-JD-SP-TEACHER-1', 'I-JD-SP-BEIAN-1', 'I-JD-SP-CJDL-METRO-1', 'I-JD-SP-SHUTTLE-1']])
 
     # 8. 串联：后台更新定班车 16:30 → 16:40 发布新版 V-JD-SP-SHUTTLE-2 前后对比
     req_1626 = make_jd_sp_request('Q-DEMO-PUB-CHECK', '2026-12-04T16:26:00+08:00')
@@ -433,13 +489,19 @@ def main():
           ],
           [
               'results',
-              ['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1'],
+              ['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-CJDL-METRO-1'],
               ['JD-HQ-L11-1600', 'M11-AC-JSL-1624', 'M2-JSL-HQ-1718'],
               '2026-12-04T17:46:00+08:00',
               2,
               ['JD-HQ-DZ1-1610', 'M14-FB-JAS-1640', 'M2-JAS-HQ-1718'],
               '2026-12-04T17:50:00+08:00',
           ])
+    check(checks, '虹桥周五 15:55 昌吉东路方案：16:29 到站赶 16:39 的11号线，江苏路换乘 2号线 17:31:30',
+          [hq_fri_by_id['P-JD-HQ-CJDL-METRO']['itinerary']['selected_trips'],
+           hq_fri_by_id['P-JD-HQ-CJDL-METRO']['itinerary']['arrive_at'],
+           hq_fri_by_id['P-JD-HQ-CJDL-METRO']['itinerary']['transfer_count'],
+           hq_fri_by_id['P-JD-HQ-CJDL-METRO']['itinerary']['total_fare_fen']],
+          [['M11-CJDL-JSL-1639', 'M2-JSL-HQ-173130'], '2026-12-04T17:59:30+08:00', 1, 1000])
 
     req_hq_fare = make_jd_hq_request('Q-DEMO-HQ-FRI-FARE', '2026-12-04T15:55:00+08:00', preferences=['total_fare_fen'])
     res_hq_fare = run_query(req_hq_fare, demo)
@@ -454,13 +516,13 @@ def main():
               hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['total_fare_fen'],
               hq_fare_by_id['P-JD-HQ-L11-METRO']['itinerary']['fare_complete'],
           ],
-          [['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1'], [], 1000, 0, 1000, 1000, True])
+          [['I-JD-HQ-L11-METRO-1', 'I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-CJDL-METRO-1'], [], 1000, 0, 1000, 1000, True])
 
     req_hq_walk = make_jd_hq_request('Q-DEMO-HQ-FRI-WALK', '2026-12-04T15:55:00+08:00', preferences=['walk_distance_m'])
     res_hq_walk = run_query(req_hq_walk, demo)
-    check(checks, '虹桥按步行少排序：静安寺换乘路径（1330m）优于江苏路换乘路径（1380m）',
+    check(checks, '虹桥按步行少排序：静安寺换乘路径（1330m）优于江苏路换乘路径（1380m），步行至昌吉东路（3436m）排最后',
           res_hq_walk['ranking']['ranked'],
-          ['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'])
+          ['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1', 'I-JD-HQ-CJDL-METRO-1'])
 
     req_hq_thu = make_jd_hq_request('Q-DEMO-HQ-THU-DUR', '2026-12-03T15:55:00+08:00', preferences=['duration_s'])
     res_hq_thu = run_query(req_hq_thu, demo)
@@ -471,14 +533,14 @@ def main():
               hq_thu_by_id['P-JD-HQ-L11-METRO']['itinerary']['selected_trips'][0],
               hq_thu_by_id['P-JD-HQ-DZ1-METRO']['itinerary']['selected_trips'][0],
           ],
-          [['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-L11-METRO-1'], 'JD-HQ-L11-1640', 'JD-HQ-DZ1-1610'])
+          [['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-CJDL-METRO-1', 'I-JD-HQ-L11-METRO-1'], 'JD-HQ-L11-1640', 'JD-HQ-DZ1-1610'])
 
     req_public = make_jd_hq_request('Q-HQ-PUBLIC', '2026-12-14T09:40:00+08:00', identity_category=None)
     public = run_query(req_public, demo)
     check(checks, '未填身份先查虹桥公共交通，不把校内短驳车判成资格不符',
           [public['overall_state'], public['can_add_identity'], public['ranking']['ranked'],
            [c['plan_id'] for c in public['candidate_outcomes']]],
-          ['results', True, ['I-JD-HQ-DZ1-METRO-1'], ['P-JD-HQ-DZ1-METRO']])
+          ['results', True, ['I-JD-HQ-DZ1-METRO-1', 'I-JD-HQ-CJDL-METRO-1'], ['P-JD-HQ-DZ1-METRO', 'P-JD-HQ-CJDL-METRO']])
     req_limit = make_jd_sp_request('Q-SP-LIMIT', '2026-11-06T09:40:00+08:00',
                                    identity_category=None, latest_arrival_at='2026-11-06T11:05:00+08:00')
     limited = run_query(req_limit, demo)
@@ -612,6 +674,9 @@ def main():
         ('L11', 2, 'M2-FROM-JSL', after_jsl),
         ('DZ1', 1, 'M14', '乐秀路 临洮路 嘉怡路 定边路 真新新村 真光路 铜川路 真如 中宁路 曹杨路 武宁路 武定路'.split()),
         ('DZ1', 2, 'M2-FROM-JAS', ['江苏路', *after_jsl]),
+        ('CJDL', 0, 'CJDL-M11', ('上海赛车场 嘉定新城 马陆 陈翔公路 南翔 桃浦新村 武威路 '
+                                 '祁连山路 李子园 上海西站 真如 枫桥路 曹杨路 隆德路').split()),
+        ('CJDL', 1, 'CJDL-M2-FROM-JSL', after_jsl),
     ]
     for route, ride_index, segment, stops in metro_segments:
         plan = hq_guide_out['plan_display'][f'P-JD-HQ-{route}-METRO']
@@ -638,6 +703,23 @@ def main():
               sp_guide_out['plan_display']['P-JD-SP-BEIAN']['leg_details']['LEG-JD-SP-BEIAN']['intermediate_stops'],
           ],
           ['中环直达', '中途不停靠，直达', ['封浜', '真如西村', '曹杨八村', '曹杨路兰溪路']])
+    sp_cjdl = sp_guide_out['plan_display']['P-JD-SP-CJDL-METRO']
+    for ride_index, segment, direction, stops in [
+        (0, 'CJDL-M11', '往迪士尼方向', ('上海赛车场 嘉定新城 马陆 陈翔公路 南翔 桃浦新村 武威路 祁连山路 '
+                                     '李子园 上海西站 真如 枫桥路 曹杨路 隆德路 江苏路').split()),
+        (1, 'M10-FROM-JTDX', '往新江湾城/基隆路方向', ('上海图书馆 陕西南路 一大会址·新天地 老西门 豫园 '
+                                                '南京东路 天潼路 四川北路 海伦路 邮电新村 四平路').split()),
+    ]:
+        detail = sp_cjdl['leg_details'][f'LEG-JD-SP-{segment}']
+        guide = sp_guide_out['_guide_snapshot']['I-JD-SP-CJDL-METRO-1'][ride_index]
+        for label, ride in [('方案', detail), ('攻略', guide)]:
+            check(checks, f'四平 {segment} {label}的方向、乘坐站数与中间站顺序',
+                  (ride['direction'], ride['stop_count'], ride['intermediate_stops']), (direction, len(stops) + 1, stops))
+    cjdl_board = sp_guide_out['_guide_snapshot']['I-JD-SP-CJDL-METRO-1'][0]['boarding_point']
+    check(checks, '四平昌吉东路攻略上车点为昌吉东路站并带上海地铁公布坐标',
+          [cjdl_board['place_id'], cjdl_board['name'], cjdl_board['coordinates']['longitude'],
+           cjdl_board['coordinates']['latitude'], cjdl_board['coordinates']['coordinate_system']],
+          ['METRO-CHANGJIDONGLU', '地铁昌吉东路站（11号线）', 121.200384, 31.293581, 'GCJ-02'])
 
     for ident, expected_res_state in [('staff', 'not_required'), ('student', 'required')]:
         trial_req = dict(

@@ -272,7 +272,7 @@ test('试算对比已检查的草稿且不影响公开查询，发布后查询�
   assert.equal(preview.status, 200, JSON.stringify(preview.data));
   const { before, after, conditions } = preview.data;
   assert.deepEqual(conditions, initial.published.preview_query_conditions);
-  assert.deepEqual(before.map(item => item.arrive_at.slice(11, 16)), ['18:20', '19:01']);
+  assert.deepEqual(before.map(item => item.arrive_at.slice(11, 16)), ['18:20', '18:28', '19:01']);
   assert.deepEqual(after.slice(1), before);
   assert.equal(after[0].plan_id, initial.published.plan_id);
   assert.equal(after[0].duration_s, 74 * 60);

@@ -43,7 +43,7 @@
     "change_summary": "工作日嘉定校区定班车末班发车时刻由 16:30 顺延至 16:40（演示后台 P07 发布切换）。"
   },
   "manual_derivation": [
-    "发布前（V-JD-SP-SHUTTLE-1）：16:26 出发步行 360s(6分) 于 16:32 到广楼南侧（G楼南侧），错过 16:30 末班定班车 → P-JD-SP-SHUTTLE 为 ineligible；此时仅教师班车 17:20（18:20 到达，耗时 6840s，须预约）与北安跨线 17:40（19:01 到达，耗时 9300s，票价 2 元）适用。",
+    "发布前（V-JD-SP-SHUTTLE-1）：16:26 出发步行 360s(6分) 于 16:32 到广楼南侧（G楼南侧），错过 16:30 末班定班车 → P-JD-SP-SHUTTLE 为 ineligible；此时仅教师班车 17:20（18:20 到达，耗时 6840s，须预约）、昌吉东路地铁（17:00 到站，乘 17:03 的11号线、17:54 的10号线，18:28 到达，耗时 7320s，票价 10 元）与北安跨线 17:40（19:01 到达，耗时 9300s，票价 2 元）适用。",
     "后台发布 V-JD-SP-SHUTTLE-2（16:30→16:40）后：16:26 出发于 16:32 到广楼南侧（G楼南侧） → 候车 480s(8分) 赶上 16:40 定班车（JD-SP-DB-1640）→ 乘车 3300s(55分) 至 17:35 → 步行 300s(5分) 至四平校区 17:40；总耗时 4440s(74分)，跃升为耗时第 1 名，feedback_context.viewed_version_id 更新为 V-JD-SP-SHUTTLE-2。",
     "旧攻略版本对比：用户此前打开的旧攻略仍保留查看时的版本标识 V-JD-SP-SHUTTLE-1，前端/服务比对当前公开版 V-JD-SP-SHUTTLE-2 时触发资料变化提示，提交反馈时保留用户原查看版本。"
   ],
@@ -53,11 +53,12 @@
     "version_refs": [
       {"plan_id": "P-JD-SP-SHUTTLE", "version_id": "V-JD-SP-SHUTTLE-1"},
       {"plan_id": "P-JD-SP-TEACHER", "version_id": "V-JD-SP-TEACHER-1"},
-      {"plan_id": "P-JD-SP-BEIAN", "version_id": "V-JD-SP-BEIAN-1"}
+      {"plan_id": "P-JD-SP-BEIAN", "version_id": "V-JD-SP-BEIAN-1"},
+      {"plan_id": "P-JD-SP-CJDL-METRO", "version_id": "V-JD-SP-CJDL-METRO-1"}
     ],
     "ranking": {
       "preferences_used": ["duration_s"],
-      "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1"],
+      "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-CJDL-METRO-1", "I-JD-SP-BEIAN-1"],
       "unranked": []
     },
     "shuttle_outcome": {
@@ -73,11 +74,12 @@
     "version_refs": [
       {"plan_id": "P-JD-SP-SHUTTLE", "version_id": "V-JD-SP-SHUTTLE-2"},
       {"plan_id": "P-JD-SP-TEACHER", "version_id": "V-JD-SP-TEACHER-1"},
-      {"plan_id": "P-JD-SP-BEIAN", "version_id": "V-JD-SP-BEIAN-1"}
+      {"plan_id": "P-JD-SP-BEIAN", "version_id": "V-JD-SP-BEIAN-1"},
+      {"plan_id": "P-JD-SP-CJDL-METRO", "version_id": "V-JD-SP-CJDL-METRO-1"}
     ],
     "ranking": {
       "preferences_used": ["duration_s"],
-      "ranked": ["I-JD-SP-SHUTTLE-2", "I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1"],
+      "ranked": ["I-JD-SP-SHUTTLE-2", "I-JD-SP-TEACHER-1", "I-JD-SP-CJDL-METRO-1", "I-JD-SP-BEIAN-1"],
       "unranked": []
     },
     "shuttle_outcome": {

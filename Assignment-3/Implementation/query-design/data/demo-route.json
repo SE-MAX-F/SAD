@@ -5,18 +5,20 @@
   "supplementary_directions": [
     "嘉定校区 → 上海虹桥火车站"
   ],
-  "supplementary_direction_note": "本文件同时收录主流程演示线路「嘉定校区 → 四平路校区」（3 条方案）与补充查询线路「嘉定校区 → 上海虹桥火车站」（2 条方案）；其余未收录方向（如浦东机场、未消歧的「虹桥」）返回 out_of_scope。",
+  "supplementary_direction_note": "本文件同时收录主流程演示线路「嘉定校区 → 四平路校区」（4 条方案）与补充查询线路「嘉定校区 → 上海虹桥火车站」（3 条方案），两个方向各含一条经嘉定校区北门步行至地铁11号线昌吉东路站的全程地铁方案；其余未收录方向（如浦东机场、未消歧的「虹桥」）返回 out_of_scope。",
   "data_boundaries": {
     "verified_official_fields": [
       "嘉定→四平：全部上下车点名称（广楼/G楼南侧、F楼南侧、嘉定校区正门东侧站牌、赤峰路200号停车场/四平校区西南门停车场、四平校区北门外国康路站牌）、运行日期与2026年国庆调休例外、全部发车时刻（定班车3班、教师班车工作日12班及双休日1班、北安跨线15班）、乘车资格与预约规则、校车票价（学生5元/教职工2元）及北安跨线票价（全程2元，2026-12-14 实乘核实）",
       "嘉定→上海虹桥火车站：11号线短驳车29个发车时刻与周五增开/双休节假日取消规则（面向同济师生免费乘坐，2026-12-14 实乘核实）、嘉定DZ1线6个发车时刻与单一票价2元（每日及国庆正常运行）、上下车点名称与乘车资格；上海地铁11/14/2号线路径、2026年12月1日起执行的一票通乘票价（上海汽车城→虹桥火车站10元、封浜→虹桥火车站8元）、站间官方行车耗时与站内换乘耗时（江苏路7分钟、静安寺5分钟）、官方首末班车时刻及分时段平均运行间隔",
-      "全部官方来源链接、发布主体及核验时间（2026-12-03）"
+      "昌吉东路出发两条全程地铁方案（2026-12-17 实查）：昌吉东路→同济大学经交通大学换乘10号线（11号线47分钟+换乘4分钟+10号线27分钟，票价10元）、昌吉东路→虹桥火车站经江苏路换乘2号线（11号线43分钟+换乘7分钟+2号线22分钟，票价10元）；昌吉东路站出入口名称（1号口昌吉东路、2号口雅丹路）、11号线昌吉东路与10号线交通大学首末班车、10号线龙溪路～江湾体育场分时段运行间隔；昌吉东路、交通大学、同济大学三站取上海地铁车站信息公布的高德坐标",
+      "全部官方来源链接、发布主体及核验时间（2026-12-03；昌吉东路方案 2026-12-17）"
     ],
     "offline_demo_parameters": [
       "校车、北安跨线及定制公交官方时刻表未公布固定到达时刻；离线演示采用参考行车时长生成 arrival_offset_s（定班车/中环直达教师班车 3300 秒 / 55 分钟，内环停靠教师班车 3900 秒 / 65 分钟，北安跨线 4500 秒 / 75 分钟，11号线短驳车 600 秒 / 10 分钟，嘉定DZ1线 1500 秒 / 25 分钟）",
       "上海地铁官网不发布每趟车逐站到发秒级时刻表；离线计算按官方首末班车与官方分时段平均运行间隔（trip_windows）均匀展开可衔接班次，行车与站内换乘耗时均取自上海地铁官方实查值",
       "校内首末段、公交至地铁口衔接及虹桥站站厅步行时长与距离，以及江苏路/静安寺站内换乘步行距离为离线演示固定值；真实联调接入高德步行服务后替换步行项",
-      "校区级中心坐标取公开高德 GCJ-02 坐标；上海虹桥火车站于 2026-12-14 核对修正为高德 GCJ-02 坐标（121.320081, 31.193964）；13 个具体上下车点与地铁站坐标中，11 个基于 2026-12-07 核查的 OpenStreetMap 实测节点（WGS-84）换算为 GCJ-02（coordinate_basis=osm_wgs84_to_gcj02），地铁14号线封浜站与封浜公交站于 2026-12-14 修正原国铁封浜站误配并改用14号线封浜站及5号口/翔封路参考 GCJ-02 坐标；各点实际落点仍需配合微信真机地图导航复核"
+      "昌吉东路方案的两段步行（嘉定校区参考点经北门至昌吉东路站1号口 2636 米 / 1989 秒、同济大学站4号口至四平路校区参考点 509 米 / 407 秒）取 OpenStreetMap 步行路线（walk_basis=osm_foot_route_estimate），时长向上取整为 34 分钟、7 分钟，交通大学站内换乘按官方 4 分钟、距离按江苏路/静安寺同一折算取 220 米；接入高德步行服务后替换。11号线昌吉东路发车时刻按上海汽车城同一列车顺延 3 分钟展开（官方实查两站至江苏路分别为 46、43 分钟）；10号线其余时段运行间隔 5–8 分钟按中值 390 秒展开，周五、周六延时运营班次未展开",
+      "校区级中心坐标取公开高德 GCJ-02 坐标；上海虹桥火车站于 2026-12-14 核对修正为高德 GCJ-02 坐标（121.320081, 31.193964）；13 个具体上下车点与地铁站坐标中，11 个基于 2026-12-07 核查的 OpenStreetMap 实测节点（WGS-84）换算为 GCJ-02（coordinate_basis=osm_wgs84_to_gcj02），地铁14号线封浜站与封浜公交站于 2026-12-14 修正原国铁封浜站误配并改用14号线封浜站及5号口/翔封路参考 GCJ-02 坐标；2026-12-17 新增嘉定校区北门（OSM 节点换算）与昌吉东路、交通大学、同济大学三个地铁站（上海地铁公布的高德坐标，昌吉东路与 OSM 换算中心相距 2.6 米、同济大学相距约 16 米），并记录昌吉东路站1、2号口及同济大学站4号口坐标；各点实际落点仍需配合微信真机地图导航复核"
     ]
   },
   "campus_default_places": {
@@ -259,6 +261,109 @@
       "coordinate_basis": "amap_gcj02",
       "coordinate_checked_at": "2026-12-14",
       "coordinate_note": "2026-12-14 修正原 WGS-84 坐标（121.3161, 31.196028）为高德 GCJ-02 坐标"
+    },
+    {
+      "place_id": "STOP-JD-NORTH-GATE",
+      "name": "嘉定校区北门",
+      "address": "同济大学嘉定校区北门（校内中央大道北端），步行前往地铁11号线昌吉东路站的出校门",
+      "campus_code": "3",
+      "role": "步行前往昌吉东路站途经的出校门",
+      "official_labels": [
+        "同济大学嘉定校区北门"
+      ],
+      "longitude": 121.217688,
+      "latitude": 31.291064,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "osm_wgs84_to_gcj02",
+      "coordinate_checked_at": "2026-12-17",
+      "coordinate_note": "OSM 节点 9722149162「同济大学嘉定校区北门」（WGS-84 121.2132337, 31.2930357）换算为 GCJ-02；并列车行入口节点 9722149161 相距约 10 米"
+    },
+    {
+      "place_id": "METRO-CHANGJIDONGLU",
+      "name": "地铁昌吉东路站（11号线）",
+      "address": "上海市嘉定区昌吉东路与雅丹路附近（1号口昌吉东路、2号口雅丹路）",
+      "campus_code": null,
+      "role": "轨道交通11号线上车站（嘉定校区北门步行可达）",
+      "shmetro_station_id": "1119",
+      "official_labels": [
+        "昌吉东路"
+      ],
+      "longitude": 121.200384,
+      "latitude": 31.293581,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "shmetro_official_gcj02",
+      "coordinate_checked_at": "2026-12-17",
+      "coordinate_note": "上海地铁车站信息接口 stationInfo(1119) 公布的高德坐标；与 OSM 车站 way 102774611 换算后的 GCJ-02 中心点相距 2.6 米",
+      "entrances": [
+        {
+          "entrance_id": "1",
+          "name": "1号出入口",
+          "street": "昌吉东路",
+          "longitude": 121.200946,
+          "latitude": 31.294229,
+          "coordinate_system": "GCJ-02",
+          "coordinate_basis": "osm_wgs84_to_gcj02",
+          "coordinate_note": "OSM 节点 3116487029（ref=1）换算为 GCJ-02；出入口名称取自上海地铁车站信息",
+          "recommended_from": "STOP-JD-NORTH-GATE"
+        },
+        {
+          "entrance_id": "2",
+          "name": "2号出入口",
+          "street": "雅丹路",
+          "longitude": 121.200035,
+          "latitude": 31.293745,
+          "coordinate_system": "GCJ-02",
+          "coordinate_basis": "osm_wgs84_to_gcj02",
+          "coordinate_note": "OSM 节点 3116487129（ref=2）换算为 GCJ-02；出入口名称取自上海地铁车站信息"
+        }
+      ]
+    },
+    {
+      "place_id": "METRO-JIAOTONGDAXUE",
+      "name": "地铁交通大学站（11号线换乘10号线）",
+      "address": "上海市徐汇区华山路与淮海西路交叉口（11号线与10号线站内换乘）",
+      "campus_code": null,
+      "role": "轨道交通11号线与10号线站内换乘站",
+      "shmetro_station_id": "1148/1050",
+      "official_labels": [
+        "交通大学"
+      ],
+      "longitude": 121.434564,
+      "latitude": 31.202204,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "shmetro_official_gcj02",
+      "coordinate_checked_at": "2026-12-17",
+      "coordinate_note": "上海地铁车站信息接口 stationInfo(1148/1050) 公布的高德坐标"
+    },
+    {
+      "place_id": "METRO-TONGJIDAXUE",
+      "name": "地铁同济大学站（10号线）",
+      "address": "上海市杨浦区四平路与彰武路附近（10号线，4号口位于四平路一侧）",
+      "campus_code": null,
+      "role": "轨道交通10号线下车站（四平路校区步行可达）",
+      "shmetro_station_id": "1062",
+      "official_labels": [
+        "同济大学"
+      ],
+      "longitude": 121.506479,
+      "latitude": 31.282562,
+      "coordinate_system": "GCJ-02",
+      "coordinate_basis": "shmetro_official_gcj02",
+      "coordinate_checked_at": "2026-12-17",
+      "coordinate_note": "上海地铁车站信息接口 stationInfo(1062) 公布的高德坐标；与 OSM 车站节点 5306444969 换算后的 GCJ-02 坐标相距约 16 米",
+      "entrances": [
+        {
+          "entrance_id": "4",
+          "name": "4号出入口",
+          "street": "四平路",
+          "longitude": 121.505829,
+          "latitude": 31.280416,
+          "coordinate_system": "GCJ-02",
+          "coordinate_basis": "osm_wgs84_to_gcj02",
+          "coordinate_note": "OSM 节点 12675984202（ref=4）换算为 GCJ-02；五个出入口中至四平路校区参考点的 OSM 步行路线最短（509 米）",
+          "recommended_to": "CAMPUS-SP"
+        }
+      ]
     }
   ],
   "plans": [
@@ -1223,6 +1328,762 @@
           "note": "上海轨道交通封浜站至虹桥火车站站内一票通乘 8 元（2026年12月1日起执行新票价标准，service.shmetro.com 2026-12-03 实查；官方同时列出经铜川路换15号线转娄山关路换2号线方案，需2次换乘、票价同为8元）。"
         }
       ]
+    },
+    {
+      "plan_id": "P-JD-SP-CJDL-METRO",
+      "name": "步行至昌吉东路 → 地铁11号线 → 地铁10号线",
+      "version_id": "V-JD-SP-CJDL-METRO-1",
+      "candidate_id": "C-JD-SP-CJDL-METRO",
+      "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+      "coverage_origin": "CAMPUS-JD",
+      "coverage_origin_aliases": [
+        "同济大学嘉定校区",
+        "嘉定校区",
+        "3"
+      ],
+      "coverage_destination": "CAMPUS-SP",
+      "coverage_destination_aliases": [
+        "同济大学四平路校区",
+        "四平路校区",
+        "1"
+      ],
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "unrestricted",
+      "allowed_identity_categories": [],
+      "reservation_state": "not_required",
+      "reservation_channel": null,
+      "reservation_deadline_rule": null,
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "credential_note": "全程地铁，不限校园身份。经嘉定校区北门步行至昌吉东路站，刷交通卡、Metro大都会乘车码或购单程票进站，在交通大学站站内换乘10号线至同济大学站，全程一票通乘。",
+      "source_refs": [
+        "E-OSM-JD-CJDL-20261217",
+        "E-SHMETRO-PLANTRIP-CJDL-20261217",
+        "E-SHMETRO-STATION-CJDL-20261217",
+        "E-SHMETRO-TIMETABLE-202612"
+      ],
+      "calendars": {
+        "CAL-METRO-WEEKDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "exceptions": {
+            "2026-09-20": "run",
+            "2026-10-01": "stop",
+            "2026-10-02": "stop",
+            "2026-10-03": "stop",
+            "2026-10-04": "stop",
+            "2026-10-05": "stop",
+            "2026-10-06": "stop",
+            "2026-10-07": "stop",
+            "2026-10-10": "run"
+          },
+          "note": "上海地铁工作日行车间隔日历。"
+        },
+        "CAL-METRO-WEEKEND": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [
+            6,
+            7
+          ],
+          "exceptions": {
+            "2026-09-20": "stop",
+            "2026-10-01": "run",
+            "2026-10-02": "run",
+            "2026-10-03": "run",
+            "2026-10-04": "run",
+            "2026-10-05": "run",
+            "2026-10-06": "run",
+            "2026-10-07": "run",
+            "2026-10-10": "stop"
+          },
+          "note": "上海地铁双休日及法定节假日行车间隔日历。"
+        }
+      },
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "CAMPUS-JD",
+          "to": "METRO-CHANGJIDONGLU",
+          "via": [
+            "STOP-JD-NORTH-GATE"
+          ],
+          "walk_estimate_id": "WE-JD-NORTHGATE-CJDL",
+          "walk_basis": "osm_foot_route_estimate",
+          "state": "success",
+          "duration_s": 2040,
+          "distance_m": 2636,
+          "walk_note": "校区参考点经北门至昌吉东路站1号口；OSM 步行路线 2636 米、1989 秒（校内 734 米 + 北门至1号口 1901 米），不指定途经点时规划结果相同；时长向上取整为 34 分钟"
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-JIAOTONGDAXUE",
+          "to": "METRO-JIAOTONGDAXUE",
+          "walk_estimate_id": "WE-SHMETRO-JTDX-11TO10",
+          "walk_basis": "official_shmetro_transfer_duration_with_demo_distance",
+          "state": "success",
+          "duration_s": 240,
+          "distance_m": 220
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-TONGJIDAXUE",
+          "to": "CAMPUS-SP",
+          "walk_estimate_id": "WE-TJDX-EXIT4-SP",
+          "walk_basis": "osm_foot_route_estimate",
+          "state": "success",
+          "duration_s": 420,
+          "distance_m": 509,
+          "walk_note": "同济大学站4号口（四平路）至四平路校区参考点；OSM 步行路线 509 米、407 秒，时长向上取整为 7 分钟"
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LEG-JD-SP-CJDL-M11",
+          "line_name": "上海地铁11号线",
+          "direction": "往迪士尼方向",
+          "stop_count": 16,
+          "intermediate_stops": [
+            "上海赛车场",
+            "嘉定新城",
+            "马陆",
+            "陈翔公路",
+            "南翔",
+            "桃浦新村",
+            "武威路",
+            "祁连山路",
+            "李子园",
+            "上海西站",
+            "真如",
+            "枫桥路",
+            "曹杨路",
+            "隆德路",
+            "江苏路"
+          ],
+          "line_direction": "昌吉东路 → 交通大学（花桥往迪士尼方向，途经16站）",
+          "from": "METRO-CHANGJIDONGLU",
+          "to": "METRO-JIAOTONGDAXUE",
+          "official_first_train": "05:40",
+          "official_last_train": "22:14",
+          "official_ride_duration_s": 2820,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {
+              "window_id": "M11-CJDL-JTDX-WD-EARLY",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 20400,
+              "last_departure_s": 27120,
+              "headway_s": 660,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JTDX-WD-AM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 27180,
+              "last_departure_s": 32580,
+              "headway_s": 450,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JTDX-WD-MID",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 32580,
+              "last_departure_s": 64980,
+              "headway_s": 720,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JTDX-WD-PM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 64980,
+              "last_departure_s": 68580,
+              "headway_s": 420,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JTDX-WD-LATE",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 68580,
+              "last_departure_s": 80040,
+              "headway_s": 660,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": true
+            },
+            {
+              "window_id": "M11-CJDL-JTDX-WE-EARLY",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 20400,
+              "last_departure_s": 28920,
+              "headway_s": 660,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JTDX-WE-PEAK",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 28980,
+              "last_departure_s": 72180,
+              "headway_s": 600,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JTDX-WE-LATE",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 72180,
+              "last_departure_s": 80040,
+              "headway_s": 660,
+              "ride_duration_s": 2820,
+              "trip_id_prefix": "M11-CJDL-JTDX",
+              "include_last": true
+            }
+          ]
+        },
+        {
+          "leg_id": "LEG-JD-SP-M10-FROM-JTDX",
+          "line_name": "上海地铁10号线",
+          "direction": "往新江湾城/基隆路方向",
+          "stop_count": 12,
+          "intermediate_stops": [
+            "上海图书馆",
+            "陕西南路",
+            "一大会址·新天地",
+            "老西门",
+            "豫园",
+            "南京东路",
+            "天潼路",
+            "四川北路",
+            "海伦路",
+            "邮电新村",
+            "四平路"
+          ],
+          "line_direction": "交通大学 → 同济大学（往新江湾城/基隆路方向，途经12站）",
+          "from": "METRO-JIAOTONGDAXUE",
+          "to": "METRO-TONGJIDAXUE",
+          "official_first_train": "05:45",
+          "official_last_train": "22:50",
+          "official_ride_duration_s": 1620,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "route_note": "周五、周六10号线延时运营（交通大学往新江湾城末班延后 90 分钟），离线展开止于常规末班 22:50。",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {
+              "window_id": "M10-JTDX-TJDX-WD-EARLY",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 20700,
+              "last_departure_s": 26940,
+              "headway_s": 390,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M10-JTDX-TJDX-WD-AM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 27000,
+              "last_departure_s": 32340,
+              "headway_s": 150,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M10-JTDX-TJDX-WD-MID",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 32400,
+              "last_departure_s": 62940,
+              "headway_s": 240,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M10-JTDX-TJDX-WD-PM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 63000,
+              "last_departure_s": 71940,
+              "headway_s": 180,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M10-JTDX-TJDX-WD-LATE",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 72000,
+              "last_departure_s": 82200,
+              "headway_s": 390,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": true
+            },
+            {
+              "window_id": "M10-JTDX-TJDX-WE-EARLY",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 20700,
+              "last_departure_s": 25140,
+              "headway_s": 390,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M10-JTDX-TJDX-WE-PEAK",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 25200,
+              "last_departure_s": 80940,
+              "headway_s": 225,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": false
+            },
+            {
+              "window_id": "M10-JTDX-TJDX-WE-LATE",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 81000,
+              "last_departure_s": 82200,
+              "headway_s": 390,
+              "ride_duration_s": 1620,
+              "trip_id_prefix": "M10-JTDX-TJDX",
+              "include_last": true
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FARE-JD-SP-CJDL-M11-M10",
+          "covered_leg_ids": [
+            "LEG-JD-SP-CJDL-M11",
+            "LEG-JD-SP-M10-FROM-JTDX"
+          ],
+          "state": "known",
+          "amount_fen": 1000,
+          "note": "上海轨道交通昌吉东路站至同济大学站一票通乘 10 元（2026年12月1日起执行新票价标准，service.shmetro.com 2026-12-17 实查）。"
+        }
+      ]
+    },
+    {
+      "plan_id": "P-JD-HQ-CJDL-METRO",
+      "name": "步行至昌吉东路 → 地铁11号线 → 地铁2号线",
+      "version_id": "V-JD-HQ-CJDL-METRO-1",
+      "candidate_id": "C-JD-HQ-CJDL-METRO",
+      "itinerary_id": "I-JD-HQ-CJDL-METRO-1",
+      "coverage_origin": "CAMPUS-JD",
+      "coverage_origin_aliases": [
+        "同济大学嘉定校区",
+        "嘉定校区",
+        "3"
+      ],
+      "coverage_destination": "HUB-HQ-RAIL",
+      "coverage_destination_aliases": [
+        "上海虹桥火车站",
+        "虹桥火车站",
+        "虹桥站"
+      ],
+      "valid_from": "2026-09-01",
+      "valid_to": "2027-01-31",
+      "published": true,
+      "critical_issue": false,
+      "eligibility_state": "unrestricted",
+      "allowed_identity_categories": [],
+      "reservation_state": "not_required",
+      "reservation_channel": null,
+      "reservation_deadline_rule": null,
+      "reservation_missing_fields": [],
+      "reservation_blocks_eligibility": false,
+      "credential_note": "全程地铁，不限校园身份。经嘉定校区北门步行至昌吉东路站，刷交通卡、Metro大都会乘车码或购单程票进站，在江苏路站站内换乘2号线直达虹桥火车站，全程一票通乘。",
+      "source_refs": [
+        "E-OSM-JD-CJDL-20261217",
+        "E-SHMETRO-PLANTRIP-CJDL-20261217",
+        "E-SHMETRO-STATION-CJDL-20261217",
+        "E-SHMETRO-TIMETABLE-202612"
+      ],
+      "calendars": {
+        "CAL-METRO-WEEKDAY": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "exceptions": {
+            "2026-09-20": "run",
+            "2026-10-01": "stop",
+            "2026-10-02": "stop",
+            "2026-10-03": "stop",
+            "2026-10-04": "stop",
+            "2026-10-05": "stop",
+            "2026-10-06": "stop",
+            "2026-10-07": "stop",
+            "2026-10-10": "run"
+          },
+          "note": "上海地铁工作日行车间隔日历。"
+        },
+        "CAL-METRO-WEEKEND": {
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-01-31",
+          "weekdays": [
+            6,
+            7
+          ],
+          "exceptions": {
+            "2026-09-20": "stop",
+            "2026-10-01": "run",
+            "2026-10-02": "run",
+            "2026-10-03": "run",
+            "2026-10-04": "run",
+            "2026-10-05": "run",
+            "2026-10-06": "run",
+            "2026-10-07": "run",
+            "2026-10-10": "stop"
+          },
+          "note": "上海地铁双休日及法定节假日行车间隔日历。"
+        }
+      },
+      "walks": [
+        {
+          "leg_id": null,
+          "from": "CAMPUS-JD",
+          "to": "METRO-CHANGJIDONGLU",
+          "via": [
+            "STOP-JD-NORTH-GATE"
+          ],
+          "walk_estimate_id": "WE-JD-NORTHGATE-CJDL",
+          "walk_basis": "osm_foot_route_estimate",
+          "state": "success",
+          "duration_s": 2040,
+          "distance_m": 2636,
+          "walk_note": "校区参考点经北门至昌吉东路站1号口；OSM 步行路线 2636 米、1989 秒（校内 734 米 + 北门至1号口 1901 米），不指定途经点时规划结果相同；时长向上取整为 34 分钟"
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-JIANGSULU",
+          "to": "METRO-JIANGSULU",
+          "walk_estimate_id": "WE-SHMETRO-JSL-11TO2",
+          "walk_basis": "official_shmetro_transfer_duration_with_demo_distance",
+          "state": "success",
+          "duration_s": 420,
+          "distance_m": 350
+        },
+        {
+          "leg_id": null,
+          "from": "METRO-HONGQIAO-RAIL",
+          "to": "HUB-HQ-RAIL",
+          "walk_estimate_id": "WE-HQ-METRO-TO-HALL",
+          "walk_basis": "offline_demo_placeholder",
+          "state": "success",
+          "duration_s": 360,
+          "distance_m": 450
+        }
+      ],
+      "legs": [
+        {
+          "leg_id": "LEG-JD-HQ-CJDL-M11",
+          "line_name": "上海地铁11号线",
+          "direction": "往迪士尼方向",
+          "stop_count": 15,
+          "intermediate_stops": [
+            "上海赛车场",
+            "嘉定新城",
+            "马陆",
+            "陈翔公路",
+            "南翔",
+            "桃浦新村",
+            "武威路",
+            "祁连山路",
+            "李子园",
+            "上海西站",
+            "真如",
+            "枫桥路",
+            "曹杨路",
+            "隆德路"
+          ],
+          "line_direction": "昌吉东路 → 江苏路（花桥往迪士尼方向，途经15站）",
+          "from": "METRO-CHANGJIDONGLU",
+          "to": "METRO-JIANGSULU",
+          "official_first_train": "05:40",
+          "official_last_train": "22:14",
+          "official_ride_duration_s": 2580,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {
+              "window_id": "M11-CJDL-JSL-WD-EARLY",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 20400,
+              "last_departure_s": 27120,
+              "headway_s": 660,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JSL-WD-AM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 27180,
+              "last_departure_s": 32580,
+              "headway_s": 450,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JSL-WD-MID",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 32580,
+              "last_departure_s": 64980,
+              "headway_s": 720,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JSL-WD-PM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 64980,
+              "last_departure_s": 68580,
+              "headway_s": 420,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JSL-WD-LATE",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 68580,
+              "last_departure_s": 80040,
+              "headway_s": 660,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": true
+            },
+            {
+              "window_id": "M11-CJDL-JSL-WE-EARLY",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 20400,
+              "last_departure_s": 28920,
+              "headway_s": 660,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JSL-WE-PEAK",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 28980,
+              "last_departure_s": 72180,
+              "headway_s": 600,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": false
+            },
+            {
+              "window_id": "M11-CJDL-JSL-WE-LATE",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 72180,
+              "last_departure_s": 80040,
+              "headway_s": 660,
+              "ride_duration_s": 2580,
+              "trip_id_prefix": "M11-CJDL-JSL",
+              "include_last": true
+            }
+          ]
+        },
+        {
+          "leg_id": "LEG-JD-HQ-CJDL-M2-FROM-JSL",
+          "line_name": "上海地铁2号线",
+          "direction": "往蟠祥路·国家会计学院方向",
+          "stop_count": 7,
+          "intermediate_stops": [
+            "中山公园",
+            "娄山关路",
+            "威宁路",
+            "北新泾",
+            "淞虹路",
+            "虹桥2号航站楼"
+          ],
+          "line_direction": "江苏路 → 虹桥火车站（往蟠祥路·国家会计学院方向，途经7站）",
+          "from": "METRO-JIANGSULU",
+          "to": "METRO-HONGQIAO-RAIL",
+          "official_first_train": "05:44",
+          "official_last_train": "23:38",
+          "official_ride_duration_s": 1320,
+          "schedule_basis": "expanded_from_official_shmetro_first_last_and_headway",
+          "calendar": {
+            "valid_from": "2026-09-01",
+            "valid_to": "2027-01-31",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "exceptions": {}
+          },
+          "trip_windows": [
+            {
+              "window_id": "M2J-WD-EARLY",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 20640,
+              "last_departure_s": 26940,
+              "headway_s": 450,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": false
+            },
+            {
+              "window_id": "M2J-WD-AM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 27000,
+              "last_departure_s": 36000,
+              "headway_s": 225,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": false
+            },
+            {
+              "window_id": "M2J-WD-MID",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 36000,
+              "last_departure_s": 61200,
+              "headway_s": 300,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": false
+            },
+            {
+              "window_id": "M2J-WD-PM",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 61200,
+              "last_departure_s": 73800,
+              "headway_s": 270,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": false
+            },
+            {
+              "window_id": "M2J-WD-LATE",
+              "calendar_id": "CAL-METRO-WEEKDAY",
+              "first_departure_s": 73800,
+              "last_departure_s": 85080,
+              "headway_s": 450,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": true
+            },
+            {
+              "window_id": "M2J-WE-EARLY",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 20640,
+              "last_departure_s": 30540,
+              "headway_s": 450,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": false
+            },
+            {
+              "window_id": "M2J-WE-PEAK",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 30600,
+              "last_departure_s": 73800,
+              "headway_s": 240,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": false
+            },
+            {
+              "window_id": "M2J-WE-LATE",
+              "calendar_id": "CAL-METRO-WEEKEND",
+              "first_departure_s": 73800,
+              "last_departure_s": 85080,
+              "headway_s": 450,
+              "ride_duration_s": 1320,
+              "trip_id_prefix": "M2-JSL-HQ",
+              "include_last": true
+            }
+          ]
+        }
+      ],
+      "fare_components": [
+        {
+          "fare_id": "FARE-JD-HQ-CJDL-M11-M2",
+          "covered_leg_ids": [
+            "LEG-JD-HQ-CJDL-M11",
+            "LEG-JD-HQ-CJDL-M2-FROM-JSL"
+          ],
+          "state": "known",
+          "amount_fen": 1000,
+          "note": "上海轨道交通昌吉东路站至虹桥火车站一票通乘 10 元（2026年12月1日起执行新票价标准，service.shmetro.com 2026-12-17 实查）。"
+        }
+      ]
     }
   ],
   "sources": [
@@ -1319,6 +2180,47 @@
       "valid_from": "2026-09-01",
       "valid_to": "2027-01-31",
       "note": "实查首末班车：11号线上海汽车城往迪士尼 05:37-22:11、14号线封浜往桂桥路 05:30-22:30、2号线江苏路往蟠祥路 05:44-23:38、2号线静安寺往蟠祥路 05:41-23:35，以及三条线工作日/双休日各时段平均间隔。"
+    },
+    {
+      "evidence_id": "E-SHMETRO-PLANTRIP-CJDL-20261217",
+      "kind": "official_web",
+      "title": "上海地铁官方路径与票价查询 · 昌吉东路出发",
+      "reference": "https://service.shmetro.com/cphc/index.htm",
+      "supplementary_reference": "https://m.shmetro.com/interface/plantrip/pt.aspx?func=plantrip&startId=1119&endId=1062&planTime=10:00&week=5&ticket=oneCard&type=1",
+      "publisher": "上海申通地铁集团有限公司",
+      "published_at": "2026-12-01T00:00:00+08:00",
+      "checked_at": "2026-12-17T11:40:00+08:00",
+      "valid_from": "2026-12-01",
+      "valid_to": "2027-01-31",
+      "note": "实查昌吉东路(1119)→同济大学(1062)：推荐 1（换乘最少）11号线47分钟+交通大学换乘4分钟+10号线27分钟，总78分钟、票价10元；推荐 2 经曹杨路、海伦路换乘两次共72分钟，未收录。昌吉东路(1119)→虹桥火车站(0235)：11号线43分钟+江苏路换乘7分钟+2号线22分钟，总72分钟、票价10元。同法复查上海汽车城→虹桥火车站仍为46+7+22分钟、10元。"
+    },
+    {
+      "evidence_id": "E-SHMETRO-STATION-CJDL-20261217",
+      "kind": "official_web",
+      "title": "上海地铁官方车站信息、首末班车与列车运行间隔（昌吉东路、交通大学、同济大学）",
+      "reference": "https://service.shmetro.com/czxx/index.htm",
+      "supplementary_reference": "https://service.shmetro.com/hcskb/index.htm",
+      "publisher": "上海申通地铁集团有限公司",
+      "published_at": null,
+      "published_note": "官网页面实时公布当前执行首末班车及列车运行间隔，无单一发文日期",
+      "checked_at": "2026-12-17T11:50:00+08:00",
+      "valid_from": "2026-12-01",
+      "valid_to": "2027-01-31",
+      "note": "昌吉东路站出入口：1号口昌吉东路、2号口雅丹路；11号线昌吉东路花桥往迪士尼首末班 05:40–22:14；10号线交通大学往基隆路/新江湾城首末班 05:45–22:50（周五、周六往新江湾城延时 90 分钟）。10号线龙溪路～江湾体育场工作日早高峰 7:30–9:00 平均2分30秒、平峰 9:00–17:30 平均4分、晚高峰 17:30–20:00 平均3分、其余时段 5–8 分（按中值 6分30秒展开）；双休日 7:00–22:30 平均3分45秒、其余时段 5–8 分。车站坐标取 stationInfo 接口的高德坐标。"
+    },
+    {
+      "evidence_id": "E-OSM-JD-CJDL-20261217",
+      "kind": "open_map_data",
+      "title": "OpenStreetMap 嘉定校区北门、昌吉东路站与同济大学站出入口节点及步行路线",
+      "reference": "https://www.openstreetmap.org/node/9722149162",
+      "supplementary_reference": "https://routing.openstreetmap.de/",
+      "publisher": "OpenStreetMap 贡献者（ODbL）",
+      "published_at": null,
+      "published_note": "Overpass API 数据时间戳 2026-12-17T03:27:42Z",
+      "checked_at": "2026-12-17T11:30:00+08:00",
+      "valid_from": "2026-12-01",
+      "valid_to": "2027-01-31",
+      "note": "北门节点 9722149162；昌吉东路站 1号口节点 3116487029、2号口节点 3116487129；同济大学站 4号口节点 12675984202。WGS-84 按 GCJ-02 偏移算法换算。步行路线取 routing.openstreetmap.de 步行配置：嘉定校区参考点经北门至1号口 2636 米、1989 秒；同济大学站4号口至四平路校区参考点 509 米、407 秒。"
     }
   ]
 }
