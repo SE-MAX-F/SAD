@@ -84,6 +84,15 @@
         </view>
         <view class="boarding with-icon"><view class="icon pin"></view>{{plan.boarding}}上车</view>
       </block>
+      <block wx:else>
+        <view wx:if="{{plan.modeTag || plan.transferHint}}" class="departure">
+          <view wx:if="{{plan.modeTag}}" class="mode-tag">{{plan.modeTag}}</view>
+          <text wx:if="{{plan.transferHint}}" class="note">{{plan.transferHint}}</text>
+        </view>
+        <view wx:if="{{plan.boardingStop}}" class="boarding with-icon">
+          <view class="icon pin"></view>{{plan.boardingStop}}上车<text wx:if="{{plan.alightingStop && plan.alightingStop !== plan.boardingStop}}"> · {{plan.alightingStop}}下车</text>
+        </view>
+      </block>
       <view wx:if="{{plan.fare_yuan != null || plan.walkText || plan.transferText}}" class="metrics">
         <text wx:if="{{plan.fare_yuan != null}}">{{plan.fare_yuan}} 元</text>
         <text wx:if="{{plan.fare_yuan != null && (plan.walkText || plan.transferText)}}" class="sep"></text>
@@ -97,24 +106,51 @@
         {{openJourneyId === plan.id ? '收起攻略' : '查看攻略'}}<view class="chevron"></view>
       </button>
     </view>
-    <view wx:if="{{openJourneyId === plan.id}}" class="details">
-      <view wx:if="{{shuttle && plan.boardingDeadline}}" class="muted">建议 {{plan.boardingDeadline}} 前到上车点 · {{plan.alighting}}下车</view>
-      <view wx:if="{{shuttle && plan.reservation}}" class="muted">{{plan.reservation}}</view>
-      <view wx:if="{{shuttle && plan.phases.length}}" class="shuttle-phases">
-        <view wx:for="{{plan.phases}}" wx:key="label" wx:for-item="phase" class="row">
-          <text>{{phase.label}}</text><text>约 {{phase.duration}}</text>
+    <view wx:if="{{openJourneyId === plan.id}}" class="details j-details">
+      <view wx:if="{{shuttle && plan.reservation}}" class="j-callout">
+        <view class="j-callout-title">{{plan.reservationBadge || '乘车提示'}}</view>
+        <view class="muted">{{plan.reservation}}</view>
+      </view>
+      <view class="j-track">
+        <view class="j-station j-start">
+          <view class="j-node j-node-start"><view class="j-ico j-point"></view></view>
+          <text>{{plan.timeline.originName}}</text>
+          <text class="j-time">{{plan.timeline.startClock}}</text>
+        </view>
+        <block wx:for="{{plan.timeline.steps}}" wx:key="key" wx:for-item="step">
+          <view wx:if="{{!step.isRide}}" class="j-conn">
+            <view class="j-ico {{step.isWait ? 'j-wait' : 'j-walk'}}"></view>
+            <text>{{step.label}}</text>
+          </view>
+          <block wx:else>
+            <view class="j-ride" style="color:{{step.color}}">
+              <view class="j-rail"></view>
+              <view class="j-station">
+                <view class="j-node" style="background:{{step.color}}"><view class="j-ico {{step.isMetro ? 'j-metro' : 'j-bus'}}"></view></view>
+                <text>{{step.from}}</text>
+                <text wx:if="{{step.time}}" class="j-time j-blue">{{step.time}}</text>
+              </view>
+              <view class="j-pill" style="background:{{step.color}}">{{step.lineName}}</view>
+              <button wx:if="{{step.point}}" class="link journey-map" hover-class="pressed" data-point="{{step.point}}" bindtap="showJourneyPoint">
+                <view class="icon pin"></view>打开地图
+              </button>
+            </view>
+            <view class="j-station">
+              <view class="j-exit" style="border-color:{{step.color}}"></view>
+              <text>{{step.to}}</text>
+            </view>
+          </block>
+        </block>
+        <view class="j-station j-end">
+          <view class="j-node j-node-end"><view class="j-ico j-point"></view></view>
+          <text>{{plan.timeline.destinationName}}</text>
+          <text class="j-time">{{plan.timeline.arrivalClock}}</text>
         </view>
       </view>
-      <view wx:for="{{plan.legs}}" wx:key="index" wx:for-item="leg" class="trip-step">
-        <view class="step-title">{{leg.kind}} {{leg.title}} {{leg.time}}</view>
-        <view wx:if="{{leg.to}}" class="muted">{{leg.from ? leg.from + ' → ' : ''}}{{leg.to}}</view>
-        <view wx:if="{{leg.distance_m != null}}" class="muted">{{leg.distance_m}} 米</view>
-        <button wx:if="{{leg.point}}" class="link journey-map" hover-class="pressed" data-point="{{leg.point}}" bindtap="showJourneyPoint">
-          <view class="icon pin"></view>打开地图
-        </button>
+      <view wx:if="{{plan.fare_text || plan.boarding_note}}" class="j-footnote">
+        <view wx:if="{{plan.fare_text}}" class="muted">{{plan.fare_text}}</view>
+        <view wx:if="{{plan.boarding_note}}" class="muted">{{plan.boarding_note}}</view>
       </view>
-      <view wx:if="{{plan.fare_text}}" class="muted">{{plan.fare_text}}</view>
-      <view wx:if="{{plan.boarding_note}}" class="muted">{{plan.boarding_note}}</view>
     </view>
   </view>
 </template>

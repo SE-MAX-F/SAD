@@ -9,6 +9,49 @@ const sections = [
 
 const displayTime = value => value?.slice(0, 16).replace('T', ' ');
 
+const metroHexColors = {
+  'metro-1': '#e4002b', 'metro-2': '#4d8400', 'metro-3': '#d4a800', 'metro-4': '#5f259f',
+  'metro-5': '#944da8', 'metro-6': '#d71671', 'metro-7': '#e85d00', 'metro-8': '#0095d9',
+  'metro-9': '#4ca3d8', 'metro-10': '#9b6bb3', 'metro-11': '#922034', 'metro-12': '#007a53',
+  'metro-13': '#d965a8', 'metro-14': '#777700', 'metro-15': '#8f7a58', 'metro-16': '#1e9e7e',
+  'metro-17': '#b57970', 'metro-18': '#b97a33',
+};
+
+function buildTimeline(plan, request, departureAt) {
+  const originName = request?.conditions?.origin?.name || '出发地';
+  const destinationName = request?.conditions?.destination?.name || '目的地';
+  const startClock = plan.leave_at ? plan.leave_at.slice(11, 16) : (departureAt?.slice(11, 16) || '');
+  const steps = (plan.legs || []).map((leg, idx) => {
+    if (leg.kind === '乘车') {
+      const info = lineInfo(leg.title || '');
+      const color = info.kind === 'metro' ? (metroHexColors[info.color] || '#415676') : '#1554e8';
+      return {
+        key: `leg-${idx}`,
+        isRide: true,
+        isMetro: info.kind === 'metro',
+        color,
+        lineName: info.name || leg.title || '乘车',
+        from: leg.from || plan.boarding || '上车点',
+        to: leg.to || plan.alighting || '下车点',
+        time: leg.time || '',
+        point: leg.point || null,
+      };
+    }
+    if (leg.kind === '候车') {
+      return { key: `leg-${idx}`, isWait: true, label: leg.title || '候车', point: leg.point || null };
+    }
+    const dist = leg.distance_m != null
+      ? (leg.distance_m >= 1000 ? `${(leg.distance_m / 1000).toFixed(1)} 公里` : `${leg.distance_m} 米`) : '';
+    return {
+      key: `leg-${idx}`,
+      isWalk: true,
+      label: [leg.kind || '步行', leg.to ? `→ ${leg.to}` : '', dist].filter(Boolean).join(' · '),
+      point: leg.point || null,
+    };
+  });
+  return { originName, destinationName, startClock, arrivalClock: plan.arrive_at?.slice(11, 16) || '', steps };
+}
+
 function journeyInput({ conditions, interaction_context: context }) {
   const { origin, destination, departure_at, latest_arrival_at, identity_category, preferences } = conditions;
   const now = context?.departure_intent === 'now';
@@ -65,14 +108,25 @@ async function compare(request, { shuttleTypes } = {}) {
       return {
         ...section, ...group, plans: group.plans.map((plan, index) => {
           const legs = plan.legs.map((leg, stepIndex) => ({ ...leg, index: stepIndex }));
-          const lines = legs.filter(leg => leg.kind === '乘车' && leg.title)
-            .map(leg => ({ ...lineInfo(leg.title), step: leg.index }));
+          const rideLegs = legs.filter(leg => leg.kind === '乘车' && leg.title);
+          const lines = rideLegs.map(leg => ({ ...lineInfo(leg.title), step: leg.index }));
           const reservationText = plan.reservation || '';
           const reservationBadge = /无需预约|免预约/.test(reservationText) ? '免预约'
             : /预约/.test(reservationText) ? '需提前预约' : '';
           const walkText = plan.walk_distance_m == null ? ''
             : plan.walk_distance_m >= 1000 ? `${(plan.walk_distance_m / 1000).toFixed(1)} 公里` : `${plan.walk_distance_m} 米`;
           const transferCount = Math.max(0, lines.length - 1);
+          const allMetro = lines.length > 0 && lines.every(l => l.kind === 'metro');
+          const hasMetro = lines.some(l => l.kind === 'metro');
+          const modeTag = !lines.length ? '公共交通'
+            : allMetro ? (transferCount > 0 ? '地铁换乘' : '地铁直达')
+              : hasMetro ? '公交地铁联程' : (transferCount > 0 ? '公交换乘' : '公交直达');
+          const transferStops = rideLegs.length > 1
+            ? [...new Set(rideLegs.slice(0, -1).map(l => l.to).filter(Boolean))] : [];
+          const transferHint = transferStops.length ? `在 ${transferStops.join('、')} 换乘` : '';
+          const boardingStop = rideLegs[0]?.from || '';
+          const alightingStop = rideLegs.at(-1)?.to || '';
+          const timing = shuttle ? shuttleTiming(plan, result.departure_at) : {};
           return {
             ...plan,
             recommended: index === 0,
@@ -80,9 +134,14 @@ async function compare(request, { shuttleTypes } = {}) {
             reservationBadge,
             walkText,
             transferText: lines.length ? (transferCount === 0 ? '无需换乘' : `换乘 ${transferCount} 次`) : '',
+            modeTag,
+            transferHint,
+            boardingStop,
+            alightingStop,
             lines,
             durationParts: timeParts(plan.duration_s),
-            ...(shuttle ? shuttleTiming(plan, result.departure_at) : {}),
+            ...timing,
+            timeline: buildTimeline(plan, request, result.departure_at),
             arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
             arrivalTime: plan.arrive_at.slice(11, 16),
             legs,
