@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-// 豆包语音「大模型录音文件极速版识别」：一次请求返回识别文字。
-export const ASR_ENDPOINT = 'https://openspeech.bytedance.com/api/v3/auc/bigmodel/recognize/flash';
-export const ASR_RESOURCE_ID = 'volc.bigasr.auc_turbo';
+export const ASR_BASE = 'https://openspeech.bytedance.com/api/v3/auc/bigmodel';
+// 默认用「豆包录音文件识别模型 2.0」标准版；开通极速版后可设 VOLC_ASR_RESOURCE_ID=volc.bigasr.auc_turbo。
+export const DEFAULT_RESOURCE_ID = 'volc.seedasr.auc';
 const envFile = fileURLToPath(new URL('../../../.env.ai.local', import.meta.url));
 const formats = new Set(['mp3', 'wav', 'ogg']);
 const maxAudioBytes = 1_500_000;
@@ -12,6 +12,8 @@ const maxDurationMs = 60_000;
 const minDurationMs = 300;
 const maxTextLength = 500;
 const timeoutMs = 15_000;
+const firstPollMs = 400;
+const pollIntervalMs = 600;
 const operationTtlMs = 10 * 60_000;
 // 帮助模型识别演示线路的地名，减少同音字。
 const hotwords = ['嘉定校区', '四平路校区', '同济大学', '上海虹桥火车站', '虹桥火车站', '昌吉东路', '北安跨线', '教师班车', '定班车'];
@@ -34,11 +36,12 @@ function readEnvFile(path) {
 export function speechCredentials(env = process.env, path = envFile) {
   const file = readEnvFile(path);
   const pick = name => env[name] || file[name] || '';
+  const resource = { 'X-Api-Resource-Id': pick('VOLC_ASR_RESOURCE_ID') || DEFAULT_RESOURCE_ID };
   const apiKey = pick('VOLC_ASR_API_KEY');
-  if (apiKey) return { 'X-Api-Key': apiKey };
+  if (apiKey) return { 'X-Api-Key': apiKey, ...resource };
   const appKey = pick('VOLC_ASR_APP_KEY');
   const accessKey = pick('VOLC_ASR_ACCESS_KEY');
-  return appKey && accessKey ? { 'X-Api-App-Key': appKey, 'X-Api-Access-Key': accessKey } : null;
+  return appKey && accessKey ? { 'X-Api-App-Key': appKey, 'X-Api-Access-Key': accessKey, ...resource } : null;
 }
 
 const failure = (status, error_code, message, extra = {}) => ({ status, body: { error_code, message, ...extra } });
@@ -65,42 +68,10 @@ function logReceipt(receipt) {
   if (process.env.JIGO_MODEL_METRICS === '1') console.info(JSON.stringify({ task: 'transcribe', ...receipt }));
 }
 
-export async function recognizeSpeech({ audio, format }, { credentials, fetchImpl = fetch, requestId = randomUUID() } = {}) {
-  const started = Date.now();
-  let response;
-  try {
-    response = await fetchImpl(ASR_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json', ...credentials,
-        'X-Api-Resource-Id': ASR_RESOURCE_ID, 'X-Api-Request-Id': requestId, 'X-Api-Sequence': '-1',
-      },
-      body: JSON.stringify({
-        user: { uid: 'jishichufa-miniprogram' },
-        audio: { data: audio, format },
-        request: {
-          model_name: 'bigmodel', enable_itn: true, enable_punc: true,
-          corpus: { context: JSON.stringify({ hotwords: hotwords.map(word => ({ word })) }) },
-        },
-      }),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
-    logReceipt({ outcome: timedOut ? 'timeout' : 'network_error', elapsed_ms: Date.now() - started });
-    return timedOut ? failure(504, 'ASR_TIMEOUT', '语音识别等待时间过长，请重试或直接输入文字。')
-      : failure(503, 'ASR_UNAVAILABLE', '语音识别暂时不可用，请重试或直接输入文字。');
-  }
-  const code = response.headers.get('x-api-status-code') ?? '';
-  const logid = response.headers.get('x-tt-logid') ?? '';
-  let payload = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
-  }
-  logReceipt({ http_status: response.status, status_code: code, elapsed_ms: Date.now() - started,
-    audio_duration_ms: payload?.audio_info?.duration ?? null, logid });
+const timedOut = error => error?.name === 'TimeoutError' || error?.name === 'AbortError';
+const queryPendingCodes = new Set(['20000001', '20000002']);
+
+function mapStatus(code, httpStatus, payload) {
   if (code === '20000000') {
     const text = typeof payload?.result?.text === 'string' ? payload.result.text.trim().slice(0, maxTextLength) : '';
     return { status: 200, body: { state: text ? 'transcribed' : 'no_speech', text,
@@ -113,10 +84,64 @@ export async function recognizeSpeech({ audio, format }, { credentials, fetchImp
     return failure(400, 'INVALID_AUDIO', '录音格式无法识别，请重新录制。');
   }
   if (code === '55000031') return failure(503, 'ASR_BUSY', '语音识别服务繁忙，请稍后重试或直接输入文字。');
-  if (response.status === 401 || response.status === 403 || code.startsWith('450000')) {
+  if (httpStatus === 401 || httpStatus === 403 || code.startsWith('450000')) {
     return failure(503, 'ASR_NOT_AUTHORIZED', '语音识别暂时不可用，请直接输入文字。');
   }
   return failure(503, 'ASR_UNAVAILABLE', '语音识别暂时不可用，请重试或直接输入文字。');
+}
+
+// 资源以 _turbo 结尾时走极速版一次返回，否则走录音文件识别标准版：提交后按同一请求标识查询结果。
+export async function recognizeSpeech({ audio, format }, {
+  credentials, fetchImpl = fetch, requestId = randomUUID(), sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  now = Date.now,
+} = {}) {
+  const started = now();
+  const resource = credentials['X-Api-Resource-Id'];
+  const flash = resource.endsWith('_turbo');
+  const deadline = AbortSignal.timeout(timeoutMs);
+  const call = async (path, body) => {
+    const response = await fetchImpl(ASR_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...credentials, 'X-Api-Request-Id': requestId, 'X-Api-Sequence': '-1' },
+      body: JSON.stringify(body),
+      signal: deadline,
+    });
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+    return { httpStatus: response.status, code: response.headers.get('x-api-status-code') ?? '',
+      logid: response.headers.get('x-tt-logid') ?? '', payload };
+  };
+  let reply;
+  try {
+    reply = await call(flash ? '/recognize/flash' : '/submit', {
+      user: { uid: 'jishichufa-miniprogram' },
+      audio: { data: audio, format },
+      request: {
+        model_name: 'bigmodel', enable_itn: true, enable_punc: true,
+        corpus: { context: JSON.stringify({ hotwords: hotwords.map(word => ({ word })) }) },
+      },
+    });
+    if (!flash && reply.code === '20000000') {
+      let polls = 0;
+      do {
+        await sleep(polls ? pollIntervalMs : firstPollMs);
+        if (deadline.aborted) throw Object.assign(new Error('timeout'), { name: 'TimeoutError' });
+        reply = await call('/query', {});
+        polls += 1;
+      } while (queryPendingCodes.has(reply.code));
+    }
+  } catch (error) {
+    logReceipt({ resource, outcome: timedOut(error) ? 'timeout' : 'network_error', elapsed_ms: now() - started });
+    return timedOut(error) ? failure(504, 'ASR_TIMEOUT', '语音识别等待时间过长，请重试或直接输入文字。')
+      : failure(503, 'ASR_UNAVAILABLE', '语音识别暂时不可用，请重试或直接输入文字。');
+  }
+  logReceipt({ resource, http_status: reply.httpStatus, status_code: reply.code, elapsed_ms: now() - started,
+    audio_duration_ms: reply.payload?.audio_info?.duration ?? null, logid: reply.logid });
+  return mapStatus(reply.code, reply.httpStatus, reply.payload);
 }
 
 export function createTranscribeHandler({ credentials = speechCredentials, recognize = recognizeSpeech, now = Date.now } = {}) {
