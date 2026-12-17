@@ -168,19 +168,22 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
       const travelSeconds = first.seconds + boardingMarginSeconds + rideSeconds + last.seconds;
       const leaveAt = start - (boardingMarginSeconds + first.seconds) * 1000;
       const expectedAtStop = start - boardingMarginSeconds * 1000;
+      const booking = trip.booking ?? rule.booking ?? 'none';
+      const reservation = booking === 'student' && identity === 'staff'
+        ? '教职工免预约，按规定刷一卡通乘车。' : rule.reservation;
       return {
         id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil(travelSeconds),
         leave_at: clockLabel(leaveAt), shuttle_at: trip.departure_start, board_by: clockLabel(expectedAtStop),
         shuttle_timing: {
           access: { mode: first.transit ? 'transit' : 'walk', duration_s: first.seconds },
-          wait_s: (start - atStop) / 1000,
+          wait_s: boardingMarginSeconds,
           ride_s: rideSeconds,
           egress: { mode: last.transit ? 'transit' : 'walk', duration_s: last.seconds },
         },
         boarding: trip.boarding_stop, alighting: trip.alighting_stop,
         walk_distance_m: first.meters === null || last.meters === null ? null : first.meters + last.meters,
         fare_text: fare.filter(Boolean).join('；'),
-        reservation: trip.type === 'teacher_shuttle' && identity === 'staff' ? '教职工免预约，按规定刷一卡通乘车。' : rule.reservation,
+        reservation,
         boarding_note: rule.boarding_note,
         legs: [
           ...(first.transit?.legs ?? [{ kind: '步行到上车点', to: trip.boarding_stop, distance_m: first.meters, point: a }]),

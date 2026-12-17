@@ -76,7 +76,7 @@ test('旧版补查只读取所缺的校车车型，并沿用维护端发车时�
   assert.equal(transitCalls.length, 2);
   assert.ok(transitCalls.every(([a, b]) => a !== jd || b !== sp));
   assert.deepEqual(plan.shuttle_timing, {
-    access: { mode: 'walk', duration_s: 360 }, wait_s: 1140, ride_s: 3300,
+    access: { mode: 'walk', duration_s: 360 }, wait_s: 120, ride_s: 3300,
     egress: { mode: 'walk', duration_s: 360 },
   });
 });
@@ -137,7 +137,7 @@ test('嘉定到五角场比较两段接驳并按完整耗时检查到达期限',
   ]);
   const [plan] = school.plans;
   assert.deepEqual(plan.shuttle_timing, {
-    access: { mode: 'walk', duration_s: 240 }, wait_s: 1740, ride_s: 3900,
+    access: { mode: 'walk', duration_s: 240 }, wait_s: 120, ride_s: 3900,
     egress: { mode: 'transit', duration_s: 1200 },
   });
   assert.equal(plan.arrive_at, date + 'T21:50');
@@ -179,4 +179,18 @@ test('乘车资格限制生效：仅限教职工时排除学生并保留教职�
     ...request(jd, sp, '06:00'), shuttle_only: true, shuttle_types: ['fixed_shuttle'], identity_category: 'staff',
   }, { amap: map, timetable: () => timetable });
   assert.equal(staffRes.groups[0].state, 'results');
+});
+
+test('预约规则跟随后台发布配置，改为均需预约时教职工不再免预约', async () => {
+  const timetable = readShuttleTimetable(undefined, undefined, { includeReverse: true });
+  timetable.rules.teacher_shuttle = {
+    ...timetable.rules.teacher_shuttle,
+    booking: 'all',
+    reservation: '师生均须在「同济大学移动门户」提前预约。',
+  };
+  timetable.trips = timetable.trips.map(trip => trip.type === 'teacher_shuttle' ? { ...trip, booking: 'all' } : trip);
+  const res = await compareJourneys({
+    ...request(jd, sp, '06:00'), shuttle_only: true, shuttle_types: ['teacher_shuttle'], identity_category: 'staff',
+  }, { amap: map, timetable: () => timetable });
+  assert.equal(res.groups[0].plans[0].reservation, '师生均须在「同济大学移动门户」提前预约。');
 });

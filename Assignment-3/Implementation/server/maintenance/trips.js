@@ -302,17 +302,19 @@ export function readShuttleTimetable(database, plans, { includeReverse = false }
   return {
     trips: trips.map(({ id, type, origin, destination, boarding_stop, alighting_stop, stops,
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
-      exceptions, calendar_note, route_note, duration_min, duration_max, access }) => ({
+      exceptions, calendar_note, route_note, duration_min, duration_max, access, booking }) => ({
       id, type, origin, destination, boarding_stop, alighting_stop, stops,
       boarding_point: byName.get(boarding_stop) ?? null, alighting_point: byName.get(alighting_stop) ?? null,
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
       exceptions, calendar_note, route_note, duration_min, duration_max,
       access: access ?? rules[type]?.access ?? 'campus',
+      booking: booking ?? rules[type]?.booking ?? 'none',
     })),
     rules: Object.fromEntries(Object.entries(rules).map(([type, rule]) => [
       type, {
         ...Object.fromEntries(Object.keys(ruleLabels).map(key => [key, rule[key]])),
         access: rule.access ?? 'campus',
+        booking: rule.booking ?? 'none',
       },
     ])),
   };

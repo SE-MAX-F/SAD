@@ -1056,7 +1056,7 @@ test('C5 有可行路线时折叠受阻项，全部受阻时展开，比较基�
     ['11:05', '11:42', '37 分钟', '47 分钟', '08:53'],
     ['11:05', '13:15', '2 小时 10 分钟', '3 小时 16 分钟', '06:24'],
   ]);
-  assert.equal(requests.length, 1);
+  assert.equal(requests.filter(r => r.url.endsWith('/api/v1/queries')).length, 1);
   assert.equal(queryState.readForm().time, '09:40');
   page.edit();
   home.edit({ arrivalTime: '10:05' });
@@ -1440,16 +1440,17 @@ test('正式试算取消保持原结果，采纳后以新关联执行并更新�
   assert.match(item.evidence, /\d\d:\d\d.*班车/);
   assert.match(item.trialTrips, /12:15.*班车/);
   assert.doesNotMatch([item.leg, item.evidence, item.trialTrips].join(' '), /LEG-|JD-SP-/);
+  const queryRequests = () => requests.filter(r => r.url.endsWith('/api/v1/queries'));
   wx.showModal = options => { options.success({ confirm: false }); options.complete(); };
   results.confirmAdjustment(event({ id: item.id }));
-  assert.equal(requests.length, 1);
+  assert.equal(queryRequests().length, 1);
   wx.showModal = options => { options.success({ confirm: true }); options.complete(); };
   results.confirmAdjustment(event({ id: item.id }));
-  await pending[1];
-  assert.equal(requests.length, 2);
-  assert.equal(requests[1].data.adjustment_selection.result_id, original.result_id);
-  assert.notEqual(requests[1].data.query_id, request.query_id);
-  assert.ok(requests[1].data.request_revision > request.request_revision);
+  await pending.at(-1);
+  assert.equal(queryRequests().length, 2);
+  assert.equal(queryRequests()[1].data.adjustment_selection.result_id, original.result_id);
+  assert.notEqual(queryRequests()[1].data.query_id, request.query_id);
+  assert.ok(queryRequests()[1].data.request_revision > request.request_revision);
   assert.equal(queryState.read().response.adjustment_confirmation.applied, true);
   assert.match(results.data.adjustmentMessage, /已采纳/);
 });
