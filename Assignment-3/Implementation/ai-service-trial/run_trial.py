@@ -40,9 +40,9 @@ def config():
     secret = values.get("DEEPSEEK_API_KEY", "")
     base = values.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
     url = parse.urlsplit(base)
-    if (url.scheme != "https" or url.netloc != "api.deepseek.com"
+    if (url.scheme != "https" or not url.netloc
             or url.path not in ("", "/v1") or url.query or url.fragment):
-        raise ValueError("本试用仅将 Key 发送至 https://api.deepseek.com，可使用 /v1 前缀")
+        raise ValueError("DEEPSEEK_BASE_URL 必须是 https 地址，且路径仅支持根路径或 /v1 前缀")
     if not secret:
         raise ValueError("请先填写根目录 .env.ai.local 的 DEEPSEEK_API_KEY")
     return secret, base, values.get("DEEPSEEK_MODEL", "deepseek-flash")
@@ -59,7 +59,8 @@ def call_api(base, path, secret, payload=None):
     data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = request.Request(base + path, data=data,
                           headers={"Authorization": "Bearer " + secret,
-                                   "Content-Type": "application/json"},
+                                   "Content-Type": "application/json",
+                                   "User-Agent": "jishichufa/1.0"},
                           method="GET" if payload is None else "POST")
     result = {"started_at": started_at, "http_status": None, "error": None}
     try:
