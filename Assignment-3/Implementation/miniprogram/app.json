@@ -8,12 +8,6 @@
     "pages/journey-planner/index",
     "pages/journey-results/index"
   ],
-  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
-  "permission": {
-    "scope.userLocation": {
-      "desc": "用于出行查询时获取当前位置并规划路线"
-    }
-  },
   "window": {
     "navigationBarTitleText": "济时出发",
     "navigationBarBackgroundColor": "#f6f8fc",

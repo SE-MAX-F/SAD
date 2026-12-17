@@ -30,7 +30,7 @@ npm run dev
 1. 在高德开放平台创建应用，添加 **Web 服务** Key。
 2. 在仓库根目录创建 `.env.amap.local`，填写下面的一行。此文件由 Git 忽略。团队的既有 `AMAP_WEB_SERVICE_KEY` 配置也可继续使用；部署可通过服务端环境变量设置 `AMAP_WEB_KEY`。
 3. 从仓库根目录进入 `Assignment-3/Implementation/server`，首次运行执行 `npm ci`，然后执行 `npm run dev`。修改 Key 后重启普通后端。
-4. 微信开发者工具使用本项目的小程序目录，在首页点「查询出行方案」。起点默认当前位置，首次查询需要允许定位，也可以直接选校区或地图选点。出发时间默认由服务端取上海当前时间，可改为指定日期和时间。定位用于这次规划，普通公交与步行请求由服务端发往高德。
+4. 微信开发者工具使用本项目的小程序目录，在首页点「查询出行方案」。先点选起终点的校区，或搜索地名和地址并选择匹配地点。出发时间默认由服务端取上海当前时间，可改为指定日期和时间。地点关键词及所选地点的算路请求由服务端发往高德。选择校区时，首末段以校区参考点为准。
 
 ```dotenv
 AMAP_WEB_KEY=填写高德Web服务Key
@@ -43,7 +43,7 @@ AMAP_WEB_KEY=填写高德Web服务Key
 - 目前候车计算留 2 分钟上车余量，车程按维护时长范围的上限估算。教师班车的学生方案显示预约条件，按实际预约结果乘车。
 - 其中一组查询失败时，另一组的结果仍能查看；高德无可用步行或公交数据时，受影响的接驳不以演示步行值继续计算。小程序首页的出行助手与课表入口沿用既有查询流程。
 
-新入口使用 `POST /api/v1/journey-comparison`。提交起终点的 GCJ-02 地点对象、`departure_mode`（`now` 或 `scheduled`）、指定模式下的 `departure_at`、可选的 `latest_arrival_at` 及 `identity_category`。响应包含本次出发时间与两个结果组，各自返回方案和查询状态。原 `/api/v1/queries` 继续服务既有查询入口和课表联调。
+新版通过 `GET /api/v1/journey-places?q=关键词` 搜索上海地点，提交查询时使用 `POST /api/v1/journey-comparison`。提交起终点的 GCJ-02 地点对象、`departure_mode`（`now` 或 `scheduled`）、指定模式下的 `departure_at`、可选的 `latest_arrival_at` 及 `identity_category`。响应包含本次出发时间与两个结果组，各自返回方案和查询状态。原 `/api/v1/queries` 继续服务既有查询入口和课表联调。
 
 ## 普通查询联调
 

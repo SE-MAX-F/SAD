@@ -2,22 +2,36 @@
   <view class="card endpoint-card">
     <view class="endpoint">
       <view class="muted">出发地</view>
-      <view class="heading">{{origin ? origin.name : locateByDefault ? '当前位置' : '选择出发地'}}</view>
+      <view class="heading">{{origin ? origin.name : '选择出发地'}}</view>
       <view class="endpoint-actions">
-        <button class="secondary" loading="{{locating}}" disabled="{{locating}}" bindtap="locateManually">使用当前位置</button>
-        <button class="secondary" data-field="origin" bindtap="pickMap">地图选点</button>
+        <button class="secondary" data-field="origin" bindtap="openSearch">搜索地点</button>
         <button wx:for="{{campuses}}" wx:key="place_id" class="secondary" data-field="origin" data-index="{{index}}" bindtap="pickCampus">{{item.place_id === 'CAMPUS-JD' ? '嘉定校区' : '四平路校区'}}</button>
       </view>
-      <view wx:if="{{locateByDefault}}" class="muted privacy-note">定位坐标仅用于本次路线规划，会发送给地图服务。</view>
     </view>
     <view class="endpoint">
       <view class="muted">目的地</view>
       <view class="heading">{{destination ? destination.name : '选择目的地'}}</view>
       <view class="endpoint-actions">
-        <button class="secondary" data-field="destination" bindtap="pickMap">地图选点</button>
+        <button class="secondary" data-field="destination" bindtap="openSearch">搜索地点</button>
         <button wx:for="{{campuses}}" wx:key="place_id" class="secondary" data-field="destination" data-index="{{index}}" bindtap="pickCampus">{{item.place_id === 'CAMPUS-JD' ? '嘉定校区' : '四平路校区'}}</button>
       </view>
     </view>
+  </view>
+  <view wx:if="{{searchField}}" class="card place-search">
+    <view class="row">
+      <view class="heading">{{searchField === 'origin' ? '搜索出发地' : '搜索目的地'}}</view>
+      <button class="secondary" bindtap="closeSearch">收起</button>
+    </view>
+    <view class="row place-input">
+      <input class="control" value="{{keyword}}" maxlength="40" bindinput="changeKeyword"
+        confirm-type="search" bindconfirm="searchPlaces" placeholder="输入上海地点，如五角场或航站楼" />
+      <button class="primary" loading="{{searching}}" disabled="{{searching}}" bindtap="searchPlaces">搜索</button>
+    </view>
+    <view wx:if="{{searchMessage}}" class="muted stack">{{searchMessage}}</view>
+    <button wx:for="{{matches}}" wx:key="id" class="place-option" data-index="{{index}}" bindtap="pickSearchResult">
+      <view>{{item.name}}</view>
+      <view wx:if="{{item.address}}" class="muted">{{item.address}}</view>
+    </button>
   </view>
   <view class="card time-card">
     <view class="heading">出发时间</view>
@@ -39,5 +53,5 @@
     </picker>
   </view>
   <view wx:if="{{error}}" class="callout error">{{error}}</view>
-  <button class="primary submit" loading="{{locating || opening}}" disabled="{{locating || opening}}" bindtap="submit">查询公交地铁和校车</button>
+  <button class="primary submit" loading="{{opening}}" disabled="{{opening || searchField}}" bindtap="submit">查询公交地铁和校车</button>
 </view>
