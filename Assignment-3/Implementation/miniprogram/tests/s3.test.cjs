@@ -1368,33 +1368,90 @@ test('S3C-01 正式补问续轮沿用任务标识并只提交服务生成的查�
   });
 });
 
-test('缺出发地、虹桥节点和时间时集中补齐，只有一次续查，解析失败保留全部选择', async t => {
-  const { home, requests } = mountPages(t);
-  home.changeNaturalText(event({}, '明天去虹桥'));
+test('一句话陌生地点留在首页，改词后才搜索，选好地点和时间才手动查询', async t => {
+  const { home, requests, stack } = mountPages(t);
+  home.changeNaturalText(event({}, '我是学生，明天从嘉定校区去虹桥，尽量少走路'));
   const first = home.sendNatural();
-  const known = { departure_date: '2026-12-14' };
-  const ambiguity = { field: 'destination', question: '去虹桥火车站还是虹桥机场？',
-    candidates: ['上海虹桥火车站', '虹桥机场'] };
-  await replyWithChanges(requests[0], known, { ambiguities: [ambiguity] });
+  const parsed = await replyWithChanges(requests[0], {
+    origin: '嘉定校区', destination: '虹桥', departure_date: '2026-12-14',
+    identity_category: 'student', preferences: ['walk_distance_m'], luggage: '一个行李箱',
+  });
   await first;
-  assert.equal(home.data.replyDate, '2026-12-14');
-  assert.deepEqual(home.data.replyGroups.map(item => item.field), ['destination', 'origin', 'departure_time']);
-  home.chooseReply(event({ field: 'destination', option: '上海虹桥火车站' }));
-  home.chooseReply(event({ field: 'origin', option: '同济大学嘉定校区' }));
+  assert.equal(requests[0].data.allow_place_search, true);
+  assert.deepEqual(parsed.place_queries, { destination: ['虹桥'] });
+  assert.equal(parsed.query_request, null);
+  assert.equal(home.data.homeView, 'home');
+  assert.equal(home.data.originName, '同济大学嘉定校区');
+  assert.equal(home.data.reviewPlaces.destination.keyword, '虹桥');
   assert.equal(requests.length, 1);
-  const next = home.chooseReply(event({ field: 'departure_time' }, '09:40'));
-  const answers = { origin: '同济大学嘉定校区', destination: '上海虹桥火车站', departure_time: '09:40' };
-  assert.deepEqual(requests[1].data.clarification_answers, answers);
-  requests[1].success({ statusCode: 502, data: { error_code: 'PARSE_UNAVAILABLE' } });
+
+  home.submitPlaceReview();
+  assert.equal(requests.length, 1);
+  home.changeReviewKeyword(event({ field: 'destination' }, '虹桥机场'));
+  assert.equal(requests.length, 1);
+  const search = home.searchReviewPlaces(event({ field: 'destination' }));
+  assert.equal(new URL(requests[1].url).searchParams.get('q'), '虹桥机场');
+  const terminals = [
+    { id: 't1', place_id: null, name: '虹桥机场 T1', longitude: 121.346, latitude: 31.197, coordinate_system: 'GCJ-02' },
+    { id: 't2', place_id: null, name: '虹桥机场 T2', longitude: 121.326, latitude: 31.195, coordinate_system: 'GCJ-02' },
+  ];
+  requests[1].success({ statusCode: 200, data: { places: terminals } });
+  await search;
+  assert.equal(home.data.reviewPlacesPending, true);
+  assert.equal(home.data.destinationName, '');
+  home.chooseReviewPlace(event({ field: 'destination', index: 1 }));
+  assert.equal(home.data.reviewPlacesPending, false);
+  assert.equal(home.data.destinationName, '虹桥机场 T2');
+  assert.equal(home.data.replyDate, '2026-12-14');
+  assert.equal(requests.length, 2);
+
+  const next = home.chooseReply(event({}, '09:40'));
+  assert.equal(requests[2].data.known_conditions.destination.name, '虹桥机场 T2');
+  requests[2].success({ statusCode: 502, data: { error_code: 'PARSE_UNAVAILABLE' } });
   await next;
   assert.match(home.data.naturalError, /输入已保留/);
-  assert.match(home.data.answer, /09:40/);
+  assert.equal(home.data.reviewPlaces.destination.selected, '虹桥机场 T2');
   const again = home.sendNatural();
-  assert.deepEqual(requests[2].data.clarification_answers, answers);
-  await replyWithChanges(requests[2], answers);
+  await replyWithChanges(requests[3], { departure_time: '09:40' });
   await again;
-  assert.equal(requests.filter(req => req.url.endsWith('/journey-comparison')).length, 1);
-  assert.equal(requests[3].data.departure_at, '2026-12-14T09:40:00+08:00');
+  assert.equal(requests.length, 4);
+  assert.equal(stack.length, 1);
+  assert.equal(home.data.form.luggage, '一个行李箱');
+  home.submitPlaceReview();
+  home.submitPlaceReview();
+  assert.equal(requests.length, 5);
+  assert.match(requests[4].url, /journey-comparison$/);
+  assert.equal(requests[4].data.departure_at, '2026-12-14T09:40:00+08:00');
+  assert.equal(requests[4].data.destination.name, '虹桥机场 T2');
+  assert.equal(requests[4].data.identity_category, 'student');
+  assert.deepEqual(requests[4].data.preferences, ['walk_distance_m']);
+  assert.deepEqual(stack[1].data.journey.sections.map(group => group.kind), ['public', 'shuttle']);
+});
+
+test('一句话确认地点时忽略已经修改关键词的回包，单个候选仍需点选', async t => {
+  const { home, requests } = mountPages(t);
+  home.changeNaturalText(event({}, '现在从嘉定校区去五角场地铁站'));
+  const parse = home.sendNatural();
+  await replyWithChanges(requests[0], { origin: '嘉定校区', destination: '五角场地铁站' }, { departure_intent: 'now' });
+  await parse;
+  const searchEvent = event({ field: 'destination' });
+  const old = home.searchReviewPlaces(searchEvent);
+  home.changeReviewKeyword(event({ field: 'destination' }, '同济大学一二九礼堂'));
+  const current = home.searchReviewPlaces(searchEvent);
+  const place = { id: 'hall', place_id: null, name: '同济大学一二九礼堂',
+    longitude: 121.502, latitude: 31.282, coordinate_system: 'GCJ-02' };
+  requests[2].success({ statusCode: 200, data: { places: [place] } });
+  await current;
+  requests[1].success({ statusCode: 200, data: { places: [] } });
+  await old;
+  assert.deepEqual(home.data.reviewPlaces.destination.matches, [place]);
+  assert.equal(home.data.reviewPlacesPending, true);
+  assert.equal(requests.length, 3);
+  home.chooseReviewPlace(event({ field: 'destination', index: 0 }));
+  assert.equal(requests.length, 3);
+  home.submitPlaceReview();
+  assert.equal(requests[3].data.departure_mode, 'now');
+  assert.equal(requests[3].data.destination.name, place.name);
 });
 
 test('明确选择地点和钟点时合并原条件，保留课表来源与冲突选择', {

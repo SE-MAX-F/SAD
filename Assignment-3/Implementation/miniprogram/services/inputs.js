@@ -42,11 +42,12 @@ function readTime(conditions, prefix) {
     conditions[prefix + '_time'] ?? at?.slice(11, 16) ?? ''];
 }
 
-async function parseNatural({ text, answers, form, pending, correlation }) {
+async function parseNatural({ text, answers, form, pending, correlation }, allowPlaceSearch = false) {
   let result;
   try {
     result = await requestJson(wx, config, '/api/v1/ai/parse', 'POST', {
       ...parseContext(form), ...correlation, text, pending_question: pending?.protocol,
+      ...(allowPlaceSearch ? { allow_place_search: true } : {}),
       ...(answers ? { clarification_answers: answers } : {}),
     });
   } catch (error) {
@@ -97,10 +98,12 @@ function parseResult(result, form, correlation, releaseCourse = false) {
     ...(releaseCourse ? { courseLowerBound: '', timetableSource: '' } : {}),
   };
   return {
-    patch, request,
-    question: question ? { text: question.question, protocol: question } : null,
+    patch, request, placeQueries: result.place_queries,
+    question: question && question.code !== 'place_search_required' ? { text: question.question, protocol: question } : null,
   };
 }
+
+const parseJourneyNatural = input => parseNatural(input, true);
 
 const courseInput = {
   version: courseFixture.version,
@@ -116,4 +119,4 @@ const courseInput = {
   },
 };
 
-module.exports = { naturalInput, courseInput, parseNatural, apiNaturalSource };
+module.exports = { naturalInput, courseInput, parseNatural, parseJourneyNatural, apiNaturalSource };

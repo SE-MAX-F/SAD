@@ -96,6 +96,7 @@ $result.ranking
 启动后端后使用 `POST /api/v1/ai/parse`。在仓库根目录的忽略文件 `.env.ai.local` 配置 DeepSeek，示例见 [AI 配置](ai-service-trial/.env.example)。表单查询、课表转换、攻略模板和版本查询可独立运行。
 
 - 解析请求带 `text`、`query_id`、`request_revision`、`parse_operation_id` 和已有表单条件。选课后用 `condition_origins` 标明哪些条件来自课表，用 `course_lower_bound` 保留前一门课的下课时间。
+- 小程序首页发送 `allow_place_search: true`，允许 AI 提取原话中未匹配的地名。解析返回 `needs_input` 和 `place_queries` 时，首页让用户编辑地名并点「高德搜索」。选定候选并补齐必要条件后，用户点「查询方案」提交。只在点击搜索后调用地点接口。
 - `query_ready` 时，小程序将 `query_request` 的地点、时刻、身份和偏好交给新版查询。`needs_input` 时展示 `clarification`。若新需求与课表冲突，返回 `clarification.code = course_conflict` 和 `query_request = null`。页面保留原条件，将 `course_alternative` 作为另一个选项。用户选定后才查询或继续补问，取消时不查询。出发晚于到达且与课表无关时，用 `invalid_time_order` 提示修改时间。解析服务不可用时可改用手动表单。
 - 语音输入走 `POST /api/v1/ai/transcribe`。在 `.env.ai.local` 填写豆包语音控制台的 `VOLC_ASR_API_KEY`（旧版控制台填 `VOLC_ASR_APP_KEY` 和 `VOLC_ASR_ACCESS_KEY`），并在控制台为应用开通「豆包录音文件识别模型 2.0」（`volc.seedasr.auc`）。已开通极速版时可设 `VOLC_ASR_RESOURCE_ID=volc.bigasr.auc_turbo`。小程序点麦克风开始录音，再点一次结束，识别文字填入一句话输入框后按解析接口处理。字段与状态见[语音转文字接口](../../Assignment-2/Interfaces/服务接口与恢复约定.md#86-语音转文字接口)。设置 `JIGO_MODEL_METRICS=1` 时，Express 输出识别状态码、耗时和服务日志号。
 - 乘车身份选填。手动查询、课表和一句话查询共用[身份筛选规则](query-design/README.md#乘车身份与查询范围)。新版结果页提示补充身份时，用户可返回预填表单选择身份，再提交原有的公交地铁与校车查询。

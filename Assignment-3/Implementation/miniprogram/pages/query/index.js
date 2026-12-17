@@ -1,8 +1,8 @@
 const config = require('../../config/runtime');
 const {
-  places, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions, selectedPlace,
+  places, placeFields, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions, selectedPlace,
 } = require('../../domain/conditions');
-const { naturalInput, courseInput, parseNatural, apiNaturalSource } = require('../../services/inputs');
+const { naturalInput, courseInput, parseJourneyNatural, apiNaturalSource } = require('../../services/inputs');
 const { courseLabel, reserveCampusTime } = require('../../domain/timetable');
 const { createNaturalFlow } = require('../../state/natural');
 const { createVoiceInput } = require('../../services/speech');
@@ -74,6 +74,9 @@ Page({
   ...placeSearchActions,
   data: {
     ...initialPlaceSearch,
+    reviewPlaceFields: [],
+    reviewPlaces: {},
+    reviewPlacesPending: false,
     clock: null,
     ...initialSchedule,
     homeView: config.MODE === 'MOCK' ? 'manual' : 'home',
@@ -151,7 +154,7 @@ Page({
     const { devtools, preview } = config.previewEnvironment(wx);
     const allowDemo = config.MODE === 'API' && preview;
     this.setData({ ...navigationMetrics(), defaultIdentity: queryState.readDefaultIdentity(), devtools, allowDemo });
-    if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseNatural);
+    if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseJourneyNatural);
     if (config.MODE === 'API' && typeof wx.getRecorderManager === 'function') {
       this.voice = createVoiceInput({
         client: wx,
@@ -169,7 +172,7 @@ Page({
   onShow() {
     const editing = queryState.consumeEditor();
     const returned = this.data.opening && queryState.read()?.status === 'complete';
-    if (editing || returned) this.cancelNatural();
+    if (editing || returned) this.reviseNatural();
     this.syncForm({ opening: false, ...(editing || returned ? { naturalText: '', demoText: '' } : {}) });
     if (editing) {
       this.setData({ showDeadline: !!(this.data.form.arrivalDate || this.data.form.arrivalTime), fromSchedule: false });
@@ -183,6 +186,7 @@ Page({
   },
 
   onUnload() {
+    this.placeReviewOperations = {};
     this.placeSearchOperation = null;
     this.voice?.cancel();
     this.scanTask = null;
@@ -231,6 +235,7 @@ Page({
   },
 
   newQuery() {
+    this.resetPlaceReview();
     this.placeSearchOperation = null;
     this.scanTask = null;
     this.cancelNatural();
@@ -242,7 +247,7 @@ Page({
       this.setData({ importStatus: 'idle', importMessage: '' });
     }
     queryState.reset();
-    if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseNatural);
+    if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseJourneyNatural);
     // 保留已导入课表，取消正在使用的课次和时间限制。
     this.syncForm({
       homeView: config.MODE === 'MOCK' ? 'manual' : 'home', sheet: '', typing: false, clock: null,
@@ -283,6 +288,12 @@ Page({
   edit(patch) {
     this.cancelNatural();
     queryState.edit(patch);
+    this.clearPreview();
+    this.syncForm({ error: '' });
+  },
+
+  applyReviewSelection(field, point) {
+    queryState.edit(placeFields(field, point));
     this.clearPreview();
     this.syncForm({ error: '' });
   },
@@ -475,7 +486,7 @@ Page({
 
   enableApiNatural() {
     this.cancelNatural();
-    this.natural = createNaturalFlow(queryState, parseNatural);
+    this.natural = createNaturalFlow(queryState, parseJourneyNatural);
     this.syncForm({ naturalEnabled: false, naturalText: '' });
   },
 
@@ -485,6 +496,18 @@ Page({
     this.natural?.cancel();
     this.setData({ parsing: false, question: '', answer: '', followups: [], replyGroups: [], replyTime: false, replyDate: '',
       naturalError: '', timeChoice: null, courseChoice: null });
+  },
+
+  reviseNatural() {
+    this.resetPlaceReview();
+    this.cancelNatural();
+  },
+
+  submitPlaceReview() {
+    if (!this.data.reviewPlaceFields.length || this.data.reviewPlacesPending || this.data.question ||
+        this.data.parsing || this.data.opening || this.data.courseChoice || this.data.timeChoice) return;
+    if (this.data.courseActive && this.expireCourseIfDue()) return;
+    this.openResults(apiNaturalSource);
   },
 
   // 点一次开始录音，再点一次结束并识别。识别出的文字填入输入框后按一句话查询处理。
@@ -531,7 +554,7 @@ Page({
     const { allowDemo, naturalEnabled, question, courseChoice, timeChoice } = this.data;
     const restore = value === '' && allowDemo && !naturalEnabled && !question && !courseChoice &&
       !timeChoice && canShowDemo(queryState.readForm());
-    this.cancelNatural();
+    this.reviseNatural();
     if (hasCredential(value)) {
       this.setData({ demoText: '', naturalText: '', naturalError: '输入中包含访问凭据，已清除。请填写出行需求。' });
       return;
@@ -583,7 +606,9 @@ Page({
   },
 
   async sendNatural() {
-    if (!this.natural || this.data.parsing || this.data.opening || this.data.timeChoice || this.data.courseChoice) return;
+    if (!this.natural || this.data.parsing || this.data.opening || this.data.timeChoice || this.data.courseChoice ||
+        this.data.reviewPlacesPending) return;
+    if (this.data.reviewPlaceFields.length && !this.data.question) return;
     if (this.data.courseActive && this.expireCourseIfDue()) return;
     const { question, answer, naturalText, demoText } = this.data;
     const text = (question ? answer : naturalText || demoText).trim();
@@ -616,7 +641,7 @@ Page({
     if (result.courseConflict) {
       this.setData({ courseChoice: {
         original: tripSummary(queryState.readForm()), proposed: tripSummary(result.courseConflict.patch),
-        needsInput: Boolean(result.courseConflict.question),
+        needsInput: Boolean(result.courseConflict.question || result.courseConflict.placeQueries),
       } });
       return;
     }
@@ -632,7 +657,10 @@ Page({
     const action = event.currentTarget.dataset.action;
     if (action !== 'release') {
       this.cancelNatural();
-      if (action === 'keep') this.submit();
+      if (action === 'keep') {
+        this.resetPlaceReview();
+        this.submit();
+      }
       return;
     }
     const result = this.natural.acceptAlternative();
@@ -647,6 +675,7 @@ Page({
 
   continueNatural(result, source) {
     this.clearPreview();
+    if (result.placeQueries) this.stagePlaceReview(result.placeQueries);
     const question = result.question?.text || '';
     const replyGroups = replyFields(result.question?.protocol);
     const { followups, naturalText, answer } = this.data;
@@ -657,7 +686,7 @@ Page({
     const replyDate = question && form.departureIntent === 'scheduled' ? form.date : '';
     this.syncForm({ question, answer: '', followups: next, replyGroups, replyDate, error: '',
       replyTime: replyGroups.length === 1 && replyGroups[0].time });
-    if (result.ready) this.openResults(source, result.request);
+    if (result.ready && !this.data.reviewPlaceFields.length) this.openResults(source, result.request);
   },
 
   loadCourses(event) {

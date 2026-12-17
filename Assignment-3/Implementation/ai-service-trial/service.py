@@ -61,6 +61,17 @@ required 由程序自动补充。不要只返回限制信息。
 }
 
 
+PLACE_SEARCH_PROMPT = """
+本次 allow_place_search 为 true，地点字段改用以下规则，覆盖前文要求只能使用名单的规则。
+能明确对应 place_catalog 的地点用正式名称。其余 origin、destination 写用户原文中的连续地名或地址，
+保留区名、航站楼、地铁站等限定词；不要扩写简称、生成坐标或将新地名列为 place_out_of_scope。
+用户只说“虹桥”时保留“虹桥”，由程序搜索并让用户选地点。只有用户明确给了多个备选地点时，
+才把对应字段写入 ambiguities，candidates 最多 3 个，使用名单中的正式名称或原文中的备选地名。
+例如“从嘉定校区去五角场地铁站”输出 changes.origin 为“同济大学嘉定校区”，
+changes.destination 为“五角场地铁站”。其他时间、身份、行李与偏好字段照原规则提取。
+"""
+
+
 def validate_parse(output, data):
     # 仅兼容出发意图的两种位置。普通条件继续逐项校验，旧时间由查询服务处理。
     changes = output.get("changes")
@@ -72,16 +83,20 @@ def validate_parse(output, data):
                   "changes": {k: v for k, v in changes.items() if k != "departure_intent"}}
     keys = ("changes", "clear_fields", "ambiguities", "unsupported_conditions")
     # 课表与新需求的时间先后由 Express 分开检查。
-    merge_and_validate({key: output.get(key) for key in keys}, data, data, check_time_order=False)
+    merge_and_validate({key: output.get(key) for key in keys}, data, data, check_time_order=False,
+                       allow_place_queries=data.get("allow_place_search") is True)
     return output
 
 
 def complete(task, data):
     secret, base_url, model = config()
+    prompt = PROMPTS[task]
+    if task == "parse" and data.get("allow_place_search") is True:
+        prompt += PLACE_SEARCH_PROMPT
     payload = {
         "model": model,
         "messages": [
-            {"role": "system", "content": PROMPTS[task]},
+            {"role": "system", "content": prompt},
             {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
         ],
         "thinking": {"type": "disabled"},

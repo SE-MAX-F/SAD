@@ -74,4 +74,17 @@ for name, invalid in [
         check(name, True)
     else:
         raise AssertionError(name)
+place_text = {**data, "allow_place_search": True, "text": "从嘉定校区去五角场地铁站"}
+place_change = {**change, "changes": {"destination": "五角场地铁站"}}
+check("允许从原话提取待搜索地名", validate_parse(place_change, place_text) == place_change)
+for name, result, request in [
+    ("旧解析仍按收录地点校验", place_change, {**place_text, "allow_place_search": False}),
+    ("拒绝模型补造用户未说的地点", {**place_change, "changes": {"destination": "陆家嘴"}}, place_text),
+]:
+    try:
+        validate_parse(result, request)
+    except ValueError:
+        check(name, True)
+    else:
+        raise AssertionError(name)
 print(f"{len(checks)}/{len(checks)} validation checks passed")
