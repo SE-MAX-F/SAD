@@ -66,7 +66,8 @@ test('旧版补查只读取所缺的校车车型，并沿用维护端发车时�
   assert.match(result.groups[0].plans[0].boarding, /广楼/);
   const plan = result.groups[0].plans[0];
   assert.equal(plan.arrive_at, date + 'T10:56');
-  assert.equal(plan.duration_s, 5160);
+  assert.equal(plan.duration_s, 4140);
+  assert.equal(plan.leave_at, date + 'T09:47');
   assert.equal(transitCalls.length, 2);
   assert.ok(transitCalls.every(([a, b]) => a !== jd || b !== sp));
   assert.deepEqual(plan.shuttle_timing, {
@@ -135,7 +136,8 @@ test('嘉定到五角场比较两段接驳并按完整耗时检查到达期限',
     egress: { mode: 'transit', duration_s: 1200 },
   });
   assert.equal(plan.arrive_at, date + 'T21:50');
-  assert.equal(plan.duration_s, 7080);
+  assert.equal(plan.duration_s, 5460);
+  assert.equal(plan.leave_at, date + 'T20:19');
   assert.equal(plan.walk_distance_m, 589);
   assert.equal(plan.legs.at(-1).title, '地铁10号线');
   assert.match(plan.fare_text, /公交地铁接驳约 3 元/);
