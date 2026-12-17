@@ -85,13 +85,7 @@
       <template is="plan-timing"
         data="{{arrivalTime: item.arrival, arrivalDay: item.arrivalDay, durationParts: item.durationParts, rideOnly: item.rideOnly}}" />
       <view wx:if="{{item.deadlineTight}}" class="warning">预计恰好在最晚时刻到达，没有预留时间。</view>
-      <view wx:if="{{item.lines.length}}" class="lines">
-        <view wx:for="{{item.lines}}" wx:key="step" wx:for-item="line" wx:for-index="segment" class="leg">
-          <view wx:if="{{segment}}" class="leg-arrow"></view>
-          <view class="chip {{line.color}}"><view wx:if="{{line.color === 'bus'}}" class="icon vehicle"></view>{{line.name}}</view>
-        </view>
-      </view>
-      <view wx:else class="plan-name">{{item.name || item.title}}</view>
+      <template is="plan-lines" data="{{lines: item.lines, title: item.name || item.title}}" />
       <view wx:if="{{item.departureText || item.rideOnly || item.reservation}}" class="departure">
         <view wx:if="{{item.departureText || item.rideOnly}}" class="with-icon"><view class="icon clock"></view>{{item.departureText || '发车时间待核对'}}</view>
         <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
@@ -111,18 +105,9 @@
       {{showLater ? '收起更晚的班次' : '另有 ' + view.laterCount + ' 个更晚的班次'}}<view class="chevron {{showLater ? 'up' : ''}}"></view>
     </button>
   </block>
-  <view wx:if="{{campusShuttles}}" class="campus-shuttles">
-    <view class="row">
-      <view class="heading">同济校车接驳</view>
-      <text class="muted">学校班次 · 高德接驳</text>
-    </view>
-    <view wx:if="{{campusShuttles.loading}}" class="panel muted">正在核对维护端班次…</view>
-    <view wx:elif="{{campusShuttles.message}}" class="callout">{{campusShuttles.message}}</view>
-    <button wx:if="{{campusShuttles.state === 'needs_identity'}}" class="secondary stack" bindtap="edit">补充乘车身份</button>
-    <button wx:if="{{campusShuttles.state === 'unavailable'}}" class="secondary stack" bindtap="retry">重试查询</button>
-    <template is="journey-plan" wx:for="{{campusShuttles.plans}}" wx:key="id" wx:for-item="plan"
-      data="{{plan, openJourneyId, shuttle: true}}" />
-  </view>
+  <template wx:if="{{campusShuttles}}" is="journey-section"
+    data="{{section: campusShuttles, loading: campusShuttles.loading, shuttle: true,
+      compact: !campusShuttles.loading && !campusShuttles.plans.length, openJourneyId}}" />
   <view wx:if="{{diagnoses.length}}" class="panel diagnosis-panel">
     <button class="diagnosis-toggle" bindtap="toggleDiagnoses" aria-expanded="{{diagnosesExpanded}}" hover-class="pressed">
       <text>{{diagnosisSummary}}</text>

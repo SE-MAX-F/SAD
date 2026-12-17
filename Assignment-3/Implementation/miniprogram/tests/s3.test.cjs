@@ -213,7 +213,7 @@ test('手动高德选点和 AI 更新时间沿用同一新版结果，单组失�
     departure_at: '2026-12-18T07:30',
     groups: [
       { kind: 'public', state: 'results', plans: [{ id: 'bus', title: '合成地铁', duration_s: 3600,
-        arrive_at: '2026-12-18T08:30', legs: [] }] },
+        arrive_at: '2026-12-18T08:30', legs: [{ kind: '乘车', title: '上海地铁11号线(迪士尼方向)' }] }] },
       { kind: 'shuttle', state: 'unavailable', message: '校车资料暂不可用。', plans: [] },
     ],
   };
@@ -221,10 +221,11 @@ test('手动高德选点和 AI 更新时间沿用同一新版结果，单组失�
   await new Promise(setImmediate);
   const results = stack.at(-1);
   assert.deepEqual(results.data.journey.sections.map(group => [group.kind, group.state]),
-    [['public', 'results'], ['shuttle', 'unavailable']]);
-  const publicPlan = results.data.journey.sections[0].plans[0];
+    [['shuttle', 'unavailable'], ['public', 'results']]);
+  const publicPlan = results.data.journey.sections[1].plans[0];
   assert.equal(publicPlan.arrivalTime, '08:30');
   assert.deepEqual(publicPlan.durationParts, [{ value: 1, unit: '小时' }]);
+  assert.deepEqual(publicPlan.lines, [{ name: '11号线', kind: 'metro', color: 'metro-11', step: 0 }]);
   const retry = results.retry();
   assert.equal(requests[3].url, requests[1].url);
   assert.deepEqual(requests[3].data.conditions, requests[1].data.conditions);
@@ -1484,7 +1485,7 @@ test('一句话陌生地点留在首页，改词后才搜索，选好地点和�
   assert.equal(requests[5].data.destination.name, '虹桥机场 T2');
   assert.equal(requests[5].data.identity_category, 'student');
   assert.deepEqual(requests[5].data.preferences, ['walk_distance_m']);
-  assert.deepEqual(stack[1].data.journey.sections.map(group => group.kind), ['public', 'shuttle']);
+  assert.deepEqual(stack[1].data.journey.sections.map(group => group.kind), ['shuttle', 'public']);
 });
 
 test('一句话确认地点时忽略已经修改关键词的回包，单个候选仍需点选', async t => {

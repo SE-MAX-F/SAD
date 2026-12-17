@@ -1,6 +1,23 @@
-.journey-results .result-summary { margin-top: 0; }
-.journey-results .summary-bottom { margin-top: 10rpx; }
-.journey-results .compact { flex: none; font-size: 24rpx; line-height: 2.4; padding: 0 15rpx; }
-.journey-results .route-group { margin-top: 26rpx; }
-.journey-results .group-heading .muted { font-size: 22rpx; }
-.journey-results .group-note { margin-top: 12rpx; }
+.journey-results .summary-bottom { align-items: flex-end; gap: 4px 10rpx; }
+.route-group { margin-top: 26rpx; }
+.group-heading { padding: 0 4rpx; }
+.comparison .group-heading .heading { margin-bottom: 0; }
+.group-heading .note { flex: none; }
+.route-group-compact {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 16rpx;
+  background: #edf3fc;
+  border: 1px solid #e1eaf7;
+  border-radius: 12px;
+  padding: 6px 10px;
+}
+.route-group-compact .group-heading { flex: none; padding: 0; }
+.comparison .route-group-compact .heading { font-size: 14px; }
+.group-feedback { display: flex; align-items: center; justify-content: space-between; gap: 6px 10rpx; margin-top: 3px; }
+.route-group-compact .group-feedback { flex: 1 1 185px; flex-wrap: wrap; justify-content: flex-start; margin-top: 0; }
+.group-feedback .note { min-width: 0; }
+.group-action { white-space: nowrap; }
+.group-loading { padding: 6px 4rpx 0; }

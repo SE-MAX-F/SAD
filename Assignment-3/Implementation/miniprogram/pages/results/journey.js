@@ -1,10 +1,10 @@
 const config = require('../../config/runtime');
 const { requestJson } = require('../../services/http');
-const { durationLabel, timeParts } = require('../../domain/comparison');
+const { durationLabel, timeParts, lineInfo } = require('../../domain/comparison');
 
 const sections = [
-  { kind: 'public', title: '公交 / 地铁', source: '高德地图' },
   { kind: 'shuttle', title: '同济校车接驳', source: '学校班次 · 高德接驳' },
+  { kind: 'public', title: '公交 / 地铁', source: '高德地图' },
 ];
 
 const displayTime = value => value?.slice(0, 16).replace('T', ' ');
@@ -50,14 +50,20 @@ async function compare(request, { shuttleTypes } = {}) {
       if (!Array.isArray(group?.plans)) throw new Error('服务返回的方案格式有误，请重试。');
       const shuttle = section.kind === 'shuttle';
       return {
-        ...section, ...group, plans: group.plans.map(plan => ({
-          ...plan,
-          durationParts: timeParts(shuttle ? plan.shuttle_timing?.ride_s : plan.duration_s, true),
-          ...(shuttle ? shuttleTiming(plan, result.departure_at) : {}),
-          arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
-          arrivalTime: plan.arrive_at.slice(11, 16),
-          legs: plan.legs.map((leg, index) => ({ ...leg, index })),
-        })),
+        ...section, ...group, plans: group.plans.map(plan => {
+          const legs = plan.legs.map((leg, index) => ({ ...leg, index }));
+          const lines = legs.filter(leg => leg.kind === '乘车' && leg.title)
+            .map(leg => ({ ...lineInfo(leg.title), step: leg.index }));
+          return {
+            ...plan,
+            lines,
+            durationParts: timeParts(shuttle ? plan.shuttle_timing?.ride_s : plan.duration_s, true),
+            ...(shuttle ? shuttleTiming(plan, result.departure_at) : {}),
+            arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
+            arrivalTime: plan.arrive_at.slice(11, 16),
+            legs,
+          };
+        }),
       };
     }),
   };
