@@ -1,10 +1,13 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { saveResult } from './result-access.js';
 
 const queryScript = fileURLToPath(new URL('../query-design/run_query.py', import.meta.url));
+const demoPlanData = fileURLToPath(new URL('../query-design/data/demo-route.json', import.meta.url));
+const demoPlanIds = new Set(JSON.parse(readFileSync(demoPlanData, 'utf8')).plans.map(plan => plan.plan_id));
 const shanghaiTime = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Shanghai',
   dateStyle: 'short',
@@ -19,8 +22,19 @@ export function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function bundledPlanData(mode, payload) {
+  if (process.env.JISHICHUFA_PLAN_DATA) return null;
+  if (mode === 'version') return demoPlanIds.has(payload.plan_id) ? demoPlanData : null;
+  const conditions = mode === 'query' ? payload.conditions : mode === 'trial' ? payload.request?.conditions : null;
+  if (!conditions) return null;
+  const synthetic = [conditions.origin, conditions.destination].some(place => ['O', 'D'].includes(place?.place_id));
+  return synthetic ? null : demoPlanData;
+}
+
 export function runCalculation(mode, payload, resultId) {
   const args = ['-B', queryScript, '--mode', mode];
+  const dataPath = bundledPlanData(mode, payload);
+  if (dataPath) args.push('--data', dataPath);
   if (resultId) args.push('--result-id', resultId);
   if (mode === 'query' || mode === 'trial') args.push('--with-guide');
   return runPythonJson(args, payload);

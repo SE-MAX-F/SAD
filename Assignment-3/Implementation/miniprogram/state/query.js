@@ -83,7 +83,7 @@ function createQueryState() {
     }
   }
 
-  function start(inputSource = '', parsedRequest, journeyMode = false) {
+  function start(inputSource = '', parsedRequest, allowJourneyFallback = false) {
     if (current?.status === 'loading') return { duplicate: true };
     const payload = parsedRequest || prepareConditions(form);
     if (payload.error) return payload;
@@ -91,7 +91,7 @@ function createQueryState() {
     revision += 1;
     const request = { query_id: 'Q-' + session + '-' + revision, request_revision: revision, ...payload };
     current = {
-      request, inputSource, journeyMode, preferenceNotes: form.preferenceNotes.slice(),
+      request, inputSource, allowJourneyFallback, journeyMode: false, preferenceNotes: form.preferenceNotes.slice(),
       status: 'loading', response: null, selection: null, dispatched: false,
     };
     return { request };
@@ -109,7 +109,7 @@ function createQueryState() {
     return start(previous.inputSource, {
       conditions: { ...conditions, identity_category: identity },
       interaction_context: { ...context, condition_origins: { ...context?.condition_origins, identity_category: 'user' } },
-    });
+    }, previous.allowJourneyFallback);
   }
 
   function startAdjustment(candidateId) {
@@ -147,6 +147,13 @@ function createQueryState() {
   function fail(request, error) {
     if (current?.request !== request || current.status !== 'loading') return false;
     current = { ...current, status: 'failed', error };
+    return true;
+  }
+
+  function useJourneyFallback(request) {
+    if (current?.request !== request || current.status !== 'complete' || !current.allowJourneyFallback ||
+        current.response?.overall_state !== 'out_of_scope') return false;
+    current = { ...current, status: 'loading', journeyMode: true, response: null };
     return true;
   }
 
@@ -273,7 +280,7 @@ function createQueryState() {
   }
 
   return { read, readForm, readRevision, edit, reset, requestEditor, consumeEditor, readDefaultIdentity, rememberIdentity, start, startWithIdentity,
-    startAdjustment, restoreAdjustment, claim, complete, completeJourney, fail, select, cancel, prepareNow, previewNow, adoptNow,
+    startAdjustment, restoreAdjustment, claim, complete, useJourneyFallback, completeJourney, fail, select, cancel, prepareNow, previewNow, adoptNow,
     checkChange, applyChange };
 }
 
