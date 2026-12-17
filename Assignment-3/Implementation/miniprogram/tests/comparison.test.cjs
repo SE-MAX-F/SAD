@@ -371,7 +371,7 @@ test('跨方案寻找最早到达的备选，保留预约和票价差异，拒�
   assert.equal(walkTimeWarning(response), undefined);
 });
 
-test('09:50 嘉定至虹桥同价和同换乘时优先 1 小时 58 分钟的短驳车，少步行仍按距离', {
+test('09:50 嘉定至虹桥同价同耗时保留并列，同换乘优先短驳车，少步行仍按距离', {
   skip: !process.env.JIGO_DEMO_API_TEST_URL,
 }, async () => {
   const { overviewFacts } = await import('../../server/comparison-facts.js');
@@ -387,7 +387,7 @@ test('09:50 嘉定至虹桥同价和同换乘时优先 1 小时 58 分钟的短�
     const view = present({ request, response, status: 'complete' });
     const facts = overviewFacts(response);
     if (key === 'walk_distance_m') {
-      assert.deepEqual(view.plans.map(item => item.arrival), ['17:50', '11:48']);
+      assert.deepEqual(view.plans.map(item => item.arrival), ['17:50', '11:48', '11:48']);
       assert.equal(view.advantageText, '');
       assert.equal(view.earlierLine, '11号线短驳车');
       assert.match(view.walkWarning, /少走 50 米，但晚到 6 小时 2 分钟/);
@@ -398,13 +398,21 @@ test('09:50 嘉定至虹桥同价和同换乘时优先 1 小时 58 分钟的短�
       }
     } else {
       assert.equal(view.walkWarning, '');
-      assert.ok(view.advantageText);
       assert.equal(response.ranking.tie_breaker, 'duration_s');
-      assert.deepEqual(view.plans.map(item => item.arrival), ['11:48', '17:50']);
+      assert.deepEqual(view.plans.map(item => item.arrival), ['11:48', '11:48', '17:50']);
+      assert.deepEqual(view.plans.map(item => item.planId), ['P-JD-HQ-CJDL-METRO', 'P-JD-HQ-L11-METRO', 'P-JD-HQ-DZ1-METRO']);
       assert.equal(view.laterCount, 1);
-      assert.equal(view.tied, false);
-      assert.match(facts.intro, key === 'total_fare_fen' ? /均为 10 元/ : /均换乘 2 次/);
-      assert.match(facts.choices[0], /早到 6 小时 2 分钟，但多走 50 米/);
+      if (key === 'total_fare_fen') {
+        assert.equal(view.tied, true);
+        assert.equal(view.tiedCount, 2);
+        assert.equal(view.advantageText, '');
+        assert.match(facts.intro, /3 条路线票价均为 10 元/);
+      } else {
+        assert.equal(view.tied, false);
+        assert.match(view.advantageText, /比11号线短驳车少换乘 1 次/);
+      }
+      assert.match(facts.choices[0], /少换乘 1 次，但多走 2056 米/);
+      assert.match(facts.choices[1], /早到 6 小时 2 分钟/);
     }
   }
 });
@@ -421,17 +429,24 @@ test('嘉定至虹桥的比较页使用实际接口返回的发车、联程票�
   assert.equal(result.status, 200);
   const response = await result.json();
   const view = present({ request, response, status: 'complete' });
-  assert.equal(view.commonStop, '友园7号楼旁（嘉三路）');
-  assert.deepEqual(view.plans.map(item => item.arrival), ['11:27', '11:48']);
+  assert.equal(view.commonStop, '');
+  assert.deepEqual(view.plans.map(item => item.arrival), ['11:27', '11:33', '11:48']);
+  assert.deepEqual(view.plans.map(item => item.boardingName),
+    ['友园7号楼旁（嘉三路）', '地铁昌吉东路站（11号线）', '友园7号楼旁（嘉三路）']);
   assert.equal(view.plans[0].departure, '09:50');
   assert.deepEqual(view.plans[0].lines.map(line => line.name), ['嘉定DZ1线', '14号线', '2号线']);
   assert.equal(view.plans[0].fareDetails, '公交 2 元 · 地铁 8 元');
-  assert.equal(view.plans[1].fareDetails, '短驳车免费 · 地铁 10 元');
-  assert.match(view.advantageText, /早到 21 分钟/);
+  assert.equal(view.plans[1].planId, 'P-JD-HQ-CJDL-METRO');
+  assert.equal(view.plans[1].departure, '10:15');
+  assert.equal(view.plans[2].fareDetails, '短驳车免费 · 地铁 10 元');
+  assert.match(view.advantageText, /早到 6 分钟/);
   const { comparisonFacts } = await import('../../server/comparison-facts.js');
   const { explainResult } = await import('../../server/result-handlers.js');
   const first = view.plans[0].id;
-  const options = comparisonFacts(response, first);
+  assert.match(comparisonFacts(response, first)[0], /早到 6 分钟/);
+  // 单独比较两条从友园发车的路线，保留同站改乘和解释引用检查。
+  const sameStop = { ...response, ranking: { ...response.ranking, ranked: [first, view.plans[2].id] } };
+  const options = comparisonFacts(sameStop, first);
   assert.match(options[0], /09:50.*原站.*10:10.*短驳车.*11:48/);
   assert.match(options[1], /票价相同.*早到 21 分钟/);
   for (const [key, expected] of [
@@ -439,7 +454,7 @@ test('嘉定至虹桥的比较页使用实际接口返回的发车、联程票�
     ['transfer_count', /换乘次数相同/],
     ['walk_distance_m', /步行距离相同|[少多]走 \d+ 米/],
   ]) {
-    const sorted = { ...response, ranking: { ...response.ranking, preferences_used: [key] } };
+    const sorted = { ...sameStop, ranking: { ...sameStop.ranking, preferences_used: [key] } };
     const facts = comparisonFacts(sorted, first);
     assert.equal(facts.length, 1);
     assert.match(facts[0], expected);
@@ -450,15 +465,15 @@ test('嘉定至虹桥的比较页使用实际接口返回的发车、联程票�
       subject_ref: first, kind: 'comparison', style: 'brief', fact_refs: [ref], text: '虚构内容',
     }] } });
   }
-  const valid = await explainResult(response, first, choose('F-1'));
+  const valid = await explainResult(sameStop, first, choose('F-1'));
   assert.equal(valid.status, 200);
   assert.equal(valid.explanation.text, options[0]);
-  const forged = await explainResult(response, first, choose('F-999'));
+  const forged = await explainResult(sameStop, first, choose('F-999'));
   assert.equal(forged.status, 502);
   assert.equal(forged.explanation.text, null);
-  const next = response.candidate_outcomes.find(c => c.itinerary?.itinerary_id === view.plans[1].id);
+  const next = sameStop.candidate_outcomes.find(c => c.plan_id === 'P-JD-HQ-L11-METRO');
   next.itinerary.steps.find(step => step.type === 'ride').from = 'different-stop';
-  assert.doesNotMatch(comparisonFacts(response, first).join(''), /原站/);
-  response.plan_display[next.plan_id].version_id = 'stale';
-  assert.deepEqual(comparisonFacts(response, first), []);
+  assert.doesNotMatch(comparisonFacts(sameStop, first).join(''), /原站/);
+  sameStop.plan_display[next.plan_id].version_id = 'stale';
+  assert.deepEqual(comparisonFacts(sameStop, first), []);
 });

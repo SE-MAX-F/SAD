@@ -258,7 +258,7 @@ test('试算保留原攻略，取消不重查，确认用新查询复核时间�
     const last = guide.data.turns.at(-1);
     assert.equal(last.comparison.before.end, '11:27');
     assert.equal(last.comparison.after.end, '11:48');
-    assert.match(last.comparison.detail, /10:10.*短驳/);
+    assert.match(last.comparison.detail, /10:27.*11号线/);
     assert.match(last.text, /晚 21 分钟/);
     assert.equal(queryState.read(), original);
     assert.equal(queryState.readForm().time, '09:40');
@@ -775,7 +775,7 @@ test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   await pending.at(-1);
   assert.deepEqual(requests.at(-1).data, approved);
   const results = stack.at(-1);
-  assert.deepEqual(results.data.view.plans.map(item => item.arrival), ['11:00', '11:31', '13:15']);
+  assert.deepEqual(results.data.view.plans.map(item => item.arrival), ['11:00', '11:31', '11:42', '13:15']);
   results.openGuide(event({ id: results.data.view.plans[0].id }));
   await Promise.all(pending.slice(-2));
   const guide = stack.at(-1);
@@ -824,7 +824,7 @@ test('课表未填身份先显示公共交通，补身份只重查一次，保�
   const view = results.data.view;
   assert.equal(view.chooseIdentity, true);
   assert.equal(view.canRetry, false);
-  assert.deepEqual(view.plans.map(p => p.name), ['北安跨线（社会公交大站车）']);
+  assert.deepEqual(view.plans.map(p => p.name), ['北安跨线（社会公交大站车）', '步行至昌吉东路 → 地铁11号线 → 地铁10号线']);
   const choose = identity => results.chooseIdentity(event({ identity, resultId: view.resultId }));
   assert.equal(choose('unknown'), undefined);
   const query = choose('student');
@@ -839,7 +839,7 @@ test('课表未填身份先显示公共交通，补身份只重查一次，保�
   assert.deepEqual(after.interaction_context, { ...before.interaction_context,
     condition_origins: { ...before.interaction_context.condition_origins, identity_category: 'user' } });
   assert.equal(results.data.view.chooseIdentity, false);
-  assert.deepEqual(results.data.view.plans.map(p => p.arrival), ['11:00', '11:31', '13:15']);
+  assert.deepEqual(results.data.view.plans.map(p => p.arrival), ['11:00', '11:31', '11:42', '13:15']);
   assert.equal(suggestions.length, 2);
   assert.deepEqual(suggestions.map(item => item.data.query_id), [before.query_id, after.query_id]);
   assert.equal(Object.hasOwn(suggestions.at(-1).data, 'itinerary_id'), false);
@@ -864,12 +864,13 @@ test('C5 有可行路线时折叠受阻项，全部受阻时展开，比较基�
   const page = stack.at(-1);
   assert.deepEqual(page.data.view.plans.map(p => p.arrival), ['11:00']);
   assert.equal(page.data.diagnosesExpanded, false);
-  assert.equal(page.data.diagnosisSummary, '另有 2 条路线无法在 11:05 前到达');
+  assert.equal(page.data.diagnosisSummary, '另有 3 条路线无法在 11:05 前到达');
   page.toggleDiagnoses();
   page.onShow();
   assert.equal(page.data.diagnosesExpanded, true);
   assert.deepEqual(page.data.diagnoses.map(d => [d.deadline, d.earliest, d.delay, d.advance, d.suggested]).sort(), [
     ['11:05', '11:31', '26 分钟', '50 分钟', '08:50'],
+    ['11:05', '11:42', '37 分钟', '47 分钟', '08:53'],
     ['11:05', '13:15', '2 小时 10 分钟', '3 小时 16 分钟', '06:24'],
   ]);
   assert.equal(requests.length, 1);
@@ -879,7 +880,7 @@ test('C5 有可行路线时折叠受阻项，全部受阻时展开，比较基�
   home.submit();
   await pending.at(-1);
   assert.equal(stack.at(-1).data.view.plans.length, 0);
-  assert.equal(stack.at(-1).data.diagnoses.length, 3);
+  assert.equal(stack.at(-1).data.diagnoses.length, 4);
   assert.equal(stack.at(-1).data.diagnosesExpanded, true);
 });
 
@@ -960,7 +961,7 @@ test('普通地点选择隐藏合成起终点，展开测试工具不改变已�
   assert.equal(prepareConditions(home.data.form).conditions.destination.place_id, 'HUB-HQ-RAIL');
 });
 
-test('虹桥两条换乘攻略显示同版本站名和发车时间，保留全部乘车段下标', {
+test('虹桥三条换乘攻略显示同版本站名和发车时间，保留全部乘车段下标', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
   const { home, stack, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
@@ -970,22 +971,25 @@ test('虹桥两条换乘攻略显示同版本站名和发车时间，保留全�
   await pending[0];
   const results = stack.at(-1);
   const { plans } = results.data.view;
-  assert.deepEqual(plans.map(p => p.arrival), ['11:27', '11:48']);
+  assert.deepEqual(plans.map(p => p.arrival), ['11:27', '11:33', '11:48']);
   assert.match(plans[0].name, /嘉定DZ1线.*14号线.*2号线/);
   assert.match(plans[0].boarding, /09:50.*友园7号楼旁（嘉三路）/);
-  assert.match(plans[1].name, /11号线短驳车/);
+  assert.match(plans[1].name, /昌吉东路.*11号线.*2号线/);
+  assert.match(plans[1].boarding, /10:15.*昌吉东路/);
+  assert.match(plans[2].name, /11号线短驳车/);
   for (const plan of plans) {
     results.openGuide(event({ id: plan.id }));
     await Promise.all(pending.slice(-2));
     const { guide, liveGuide } = stack.at(-1).data;
     assert.equal(guide.name, plan.name);
     assert.equal(guide.boardingNote, '');
-    assert.equal(guide.steps.length, 10);
+    const viaChangji = plan.planId === 'P-JD-HQ-CJDL-METRO';
+    assert.equal(guide.steps.length, viaChangji ? 7 : 10);
     assert.ok(guide.steps.some(step => step.sameStation));
     for (const step of guide.steps) {
       assert.doesNotMatch([step.from, step.to, step.title].join(' '), /STOP-|METRO-|LEG-|站名未提供/);
     }
-    assert.equal(liveGuide.segment_options.length, 3);
+    assert.equal(liveGuide.segment_options.length, viaChangji ? 2 : 3);
     for (const segment of liveGuide.segment_options) {
       const ride = guide.steps[segment.step_index];
       assert.ok(ride.ride);
@@ -1011,7 +1015,7 @@ test('出行助手逐轮展示短驳车问答，按需展开来源，地铁和�
   home.submit();
   await pending[0];
   const results = stack.at(-1);
-  results.openGuide(event({ id: results.data.view.plans[1].id }));
+  results.openGuide(event({ id: results.data.view.plans.find(p => p.planId === 'P-JD-HQ-L11-METRO').id }));
   await Promise.all(pending.slice(-2));
   const page = stack.at(-1);
   page.openAssistant();
@@ -1074,7 +1078,7 @@ test('多段攻略直接提问，歧义选段后原题续答，站序、跨段�
   home.submit();
   await pending[0];
   const results = stack.at(-1);
-  results.openGuide(event({ id: results.data.view.plans[1].id }));
+  results.openGuide(event({ id: results.data.view.plans.find(p => p.planId === 'P-JD-HQ-L11-METRO').id }));
   await Promise.all(pending.slice(-2));
   const page = stack.at(-1);
   page.openAssistant();
@@ -1689,7 +1693,7 @@ test('S3-08 自然语言与选课输入经过真实 Express，结果与攻略保
   await queryTraffic()[1].pending;
   assert.equal(queryTraffic().length, 2);
   assert.deepEqual(queryTraffic()[1].request.data.conditions, expected.query_request_by_duration.conditions);
-  assert.deepEqual(stack[1].data.view.plans.map((item) => item.arrival), ['11:00', '11:31', '13:15']);
+  assert.deepEqual(stack[1].data.view.plans.map((item) => item.arrival), ['11:00', '11:31', '11:42', '13:15']);
   const result = evidence[1].response;
   assert.notDeepEqual(result.candidate_outcomes.map((item) => item.itinerary.itinerary_id), result.ranking.ranked);
   assert.deepEqual(stack[1].data.view.plans.map((item) => item.id), result.ranking.ranked);
@@ -1709,14 +1713,14 @@ test('S3-08 自然语言与选课输入经过真实 Express，结果与攻略保
     assert.equal(guide.resultId, result.result_id);
     assert.equal(guide.version, plan.version);
     assert.equal(guide.itineraryId, plan.id);
-    assert.equal(guide.steps.length, 4);
+    assert.equal(guide.steps.length, plan.planId === 'P-JD-SP-CJDL-METRO' ? 7 : 4);
     assert.deepEqual(guide.steps.filter((step) => step.ride).map((step) => step.tripId), expectedPlan.selected_trips);
     assert.deepEqual(guide.sources.map((source) => source.evidence_id), result.sources
       .filter((source) => actual.source_refs.includes(source.evidence_id)).map((source) => source.evidence_id));
     assert.match(guide.reservationNote, /预约/);
     assert.equal(guide.boardingNote, '');
     assert.equal(guide.name, plan.name);
-    assert.match(plan.name, /班车|北安跨线/);
+    assert.match(plan.name, /班车|北安跨线|昌吉东路.*11号线.*10号线/);
     assert.ok(guide.steps.every(step => !/^(STOP-|METRO-|站名未提供)/.test(step.from) &&
       !/^(STOP-|METRO-|站名未提供)/.test(step.to)));
     stack[2].back();
@@ -1733,7 +1737,7 @@ test('S3-08 自然语言与选课输入经过真实 Express，结果与攻略保
   assert.deepEqual(stack[1].data.view.plans.map((item) => item.id), feeRanking.ranked.concat(feeRanking.unranked));
   assert.equal(stack[1].data.view.plans[0].unranked, false);
   assert.equal(stack[1].data.view.plans[0].fare, '2 元');
-  assert.deepEqual(stack[1].data.view.plans.map((item) => item.fare), ['2 元', '5 元', '5 元']);
+  assert.deepEqual(stack[1].data.view.plans.map((item) => item.fare), ['2 元', '5 元', '5 元', '10 元']);
 
   stack[1].edit();
   base = process.env.JIGO_API_TEST_URL;
