@@ -205,4 +205,4 @@ function comparisonView(context, view) {
   };
 }
 
-module.exports = { sortOptions, sortRequest, comparisonView, isCampusPair, durationLabel, timeParts };
+module.exports = { sortOptions, sortRequest, comparisonView, isCampusPair, durationLabel, timeParts, lineInfo };

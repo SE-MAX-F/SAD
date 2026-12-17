@@ -1,6 +1,6 @@
 <template name="journey-results">
-  <view class="screen journey-results">
-    <view class="card result-summary">
+  <view class="comparison journey-results">
+    <view class="summary result-summary">
       <view class="heading">{{journey.origin}} → {{journey.destination}}</view>
       <view class="row summary-bottom">
         <view class="muted">
@@ -9,24 +9,35 @@
           <view wx:if="{{journey.identity}}">{{journey.identity}}</view>
           <view wx:if="{{journey.luggage}}">行李 · {{journey.luggage}}，请核对乘车规则</view>
         </view>
-        <button class="secondary compact" bindtap="edit">修改条件</button>
+        <button class="link edit" hover-class="pressed" bindtap="edit"><view class="icon compose"></view>修改条件</button>
       </view>
     </view>
     <view wx:if="{{journey.error}}" class="callout error">
       <view>{{journey.error}}</view>
       <button class="secondary stack" bindtap="retry">重试</button>
     </view>
-    <view wx:for="{{journey.sections}}" wx:key="kind" wx:for-item="section" class="route-group">
-      <view class="row group-heading">
-        <view class="heading">{{section.title}}</view><text class="muted">{{section.source}}</text>
-      </view>
-      <view wx:if="{{journey.loading}}" class="card muted">正在查询{{section.title}}…</view>
-      <view wx:elif="{{!journey.error && section.message}}" class="callout group-note">{{section.message}}</view>
-      <button wx:if="{{section.state === 'needs_identity'}}" class="secondary compact stack" bindtap="edit">补充乘车身份</button>
-      <button wx:if="{{section.state === 'unavailable' || (section.state === 'results' && section.message)}}" class="secondary compact stack" bindtap="retry">重试查询</button>
-      <template is="journey-plan" wx:for="{{section.plans}}" wx:key="id" wx:for-item="plan"
-        data="{{plan, openJourneyId, shuttle: section.kind === 'shuttle'}}" />
+    <block wx:else>
+      <template is="journey-section" wx:for="{{journey.sections}}" wx:key="kind" wx:for-item="section"
+        data="{{section, loading: journey.loading, shuttle: section.kind === 'shuttle',
+          compact: !journey.loading && section.kind === 'shuttle' && !section.plans.length, openJourneyId}}" />
+    </block>
+  </view>
+</template>
+
+<template name="journey-section">
+  <view class="route-group {{compact ? 'route-group-compact' : ''}}">
+    <view class="row group-heading">
+      <view class="heading">{{section.title || '同济校车接驳'}}</view>
+      <text wx:if="{{!compact}}" class="note">{{section.source || '学校班次 · 高德接驳'}}</text>
     </view>
+    <view wx:if="{{loading}}" class="note group-loading" aria-live="polite">正在查询…</view>
+    <view wx:elif="{{compact || section.message}}" class="group-feedback">
+      <view class="note" aria-live="polite">{{section.message || '暂无可乘校车'}}</view>
+      <button wx:if="{{section.state === 'needs_identity'}}" class="link group-action" hover-class="pressed" bindtap="edit">补充乘车身份</button>
+      <button wx:elif="{{section.state === 'unavailable' || section.state === 'results'}}" class="link group-action" hover-class="pressed" bindtap="retry">重试查询</button>
+    </view>
+    <template is="journey-plan" wx:for="{{section.plans}}" wx:key="id" wx:for-item="plan"
+      data="{{plan, openJourneyId, shuttle}}" />
   </view>
 </template>
 
@@ -47,20 +58,29 @@
   </view>
 </template>
 
+<template name="plan-lines">
+  <view wx:if="{{lines.length}}" class="lines">
+    <view wx:for="{{lines}}" wx:key="step" wx:for-item="line" wx:for-index="segment" class="leg">
+      <view wx:if="{{segment}}" class="leg-arrow"></view>
+      <view class="chip {{line.color}}"><view wx:if="{{line.color === 'bus'}}" class="icon vehicle"></view>{{line.name}}</view>
+    </view>
+  </view>
+  <view wx:else class="plan-name">{{title}}</view>
+</template>
+
 <template name="journey-plan">
   <view class="panel plan journey-plan">
-    <view bindtap="toggleJourney" data-id="{{plan.id}}">
+    <view bindtap="toggleJourney" hover-class="plan-pressed" data-id="{{plan.id}}">
       <template is="plan-timing"
         data="{{arrivalTime: plan.arrivalTime, arrivalDay: plan.arrivalDay, durationParts: plan.durationParts, rideOnly: shuttle}}" />
+      <template is="plan-lines" data="{{lines: plan.lines, title: plan.title}}" />
       <block wx:if="{{shuttle}}">
-        <view class="lines"><view class="chip bus"><view class="icon vehicle"></view>{{plan.title}}</view></view>
         <view class="departure with-icon"><view class="icon clock"></view>{{plan.shuttle_at ? plan.shuttle_at + ' 发车' : '发车时间待核对'}}</view>
         <view wx:if="{{plan.reservation}}" class="note">{{plan.reservation}}</view>
         <view class="boarding with-icon"><view class="icon pin"></view>{{plan.boarding}}上车</view>
         <view wx:if="{{plan.boardingDeadline}}" class="note">建议 {{plan.boardingDeadline}} 前到上车点</view>
         <view class="note">{{plan.alighting}}下车</view>
       </block>
-      <view wx:else class="plan-name">{{plan.title}}</view>
       <view wx:if="{{plan.fare_yuan != null || plan.walk_distance_m != null}}" class="metrics">
         <text wx:if="{{plan.fare_yuan != null}}">{{plan.fare_yuan}} 元</text>
         <text wx:if="{{plan.fare_yuan != null && plan.walk_distance_m != null}}" class="sep"></text>
@@ -82,7 +102,9 @@
         <view class="step-title">{{leg.kind}} {{leg.title}} {{leg.time}}</view>
         <view wx:if="{{leg.to}}" class="muted">{{leg.from ? leg.from + ' → ' : ''}}{{leg.to}}</view>
         <view wx:if="{{leg.distance_m != null}}" class="muted">{{leg.distance_m}} 米</view>
-        <button wx:if="{{leg.point}}" class="secondary compact stack" data-point="{{leg.point}}" bindtap="showJourneyPoint">打开地图</button>
+        <button wx:if="{{leg.point}}" class="link journey-map" hover-class="pressed" data-point="{{leg.point}}" bindtap="showJourneyPoint">
+          <view class="icon pin"></view>打开地图
+        </button>
       </view>
       <view wx:if="{{plan.fare_text}}" class="muted">{{plan.fare_text}}</view>
       <view wx:if="{{plan.boarding_note}}" class="muted">{{plan.boarding_note}}</view>
