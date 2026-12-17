@@ -49,7 +49,7 @@ test('比较页按服务端顺序展示，推荐理由明确说明和哪趟车�
   assert.equal(present(context).tied, true);
 });
 
-test('固定班次显示发车时刻，乘车时长累加各乘车段', () => {
+test('固定班次显示发车时刻，主时长保留全程用时并附乘车时长参考', () => {
   const context = contextWithAlternatives();
   const candidate = context.response.candidate_outcomes[0];
   const details = context.response.plan_display[candidate.plan_id];
@@ -57,7 +57,8 @@ test('固定班次显示发车时刻，乘车时长累加各乘车段', () => {
   let [card] = present(context).plans;
   assert.equal(card.rideOnly, true);
   assert.equal(card.departureText, '18:10 发车');
-  assert.deepEqual(card.durationParts, [{ value: 55, unit: '分钟' }]);
+  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 35, unit: '分钟' }]);
+  assert.equal(card.rideDurationText, '55 分钟');
   assert.equal(card.arrival, '19:25');
 
   const laterRide = candidate.itinerary.steps.find(step => step.leg_id === 'L2');
@@ -87,7 +88,7 @@ test('同价、同换乘或同步行按服务端的耗时比较，保留旧响�
     assert.equal(view.advantageText, '');
     ranking.tie_breaker = 'duration_s';
     assert.equal(present(context).tied, false);
-    assert.match(present(context).advantageText, /到达更早|到达最早/);
+    assert.match(present(context).advantageText, /耗时更短|耗时最短/);
   }
   delete ranking.tie_breaker;
   // 增加耗时作为第二偏好后，票价相同的两条路线有明确先后。

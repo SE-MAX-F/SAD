@@ -66,7 +66,7 @@
       </view>
     </view>
     <view wx:elif="{{view.explanationNote}}" class="note indent">{{view.explanationNote}}</view>
-    <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按预计到达时间排序</view>
+    <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按耗时排序</view>
     <view wx:elif="{{view.showPreferenceOrder}}" class="note indent">排序优先级 · {{view.sort}}</view>
     <view wx:if="{{view.tied}}" class="note indent">{{view.tiedCount}} 个方案按当前偏好并列{{view.hasLaterTie && !showLater ? '，可展开更晚的班次。' : '。'}}</view>
     <view wx:if="{{view.detail}}" class="callout">
@@ -83,11 +83,12 @@
         <text class="advantage">{{view.advantageText}}</text>
       </view>
       <template is="plan-timing"
-        data="{{arrivalTime: item.arrival, arrivalDay: item.arrivalDay, durationParts: item.durationParts, rideOnly: item.rideOnly}}" />
+        data="{{arrivalTime: item.arrival, arrivalDay: item.arrivalDay, durationParts: item.durationParts}}" />
       <view wx:if="{{item.deadlineTight}}" class="warning">预计恰好在最晚时刻到达，没有预留时间。</view>
       <template is="plan-lines" data="{{lines: item.lines, title: item.name || item.title}}" />
       <view wx:if="{{item.departureText || item.rideOnly || item.reservation}}" class="departure">
         <view wx:if="{{item.departureText || item.rideOnly}}" class="with-icon"><view class="icon clock"></view>{{item.departureText || '发车时间待核对'}}</view>
+        <text wx:if="{{item.rideDurationText}}" class="note">乘车约 {{item.rideDurationText}}</text>
         <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
       </view>
       <view wx:if="{{item.reservationStandby}}" class="note">{{item.reservationStandby}}</view>

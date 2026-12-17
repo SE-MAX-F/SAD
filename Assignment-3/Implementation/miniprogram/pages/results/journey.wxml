@@ -42,18 +42,16 @@
 </template>
 
 <template name="plan-timing">
-  <view class="plan-timing">
-    <view>
-      <view class="note">预计到达<text wx:if="{{arrivalDay}}"> · {{arrivalDay}}</text></view>
-      <view class="plan-arrival">{{arrivalTime}}</view>
-    </view>
-    <view class="plan-duration">
-      <view class="note">{{rideOnly ? '乘车时长' : '全程用时'}}</view>
-      <view class="plan-duration-value">
-        <text wx:if="{{rideOnly && durationParts.length}}">约</text>
-        <text wx:for="{{durationParts}}" wx:key="unit" wx:for-item="part"><text class="duration-digit">{{part.value}}</text>{{part.unit}}</text>
-        <text wx:if="{{!durationParts.length}}">待核对</text>
+  <view class="times">
+    <view class="duration">
+      <view wx:for="{{durationParts}}" wx:key="unit" wx:for-item="part" class="unit-group">
+        <text class="number">{{part.value}}</text>{{part.unit}}
       </view>
+      <text wx:if="{{!durationParts.length}}">耗时未知</text>
+    </view>
+    <view class="eta">
+      <view wx:if="{{arrivalDay}}" class="note">{{arrivalDay}}</view>
+      预计 <text class="arrival">{{arrivalTime}}</text> 到达
     </view>
   </view>
 </template>
@@ -69,8 +67,12 @@
 </template>
 
 <template name="journey-plan">
-  <view class="panel plan journey-plan">
+  <view class="panel plan journey-plan {{plan.recommended ? 'preferred' : ''}}">
     <view bindtap="toggleJourney" hover-class="plan-pressed" data-id="{{plan.id}}">
+      <view wx:if="{{plan.recommended}}" class="reason">
+        <text class="ribbon">推荐方案</text>
+        <text wx:if="{{plan.advantageText}}" class="advantage">{{plan.advantageText}}</text>
+      </view>
       <template is="plan-timing"
         data="{{arrivalTime: plan.arrivalTime, arrivalDay: plan.arrivalDay, durationParts: plan.durationParts}}" />
       <template is="plan-lines" data="{{lines: plan.lines, title: plan.title}}" />

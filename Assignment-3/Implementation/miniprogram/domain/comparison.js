@@ -10,7 +10,7 @@ function isCampusPair(conditions) {
 }
 
 const sortOptions = [
-  { key: 'duration_s', label: '最早到达' },
+  { key: 'duration_s', label: '耗时最短' },
   { key: 'walk_distance_m', label: '少步行' },
   { key: 'transfer_count', label: '少换乘' },
   { key: 'total_fare_fen', label: '费用最低' },
@@ -100,8 +100,9 @@ function cardDetails(plan, candidate, response, day) {
     ? lineInfo(labels[fixedRide.leg_id] || '').name || '接驳班次' : '';
   return {
     ...plan,
-    durationParts: rideOnly ? timeParts(rideSeconds, true) : timeParts(itinerary.duration_s),
+    durationParts: timeParts(itinerary.duration_s),
     rideOnly,
+    rideDurationText: rideOnly && Number.isFinite(rideSeconds) ? durationLabel(rideSeconds, true) : '',
     schoolShuttleType,
     lines: lines.every(line => line.name) ? lines : [],
     boardingName,
@@ -122,10 +123,10 @@ function advantage(cards, itineraries, preferences, secondary) {
   const delta = next[key] - first[key];
   if (delta <= 0) return '';
   if (key === secondary) {
-    if (key === 'total_fare_fen') return '同等到达时间下票价最低';
-    if (preferences[0] === 'total_fare_fen') return '同价方案中到达最早';
-    if (preferences[0] === 'walk_distance_m') return '步行距离相同，到达更早';
-    return first.transfer_count === 0 ? '直达方案中到达最早' : '换乘次数相同，到达更早';
+    if (key === 'total_fare_fen') return '同等耗时下票价最低';
+    if (preferences[0] === 'total_fare_fen') return '同价方案中耗时最短';
+    if (preferences[0] === 'walk_distance_m') return '步行距离相同，耗时更短';
+    return first.transfer_count === 0 ? '直达方案中耗时最短' : '换乘次数相同，耗时更短';
   }
   const alternative = cards[1];
   const line = alternative.lines[0];
