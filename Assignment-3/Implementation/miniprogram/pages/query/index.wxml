@@ -503,13 +503,13 @@
     </view>
     <view wx:if="{{!sheet || sheet === 'preferences'}}" class="card">
       <view class="field-title"><view class="icon tune"></view>出行偏好</view>
-      <view class="muted stack">先选的优先，再点可取消。默认按耗时排序。</view>
+      <view class="muted stack">先选的优先，再点可取消。默认按预计到达时间排序。</view>
       <view class="preferences">
         <button wx:for="{{preferenceOptions}}" wx:key="key" class="btn {{item.order ? 'chosen' : 'secondary'}}" data-key="{{item.key}}" bindtap="togglePreference">
           <text wx:if="{{item.order}}" class="rank">{{form.preferenceNotes.length ? '✓' : item.order}}</text>{{item.label}}
         </button>
       </view>
-      <view wx:if="{{form.preferenceNotes.length}}" class="muted stack">{{preferenceSummary}}未指定先后，按耗时排序。</view>
+      <view wx:if="{{form.preferenceNotes.length}}" class="muted stack">{{preferenceSummary}}未指定先后，按预计到达时间排序。</view>
     </view>
     <view wx:if="{{sheet === 'privacy'}}" class="card sheet-list">
       <view class="heading">隐私说明</view>

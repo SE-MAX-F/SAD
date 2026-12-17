@@ -203,6 +203,14 @@ page { background: #f3f7fd; }
 .later-toggle .chevron { transform: rotate(135deg); margin-top: -4px; }
 .later-toggle .up { transform: rotate(-45deg); margin-top: 4px; }
 
+.shuttle-times { display: flex; align-items: center; justify-content: space-between; gap: 14rpx; }
+.shuttle-clock { min-width: 0; }
+.shuttle-clock-end { text-align: right; }
+.shuttle-clock-label { color: #52647d; font-size: 13px; }
+.shuttle-clock-value { color: #102344; font-size: 25px; font-weight: 650; line-height: 1.3; }
+.shuttle-ride-duration { color: #415676; font-size: 14px; margin-top: 6px; }
+.shuttle-phases { border-bottom: 1rpx solid #e3e9f3; padding-bottom: 8rpx; }
+.shuttle-phases .row { gap: 16rpx; padding: 4rpx 0; font-size: 14px; color: #415676; }
 .campus-shuttles { margin-top: 26rpx; }
 .live-shuttle-plan .icon { width: 17px; height: 17px; }
 .live-shuttle-plan .details { border-top: 1rpx solid #e3e9f3; padding: 12rpx 0 4rpx; }

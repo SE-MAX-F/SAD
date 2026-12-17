@@ -34,7 +34,7 @@ test('旧版方案比较直接展示可乘校车，即使班次晚于第一条�
   const make = (plan_id, id, time, duration_s) => ({
     plan_id, version_id: 'V', state: 'applicable', itinerary: {
       itinerary_id: id, duration_s, arrive_at: instant(time),
-      steps: [{ type: 'ride', start_at: instant(time), from: 'STOP', sequence: 0 }],
+      steps: [{ type: 'ride', start_at: instant(time), duration_s: 3300, from: 'STOP', sequence: 0 }],
     },
   });
   const early = make('P-PUBLIC', 'early', '09:30:00', 7200);
@@ -47,6 +47,9 @@ test('旧版方案比较直接展示可乘校车，即使班次晚于第一条�
     { id: 'early', walk: '400 米' }, { id: 'school', walk: '300 米' },
   ] });
   assert.equal(view.plans[1].schoolShuttleType, 'fixed_shuttle');
+  assert.equal(view.plans[1].departure, '12:15');
+  assert.equal(view.plans[1].rideDurationText, '55 分钟');
+  assert.deepEqual(view.plans[1].durationParts, []);
   assert.equal(Boolean(view.plans[1].later), false);
   assert.equal(view.laterCount, 0);
 });

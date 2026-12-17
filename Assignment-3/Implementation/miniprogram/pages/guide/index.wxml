@@ -112,7 +112,7 @@
         </block>
         <view class="station node-end blue"><view class="node"><view class="ico point"></view></view><text>{{trip.destination}}</text><text class="time blue">{{trip.end}}</text></view>
       </view>
-      <view class="sub footnote">{{guide.duration}} · 步行 {{guide.walk}} · 换乘 {{guide.transfers}}
+      <view class="sub footnote">全程 {{guide.duration}} · 步行 {{guide.walk}} · 换乘 {{guide.transfers}}
         <view class="foot-line" wx:if="{{guide.campusScope}}">{{guide.campusScope}}按校区范围计算</view>
         <view class="foot-line" wx:else>步行时间按选定地点估算。</view>
         <view class="foot-line" wx:if="{{guide.identity}}">{{guide.identity}} · {{guide.reservationNote}}</view>

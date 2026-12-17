@@ -39,7 +39,13 @@ test('旧版补查只读取所缺的校车车型，并沿用维护端发车时�
   assert.deepEqual(result.groups.map(group => group.kind), ['shuttle']);
   assert.deepEqual(result.groups[0].plans.map(plan => [plan.vehicle_type, plan.shuttle_at]), [['fixed_shuttle', '09:55']]);
   assert.match(result.groups[0].plans[0].boarding, /广楼/);
-  assert.equal(result.groups[0].plans[0].arrive_at, date + 'T10:56');
+  const plan = result.groups[0].plans[0];
+  assert.equal(plan.arrive_at, date + 'T10:56');
+  assert.equal(plan.duration_s, 5160);
+  assert.deepEqual(plan.shuttle_timing, {
+    access: { mode: 'walk', duration_s: 360 }, wait_s: 1140, ride_s: 3300,
+    egress: { mode: 'walk', duration_s: 360 },
+  });
 });
 
 test('按照实际步行时间和乘车余量排除赶不上的班次，独立保留公交组', async () => {

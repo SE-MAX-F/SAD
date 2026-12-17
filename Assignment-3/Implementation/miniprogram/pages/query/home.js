@@ -2,7 +2,7 @@ const { places, selectedPlace } = require('../../domain/conditions');
 const { queryState } = require('../../state/query');
 
 const preferences = [
-  ['duration_s', '耗时最短'],
+  ['duration_s', '最早到达'],
   ['walk_distance_m', '少步行'],
   ['transfer_count', '少换乘'],
   ['total_fare_fen', '费用最低'],

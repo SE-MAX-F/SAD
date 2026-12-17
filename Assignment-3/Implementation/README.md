@@ -47,7 +47,7 @@ AMAP_WEB_KEY=填写高德Web服务Key
 - 目前候车计算留 2 分钟上车余量，车程按维护时长范围的上限估算。教师班车的学生方案显示预约条件，按实际预约结果乘车。
 - 其中一组查询失败时，另一组的结果仍能查看；高德无可用步行或公交数据时，受影响的接驳不以演示步行值继续计算。首页的「AI 一句话查询」「手动填写」和「从课表查询」共用上述查询分流。AI 负责查询前的条件提取和必要补问，课表提供出发下限和到达期限。
 
-新版通过 `GET /api/v1/journey-places?q=关键词` 搜索上海地点，提交查询时使用 `POST /api/v1/journey-comparison`。提交起终点的 GCJ-02 地点对象、`departure_mode`（`now` 或 `scheduled`）、指定模式下的 `departure_at`、可选的 `latest_arrival_at` 及 `identity_category`、可选的 `preferences`。响应包含本次出发时间与两个结果组，各自返回方案和查询状态。两校区原结果页补查时可传 `shuttle_only: true`，并在 `shuttle_types` 指定待补查的 `fixed_shuttle` 或 `teacher_shuttle`，此时只返回校车组。原 `/api/v1/queries` 优先计算已收录路线，同时服务合成样例与原版攻略。
+新版通过 `GET /api/v1/journey-places?q=关键词` 搜索上海地点，提交查询时使用 `POST /api/v1/journey-comparison`。提交起终点的 GCJ-02 地点对象、`departure_mode`（`now` 或 `scheduled`）、指定模式下的 `departure_at`、可选的 `latest_arrival_at` 及 `identity_category`、可选的 `preferences`。响应包含本次出发时间与两个结果组，各自返回方案和查询状态。两校区原结果页补查时可传 `shuttle_only: true`，并在 `shuttle_types` 指定待补查的 `fixed_shuttle` 或 `teacher_shuttle`，此时只返回校车组。校车方案的 `shuttle_timing` 分别记录首段接驳、候车、乘车及末段接驳秒数。卡片显示班车发车、预计到达目的地和乘车时长，攻略显示各段耗时。排序和预计到达沿用全程 `duration_s`，包含候车。原 `/api/v1/queries` 优先计算已收录路线，同时服务合成样例与原版攻略。
 
 ## 普通查询联调
 

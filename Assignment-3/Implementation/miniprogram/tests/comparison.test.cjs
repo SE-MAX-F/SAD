@@ -68,7 +68,7 @@ test('同价、同换乘或同步行按服务端的耗时比较，保留旧响�
     assert.equal(view.advantageText, '');
     ranking.tie_breaker = 'duration_s';
     assert.equal(present(context).tied, false);
-    assert.match(present(context).advantageText, /耗时更短|耗时最短/);
+    assert.match(present(context).advantageText, /到达更早|到达最早/);
   }
   delete ranking.tie_breaker;
   // 增加耗时作为第二偏好后，票价相同的两条路线有明确先后。
