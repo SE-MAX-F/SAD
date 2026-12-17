@@ -1,5 +1,8 @@
 # Shared temporary outputs
 /tmp/
+
+# Local maintenance database and SQLite sidecar files
+/local-data/
 .DS_Store
 Thumbs.db
 ~$*
