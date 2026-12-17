@@ -16,6 +16,11 @@ const requiredText = {
   source: '资料来源',
 };
 const ruleLabels = { eligibility: '乘车资格', reservation: '预约规则', fare: '票价及支付方式', boarding_note: '通用乘车说明' };
+const previousTeacherDefaults = {
+  reservation: '微信「同济大学移动门户」小程序「班车预约」；每天 6:00 开放次日班次预约，所乘班次须与预约班次一致。学生须出示预约成功凭证，持校医院转诊单可免预约乘坐一次。',
+  fare: '在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。',
+  boarding_note: '在职（含校聘）及退休教职工刷一卡通 2 元；在校学生须在微信「同济大学移动门户」小程序提前预约并出示预约成功凭证后刷一卡通 5 元（持校医院转诊单免预约乘一次）；现场不售票、不接受现金。',
+};
 const optionalText = ['calendar_note', 'route_note', 'trip_note'];
 const tripIdPattern = /^[A-Za-z0-9_-]{1,120}$/;
 const validDate = (value) => {
@@ -83,6 +88,27 @@ function hasTable(database, name) {
   return Boolean(database?.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?").get(name));
 }
 
+function rulesFromPlan(plan) {
+  const reservationDetails = [plan.reservation_deadline_rule, plan.reservation_standby_note].filter(Boolean).join('');
+  return {
+    eligibility: plan.eligibility_state === 'restricted' ? '限符合资格的师生' : '公众可乘',
+    reservation: plan.reservation_state === 'not_required' ? '无需预约' :
+      [plan.reservation_channel, reservationDetails].filter(Boolean).join('；'),
+    fare: plan.fare_components.map(({ note }) => note).join('\n'),
+    boarding_note: plan.credential_note ?? '',
+  };
+}
+
+function refreshTeacherDefaults(type, rule) {
+  if (type !== 'teacher_shuttle') return rule;
+  // 仅升级仍使用旧默认文案的字段，保留维护者已编辑的规则。
+  const unchanged = Object.keys(previousTeacherDefaults).filter(key => rule[key] === previousTeacherDefaults[key]);
+  if (!unchanged.length) return rule;
+  const { plans } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const defaults = rulesFromPlan(plans.find(({ plan_id }) => typesByPlan[plan_id] === type));
+  return { ...rule, ...Object.fromEntries(unchanged.map(key => [key, defaults[key]])) };
+}
+
 function initialTrips(database) {
   const { places, sources, plans } = JSON.parse(readFileSync(demoData, 'utf8'));
   const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
@@ -92,6 +118,8 @@ function initialTrips(database) {
     : plans;
   return current.filter(({ plan_id }) => typesByPlan[plan_id]).flatMap((plan) => {
     const { plan_id, version_id } = plan;
+    const type = typesByPlan[plan_id];
+    const rules = refreshTeacherDefaults(type, rulesFromPlan(plan));
     return plan.legs.flatMap((leg) => leg.trips.map((run) => {
       const calendar = plan.calendars?.[run.calendar_id] ?? leg.calendar;
       const duration = Math.round((run.arrival_offset_s - run.departure_offset_s) / 60);
@@ -99,7 +127,7 @@ function initialTrips(database) {
       return {
         id: run.trip_id, origin_version: version_id,
         details: {
-          type: typesByPlan[plan_id], origin: placeNames.get(plan.coverage_origin), destination: placeNames.get(plan.coverage_destination),
+          type, origin: placeNames.get(plan.coverage_origin), destination: placeNames.get(plan.coverage_destination),
           boarding_stop: placeNames.get(leg.from), alighting_stop: placeNames.get(leg.to),
           stops: run.intermediate_stops ?? leg.intermediate_stops ?? [], route_note: run.route_note ?? leg.route_note ?? '',
           departure_kind: 'fixed', departure_start: run.departure_time_official, departure_end: null,
@@ -107,11 +135,7 @@ function initialTrips(database) {
           holiday_policy: 'follow_weekdays', calendar_note: calendar.note ?? '',
           exceptions: Object.entries(calendar.exceptions ?? {}).map(([date, action]) => ({ date, action })).sort((a, b) => a.date.localeCompare(b.date)),
           duration_min: duration, duration_max: duration,
-          eligibility: plan.eligibility_state === 'restricted' ? '限符合资格的师生' : '公众可乘',
-          reservation: plan.reservation_state === 'not_required' ? '无需预约' :
-            [plan.reservation_channel, plan.reservation_deadline_rule].filter(Boolean).join('；'),
-          fare: plan.fare_components.map(({ note }) => note).join('\n'),
-          boarding_note: plan.credential_note ?? '',
+          ...rules,
           trip_note: '预计车程为原查询库中的演示估算。',
           source,
         },
@@ -159,7 +183,9 @@ function typeRules(details) {
 function withoutTypeRules(details, shared) {
   const { eligibility, reservation, fare, boarding_note, ...trip } = details;
   const estimate = '预计车程为原查询库中的演示估算。';
-  const legacyRules = { eligibility, reservation, fare, boarding_note: boarding_note?.replace(estimate, '').trim() };
+  const legacyRules = refreshTeacherDefaults(details.type, {
+    eligibility, reservation, fare, boarding_note: boarding_note?.replace(estimate, '').trim(),
+  });
   const extras = Object.entries(legacyRules)
     .filter(([key, value]) => value && value !== shared[key])
     .map(([key, value]) => `${ruleLabels[key]}原班次记录：${value}`);
@@ -195,6 +221,15 @@ function initializeTrips(database) {
       for (const { id, details_json } of database.prepare('SELECT id, details_json FROM maintenance_trips').all()) {
         const details = JSON.parse(details_json);
         removeLegacy.run(JSON.stringify(withoutTypeRules(details, rules.get(details.type) ?? {})), id);
+      }
+    }
+    const teacherRow = database.prepare('SELECT details_json FROM maintenance_trip_rules WHERE type = ?').get('teacher_shuttle');
+    if (teacherRow) {
+      const saved = JSON.parse(teacherRow.details_json);
+      const refreshed = refreshTeacherDefaults('teacher_shuttle', saved);
+      if (refreshed !== saved) {
+        database.prepare('UPDATE maintenance_trip_rules SET details_json = ?, revision = revision + 1 WHERE type = ?')
+          .run(JSON.stringify(refreshed), 'teacher_shuttle');
       }
     }
     if (!hasTrips) {
@@ -245,7 +280,7 @@ export function readShuttleTimetable(database) {
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
       exceptions, calendar_note, route_note, duration_min, duration_max,
     })),
-    rules: Object.fromEntries(ruleRows.map((rule) => [rule.type, typeRules(rule)])),
+    rules: Object.fromEntries(ruleRows.map((rule) => [rule.type, refreshTeacherDefaults(rule.type, typeRules(rule))])),
   };
 }
 

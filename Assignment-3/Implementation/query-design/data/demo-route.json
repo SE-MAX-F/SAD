@@ -502,7 +502,7 @@
     },
     {
       "plan_id": "P-JD-SP-TEACHER",
-      "name": "嘉定—四平教师班车（学生须预约）",
+      "name": "嘉定—四平教师班车",
       "version_id": "V-JD-SP-TEACHER-1",
       "candidate_id": "C-JD-SP-TEACHER",
       "itinerary_id": "I-JD-SP-TEACHER-1",
@@ -516,11 +516,12 @@
       "critical_issue": false,
       "eligibility_state": "restricted",
       "allowed_identity_categories": ["student", "staff"],
-      "credential_note": "在职（含校聘）及退休教职工刷一卡通 2 元；在校学生须在微信「同济大学移动门户」小程序提前预约并出示预约成功凭证后刷一卡通 5 元（持校医院转诊单免预约乘一次）；现场不售票、不接受现金。",
+      "credential_note": "在职（含校聘）及退休教职工免预约，刷本人一卡通 2 元。在校学生刷本人一卡通 5 元，已预约的学生请出示对应班次的预约凭证。现场不售票、不接受现金。",
       "reservation_state": "required",
       "reservation_exempt_identities": ["staff"],
       "reservation_channel": "微信「同济大学移动门户」小程序「班车预约」",
-      "reservation_deadline_rule": "每天 6:00 开放次日班次预约，所乘班次须与预约班次一致。学生须出示预约成功凭证，持校医院转诊单可免预约乘坐一次。",
+      "reservation_deadline_rule": "学生请提前预约。每天 6:00 开放次日班次预约，已预约的学生请乘坐所预约的班次。持校医院转诊单可免预约乘坐一次。",
+      "reservation_standby_note": "未预约的学生可现场排队，临发车时仍有余座方可上车。",
       "reservation_missing_fields": [],
       "reservation_blocks_eligibility": false,
       "source_refs": [
@@ -743,7 +744,7 @@
           "state": "known",
           "amount_fen": 500,
           "amount_fen_by_identity": {"staff": 200},
-          "note": "在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。"
+          "note": "在校学生单程 5 元，在职（含校聘）及退休教职工单程 2 元。乘车刷本人一卡通。"
         }
       ]
     },

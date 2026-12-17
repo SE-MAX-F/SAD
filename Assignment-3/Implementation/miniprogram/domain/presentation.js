@@ -160,6 +160,7 @@ function resultsView(context) {
     return {
       id, planId, title: '方案 ' + (index + 1), name: display.name || '', ...metrics(itinerary),
       reservation: { required: '需提前预约', not_required: '无需预约' }[display.reservation_state] || '',
+      reservationStandby: display.reservation?.standby_note || '',
       arrivalDay: itinerary.arrive_at.slice(0, 10) === response.conditions.departure_at?.slice(0, 10) ? '' : itinerary.arrive_at.slice(0, 10),
       boarding: firstRide && display.place_names?.[firstRide.from] ?
         journeyTime(firstRide.start_at, response.conditions.departure_at?.slice(0, 10)) + ' 在' + display.place_names[firstRide.from] + '上车' : '',

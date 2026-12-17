@@ -338,9 +338,11 @@ def main():
         check(checks, f'{identity} 教师班车上车点、方向、路线说明及预约提示与身份一致',
               [guide['boarding_point']['name'], bool(guide['boarding_point']['address']),
                guide['direction'], guide['route_note'],
-               reservation['status'], reservation['channel'], bool(reservation['deadline_rule'])],
+               reservation['status'], reservation['channel'], bool(reservation['deadline_rule']),
+               reservation.get('standby_note'), '仍有余座方可上车' in (reservation['deadline_rule'] or '')],
               ['F楼南侧（复楼南侧）', True, '往四平路校区', '中环直达',
-               'required' if channel else 'not_required', channel, bool(channel)])
+               'required' if channel else 'not_required', channel, bool(channel),
+               '未预约的学生可现场排队，临发车时仍有余座方可上车。' if channel else None, bool(channel)])
     blocked = run_query(make_jd_sp_request(
         'Q-DEMO-STAFF-TRIAL', '2026-12-04T12:25:00+08:00', identity_category='staff',
         latest_arrival_at='2026-12-04T13:45:00+08:00'), demo)

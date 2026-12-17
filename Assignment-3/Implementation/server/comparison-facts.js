@@ -8,7 +8,7 @@ function describe(result, id) {
   const name = info?.line_names?.[ride?.leg_id]?.replace(/（.*$/, '');
   if (!name || !ride || info.version_id !== row.version_id || row.version_id !== trip.version_id ||
       row.plan_id !== trip.plan_id || trip.query_id !== result.query_id) return;
-  return { trip, ride, name, reservation: info.reservation?.status };
+  return { trip, ride, name, reservation: info.reservation?.status, standbyNote: info.reservation?.standby_note || '' };
 }
 
 function span(seconds) {
@@ -122,7 +122,7 @@ export function overviewFacts(result) {
   if (trips.some(t => !t.fare_complete)) notes.push(trips.length === 1 ? '总票价未知。' : '部分路线票价未知。');
   if (trips.length === 1) {
     overview.choices.push(singleSummary(trips[0], first, result.conditions));
-    if (first?.reservation === 'required') notes.push('乘车需提前预约。');
+    if (first?.reservation === 'required') notes.push('乘车需提前预约。' + first.standbyNote);
     return overview;
   }
   const warning = result.walk_time_warning;
@@ -158,7 +158,7 @@ export function overviewFacts(result) {
   }
   for (const route of routes) {
     if (route.reservation !== 'required') continue;
-    (route === first || route === earlier ? notes : details).push(route.name + '需提前预约。');
+    (route === first || route === earlier ? notes : details).push(route.name + '需提前预约。' + route.standbyNote);
   }
   return overview;
 }
@@ -210,7 +210,9 @@ export function comparisonFacts(result, id) {
   const diff = difference(primary.trip, other.trip, result.ranking.preferences_used?.[0]);
   if (diff) options.push(primary.name + '与' + other.name + '相比，' + diff + '。');
   if (primary.reservation === 'required' && other.reservation === 'not_required' && sameTravelDay(result, primary, other)) {
-    options.push(primary.name + '需要预约。未预约可考虑 ' + other.ride.start_at.slice(11, 16) + ' 的' + other.name + '，请留意上车点。');
+    options.push(primary.name + '需要预约。' + primary.standbyNote +
+      (primary.standbyNote ? '也可考虑 ' : '未预约可考虑 ') + other.ride.start_at.slice(11, 16) +
+      ' 的' + other.name + '，请留意上车点。');
   }
   return options;
 }
