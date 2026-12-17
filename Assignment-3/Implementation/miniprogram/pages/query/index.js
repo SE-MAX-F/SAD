@@ -1,8 +1,9 @@
 const config = require('../../config/runtime');
 const {
-  places, placeFields, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions, selectedPlace,
+  places, placeFields, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions, selectedPlace, activeLocation,
 } = require('../../domain/conditions');
 const { naturalInput, courseInput, parseJourneyNatural, apiNaturalSource } = require('../../services/inputs');
+const { validCoordinates, nearestPlace } = require('../../domain/coordinates');
 const { courseLabel, reserveCampusTime } = require('../../domain/timetable');
 const { createNaturalFlow } = require('../../state/natural');
 const { createVoiceInput } = require('../../services/speech');
@@ -17,8 +18,13 @@ const { initialPlaceSearch, placeSearchActions } = require('./places');
 const hasCredential = (text) => /\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24,})\b/i.test(text);
 
 const demoSentence = '明天上午 9:40 从同济大学嘉定校区去上海虹桥火车站。';
-function canShowDemo(form) {
-  return !selectedPlace(form, 'origin') && !selectedPlace(form, 'destination') &&
+// 仅用于就近匹配收录地点。超出范围时不把远处的校区设为出发地。
+const nearbyMeters = 1500;
+
+function canShowDemo(form, usingLocation = false) {
+  const compatibleOrigin = (!selectedPlace(form, 'origin') && form.originIndex < 0) ||
+    (usingLocation && places[form.originIndex]?.place_id === 'CAMPUS-JD');
+  return compatibleOrigin && !selectedPlace(form, 'destination') && form.destinationIndex < 0 &&
     !form.date && !form.time && !form.arrivalDate && !form.arrivalTime &&
     form.departureIntent === 'now' && form.departureMode === 'fixed' &&
     !form.departureCleared && form.departureOrigin === 'default' &&
@@ -34,6 +40,10 @@ function courseImportIssue(issue) {
 }
 const allPlaces = [{ name: '请选择', index: -1 }, ...places.map(({ name }, index) => ({ name, index }))];
 const travelPlaces = allPlaces.filter(item => item.index < 0 || !['O', 'D'].includes(places[item.index].place_id));
+function publicForm(form) {
+  const { locationFix, ...display } = form;
+  return display;
+}
 function placePicker(form, withExamples) {
   const hasExample = [form.originIndex, form.destinationIndex].some(index => ['O', 'D'].includes(places[index]?.place_id));
   const choices = withExamples || hasExample ? allPlaces : travelPlaces;
@@ -143,7 +153,12 @@ Page({
     coursePreview: null,
     courseMissing: [],
     courseError: '',
-    form: queryState.readForm(),
+    form: publicForm(queryState.readForm()),
+    locating: false,
+    locationStatus: '',
+    locationMessage: '',
+    usingLocation: false,
+    originSource: 'manual',
     error: '',
     healthMessage: '',
     checkingHealth: false,
@@ -183,6 +198,10 @@ Page({
 
   onHide() {
     this.voice?.cancel();
+    if (this.locationRequest) {
+      this.locationRequest = null;
+      this.setData({ locating: false, locationStatus: '', locationMessage: '' });
+    }
   },
 
   onUnload() {
@@ -263,20 +282,28 @@ Page({
 
   syncForm(data = {}) {
     const form = queryState.readForm();
+    const fix = activeLocation(form);
+    if (this.locationFix && !fix) {
+      this.clearLocation();
+      if (form.locationFix) data = { locationStatus: 'expired', locationMessage: '本次位置已失效，将使用收录地点参考点。', ...data };
+    }
+    this.locationFix = fix ? { index: fix.index, distance: fix.distance } : null;
+    const usingLocation = Boolean(fix);
     const withExamples = config.MODE === 'MOCK' || (data.showTools ?? this.data.showTools) ||
       (data.naturalEnabled ?? this.data.naturalEnabled);
     const courseActive = Boolean(form.courseLowerBound || Object.keys(form.courseSources).length);
     const currentTrip = courseActive || selectedPlace(form, 'origin') || selectedPlace(form, 'destination') ||
       form.date || form.arrivalDate ? tripSummary(form) : null;
-    if (!canShowDemo(form) ||
+    if (!canShowDemo(form, usingLocation) ||
         ('naturalText' in data && !('demoText' in data))) data.demoText = '';
     if (!form.departureCleared || courseActive) data.courseReleased = false;
     const canReuse = !prepareConditions(form).error;
     const sentenceHint = (data.naturalEnabled ?? this.data.naturalEnabled) ? '输入上方样例中的出行需求' :
       canReuse ? '可直接查询，或输入要修改的条件' :
       form.departureCleared ? '输入新的出发时间，如上午 10 点出发' :
-      '输入出行需求，如明天上午 9:40 从嘉定校区去虹桥火车站';
-    this.setData({ form, currentTrip, courseActive, canReuse, sentenceHint,
+      usingLocation ? '输入目的地和出发时间' : '输入出行需求，如明天上午 9:40 从嘉定校区去虹桥火车站';
+    this.setData({ form: publicForm(form), currentTrip, courseActive, canReuse, sentenceHint, usingLocation,
+      originSource: usingLocation ? 'authorized_location' : 'manual',
       ...placePicker(form, withExamples), ...formLabels(form),
       preferenceSummary: preferenceSummary(form), ...data });
   },
@@ -315,8 +342,71 @@ Page({
   changePlace(event) {
     const selected = this.data.placeOptions[Number(event.detail.value)];
     const field = event.currentTarget.dataset.field;
-    if (selected && (selected.index !== this.data.form[field] || this.data.form[field.replace('Index', 'Point')])) {
+    if (selected && (selected.index !== this.data.form[field] || this.data.form[field.replace('Index', 'Point')] || (field === 'originIndex' && this.data.usingLocation))) {
       this.edit({ [field]: selected.index });
+    }
+  },
+
+  clearLocation() {
+    if (this.locationRequest) this.locationRequest.cancelled = true;
+    this.locationFix = null;
+    this.setData({ locationStatus: '', locationMessage: '' });
+  },
+
+  locateOrigin() {
+    if (this.locationRequest || this.data.opening || this.data.parsing || this.data.courseChoice || this.data.timeChoice) return;
+    const form = queryState.readForm();
+    if (form.courseSources.origin) {
+      this.setData({ locationStatus: 'blocked', locationMessage: '出发地来自上一门课。请先解除课表限制，再使用我的位置。' });
+      return;
+    }
+    const operation = {};
+    const revision = queryState.readRevision();
+    this.locationRequest = operation;
+    this.setData({ locating: true, locationStatus: 'loading', locationMessage: '' });
+    const finish = (point, denied = false) => {
+      if (this.locationRequest !== operation) return;
+      this.locationRequest = null;
+      if (operation.cancelled || revision !== queryState.readRevision()) {
+        this.setData({ locating: false, locationStatus: '', locationMessage: '' });
+        return;
+      }
+      if (!point || !validCoordinates(point.latitude, point.longitude)) {
+        if (form.locationFix) queryState.edit({ locationFix: null });
+        this.syncForm({ locating: false, locationStatus: denied ? 'denied' : 'failed',
+          locationMessage: denied ? '未授权定位，请手动选择出发地。' : '未取得当前位置，请手动选择出发地。' });
+        return;
+      }
+      const nearest = nearestPlace({ latitude: point.latitude, longitude: point.longitude, coordinate_system: 'GCJ-02' },
+        travelPlaces.map(item => places[item.index]));
+      const index = nearest && places.findIndex(item => item.name === nearest.name);
+      const nearby = nearest && index >= 0 && nearest.meters <= nearbyMeters;
+      if (!nearby || index === form.destinationIndex) {
+        if (form.locationFix) queryState.edit({ locationFix: null });
+        this.syncForm({ locating: false, locationStatus: 'unavailable',
+          locationMessage: nearby ? '附近地点与目的地相同，请手动选择其他出发地。' :
+            '附近没有可匹配的收录地点，请手动选择出发地。' });
+        return;
+      }
+      const distance = nearest.meters < 1000 ? nearest.meters + ' 米' : (nearest.meters / 1000).toFixed(1) + ' 公里';
+      this.edit({ originIndex: index, locationFix: { index, distance,
+        latitude: point.latitude, longitude: point.longitude, receivedAt: Date.now() } });
+      const usingLocation = Boolean(activeLocation(queryState.readForm()));
+      const showDemo = this.data.allowDemo && !this.data.naturalEnabled && !this.data.naturalText &&
+        canShowDemo(queryState.readForm(), usingLocation);
+      this.syncForm({ locating: false, locationStatus: usingLocation ? 'located' : 'reference', sheet: '',
+        locationMessage: nearest.name + '附近，距参考点直线约 ' + distance + '。' +
+          (usingLocation ? '' : '指定时间行程使用收录地点参考点。'),
+        demoText: showDemo ? demoSentence : '' });
+    };
+    try {
+      wx.getLocation({
+        type: 'gcj02',
+        success: finish,
+        fail: error => finish(null, /denied|deny|auth cancel|permission|privacy/i.test(error?.errMsg ?? '')),
+      });
+    } catch {
+      finish(null);
     }
   },
 
@@ -1020,6 +1110,7 @@ Page({
   openResults(inputSource, parsedRequest) {
     if (this.data.opening) return;
     const form = queryState.readForm();
+    if (this.data.usingLocation && !activeLocation(form)) this.syncForm();
     const source = inputSource || (Object.keys(form.courseSources).length ? form.timetableSource || courseInput.source : '');
     const payload = parsedRequest || prepareConditions(form);
     const { origin, destination } = payload.conditions || {};

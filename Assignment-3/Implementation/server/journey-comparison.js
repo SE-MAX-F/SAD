@@ -34,11 +34,11 @@ function metersBetween(a, b) {
 
 function savedTimetable() {
   const filename = resolve(process.env.JIGO_MAINTENANCE_DB ?? defaultFeedbackDatabase);
-  if (!existsSync(filename)) return readShuttleTimetable();
+  if (!existsSync(filename)) return readShuttleTimetable(undefined, undefined, { includeReverse: true });
   const database = new DatabaseSync(filename, { readOnly: true });
   try {
     database.exec('PRAGMA busy_timeout = 3000; BEGIN');
-    return readShuttleTimetable(database);
+    return readShuttleTimetable(database, undefined, { includeReverse: true });
   } finally {
     database.close();
   }

@@ -61,7 +61,9 @@ curl.exe -sS -H 'Content-Type: application/json' --data-binary "@$querySample" h
 
 使用 [normal 合成样例](query-design/samples/normal/README.md) 时，预期 `overall_state` 为 `results`，到达时刻为 19:25，耗时 95 分钟，换乘一次。响应回传请求的 `query_id`、`request_revision`，并为每次处理生成独立的 `result_id`。响应还包含方案版本、行程步骤、排序和来源，可供小程序查询页和结果页联调。
 
-Express 通过 UTF-8 JSON 调用 [Python 查询入口](query-design/README.md#命令行调用入口run_querypy)，默认情况下，合成起终点使用 `normal` 班次数据，实际地点使用仓库的 [demo-route.json](query-design/data/README.md)。启动终端设置 `JISHICHUFA_PLAN_DATA` 后，优先使用指定的 JSON 或 `.sqlite` 公开版本库。SQLite 只读当前公开版本。外层请求格式错误返回 HTTP 400。缺字段、无匹配和查询服务失败通过 `overall_state` 表达，资料读取或计算失败时保留查询关联并提供重试动作。首次联调使用查询响应内的行程步骤，攻略详情和 AI 解释在各自接口接入后联调。
+Express 通过 UTF-8 JSON 调用 [Python 查询入口](query-design/README.md#命令行调用入口run_querypy)。`JISHICHUFA_PLAN_DATA` 指定的文件优先。未指定时，服务读取维护后台在 `JIGO_MAINTENANCE_DB` 或默认路径 `local-data/maintenance.sqlite` 初始化的当前公开版本，跳过未发布草稿。尚未初始化公开库时，行程查询沿用 `normal` 样例。固定样例复测可显式指定 `query-design/samples/normal/plan-data.json` 或 [demo-route.json](query-design/data/README.md) 的绝对路径。外层请求格式错误返回 HTTP 400。缺字段、无匹配和查询服务失败通过 `overall_state` 表达，资料读取或计算失败时保留查询关联并提供重试动作。
+
+后台联调请按[公告提取、试算和发布步骤](server/maintenance/README.md#复现一次公告调整)启动两个服务。小程序刷新「班车时刻表」或重新查询即可读取新版本。
 
 ## 课表与诊断试算联调
 

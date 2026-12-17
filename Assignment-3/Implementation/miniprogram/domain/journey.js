@@ -20,12 +20,15 @@ function displayFor(response, candidate) {
 }
 
 function tabsFor(context) {
-  return resultsView(context).plans.map((p, i) => {
+  const plans = resultsView(context).plans;
+  return plans.map((p, i) => {
     const candidate = context.response.candidate_outcomes.find(c => c.itinerary?.itinerary_id === p.id);
     const ride = candidate.itinerary.steps.find(s => s.type === 'ride');
     const name = displayFor(context.response, candidate).line_names?.[ride?.leg_id];
+    const shared = plans.some(other => other.id !== p.id && other.planId === p.planId);
+    const prefix = p.access && (shared || p.access.mode !== 'walk') ? p.access.modeLabel + '＋' : '';
     return { id: p.id, active: p.selected, key: 'plan-' + i,
-      text: duration(candidate.itinerary.duration_s) + ' · ' + (name ? tabName(name) : p.title) };
+      text: duration(candidate.itinerary.duration_s) + ' · ' + prefix + (name ? tabName(name) : p.title) };
   });
 }
 
@@ -92,14 +95,17 @@ function journey(context) {
         const access = steps.slice(0, index).filter(s => s.type !== 'wait');
         const meters = access.every(s => Number.isFinite(s.distance_m)) ?
           access.reduce((sum, s) => sum + s.distance_m, 0) : null;
-        const walkTime = duration(access.reduce((sum, s) => sum + s.duration_s, 0)).replace(/分$/, '分钟');
+        const seconds = access.every(s => Number.isFinite(s.duration_s)) ? access.reduce((sum, s) => sum + s.duration_s, 0) : null;
+        const accessTime = seconds === null ? '耗时未知' : duration(seconds).replace(/分$/, '分钟');
+        const modeLabel = guide.access?.modeLabel || '接驳';
         first = {
           index, line: ride.line, stop: row.from, fromId: step.from, at: ride.at, start: row.start,
           address: point?.address || '', coords: mapped ? coord : null,
           picture: mapped ? boardingPicture(point) : '',
           // 就绪用时包含计算结果中首段乘车前的所有必要步骤，只去掉候车。
-          accessMs: access.reduce((sum, s) => sum + s.duration_s * 1000, 0),
-          access: access.length ? '步行' + (meters == null ? '' : '约 ' + meters + ' 米 · ') + walkTime : '',
+          accessMs: seconds === null ? null : seconds * 1000,
+          access: access.length ? modeLabel + (meters == null ? '' : '约 ' + meters + ' 米 · ') + accessTime : '',
+          accessDetails: guide.access,
           circles: mapped ? [{ longitude: coord.longitude, latitude: coord.latitude, radius: 8,
             color: '#FFFFFF', strokeWidth: 3, fillColor: '#1554E8' }] : [],
         };
@@ -108,15 +114,15 @@ function journey(context) {
     } else if (!row.skipWait) {
       const entry = !row.wait && !row.sameStation && index > 0 && steps[index + 1] &&
         display.place_details?.[step.to]?.address?.match(/近([\d/、]+号口)/);
-      const label = row.wait ? '预计候车 ' : row.sameStation ? '站内换乘 ' : '步行 ';
-      rows.push({ index, id: row.id, wait: row.wait, label: label + row.measure +
+      const label = row.wait ? '预计候车 ' : row.sameStation ? '站内换乘 ' : row.type === 'cycle' ? '骑行 ' : '步行 ';
+      rows.push({ index, id: row.id, wait: row.wait, access: row.access, type: row.type, label: label + row.measure +
         (entry ? ' · 近' + entry[1] : '') });
     }
   });
   const tabs = tabsFor(context);
   const date = departure?.slice(0, 10);
   return {
-    rows, first, tabs, selectedKey: tabs.find(item => item.active)?.key,
+    rows, first, tabs, selectedKey: tabs.find(item => item.active)?.key, access: guide.access,
     startAt: Date.parse(departure), start: departure?.slice(11, 16), date,
     dateLabel: date?.slice(5).replace('-', '月') + '日',
     end: candidate.itinerary.arrive_at.slice(0, 10) === date ? guide.arrival : guide.arrivalFull,

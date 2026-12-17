@@ -1,17 +1,23 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { defaultFeedbackDatabase } from './feedback/store.js';
+import { planSource } from './plan-source.js';
 import { readShuttleTimetable } from './maintenance/trips.js';
 
 export function handleShuttleTimetable(_request, response) {
-  const filename = resolve(process.env.JIGO_MAINTENANCE_DB ?? defaultFeedbackDatabase);
   let database;
   response.set('Cache-Control', 'no-store');
   try {
-    if (existsSync(filename)) {
+    const filename = planSource();
+    if (filename && /\.json$/i.test(filename)) {
+      const { plans } = JSON.parse(readFileSync(filename, 'utf8'));
+      return response.json(readShuttleTimetable(null, plans));
+    }
+    if (filename) {
       database = new DatabaseSync(filename, { readOnly: true });
       database.exec('PRAGMA busy_timeout = 5000; BEGIN');
+      if (!database.prepare("SELECT 1 FROM sqlite_schema WHERE name='published_plan_versions'").get()) {
+        throw new Error('指定的数据库尚未初始化公开版本。');
+      }
     }
     return response.json(readShuttleTimetable(database));
   } catch (error) {

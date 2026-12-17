@@ -71,6 +71,41 @@ Page({
     this.setData({ showRefs: !this.data.showRefs });
   },
 
+  openMapPoint(point, context) {
+    this.mapReturnContext = context;
+    return new Promise((resolve, reject) => wx.openLocation({
+      latitude: point.coordinates.latitude, longitude: point.coordinates.longitude,
+      name: point.name, address: point.address || '', success: resolve, fail: reject,
+    }));
+  },
+
+  async openAccessMap(event) {
+    const context = queryState.read();
+    const guide = this.data.guide;
+    if (this.data.openingMap || !guide || this.guideContext !== context ||
+        guide.itineraryId !== context?.selection?.candidate?.itinerary?.itinerary_id) return;
+    const index = Number(event?.currentTarget?.dataset?.step);
+    const access = guide.access?.steps.find(step => step.index === index);
+    if (!access?.mapTarget) {
+      this.setData({ mapError: '当前接驳段缺少可用的目的地点坐标，请查看文字攻略。' });
+      return;
+    }
+    const operation = {};
+    this.mapOperation = operation;
+    const current = () => this.mapOperation === operation && queryState.read() === context;
+    this.setData({ openingMap: true, mapError: '', mapTarget: access.mapTarget });
+    try {
+      await this.openMapPoint(access.mapTarget, context);
+    } catch {
+      if (current()) {
+        this.mapReturnContext = null;
+        this.setData({ mapError: '接驳地图未打开，请重试或查看文字攻略。' });
+      }
+    } finally {
+      if (current()) this.setData({ openingMap: false });
+    }
+  },
+
   async openBoardingMap(event) {
     const context = queryState.read();
     const { guide, liveGuide, stepIndex, openingMap } = this.data;
@@ -103,11 +138,7 @@ Page({
         this.setData({ mapError: '当前乘车段缺少可用的上车点坐标，请查看文字攻略。' });
         return;
       }
-      this.mapReturnContext = context;
-      await new Promise((resolve, reject) => wx.openLocation({
-        latitude: coords.latitude, longitude: coords.longitude,
-        name: point.name, address: point.address || '', success: resolve, fail: reject,
-      }));
+      await this.openMapPoint(point, context);
     } catch {
       if (current()) {
         this.mapReturnContext = null;

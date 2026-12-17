@@ -13,6 +13,7 @@ const routes = {
   GET: [
     /^\/health$/,
     /^\/api\/v1\/journey-places$/,
+    /^\/api\/v1\/shuttle-timetable$/,
     /^\/api\/v1\/results\/[A-Za-z0-9_-]+\/guides$/,
     /^\/api\/v1\/plans\/[A-Za-z0-9_-]+\/versions\/[A-Za-z0-9_-]+\/status$/,
     /^\/api\/v1\/feedback-submissions\/[A-Za-z0-9_-]+$/,

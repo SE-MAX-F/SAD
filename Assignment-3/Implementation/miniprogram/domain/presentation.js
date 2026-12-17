@@ -1,4 +1,5 @@
 const { identities, canChooseIdentity, preferenceLabels } = require('./conditions');
+const { accessView, distanceText } = require('./access');
 
 const states = {
   needs_input: ['请补充查询条件', '补齐下列条件后再查询。'],
@@ -10,7 +11,7 @@ const states = {
   service_failed: ['查询服务失败', '本次条件已保留，请重试查询。'],
 };
 const stages = { data: '资料读取', calculation: '行程计算', walking: '步行计算', walk: '步行计算' };
-const stepTypes = { walk: '步行', wait: '候车', ride: '乘车' };
+const stepTypes = { walk: '步行', cycle: '骑行', wait: '候车', ride: '乘车' };
 
 // 只使用这次查询、这个资料版本返回的名称。页面跳转、反馈和版本核对仍用原编号。
 function planDisplay(response, item) {
@@ -58,6 +59,7 @@ function diagnosesView(context, form) {
     const original = adjustment?.original_conditions?.departure_at || result.conditions.departure_at;
     const advance = departure && original ? (Date.parse(original) - Date.parse(departure)) / 1000 : 0;
     const courseBlocked = Boolean(departure && form.courseLowerBound && departure < form.courseLowerBound);
+    const locationBlocked = adjustment?.adjusted_conditions?.origin?.selection_source === 'authorized_location';
     return {
       id: item.candidate_id, planId: item.plan_id, version: item.version_id,
       name: display.name || '受阻方案',
@@ -73,8 +75,9 @@ function diagnosesView(context, form) {
       trialTrips: (adjustment?.verification?.itinerary?.steps || []).filter(step => step.type === 'ride')
         .map(step => rideLabel(lines[step.leg_id], journeyTime(step.start_at, day))).join(' → '),
       issues: (result.adjustment_issues || []).filter(issue => issue.candidate_id === item.candidate_id).map(issue => issue.message)
-        .concat(courseBlocked ? ['建议早于课程最早可离开时间。'] : []),
-      canApply: Boolean(result.adjustment_options?.includes(item.candidate_id) && adjustment?.verified && !courseBlocked),
+        .concat(courseBlocked ? ['建议早于课程最早可离开时间。'] : [],
+          locationBlocked ? ['调整为指定时刻前，请手动选起点并重新查询。'] : []),
+      canApply: Boolean(result.adjustment_options?.includes(item.candidate_id) && adjustment?.verified && !courseBlocked && !locationBlocked),
     };
   });
 }
@@ -92,7 +95,7 @@ function metrics(itinerary) {
     arrival: itinerary.arrive_at.slice(11, 16),
     arrivalFull: displayTime(itinerary.arrive_at),
     duration: minutes(itinerary.duration_s),
-    walk: distance(itinerary.walk_distance_m),
+    walk: Number.isFinite(itinerary.walk_distance_m) && itinerary.walk_distance_m >= 0 ? distance(itinerary.walk_distance_m) : '步行距离未知',
     transfers: itinerary.transfer_count + ' 次',
     fare: fareKnown ? money(itinerary.total_fare_fen) : '总费用未知',
     fareSubtotal: !fareKnown && canShowSubtotal ? '已知小计 ' + money(knownSubtotal) : '',
@@ -111,6 +114,8 @@ function showConditions(context) {
       context.request.interaction_context?.departure_intent === 'now' ? '现在出发' : '指定时间',
     arrivalLimit: conditions.latest_arrival_at ? displayTime(conditions.latest_arrival_at) : '',
     inputSource: context.inputSource || '',
+    originSource: conditions.origin.selection_source === 'authorized_location' ? 'authorized_location' : 'manual',
+    originSourceLabel: conditions.origin.selection_source === 'authorized_location' ? '已提交当前位置，当前班次按参考点估算接驳' : '收录地点参考点',
     sourceLabel: context.inputSource?.includes('合成') ? '测试样例' :
       context.inputSource?.startsWith('课次') ? '来自已选课程' : '',
     identity: conditions.identity_category ? identities.find((item) => item.value === conditions.identity_category)?.label : '',
@@ -159,6 +164,7 @@ function resultsView(context) {
     const firstRide = itinerary.steps.find(step => step.type === 'ride');
     return {
       id, planId, title: '方案 ' + (index + 1), name: display.name || '', ...metrics(itinerary),
+      access: accessView(itinerary, display),
       reservation: { required: '需提前预约', not_required: '无需预约' }[display.reservation_state] || '',
       reservationStandby: display.reservation?.standby_note || '',
       arrivalDay: itinerary.arrive_at.slice(0, 10) === response.conditions.departure_at?.slice(0, 10) ? '' : itinerary.arrive_at.slice(0, 10),
@@ -194,6 +200,7 @@ function guideView(context) {
   };
   const missing = itinerary.steps.some(step => !placeNames[step.from] || !placeNames[step.to]);
   const reservation = { required: '有预约要求，请核对乘车资格和预约方式。', not_required: '无需预约' };
+  const access = accessView(itinerary, display);
   return {
     ...showConditions(context),
     ...metrics(itinerary),
@@ -203,9 +210,12 @@ function guideView(context) {
     queryId: response.query_id,
     resultId: response.result_id,
     itineraryId: itinerary.itinerary_id,
+    access,
     steps: itinerary.steps.map((step, index) => ({
       id: step.sequence,
-      title: display.line_names?.[step.leg_id] || stepTypes[step.type] || '行程',
+      title: step.type === 'cycle' ? stepTypes.cycle : display.line_names?.[step.leg_id] || stepTypes[step.type] || '行程',
+      type: step.type,
+      access: access?.steps.find(item => item.index === index) || null,
       ride: step.type === 'ride',
       wait: step.type === 'wait',
       sameStation: step.type === 'walk' && index > 0 && index < itinerary.steps.length - 1 &&
@@ -219,7 +229,9 @@ function guideView(context) {
       serviceDate: step.service_date,
       tripId: step.trip_id,
       legId: step.leg_id,
-      measure: minutes(step.duration_s) + (Number.isFinite(step.distance_m) ? ' · ' + distance(step.distance_m) : ''),
+      measure: (Number.isFinite(step.duration_s) && step.duration_s >= 0 ? minutes(step.duration_s) : '耗时未知') +
+        (step.type === 'walk' || step.type === 'cycle' ? ' · ' + distanceText(step.distance_m) :
+          Number.isFinite(step.distance_m) ? ' · ' + distance(step.distance_m) : ''),
     })),
     reservationNote: reservation[display.reservation_state] ||
       (itinerary.reservation_missing_fields?.includes('reservation_channel') ? '预约渠道缺项，请核对原公告。' : '资料未说明是否需要预约。'),

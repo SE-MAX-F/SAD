@@ -1,7 +1,7 @@
 const naturalFixture = require('../fixtures/natural-v1');
 const courseFixture = require('../fixtures/courses-v1');
 const { generateCourseForm } = require('../domain/timetable');
-const { placeFields, selectedPlace, identities, scheduledTime } = require('../domain/conditions');
+const { placeFields, selectedPlace, identities, scheduledTime, activeLocation } = require('../domain/conditions');
 const config = require('../config/runtime');
 const { requestJson } = require('./http');
 
@@ -97,6 +97,10 @@ function parseResult(result, form, correlation, releaseCourse = false) {
     arrivalDate, arrivalTime, courseSources: releaseCourse ? {} : form.courseSources,
     ...(releaseCourse ? { courseLowerBound: '', timetableSource: '' } : {}),
   };
+  // 未显式改选起点时保留本机定位。解析回执的 user 来源表示本轮明确填写了起点。
+  const fix = activeLocation(form);
+  if (fix && patch.originIndex === form.originIndex && result.condition_origins?.origin !== 'user' &&
+      !releaseCourse && result.departure_intent === 'now') patch.locationFix = fix;
   return {
     patch, request, placeQueries: result.place_queries,
     question: question && question.code !== 'place_search_required' ? { text: question.question, protocol: question } : null,

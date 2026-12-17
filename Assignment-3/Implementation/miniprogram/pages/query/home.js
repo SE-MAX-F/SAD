@@ -1,4 +1,4 @@
-const { places, selectedPlace } = require('../../domain/conditions');
+const { places, selectedPlace, activeLocation } = require('../../domain/conditions');
 const { queryState } = require('../../state/query');
 
 const preferences = [
@@ -33,7 +33,7 @@ function formLabels(form) {
   const options = preferences.map(([key, label]) => ({ key, label, order: selected.indexOf(key) + 1 }));
   const first = options.find(item => item.order === 1);
   return {
-    originLabel: origin?.name.replace(/^同济大学|^上海(?=虹桥)/, '') || '选择出发地',
+    originLabel: activeLocation(form) ? '我的位置' : origin?.name.replace(/^同济大学|^上海(?=虹桥)/, '') || '选择出发地',
     lowerBoundLabel: form.courseLowerBound?.slice(0, 16).replace('T', ' ') || '',
     canSwap: canSwap(form),
     preferenceOptions: options,
@@ -79,7 +79,7 @@ const homeActions = {
   pickOrigin(event) {
     const index = Number(event.currentTarget.dataset.index);
     if (!this.data.placeOptions.some(item => item.index === index)) return;
-    if (this.data.form.originIndex !== index || this.data.form.originPoint) this.edit({ originIndex: index });
+    if (this.data.form.originIndex !== index || this.data.form.originPoint || this.data.usingLocation) this.edit({ originIndex: index });
     this.closeSheet();
   },
   swapPlaces() {

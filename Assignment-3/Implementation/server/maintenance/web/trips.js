@@ -1,3 +1,4 @@
+import { releaseDesk, showEvidence } from './release.js';
 const api = '/api/v1/admin/trips';
 const get = (id) => document.getElementById(id);
 const typeFilter = get('type-filter');
@@ -12,6 +13,10 @@ const newButton = get('new-trip');
 const reloadButton = get('reload-trips');
 const saveButton = get('save-trip');
 const closeButton = get('close-trip');
+const feedbackLink = get('back-feedback');
+const linkedTripId = new URLSearchParams(location.search).get('trip');
+const returnButton = get('return-feedback');
+const leaveDialog = get('leave-trip');
 const rulesButton = get('open-rules');
 const rulesDialog = get('rules-dialog');
 const rulesForm = get('rules-form');
@@ -28,6 +33,8 @@ const textFields = ['origin', 'destination', 'boarding_stop', 'alighting_stop', 
 let trips = [];
 let rules = {};
 let editing;
+let initialFeedbackForm;
+let pending = [];
 
 async function request(url, options) {
   const response = await fetch(url, options);
@@ -88,6 +95,18 @@ function render(message) {
     cell(row, types[trip.type], direction(trip));
     cell(row, calendar(trip), trip.exceptions.length ? `${trip.exceptions.length} 个例外日期` : '');
     cell(row, `上车 · ${trip.boarding_stop}`, `下车 · ${trip.alighting_stop}`);
+    const draft = pending.find(x => x.kind === 'trip' && x.id === trip.id);
+    const state = row.insertCell();
+    if (draft) {
+      const link = document.createElement('a');
+      link.textContent = '待发布';
+      link.className = 'draft-tag';
+      link.href = '#pending/trip/' + trip.id;
+      state.append(link);
+    } else {
+      state.textContent = '已发布';
+      state.className = 'live-tag';
+    }
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn outline';
@@ -100,19 +119,33 @@ function render(message) {
   displayStatus(status, message ?? (results.length ? `显示 ${results.length} 条班次` : '当前筛选范围内没有班次。'));
 }
 
+const desk = releaseDesk({ request, openTrip, openRules, loadTrips, types, departure });
+let firstLoad = true;
 async function loadTrips() {
   reloadButton.disabled = true;
   newButton.disabled = true;
   rulesButton.disabled = true;
   try {
     ({ trips, rules } = await request(api));
+    const data = await request('/api/v1/admin/release');
+    pending = data.pending;
     ruleType.replaceChildren(...Object.keys(rules).map((type) => new Option(types[type], type)));
     fillDirections();
     render();
+    desk.load(data, trips);
+    if (firstLoad) {
+      firstLoad = false;
+      if (linkedTripId && location.hash === '#trips') {
+        const match = trips.find(t => t.id === linkedTripId);
+        if (match) openTrip(match);
+        else displayStatus(status, '反馈所对应的班次不在当前列表内，请核对原路线。', true);
+      }
+    }
     newButton.disabled = false;
     rulesButton.disabled = false;
   } catch (error) {
     displayStatus(status, error.message, true);
+    desk.error(error.message);
   } finally {
     reloadButton.disabled = false;
   }
@@ -140,14 +173,17 @@ function showSharedRules() {
 function fillRulesForm() {
   const rule = rules[ruleType.value];
   for (const key of Object.keys(ruleLabels)) rulesForm.elements[key].value = rule[key];
+  for (const key of ['booking', 'access', 'source_rule']) rulesForm.elements[key].value = rule[key] || '';
+  for (const key of ['student', 'staff']) rulesForm.elements[key].value = rule[key + '_fen'] / 100;
   displayStatus(rulesStatus, '');
 }
 
-rulesButton.addEventListener('click', () => {
-  ruleType.value = typeFilter.value || 'teacher_shuttle';
+function openRules(type) {
+  ruleType.value = type || typeFilter.value || 'teacher_shuttle';
   fillRulesForm();
   rulesDialog.showModal();
-});
+}
+rulesButton.addEventListener('click', () => openRules());
 ruleType.addEventListener('change', fillRulesForm);
 closeRulesButton.addEventListener('click', () => rulesDialog.close());
 rulesDialog.addEventListener('cancel', (event) => {
@@ -158,6 +194,7 @@ rulesForm.addEventListener('submit', async (event) => {
   if (saveRulesButton.disabled) return;
   const type = ruleType.value;
   const body = { ...Object.fromEntries(new FormData(rulesForm)), revision: rules[type].revision };
+  for (const key of ['student', 'staff']) body[key + '_fen'] = Math.round(Number(body[key]) * 100);
   saveRulesButton.disabled = true;
   closeRulesButton.disabled = true;
   ruleType.disabled = true;
@@ -170,7 +207,8 @@ rulesForm.addEventListener('submit', async (event) => {
     });
     rules[type] = rule;
     rulesDialog.close();
-    render(`已保存${types[type]}规则，适用于该车型的全部班次。`);
+    await loadTrips();
+    desk.saved('rule', type);
   } catch (error) {
     displayStatus(rulesStatus, error.message, true);
   } finally {
@@ -201,9 +239,21 @@ function addException(exception, focus = false) {
   if (focus) date.focus();
 }
 
-function openTrip(trip) {
+// 仅更新沿用的班次说明，保留维护者改写的说明和公告原文。
+function syncDepartureNote() {
+  const start = fields.departure_start.value;
+  if (!editing.departure_start || !start || !editing.calendar_note) return;
+  const note = fields.calendar_note;
+  if (note.value === editing.calendar_note || note.value === note.dataset.inherited) {
+    note.value = editing.calendar_note.replaceAll(editing.departure_start, start);
+    note.dataset.inherited = note.value;
+  }
+}
+
+function openTrip(trip, notice = null) {
   editing = trip ?? { id: crypto.randomUUID(), revision: 0 };
   form.reset();
+  delete fields.calendar_note.dataset.inherited;
   displayStatus(formStatus, '');
   get('trip-dialog-title').textContent = trip ? '查看与编辑班次' : '新增班次';
   get('trip-version').textContent = trip
@@ -221,12 +271,37 @@ function openTrip(trip) {
     for (const exception of trip.exceptions) addException(exception);
   } else {
     fields.type.value = typeFilter.value;
+    prefillNewTrip();
   }
+  if (notice) {
+    editing = { ...editing, announcement: notice.announcement };
+    for (const [key, value] of Object.entries(notice.values)) {
+      if (key === 'weekdays') {
+        for (const checkbox of fields.weekdays) checkbox.checked = value.includes(Number(checkbox.value));
+      } else fields[key].value = value;
+    }
+    syncDepartureNote();
+    if (notice.values.duration_max && fields.trip_note.value === '预计车程为原查询库中的演示估算。') {
+      fields.trip_note.value = '预计车程按公告中的发车和到站时刻计算。';
+    }
+  }
+  get('trip-origin').hidden = !editing.announcement;
+  get('trip-origin').open = false;
+  if (editing.announcement) showEvidence(get('trip-origin-text'), editing.announcement);
   showDepartureFields();
   showSharedRules();
+  returnButton.hidden = feedbackLink.hidden || !trip || !!notice || (!!linkedTripId && trip.id !== linkedTripId);
+  initialFeedbackForm = returnButton.hidden ? null : JSON.stringify(readForm());
   get('trip-shared-rules').closest('details').open = false;
   dialog.querySelector('.trip-form-body').scrollTop = 0;
   dialog.showModal();
+}
+
+function prefillNewTrip() {
+  const template = desk.current()?.trips.find(item => item.type === fields.type.value);
+  if (!template || editing.origin_version || editing.revision) return;
+  for (const key of ['origin', 'destination', 'boarding_stop', 'alighting_stop', 'valid_from', 'valid_to',
+    'duration_min', 'duration_max']) fields[key].value = template[key] ?? '';
 }
 
 function readForm() {
@@ -234,7 +309,7 @@ function readForm() {
   const lines = (name) => data.get(name).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const numeric = (name) => data.get(name) ? Number(data.get(name)) : null;
   return {
-    ...Object.fromEntries(data), revision: editing.revision, stops: lines('stops'),
+    ...Object.fromEntries(data), revision: editing.revision, stops: lines('stops'), announcement: editing.announcement,
     weekdays: data.getAll('weekdays').map(Number),
     duration_min: numeric('duration_min'), duration_max: numeric('duration_max'),
     exceptions: Array.from(exceptionList.children, (row) => ({
@@ -243,11 +318,34 @@ function readForm() {
   };
 }
 
+function leaveTrip(toFeedback) {
+  if (saveButton.disabled) return;
+  function leave() {
+    dialog.close();
+    if (toFeedback) location.assign(feedbackLink.href);
+  }
+  if (initialFeedbackForm === null || initialFeedbackForm === JSON.stringify(readForm())) {
+    leave();
+    return;
+  }
+  get('leave-message').textContent = toFeedback
+    ? '返回原反馈将放弃本次修改。'
+    : '关闭窗口将放弃本次修改。';
+  const discard = get('discard-trip');
+  discard.textContent = toFeedback ? '放弃修改并返回' : '放弃修改并关闭';
+  discard.onclick = () => {
+    leaveDialog.close();
+    leave();
+  };
+  leaveDialog.showModal();
+}
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (saveButton.disabled) return;
   saveButton.disabled = true;
   closeButton.disabled = true;
+  returnButton.disabled = true;
   displayStatus(formStatus, '正在保存…');
   try {
     const { trip } = await request(`${api}/${editing.id}`, {
@@ -255,29 +353,33 @@ form.addEventListener('submit', async (event) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(readForm()),
     });
-    trips = [...trips.filter(({ id }) => id !== trip.id), trip];
-    fillDirections();
     if (typeFilter.value && typeFilter.value !== trip.type) typeFilter.value = '';
     if (directionFilter.value && directionFilter.value !== direction(trip)) directionFilter.value = '';
     dialog.close();
-    render(`已保存 ${departure(trip)} ${types[trip.type]}，${direction(trip)}。`);
-    newButton.focus();
+    await loadTrips();
+    desk.saved('trip', trip.id);
   } catch (error) {
     displayStatus(formStatus, error.message, true);
   } finally {
     saveButton.disabled = false;
     closeButton.disabled = false;
+    returnButton.disabled = false;
   }
 });
 
 typeFilter.addEventListener('change', () => render());
 directionFilter.addEventListener('change', () => render());
 fields.departure_kind.addEventListener('change', showDepartureFields);
+fields.departure_start.addEventListener('change', syncDepartureNote);
 fields.type.addEventListener('change', showSharedRules);
+fields.type.addEventListener('change', prefillNewTrip);
 get('add-exception').addEventListener('click', () => addException({ date: '', action: 'run' }, true));
-closeButton.addEventListener('click', () => dialog.close());
+returnButton.addEventListener('click', () => leaveTrip(true));
+closeButton.addEventListener('click', () => leaveTrip(false));
+get('keep-editing').addEventListener('click', () => leaveDialog.close());
 dialog.addEventListener('cancel', (event) => {
-  if (saveButton.disabled) event.preventDefault();
+  event.preventDefault();
+  leaveTrip(false);
 });
 newButton.addEventListener('click', () => openTrip());
 reloadButton.addEventListener('click', loadTrips);

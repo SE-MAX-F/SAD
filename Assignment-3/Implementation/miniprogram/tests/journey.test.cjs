@@ -88,10 +88,10 @@ async function prepare(t, changes = {}) {
   return { page, calls };
 }
 
-test('两条虹桥路线的站序、方向、免费段、切换时重置及版本不匹配保护', { skip: !demo }, async t => {
+test('虹桥路线的站序、方向、免费段、切换时重置及版本不匹配保护', { skip: !demo }, async t => {
   const { page } = await prepare(t);
   const { trip } = page.data;
-  assert.equal(trip.tabs.length, 2);
+  assert.equal(trip.tabs.length, 3);
   assert.equal(trip.first.stop, '友园7号楼旁（嘉三路）');
   assert.equal(trip.first.coords.coordinate_system, 'GCJ-02');
   assert.equal(trip.first.picture, '/assets/stops/youyuan7.jpg');
@@ -108,7 +108,7 @@ test('两条虹桥路线的站序、方向、免费段、切换时重置及版�
   assert.equal(segments[0].direction, '往桂桥路方向');
   page.toggleStops(tap({ index: segments[0].index }));
   assert.equal(page.data.expanded[segments[0].index], true);
-  page.switchPlan(tap({ id: trip.tabs[1].id }));
+  page.switchPlan(tap({ id: trip.tabs.find(tab => tab.text.includes('短驳车')).id }));
   assert.deepEqual(page.data.expanded, {});
   assert.equal(page.data.trip.first.start, '10:10');
   assert.ok(page.data.trip.rows.find(row => row.ride).free);
@@ -139,10 +139,10 @@ test('两条虹桥路线的站序、方向、免费段、切换时重置及版�
   assert.ok(stale.rows.every(row => !row.stops?.length));
 });
 
-test('同一天的三种跨校区路线分别显示各自地标、直达和停站信息', { skip: !demo }, async t => {
+test('同一天的四种跨校区路线分别显示各自地标、直达和停站信息', { skip: !demo }, async t => {
   const { page } = await prepare(t, { destinationIndex: 3 });
   const routes = page.data.trip.tabs;
-  assert.equal(routes.length, 3);
+  assert.equal(routes.length, 4);
   const rows = routes.map(({ id }) => {
     page.switchPlan(tap({ id }));
     const { first, rows } = page.data.trip;
@@ -156,6 +156,8 @@ test('同一天的三种跨校区路线分别显示各自地标、直达和停�
   assert.deepEqual(rows, [
     ['/assets/stops/fu.jpg', []],
     ['/assets/stops/south-gate.jpg', ['封浜', '真如西村', '曹杨八村', '曹杨路兰溪路']],
+    ['', ['上海赛车场', '嘉定新城', '马陆', '陈翔公路', '南翔', '桃浦新村', '武威路', '祁连山路',
+      '李子园', '上海西站', '真如', '枫桥路', '曹杨路', '隆德路', '江苏路']],
     ['/assets/stops/guang.jpg', []],
   ]);
 });
@@ -189,8 +191,8 @@ test('模拟晚出发，预览与取消保留原行程，确认后用新查询�
   await recalculate(false);
   assert.equal(state.read(), base);
   assert.match(page.data.change.difference, /晚 21 分钟/);
-  assert.match(page.data.change.place, /上车点不变/);
-  assert.match(page.data.change.ready, /提前 19 分钟/);
+  assert.match(page.data.change.place, /地铁昌吉东路站/);
+  assert.match(page.data.change.ready, /提前 7 分钟/);
   assert.equal(page.data.change.fare, '费用不变');
   page.cancelChange();
   assert.equal(state.read(), base);
@@ -198,14 +200,14 @@ test('模拟晚出发，预览与取消保留原行程，确认后用新查询�
   const final = await recalculate(true);
   assert.equal(page.data.guide.resultId, final.result_id);
   assert.equal(state.read().response.result_id, final.result_id);
-  assert.equal(page.data.trip.first.start, '10:10');
+  assert.equal(page.data.trip.first.start, '10:27');
   assert.equal(page.data.change, null);
 });
 
 test('切换方案之后丢弃原查询的失败回调', { skip: !demo }, async t => {
   const { page, calls } = await prepare(t);
   const pending = page.calculateNow();
-  page.switchPlan(tap({ id: page.data.trip.tabs[1].id }));
+  page.switchPlan(tap({ id: page.data.trip.tabs.find(tab => tab.text.includes('短驳车')).id }));
   calls.shift().fail({ errMsg: 'timeout' });
   await pending;
   assert.equal(page.data.changeMessage, '');

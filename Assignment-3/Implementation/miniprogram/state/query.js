@@ -1,4 +1,4 @@
-const { identities, canChooseIdentity, initialForm, prepareConditions, editForm, nowPatch } = require('../domain/conditions');
+const { identities, canChooseIdentity, initialForm, prepareConditions, editForm, nowPatch, withQueryLocation } = require('../domain/conditions');
 const { nowPayload, nowError } = require('../domain/replan');
 
 // 只保存用户主动选择的身份值，不随表单、课表或一句话查询自动写入。
@@ -30,8 +30,8 @@ function hasResultPlans(response) {
       !Array.isArray(ranking.preferences_used) || !Array.isArray(candidates) || candidates.some(item => !item) ||
       !conditions?.origin || !conditions.destination) return false;
   const ids = ranking.ranked.concat(ranking.unranked);
-  return ids.length > 0 && ids.every(id => typeof id === 'string' && id && candidates.some(candidate =>
-    candidate.itinerary?.itinerary_id === id && hasMatchingItinerary(candidate, response)));
+  return ids.length > 0 && new Set(ids).size === ids.length && ids.every(id => typeof id === 'string' && id &&
+    candidates.filter(candidate => candidate.itinerary?.itinerary_id === id && hasMatchingItinerary(candidate, response)).length === 1);
 }
 
 function createQueryState() {
@@ -85,7 +85,7 @@ function createQueryState() {
 
   function start(inputSource = '', parsedRequest, allowJourneyFallback = false) {
     if (current?.status === 'loading') return { duplicate: true };
-    const payload = parsedRequest || prepareConditions(form);
+    const payload = parsedRequest ? withQueryLocation(parsedRequest, form) : prepareConditions(form);
     if (payload.error) return payload;
     pendingNow = null;
     revision += 1;
@@ -120,6 +120,7 @@ function createQueryState() {
     const conditions = adjustment?.adjusted_conditions;
     const requestedAt = adjustment?.suggested_departure_at;
     if (!adjustment?.verified || !requestedAt || conditions?.departure_at !== requestedAt ||
+        conditions.origin?.selection_source === 'authorized_location' ||
         (form.courseLowerBound && requestedAt < form.courseLowerBound) ||
         conditions.latest_arrival_at !== response.conditions.latest_arrival_at) return {};
     revision = Math.max(revision, previous.request.request_revision);
@@ -201,7 +202,8 @@ function createQueryState() {
     if (current?.status !== 'complete' || !current.selection) return { error: '请先选择一条出行方案。' };
     const { earliestDeparture, ...payload } = nowPayload(current, form);
     nowRevision = Math.max(nowRevision, revision, current.request.request_revision) + 1;
-    const request = { query_id: 'Q-now-' + session + '-' + nowRevision, request_revision: nowRevision, ...payload };
+    const request = { query_id: 'Q-now-' + session + '-' + nowRevision, request_revision: nowRevision,
+      ...withQueryLocation(payload, form) };
     pendingNow = { base: current, request, earliestDeparture };
     return { request };
   }

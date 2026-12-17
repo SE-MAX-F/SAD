@@ -14,6 +14,8 @@ const sourceParagraphs = [
   '调整后16:40发车，预计17:35到达。',
   '在校学生和教职工凭校园一卡通刷卡乘车，无需预约。学生单程票价5元。',
 ];
+export const sampleNotice = sourceParagraphs.join('\n\n');
+export const previewConditions = scenario;
 
 function field(field, value, evidence_paragraph, evidence_quote) {
   return { field, value, evidence_paragraph, evidence_quote };

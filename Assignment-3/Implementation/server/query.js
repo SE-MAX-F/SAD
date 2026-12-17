@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { saveResult } from './result-access.js';
+import { planSource } from './plan-source.js';
 
 const queryScript = fileURLToPath(new URL('../query-design/run_query.py', import.meta.url));
 const demoPlanData = fileURLToPath(new URL('../query-design/data/demo-route.json', import.meta.url));
@@ -33,8 +34,8 @@ function bundledPlanData(mode, payload) {
 
 export function runCalculation(mode, payload, resultId) {
   const args = ['-B', queryScript, '--mode', mode];
-  const dataPath = bundledPlanData(mode, payload);
-  if (dataPath) args.push('--data', dataPath);
+  const source = planSource();
+  if (source) args.push('--data', source);
   if (resultId) args.push('--result-id', resultId);
   if (mode === 'query' || mode === 'trial') args.push('--with-guide');
   return runPythonJson(args, payload);

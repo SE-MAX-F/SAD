@@ -20,7 +20,10 @@ const request = (origin, destination, time) => ({
 
 test('嘉定与四平路往返都返回公交组和校车组，校车匹配实际站点', async () => {
   for (const [a, b, boarding] of [[jd, sp, /复楼/], [sp, jd, /赤峰路200号/]]) {
-    const { groups } = await compareJourneys(request(a, b, '07:30'), { amap: map, timetable: readShuttleTimetable });
+    const { groups } = await compareJourneys(request(a, b, '07:30'), {
+      amap: map,
+      timetable: () => readShuttleTimetable(undefined, undefined, { includeReverse: true }),
+    });
     assert.deepEqual(groups.map(({ kind, state }) => [kind, state]), [['public', 'results'], ['shuttle', 'results']]);
     assert.match(groups[1].plans[0].boarding, boarding);
     const teacher = groups[1].plans.find(({ vehicle_type }) => vehicle_type === 'teacher_shuttle');
