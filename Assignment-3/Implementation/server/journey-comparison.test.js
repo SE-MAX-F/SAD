@@ -55,7 +55,8 @@ test('旧版补查只读取所缺的校车车型，并沿用维护端发车时�
   const timetable = readShuttleTimetable();
   timetable.trips = timetable.trips.map(trip => trip.type === 'fixed_shuttle' && trip.departure_start === '12:15'
     ? { ...trip, departure_start: '09:55' } : trip);
-  const amap = { ...map, async transit() { assert.fail('两校区校车补查无需请求单独的公交方案'); } };
+  const transitCalls = [];
+  const amap = { ...map, async transit(a, b) { transitCalls.push([a, b]); return []; } };
   const result = await compareJourneys({
     ...request(jd, sp, '09:30'), latest_arrival_at: date + 'T11:15:00+08:00',
     shuttle_only: true, shuttle_types: ['fixed_shuttle'],
@@ -66,6 +67,8 @@ test('旧版补查只读取所缺的校车车型，并沿用维护端发车时�
   const plan = result.groups[0].plans[0];
   assert.equal(plan.arrive_at, date + 'T10:56');
   assert.equal(plan.duration_s, 5160);
+  assert.equal(transitCalls.length, 2);
+  assert.ok(transitCalls.every(([a, b]) => a !== jd || b !== sp));
   assert.deepEqual(plan.shuttle_timing, {
     access: { mode: 'walk', duration_s: 360 }, wait_s: 1140, ride_s: 3300,
     egress: { mode: 'walk', duration_s: 360 },
@@ -97,22 +100,47 @@ test('公交服务失败时保留可计算的校车方案，缺少身份时仍�
   assert.deepEqual(missing.groups.map(({ state }) => state), ['results', 'needs_identity']);
 });
 
-test('按校车预计到站时刻规划末段公交并以完整到达时间检查期限', async () => {
-  const remote = asPoint('四平路外目的地', 121.55, 31.30);
+test('嘉定到五角场比较两段接驳并按完整耗时检查到达期限', async () => {
+  const wujiaochang = asPoint('五角场地铁站', 121.514, 31.298);
+  const timetable = readShuttleTimetable();
+  const trip = timetable.trips.find(item => item.type === 'teacher_shuttle' && item.departure_start === '20:25');
+  const { boarding_point: boarding, alighting_point: alighting } = trip;
   const seen = [];
   const connected = {
-    ...map,
+    async walking(a, b) {
+      seen.push(['walk', a, b]);
+      return b === wujiaochang ? { seconds: 2400, meters: 2947 } : { seconds: 240, meters: 289 };
+    },
     async transit(a, b, departure) {
-      seen.push([a.name, b.name, departure]);
-      return map.transit(a, b);
+      seen.push(['transit', a, b, departure]);
+      return [
+        { duration_s: 120, walk_distance_m: 200, legs: [{ kind: '步行' }] },
+        { duration_s: b === wujiaochang ? 1200 : 360, walk_distance_m: 300, fare_yuan: 3,
+          legs: [{ kind: '乘车', title: '地铁10号线' }] },
+      ];
     },
   };
-  const result = await compareJourneys({
-    ...request(jd, remote, '07:30'), latest_arrival_at: date + 'T10:00:00+08:00',
-  }, { amap: connected, timetable: readShuttleTimetable });
-  assert.ok(seen.some(([a, b, at]) => /赤峰路200号/.test(a) && b === remote.name &&
-    at === Date.parse(date + 'T08:55:00+08:00')));
-  assert.equal(result.groups[1].state, 'no_match');
+  const input = { ...request(jd, wujiaochang, '19:52'), shuttle_only: true };
+  const options = { amap: connected, timetable: () => ({ ...timetable, trips: [trip] }) };
+  const { groups: [school] } = await compareJourneys(input, options);
+  assert.deepEqual(seen, [
+    ['walk', jd, boarding],
+    ['transit', jd, boarding, Date.parse(date + 'T19:52:00+08:00')],
+    ['walk', alighting, wujiaochang],
+    ['transit', alighting, wujiaochang, Date.parse(date + 'T21:30:00+08:00')],
+  ]);
+  const [plan] = school.plans;
+  assert.deepEqual(plan.shuttle_timing, {
+    access: { mode: 'walk', duration_s: 240 }, wait_s: 1740, ride_s: 3900,
+    egress: { mode: 'transit', duration_s: 1200 },
+  });
+  assert.equal(plan.arrive_at, date + 'T21:50');
+  assert.equal(plan.duration_s, 7080);
+  assert.equal(plan.walk_distance_m, 589);
+  assert.equal(plan.legs.at(-1).title, '地铁10号线');
+  assert.match(plan.fare_text, /公交地铁接驳约 3 元/);
+  const late = await compareJourneys({ ...input, latest_arrival_at: date + 'T21:49:00+08:00' }, options);
+  assert.equal(late.groups[0].state, 'no_match');
 });
 
 test('公交地铁按偏好排序，校车继续单独分组', async () => {

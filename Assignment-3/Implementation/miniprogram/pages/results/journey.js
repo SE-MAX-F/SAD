@@ -24,15 +24,16 @@ function shuttleTiming(plan, departure) {
   const { shuttle_timing: timing, board_by: boardBy } = plan;
   const day = departure.slice(0, 10);
   const phases = timing ? [
-    { label: timing.access?.mode === 'transit' ? '首段公交接驳' : '步行到上车点', seconds: timing.access?.duration_s },
+    { label: timing.access?.mode === 'transit' ? '上车前公交／地铁' : '步行到上车点', seconds: timing.access?.duration_s },
     { label: '候车', seconds: timing.wait_s },
     { label: '乘坐校车', seconds: timing.ride_s },
-    { label: timing.egress?.mode === 'transit' ? '下车后公交接驳' : '下车后步行', seconds: timing.egress?.duration_s },
+    { label: timing.egress?.mode === 'transit' ? '下车后公交／地铁' : '下车后步行', seconds: timing.egress?.duration_s },
   ] : [];
   return {
     boardingDeadline: boardBy ? (boardBy.slice(0, 10) === day ? boardBy.slice(11, 16) : displayTime(boardBy)) : '',
+    shuttleRideDuration: durationLabel(timing?.ride_s),
     phases: phases.filter(phase => Number.isFinite(phase.seconds) && phase.seconds >= 0)
-      .map(phase => ({ label: phase.label, duration: durationLabel(phase.seconds) })),
+      .map(phase => ({ label: phase.label, duration: durationLabel(phase.seconds, false) })),
   };
 }
 
@@ -57,7 +58,7 @@ async function compare(request, { shuttleTypes } = {}) {
           return {
             ...plan,
             lines,
-            durationParts: timeParts(shuttle ? plan.shuttle_timing?.ride_s : plan.duration_s, true),
+            durationParts: timeParts(plan.duration_s, !shuttle),
             ...(shuttle ? shuttleTiming(plan, result.departure_at) : {}),
             arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
             arrivalTime: plan.arrive_at.slice(11, 16),

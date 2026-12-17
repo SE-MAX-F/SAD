@@ -52,8 +52,8 @@ function timeParts(seconds, roundToMinute = false) {
   ].filter(part => part.value || (duration === 0 && part.unit === '分钟'));
 }
 
-function durationLabel(seconds) {
-  return timeParts(seconds, true).map(part => part.value + ' ' + part.unit).join(' ');
+function durationLabel(seconds, roundToMinute = true) {
+  return timeParts(seconds, roundToMinute).map(part => part.value + ' ' + part.unit).join(' ');
 }
 
 function lineInfo(name) {
