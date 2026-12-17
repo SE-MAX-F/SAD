@@ -3,6 +3,7 @@
     "pages/query/index",
     "pages/results/index",
     "pages/guide/index",
+    "pages/journey-guide/index",
     "pages/feedback/index",
     "pages/shuttle-timetable/index"
   ],

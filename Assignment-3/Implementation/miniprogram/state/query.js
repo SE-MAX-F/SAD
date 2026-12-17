@@ -279,8 +279,16 @@ function createQueryState() {
     if (current?.status === 'loading' && current.request === request) current = null;
   }
 
+  let selectedJourneyPlan = null;
+  function selectJourney(plan) {
+    selectedJourneyPlan = plan || null;
+  }
+  function readJourneyPlan() {
+    return selectedJourneyPlan;
+  }
+
   return { read, readForm, readRevision, edit, reset, requestEditor, consumeEditor, readDefaultIdentity, rememberIdentity, start, startWithIdentity,
-    startAdjustment, restoreAdjustment, claim, complete, useJourneyFallback, completeJourney, fail, select, cancel, prepareNow, previewNow, adoptNow,
+    startAdjustment, restoreAdjustment, claim, complete, useJourneyFallback, completeJourney, fail, select, selectJourney, readJourneyPlan, cancel, prepareNow, previewNow, adoptNow,
     checkChange, applyChange };
 }
 
