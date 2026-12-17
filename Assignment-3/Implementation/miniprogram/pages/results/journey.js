@@ -1,6 +1,7 @@
 const config = require('../../config/runtime');
 const { requestJson } = require('../../services/http');
 const { durationLabel, timeParts, lineInfo } = require('../../domain/comparison');
+const { queryState } = require('../../state/query');
 
 const sections = [
   { kind: 'shuttle', title: '同济校车接驳', source: '学校班次 · 高德接驳' },
@@ -169,7 +170,16 @@ function journeyView(context) {
 const journeyActions = {
   toggleJourney(event) {
     const { id } = event.currentTarget.dataset;
-    this.setData({ openJourneyId: this.data.openJourneyId === id ? '' : id });
+    const allPlans = [
+      ...(this.data.journey?.sections || []).flatMap(section => section.plans || []),
+      ...(this.data.campusShuttles?.plans || []),
+    ];
+    const plan = allPlans.find(item => item.id === id) || null;
+    if (plan) queryState.selectJourney(plan);
+    this.setData({ openJourneyId: id });
+    if (plan) {
+      wx.navigateTo?.({ url: '/pages/journey-guide/index' });
+    }
   },
 
   showJourneyPoint(event) {
