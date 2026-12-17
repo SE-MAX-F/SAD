@@ -1,6 +1,6 @@
 const config = require('../../config/runtime');
 const {
-  places, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions,
+  places, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions, activeLocation,
 } = require('../../domain/conditions');
 const { naturalInput, courseInput, parseNatural, apiNaturalSource } = require('../../services/inputs');
 const { validCoordinates, nearestPlace } = require('../../domain/coordinates');
@@ -38,6 +38,10 @@ function courseImportIssue(issue) {
 }
 const allPlaces = [{ name: '请选择', index: -1 }, ...places.map(({ name }, index) => ({ name, index }))];
 const travelPlaces = allPlaces.filter(item => item.index < 0 || !['O', 'D'].includes(places[item.index].place_id));
+function publicForm(form) {
+  const { locationFix, ...display } = form;
+  return display;
+}
 function placePicker(form, withExamples) {
   const hasExample = [form.originIndex, form.destinationIndex].some(index => ['O', 'D'].includes(places[index]?.place_id));
   const choices = withExamples || hasExample ? allPlaces : travelPlaces;
@@ -142,11 +146,12 @@ Page({
     coursePreview: null,
     courseMissing: [],
     courseError: '',
-    form: queryState.readForm(),
+    form: publicForm(queryState.readForm()),
     locating: false,
     locationStatus: '',
     locationMessage: '',
     usingLocation: false,
+    originSource: 'manual',
     error: '',
     healthMessage: '',
     checkingHealth: false,
@@ -187,6 +192,10 @@ Page({
 
   onHide() {
     this.voice?.cancel();
+    if (this.locationRequest) {
+      this.locationRequest = null;
+      this.setData({ locating: false, locationStatus: '', locationMessage: '' });
+    }
   },
 
   onUnload() {
@@ -267,10 +276,13 @@ Page({
 
   syncForm(data = {}) {
     const form = queryState.readForm();
-    if (this.locationFix && (this.locationFix.index !== form.originIndex || form.courseSources.origin)) {
+    const fix = activeLocation(form);
+    if (this.locationFix && !fix) {
       this.clearLocation();
+      if (form.locationFix) data = { locationStatus: 'expired', locationMessage: '本次位置已失效，将使用收录地点参考点。', ...data };
     }
-    const usingLocation = !!this.locationFix;
+    this.locationFix = fix ? { index: fix.index, distance: fix.distance } : null;
+    const usingLocation = Boolean(fix);
     const withExamples = config.MODE === 'MOCK' || (data.showTools ?? this.data.showTools) ||
       (data.naturalEnabled ?? this.data.naturalEnabled);
     const courseActive = Boolean(form.courseLowerBound || Object.keys(form.courseSources).length);
@@ -284,7 +296,8 @@ Page({
       canReuse ? '可直接查询，或输入要修改的条件' :
       form.departureCleared ? '输入新的出发时间，如上午 10 点出发' :
       usingLocation ? '输入目的地和出发时间' : '输入出行需求，如明天上午 9:40 从嘉定校区去虹桥火车站';
-    this.setData({ form, currentTrip, courseActive, canReuse, sentenceHint, usingLocation,
+    this.setData({ form: publicForm(form), currentTrip, courseActive, canReuse, sentenceHint, usingLocation,
+      originSource: usingLocation ? 'authorized_location' : 'manual',
       ...placePicker(form, withExamples), ...formLabels(form),
       ...(usingLocation ? { originLabel: '我的位置' } : {}),
       preferenceSummary: preferenceSummary(form), ...data });
@@ -319,7 +332,9 @@ Page({
   changePlace(event) {
     const selected = this.data.placeOptions[Number(event.detail.value)];
     const field = event.currentTarget.dataset.field;
-    if (selected && selected.index !== this.data.form[field]) this.edit({ [field]: selected.index });
+    if (selected && (selected.index !== this.data.form[field] || (field === 'originIndex' && this.data.usingLocation))) {
+      this.edit({ [field]: selected.index });
+    }
   },
 
   clearLocation() {
@@ -347,28 +362,31 @@ Page({
         return;
       }
       if (!point || !validCoordinates(point.latitude, point.longitude)) {
-        this.setData({ locating: false, locationStatus: denied ? 'denied' : 'failed',
+        if (form.locationFix) queryState.edit({ locationFix: null });
+        this.syncForm({ locating: false, locationStatus: denied ? 'denied' : 'failed',
           locationMessage: denied ? '未授权定位，请手动选择出发地。' : '未取得当前位置，请手动选择出发地。' });
         return;
       }
-      // 仅在此处使用精确坐标。查询、AI 和本地存储均不接收手机坐标。
       const nearest = nearestPlace({ latitude: point.latitude, longitude: point.longitude, coordinate_system: 'GCJ-02' },
         travelPlaces.map(item => places[item.index]));
       const index = nearest && places.findIndex(item => item.name === nearest.name);
       const nearby = nearest && index >= 0 && nearest.meters <= nearbyMeters;
       if (!nearby || index === form.destinationIndex) {
-        this.setData({ locating: false, locationStatus: 'unavailable',
+        if (form.locationFix) queryState.edit({ locationFix: null });
+        this.syncForm({ locating: false, locationStatus: 'unavailable',
           locationMessage: nearby ? '附近地点与目的地相同，请手动选择其他出发地。' :
             '附近没有可匹配的收录地点，请手动选择出发地。' });
         return;
       }
       const distance = nearest.meters < 1000 ? nearest.meters + ' 米' : (nearest.meters / 1000).toFixed(1) + ' 公里';
-      this.edit({ originIndex: index });
-      this.locationFix = { index, distance };
+      this.edit({ originIndex: index, locationFix: { index, distance,
+        latitude: point.latitude, longitude: point.longitude, receivedAt: Date.now() } });
+      const usingLocation = Boolean(activeLocation(queryState.readForm()));
       const showDemo = this.data.allowDemo && !this.data.naturalEnabled && !this.data.naturalText &&
-        canShowDemo(queryState.readForm(), true);
-      this.syncForm({ locating: false, locationStatus: 'located', sheet: '',
-        locationMessage: nearest.name + '附近，距参考点直线约 ' + distance + '。',
+        canShowDemo(queryState.readForm(), usingLocation);
+      this.syncForm({ locating: false, locationStatus: usingLocation ? 'located' : 'reference', sheet: '',
+        locationMessage: nearest.name + '附近，距参考点直线约 ' + distance + '。' +
+          (usingLocation ? '' : '指定时间行程使用收录地点参考点。'),
         demoText: showDemo ? demoSentence : '' });
     };
     try {
@@ -1064,6 +1082,7 @@ Page({
   openResults(inputSource, parsedRequest) {
     if (this.data.opening) return;
     const form = queryState.readForm();
+    if (this.data.usingLocation && !activeLocation(form)) this.syncForm();
     const source = inputSource || (Object.keys(form.courseSources).length ? form.timetableSource || courseInput.source : '');
     const { request, error, duplicate } = queryState.start(source, parsedRequest);
     if (duplicate) return;

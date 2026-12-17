@@ -47,6 +47,9 @@ function samePlan(a, b) {
     'fare_complete', 'transfer_count', 'walk_distance_m'];
   if (!metrics.every(key => left[key] === right[key]) ||
       JSON.stringify(left.selected_trips) !== JSON.stringify(right.selected_trips)) return false;
+  const access = item => item.steps.filter(step => step.type === 'walk' || step.type === 'cycle')
+    .map(({ type, from, to, distance_m }) => ({ type, from, to, distance_m }));
+  if (JSON.stringify(access(left)) !== JSON.stringify(access(right))) return false;
   const rides = item => item.steps.filter(step => step.type === 'ride');
   const before = rides(left);
   const after = rides(right);

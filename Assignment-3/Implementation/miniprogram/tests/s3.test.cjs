@@ -586,6 +586,7 @@ test('正式自然语言识别凭据样式后清空输入且不发送请求', as
 test('定位拒绝或失败后保留手选，旧回调和重复点击不会改写起点', t => {
   const { home, requests } = mountPages(t);
   home.loadNormal();
+  home.edit({ departureIntent: 'now' });
   const calls = [];
   global.wx.getLocation = options => calls.push(options);
   home.locateOrigin();
@@ -626,7 +627,7 @@ test('定位拒绝或失败后保留手选，旧回调和重复点击不会改�
   assert.equal(home.data.usingLocation, false);
 });
 
-test('手机定位自动收起面板，查询只发送收录地点，手选同一校区也能退出我的位置', async t => {
+test('手机定位自动收起面板，正式查询携带当前位置，AI 只接收收录地点，手选同一校区清除位置', async t => {
   const { home, requests } = mountPages(t);
   wx.getDeviceInfo = () => ({ platform: 'android' });
   wx.getAccountInfoSync = () => ({ miniProgram: { envVersion: 'develop' } });
@@ -660,10 +661,72 @@ test('手机定位自动收起面板，查询只发送收录地点，手选同�
   assert.equal(home.locationFix, null);
   home.edit({ destinationIndex: 4 });
   home.locateOrigin();
-  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.latitude, places[2].latitude);
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.latitude, point.latitude);
+  home.submit();
+  const sent = requests.at(-1);
+  assert.match(sent.url, /queries$/);
+  assert.deepEqual(sent.data.conditions.origin, { ...places[2], ...point, selection_source: 'authorized_location' });
   home.edit({ originIndex: 3 });
   assert.equal(home.data.usingLocation, false);
   assert.equal(home.data.originLabel, '四平路校区');
+});
+
+test('S8 选择目的地与身份续查保留定位，明确修改起点或指定时间清除实际位置', async t => {
+  const { home, requests } = mountPages(t);
+  const point = { latitude: 31.283, longitude: 121.215 };
+  wx.getLocation = options => options.success(point);
+  home.locateOrigin();
+  home.changeNaturalText(event({}, '去上海虹桥火车站，我是学生'));
+  const task = home.sendNatural();
+  const parsed = requests.at(-1);
+  assert.equal(parsed.data.known_conditions.origin.selection_source, 'manual');
+  await replyWithChanges(parsed, { destination: '上海虹桥火车站', identity_category: 'student' });
+  await task;
+  assert.deepEqual(requests.at(-1).data.conditions.origin, { ...places[2], ...point, selection_source: 'authorized_location' });
+  home.setData({ opening: false });
+  home.edit({ departureIntent: 'scheduled', date: '2026-12-21', time: '10:00' });
+  assert.equal(home.data.usingLocation, false);
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.selection_source, 'manual');
+  home.edit({ departureIntent: 'now' });
+  home.locateOrigin();
+  home.changeNaturalText(event({}, '出发地改为同济大学嘉定校区'));
+  const change = home.sendNatural();
+  await replyWithChanges(requests.at(-1), { origin: '同济大学嘉定校区' });
+  await change;
+  assert.equal(requests.at(-1).data.conditions.origin.selection_source, 'manual');
+});
+
+test('S8 定位后的补问、重新定位失败、离页回调与课表起点按当前条件处理', async t => {
+  const { home, requests } = mountPages(t);
+  let locate;
+  wx.getLocation = options => { locate = options; };
+  home.locateOrigin();
+  locate.success({ latitude: 31.283, longitude: 121.215 });
+  home.changeNaturalText(event({}, '帮我查路线'));
+  const first = home.sendNatural();
+  await replyWithChanges(requests.at(-1), {});
+  await first;
+  assert.ok(home.data.question);
+  assert.equal(home.data.usingLocation, true);
+  const fix = queryState.readForm().locationFix;
+  home.cancelNatural();
+  home.edit({ destinationIndex: 4 });
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.latitude, fix.latitude);
+  home.locateOrigin();
+  locate.fail({ errMsg: 'getLocation:fail auth deny' });
+  assert.equal(home.data.usingLocation, false);
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.selection_source, 'manual');
+  home.locateOrigin();
+  home.onHide();
+  locate.success({ latitude: 31.283, longitude: 121.215 });
+  assert.equal(home.data.usingLocation, false);
+  home.locateOrigin();
+  locate.success({ latitude: 31.284, longitude: 121.216 });
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.latitude, 31.284);
+  const { draft } = courseInput.generate(courses, previous, target, queryState.readForm());
+  home.edit(draft);
+  assert.equal(home.data.usingLocation, false);
+  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.selection_source, 'manual');
 });
 
 test('远离收录点、与目的地相同、课表锁定起点时均不自动改写', t => {
