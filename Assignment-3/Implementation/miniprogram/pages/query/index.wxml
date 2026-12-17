@@ -85,34 +85,38 @@
         </view>
       </view>
       <view wx:if="{{reviewPlaceFields.length}}" class="ai-place-review">
-        <view class="row">
-          <text class="clarify-label">确认出行地点</text>
-          <button wx:if="{{!question || reviewPlacesPending}}" class="btn revise" disabled="{{parsing || opening}}" bindtap="reviseNatural">修改原话</button>
+        <view class="place-review-head">
+          <text class="place-review-title">确认出行地点</text>
+          <button wx:if="{{!question || reviewPlacesPending}}" class="btn place-revise" hover-class="pressed"
+            disabled="{{parsing || opening}}" bindtap="reviseNatural"><view class="icon compose"></view>修改原话</button>
         </view>
-        <view wx:if="{{reviewPlacesPending}}" class="muted">有地点未匹配到常用地点。核对地名后，可点「高德搜索」。</view>
+        <view wx:if="{{reviewPlacesPending}}" class="place-review-hint">未匹配到常用地点。核对地名后再搜索。</view>
         <view wx:for="{{reviewPlaceFields}}" wx:for-item="placeField" wx:key="*this" class="ai-place-field">
-          <view class="clarify-label">{{placeField === 'origin' ? '出发地' : '目的地'}}</view>
-          <view class="row place-search-input">
-            <input class="control" aria-label="{{placeField === 'origin' ? '编辑出发地' : '编辑目的地'}}"
+          <view class="place-field-head">
+            <text>{{placeField === 'origin' ? '出发地' : '目的地'}}</text>
+            <text wx:if="{{reviewPlaces[placeField].selected}}" class="place-selected" aria-live="polite">已选</text>
+          </view>
+          <view class="place-search-input">
+            <input class="place-keyword" aria-label="{{placeField === 'origin' ? '编辑出发地' : '编辑目的地'}}"
               data-field="{{placeField}}" value="{{reviewPlaces[placeField].keyword}}" maxlength="40"
               placeholder="{{reviewPlaces[placeField].label}}" disabled="{{parsing || opening}}"
-              confirm-type="search" bindinput="changeReviewKeyword" bindconfirm="searchReviewPlaces" />
-            <button class="btn secondary" data-field="{{placeField}}" bindtap="searchReviewPlaces"
-              loading="{{reviewPlaces[placeField].searching}}" disabled="{{reviewPlaces[placeField].searching || parsing || opening}}">高德搜索</button>
+              confirm-type="search" cursor-spacing="72" bindfocus="setTyping" bindblur="setTyping"
+              bindinput="changeReviewKeyword" bindconfirm="searchReviewPlaces" />
+            <button class="btn place-search-action" hover-class="pressed" data-field="{{placeField}}" bindtap="searchReviewPlaces"
+              loading="{{reviewPlaces[placeField].searching}}" disabled="{{reviewPlaces[placeField].searching || parsing || opening}}">
+              {{reviewPlaces[placeField].searching ? '搜索中' : '高德搜索'}}
+            </button>
           </view>
-          <view wx:if="{{reviewPlaces[placeField].message}}" class="muted stack">{{reviewPlaces[placeField].message}}</view>
-          <view wx:if="{{reviewPlaces[placeField].selected}}" class="muted stack">已选 · {{reviewPlaces[placeField].selected}}</view>
-          <button wx:for="{{reviewPlaces[placeField].matches}}" wx:for-item="match" wx:for-index="matchIndex" wx:key="id"
-            class="btn row ai-place-option" data-field="{{placeField}}" data-index="{{matchIndex}}" bindtap="chooseReviewPlace">
-            <view class="flex-copy wrap">
-              <view>{{match.name}}</view>
-              <view wx:if="{{match.address}}" class="muted">{{match.address}}</view>
-            </view>
-            <view class="chevron"></view>
-          </button>
+          <view wx:if="{{reviewPlaces[placeField].message}}" class="place-message" aria-live="polite">{{reviewPlaces[placeField].message}}</view>
+          <view wx:if="{{reviewPlaces[placeField].matches.length}}" class="place-matches">
+            <button wx:for="{{reviewPlaces[placeField].matches}}" wx:for-item="match" wx:for-index="matchIndex" wx:key="id"
+              class="btn place-match" hover-class="pressed" data-field="{{placeField}}" data-index="{{matchIndex}}" bindtap="chooseReviewPlace">
+              <template is="place-match-content" data="{{match}}" />
+            </button>
+          </view>
         </view>
-        <button wx:if="{{!reviewPlacesPending && !question}}" class="btn primary stack" loading="{{opening}}"
-          disabled="{{opening}}" bindtap="submitPlaceReview">查询方案</button>
+        <button wx:if="{{!reviewPlacesPending && !question}}" class="btn primary place-review-submit" hover-class="primary-hover"
+          loading="{{opening}}" disabled="{{opening}}" bindtap="submitPlaceReview">查询方案</button>
       </view>
       <view wx:if="{{naturalError}}" class="callout error stack">{{naturalError}}</view>
       <view wx:if="{{homeView === 'home' && reviewPlaceFields.length && error}}" class="callout error stack">{{error}}</view>
@@ -418,19 +422,20 @@
 
     <view wx:if="{{sheet === 'place-search'}}" class="card sheet-list">
       <view class="heading">{{searchField === 'origin' ? '搜索出发地' : '搜索目的地'}}</view>
-      <view class="row place-search-input">
-        <input class="control" value="{{placeKeyword}}" maxlength="40" bindinput="changePlaceKeyword"
-          confirm-type="search" bindconfirm="searchPlaces" placeholder="输入上海地点，如五角场或航站楼" />
-        <button class="btn primary" loading="{{searchingPlaces}}" disabled="{{searchingPlaces}}" bindtap="searchPlaces">搜索</button>
+      <view class="place-search-input">
+        <input class="place-keyword" value="{{placeKeyword}}" maxlength="40" bindinput="changePlaceKeyword"
+          aria-label="{{searchField === 'origin' ? '输入出发地' : '输入目的地'}}" confirm-type="search" cursor-spacing="24"
+          bindconfirm="searchPlaces" placeholder="地名、地铁站或地址" />
+        <button class="btn place-search-action" hover-class="pressed" loading="{{searchingPlaces}}"
+          disabled="{{searchingPlaces}}" bindtap="searchPlaces">{{searchingPlaces ? '搜索中' : '高德搜索'}}</button>
       </view>
-      <view wx:if="{{placeSearchMessage}}" class="muted stack">{{placeSearchMessage}}</view>
-      <button wx:for="{{placeMatches}}" wx:key="id" class="btn row sheet-item" data-index="{{index}}" bindtap="pickSearchResult">
-        <view class="flex-copy wrap">
-          <view>{{item.name}}</view>
-          <view wx:if="{{item.address}}" class="muted">{{item.address}}</view>
-        </view>
-        <view class="chevron"></view>
-      </button>
+      <view wx:if="{{placeSearchMessage}}" class="place-message" aria-live="polite">{{placeSearchMessage}}</view>
+      <view wx:if="{{placeMatches.length}}" class="place-matches">
+        <button wx:for="{{placeMatches}}" wx:key="id" class="btn place-match" hover-class="pressed"
+          data-index="{{index}}" bindtap="pickSearchResult">
+          <template is="place-match-content" data="{{match: item}}" />
+        </button>
+      </view>
     </view>
 
     <view wx:if="{{sheet === 'import'}}" class="card sheet-list">
@@ -653,3 +658,12 @@
     </view>
   </block>
 </view>
+
+<template name="place-match-content">
+  <view class="icon pin"></view>
+  <view class="flex-copy wrap">
+    <view class="place-match-name">{{match.name}}</view>
+    <view wx:if="{{match.address}}" class="place-match-address">{{match.address}}</view>
+  </view>
+  <view class="chevron"></view>
+</template>
