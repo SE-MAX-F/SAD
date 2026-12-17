@@ -20,11 +20,16 @@ function fingerprint(body) {
   return createHash('sha256').update(JSON.stringify(body)).digest('hex');
 }
 
+function knownSelectedPoint(point) {
+  return point?.coordinate_system === 'GCJ-02' && Number.isFinite(point.longitude) && Number.isFinite(point.latitude) &&
+    typeof point.name === 'string' && point.name.trim() && point.name.length <= 120;
+}
+
 function projectKnown(form) {
   const input = Object.fromEntries(metadataFields.filter(key => form[key] != null).map(key => [key, form[key]]));
   for (const field of ['origin', 'destination']) {
     const name = typeof form[field] === 'string' ? form[field] : form[field]?.name;
-    if (catalog.includes(name)) input[field] = name;
+    if (catalog.includes(name) || knownSelectedPoint(form[field])) input[field] = name;
   }
   for (const prefix of ['departure', 'latest_arrival']) {
     const at = form[prefix + '_at'];
@@ -63,8 +68,14 @@ function mergeForm(known, origins, parsed) {
     }
   }
   for (const [field, value] of Object.entries(parsed.changes)) {
-    form[field] = ['origin', 'destination'].includes(field) ? places.get(value) ?? value : value;
     provenance[field] = 'user';
+    if (field === 'origin' || field === 'destination') {
+      const other = field === 'origin' ? 'destination' : 'origin';
+      const confirmed = [known[field], known[other]].find(point => knownSelectedPoint(point) && point.name === value);
+      form[field] = confirmed ?? places.get(value) ?? value;
+    } else {
+      form[field] = value;
+    }
   }
   return { form, provenance };
 }
@@ -118,12 +129,12 @@ export async function handleParse(request, response) {
 }
 
 // 明确的钟点和已收录的地点可直接校验，仍走同一套条件合并与课表冲突处理。
-function explicitReply(text, pending, answers) {
+function explicitReply(text, pending, answers, placeCatalog) {
   const field = pending?.field;
   const value = text.trim();
   const valid = (key, input) => typeof input === 'string' && (
     (['departure_time', 'latest_arrival_time'].includes(key) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(input)) ||
-    (['origin', 'destination'].includes(key) && catalog.includes(input)));
+    (['origin', 'destination'].includes(key) && placeCatalog.includes(input)));
   const changes = {};
   if (Array.isArray(pending?.items)) {
     if (!isObject(answers) || !pending.items.length) return null;
@@ -147,13 +158,14 @@ async function parseRequest(body, meta, known) {
     const projected = projectKnown(known);
     if (typeof projected.luggage === 'string') delete projected.luggage;
     const pending = body.pending_question;
-    const reply = explicitReply(body.text, pending, body.clarification_answers);
+    const placeCatalog = [...new Set([...catalog, ...[projected.origin, projected.destination].filter(Boolean)])];
+    const reply = explicitReply(body.text, pending, body.clarification_answers, placeCatalog);
     if (body.clarification_answers != null && !reply) {
       return { status: 400, payload: { ...meta, error_code: 'INVALID_CLARIFICATION' } };
     }
     if (reply) return { status: 200, payload: { ...meta, ...resolveParse(body, reply, reference_now) } };
     const { output } = await completeModel('parse', {
-      text: body.text, reference_now, timezone: 'Asia/Shanghai', place_catalog: catalog,
+      text: body.text, reference_now, timezone: 'Asia/Shanghai', place_catalog: placeCatalog,
       known_conditions: projected,
       pending_question: isObject(pending) ? { field: pending.field,
         fields: Array.isArray(pending.items) ? pending.items.map(item => item?.field) : undefined } : null,

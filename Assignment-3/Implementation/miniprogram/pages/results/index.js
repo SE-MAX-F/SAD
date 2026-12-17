@@ -4,6 +4,7 @@ const { comparisonView, sortOptions, sortRequest } = require('../../domain/compa
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
 const { explain } = require('../../services/results');
+const { compare, journeyView, journeyActions } = require('./journey');
 
 const expiredExplanation = '查询结果已过期，请重新查询后再获取解释。';
 const explanationAccessErrors = {
@@ -23,7 +24,8 @@ function adviceParagraphs(text, view) {
 }
 
 Page({
-  data: { mode: config.MODE, sortOptions, view: resultsView(null), navigationError: '', explanation: '',
+  ...journeyActions,
+  data: { journeyMode: false, journey: null, openJourneyId: '', mode: config.MODE, sortOptions, view: resultsView(null), navigationError: '', explanation: '',
     explanationAction: '', explanationLoading: false, advice: [], adviceExpanded: false, longAdvice: false,
     diagnoses: [], diagnosesExpanded: false, showLater: false, diagnosisSummary: '', adjustmentMessage: '' },
 
@@ -54,6 +56,11 @@ Page({
 
   refresh() {
     const context = queryState.read();
+    if (context?.journeyMode) {
+      this.setData({ journeyMode: true, journey: journeyView(context),
+        ...(context.status === 'loading' ? { openJourneyId: '' } : {}) });
+      return;
+    }
     const view = comparisonView(context, resultsView(context));
     const diagnoses = diagnosesView(context, queryState.readForm());
     const deadline = diagnoses[0]?.deadline;
@@ -113,6 +120,15 @@ Page({
   async run(request) {
     if (!queryState.claim(request)) return;
     this.request = request;
+    if (queryState.read().journeyMode) {
+      try {
+        const journey = await compare(request);
+        if (queryState.completeJourney(request, journey)) this.refresh();
+      } catch (error) {
+        if (queryState.fail(request, error.message)) this.refresh();
+      }
+      return;
+    }
     try {
       const response = await queryService().query(request);
       if (request.adjustment_selection && !response.adjustment_confirmation?.applied) {
@@ -221,17 +237,25 @@ Page({
     }
   },
 
+  async onPullDownRefresh() {
+    try {
+      if (this.data.journeyMode) await this.retry();
+    } finally {
+      wx.stopPullDownRefresh();
+    }
+  },
+
   retry() {
     const previous = queryState.read();
     const previousRequest = previous?.request;
     const payload = previousRequest && {
       conditions: previousRequest.conditions, interaction_context: previousRequest.interaction_context,
     };
-    const { request } = queryState.start(previous?.inputSource, payload);
+    const { request } = queryState.start(previous?.inputSource, payload, previous?.journeyMode);
     if (!request) return;
     this.setData({ adjustmentMessage: '' });
     this.refresh();
-    this.run(request);
+    return this.run(request);
   },
 
   edit() {

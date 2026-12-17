@@ -1,4 +1,5 @@
 @import "../query/icons.wxss";
+@import "./journey.wxss";
 
 page { background: #f3f7fd; }
 .comparison {

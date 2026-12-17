@@ -30,7 +30,7 @@ npm run dev
 1. 在高德开放平台创建应用，添加 **Web 服务** Key。
 2. 在仓库根目录创建 `.env.amap.local`，填写下面的一行。此文件由 Git 忽略。团队的既有 `AMAP_WEB_SERVICE_KEY` 配置也可继续使用；部署可通过服务端环境变量设置 `AMAP_WEB_KEY`。
 3. 从仓库根目录进入 `Assignment-3/Implementation/server`，首次运行执行 `npm ci`，然后执行 `npm run dev`。修改 Key 后重启普通后端。
-4. 微信开发者工具使用本项目的小程序目录，在首页点「查询出行方案」。先点选起终点的校区，或搜索地名和地址并选择匹配地点。出发时间默认由服务端取上海当前时间，可改为指定日期和时间。地点关键词及所选地点的算路请求由服务端发往高德。选择校区时，首末段以校区参考点为准。
+4. 微信开发者工具使用本项目的小程序目录，在首页点「手动填写」。先点选起终点的校区，或搜索地名和地址并选择匹配地点，然后点「查询方案」。出发时间默认由服务端取上海当前时间，可改为指定日期和时间。地点关键词及所选地点的算路请求由服务端发往高德。选择校区时，首末段以校区参考点为准。
 
 ```dotenv
 AMAP_WEB_KEY=填写高德Web服务Key
@@ -41,9 +41,9 @@ AMAP_WEB_KEY=填写高德Web服务Key
 - 公交／地铁组使用高德返回的路线、耗时、步行和费用。校车组从维护数据库读取班次及车型规则，两段接驳各自调用高德。远距离接驳使用公交规划，查询末段时以预计下车时间为起点。
 - 已知上下车点坐标的线路可参与接驳，联调覆盖嘉定与四平路的定班车、教师班车往返。返程基线首次载入时补到维护库，已有同方向同车型安排保留。坐满发车班次继续在时刻表展示。
 - 目前候车计算留 2 分钟上车余量，车程按维护时长范围的上限估算。教师班车的学生方案显示预约条件，按实际预约结果乘车。
-- 其中一组查询失败时，另一组的结果仍能查看；高德无可用步行或公交数据时，受影响的接驳不以演示步行值继续计算。小程序首页的出行助手与课表入口沿用既有查询流程。
+- 其中一组查询失败时，另一组的结果仍能查看；高德无可用步行或公交数据时，受影响的接驳不以演示步行值继续计算。首页的「AI 一句话查询」「手动填写」和「从课表查询」使用同一新版接口及结果页。AI 负责查询前的条件提取和必要补问，课表提供出发下限和到达期限。
 
-新版通过 `GET /api/v1/journey-places?q=关键词` 搜索上海地点，提交查询时使用 `POST /api/v1/journey-comparison`。提交起终点的 GCJ-02 地点对象、`departure_mode`（`now` 或 `scheduled`）、指定模式下的 `departure_at`、可选的 `latest_arrival_at` 及 `identity_category`。响应包含本次出发时间与两个结果组，各自返回方案和查询状态。原 `/api/v1/queries` 继续服务既有查询入口和课表联调。
+新版通过 `GET /api/v1/journey-places?q=关键词` 搜索上海地点，提交查询时使用 `POST /api/v1/journey-comparison`。提交起终点的 GCJ-02 地点对象、`departure_mode`（`now` 或 `scheduled`）、指定模式下的 `departure_at`、可选的 `latest_arrival_at` 及 `identity_category`、可选的 `preferences`。响应包含本次出发时间与两个结果组，各自返回方案和查询状态。原 `/api/v1/queries` 用于开发测试中的合成路线和历史攻略联调。
 
 ## 普通查询联调
 
@@ -96,10 +96,10 @@ $result.ranking
 启动后端后使用 `POST /api/v1/ai/parse`。在仓库根目录的忽略文件 `.env.ai.local` 配置 DeepSeek，示例见 [AI 配置](ai-service-trial/.env.example)。表单查询、课表转换、攻略模板和版本查询可独立运行。
 
 - 解析请求带 `text`、`query_id`、`request_revision`、`parse_operation_id` 和已有表单条件。选课后用 `condition_origins` 标明哪些条件来自课表，用 `course_lower_bound` 保留前一门课的下课时间。
-- `query_ready` 时将 `query_request` 交给普通查询。`needs_input` 时展示 `clarification`。若新需求与课表冲突，返回 `clarification.code = course_conflict` 和 `query_request = null`。页面保留原条件，将 `course_alternative` 作为另一个选项。用户选定后才查询或继续补问，取消时不查询。出发晚于到达且与课表无关时，用 `invalid_time_order` 提示修改时间。解析服务不可用时可改用手动表单。
+- `query_ready` 时，小程序将 `query_request` 的地点、时刻、身份和偏好交给新版查询。`needs_input` 时展示 `clarification`。若新需求与课表冲突，返回 `clarification.code = course_conflict` 和 `query_request = null`。页面保留原条件，将 `course_alternative` 作为另一个选项。用户选定后才查询或继续补问，取消时不查询。出发晚于到达且与课表无关时，用 `invalid_time_order` 提示修改时间。解析服务不可用时可改用手动表单。
 - 语音输入走 `POST /api/v1/ai/transcribe`。在 `.env.ai.local` 填写豆包语音控制台的 `VOLC_ASR_API_KEY`（旧版控制台填 `VOLC_ASR_APP_KEY` 和 `VOLC_ASR_ACCESS_KEY`），并在控制台为应用开通「豆包录音文件识别模型 2.0」（`volc.seedasr.auc`）。已开通极速版时可设 `VOLC_ASR_RESOURCE_ID=volc.bigasr.auc_turbo`。小程序点麦克风开始录音，再点一次结束，识别文字填入一句话输入框后按解析接口处理。字段与状态见[语音转文字接口](../../Assignment-2/Interfaces/服务接口与恢复约定.md#86-语音转文字接口)。设置 `JIGO_MODEL_METRICS=1` 时，Express 输出识别状态码、耗时和服务日志号。
-- 乘车身份选填。手动查询、课表和一句话查询共用[身份筛选规则](query-design/README.md#乘车身份与查询范围)。只查到公共交通时，用户可在结果页补选身份，按原条件再查一次校园班车和公共交通。
-- 查询响应的 `plan_display[plan_id]` 提供本次行程的方案名、线路名、站名、站点明细（`place_details`，含位置说明 `address`、原官方称谓 `official_labels` 与 GCJ-02 `coordinates`）、路段明细（`leg_details`，含乘坐方向 `direction`、完整方向说明 `line_direction`、途经站数 `stop_count`、中途停靠站 `intermediate_stops`、所选班次路线说明 `route_note` 及首末班车 `first_train`/`last_train`）、预约详情（`reservation_state`、`reservation`）及乘车证件说明（`credential_note`）。票价和预约要求按本次乘车身份计算。攻略追问与反馈仍使用原方案编号和步骤下标。[在微信开发者工具中复测](miniprogram/README.md#正式用户端联调)
+- 乘车身份选填。手动查询、课表和一句话查询共用[身份筛选规则](query-design/README.md#乘车身份与查询范围)。新版结果页提示补充身份时，用户可返回预填表单选择身份，再提交原有的公交地铁与校车查询。
+- 查询响应的 `plan_display[plan_id]` 提供本次行程的方案名、线路名、站名、站点明细（`place_details`，含位置说明 `address`、原官方称谓 `official_labels` 与 GCJ-02 `coordinates`）、路段明细（`leg_details`，含乘坐方向 `direction`、完整方向说明 `line_direction`、途经站数 `stop_count`、中途停靠站 `intermediate_stops`、所选班次路线说明 `route_note` 及首末班车 `first_train`/`last_train`）、预约详情（`reservation_state`、`reservation`）及乘车证件说明（`credential_note`）。票价和预约要求按本次乘车身份计算。攻略追问与反馈仍使用原方案编号和步骤下标。[在微信开发者工具中复测](miniprogram/README.md#历史方案与攻略联调)
 - 有候选依据的查询返回 `result_access.token` 与 `expires_at`。读取 `/api/v1/results/{result_id}/guides`、请求 `explanations` 或 `guide-answers` 时均用 `Authorization: Bearer <token>`。`/guides` 的单段 `ready` 与多段 `segment_options` 均返回线路方向、途经站数、中途停靠站、路线说明、首末班车及上下车点地址与坐标（`boarding_point`、`alighting_point`）。解释和追问回传原查询关联及各自操作标识。攻略的 `step_index` 为原行程步骤从 0 开始的下标。
 - `POST /api/v1/results/{result_id}/guide-answers` 可省略 `step_index`。可用 `previous_operation_id` 关联本行程上一条答案的 `guide_operation_id`。全程问题返回 `scope: itinerary`，具体乘车段返回 `scope: ride`。仅在指代不明时返回 `state: needs_selection` 和 `segment_options`，选定后用新操作标识、原问题及选中的步骤下标继续。`action: edit_query` 提供返回修改入口，不直接改变行程。
 - 多项缺失时在 `clarification.items` 集中返回各项。全部点选后小程序在一次补问请求中带上 `clarification_answers`，按字段名提供选择。选择已收录地点或填写规范的 `HH:mm`，服务端直接合并并核对课表限制。自由表述交给模型识别。攻略追问只向模型提供当前问题和上一轮主题，事实来自本次查询快照。联调时可设置 `JIGO_MODEL_METRICS=1` 查看任务、模型、HTTP 状态、耗时及用量，默认关闭。

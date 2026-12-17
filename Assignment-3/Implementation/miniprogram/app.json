@@ -4,9 +4,7 @@
     "pages/results/index",
     "pages/guide/index",
     "pages/feedback/index",
-    "pages/shuttle-timetable/index",
-    "pages/journey-planner/index",
-    "pages/journey-results/index"
+    "pages/shuttle-timetable/index"
   ],
   "window": {
     "navigationBarTitleText": "济时出发",

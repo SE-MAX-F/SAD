@@ -69,3 +69,20 @@ test('按校车预计到站时刻规划末段公交并以完整到达时间检�
     at === Date.parse(date + 'T08:55:00+08:00')));
   assert.equal(result.groups[1].state, 'no_match');
 });
+
+test('公交地铁按偏好排序，校车继续单独分组', async () => {
+  const amap = {
+    ...map,
+    async transit() {
+      return [
+        { id: 'faster', duration_s: 4800, walk_distance_m: 500, fare_yuan: 6, legs: [] },
+        { id: 'lower-fare', duration_s: 5000, walk_distance_m: 700, fare_yuan: 5, legs: [] },
+        { id: 'unknown-fare', duration_s: 4600, walk_distance_m: 400, fare_yuan: null, legs: [] },
+      ];
+    },
+  };
+  const result = await compareJourneys({ ...request(jd, sp, '07:30'), preferences: ['total_fare_fen'] },
+    { amap, timetable: readShuttleTimetable });
+  assert.deepEqual(result.groups[0].plans.map(plan => plan.id), ['lower-fare', 'faster', 'unknown-fare']);
+  assert.equal(result.groups[1].state, 'results');
+});
