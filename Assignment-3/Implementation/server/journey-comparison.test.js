@@ -27,6 +27,21 @@ test('嘉定与四平路往返都返回公交组和校车组，校车匹配实�
   }
 });
 
+test('旧版补查只读取所缺的校车车型，并沿用维护端发车时刻', async () => {
+  const timetable = readShuttleTimetable();
+  timetable.trips = timetable.trips.map(trip => trip.type === 'fixed_shuttle' && trip.departure_start === '12:15'
+    ? { ...trip, departure_start: '09:55' } : trip);
+  const amap = { ...map, async transit() { assert.fail('两校区校车补查无需请求单独的公交方案'); } };
+  const result = await compareJourneys({
+    ...request(jd, sp, '09:30'), latest_arrival_at: date + 'T11:15:00+08:00',
+    shuttle_only: true, shuttle_types: ['fixed_shuttle'],
+  }, { amap, timetable: () => timetable });
+  assert.deepEqual(result.groups.map(group => group.kind), ['shuttle']);
+  assert.deepEqual(result.groups[0].plans.map(plan => [plan.vehicle_type, plan.shuttle_at]), [['fixed_shuttle', '09:55']]);
+  assert.match(result.groups[0].plans[0].boarding, /广楼/);
+  assert.equal(result.groups[0].plans[0].arrive_at, date + 'T10:56');
+});
+
 test('按照实际步行时间和乘车余量排除赶不上的班次，独立保留公交组', async () => {
   const earlier = await compareJourneys(request(jd, sp, '16:20'), { amap: map, timetable: readShuttleTimetable });
   const later = await compareJourneys(request(jd, sp, '16:26'), { amap: map, timetable: readShuttleTimetable });

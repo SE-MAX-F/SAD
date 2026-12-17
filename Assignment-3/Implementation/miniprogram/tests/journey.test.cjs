@@ -29,6 +29,28 @@ test('班车余量按上海日期及上车前步行计算，零余量、错过�
   assert.equal(readiness({}, ms('09:42:00')), null);
 });
 
+test('旧版方案比较直接展示可乘校车，即使班次晚于第一条路线', () => {
+  const day = '2026-12-15';
+  const make = (plan_id, id, time, duration_s) => ({
+    plan_id, version_id: 'V', state: 'applicable', itinerary: {
+      itinerary_id: id, duration_s, arrive_at: instant(time),
+      steps: [{ type: 'ride', start_at: instant(time), from: 'STOP', sequence: 0 }],
+    },
+  });
+  const early = make('P-PUBLIC', 'early', '09:30:00', 7200);
+  const later = make('P-JD-SP-SHUTTLE', 'school', '12:15:00', 13000);
+  const response = {
+    conditions: { departure_at: day + 'T09:00:00+08:00', origin: places[2], destination: places[3] },
+    ranking: { preferences_used: ['duration_s'] }, candidate_outcomes: [early, later],
+  };
+  const view = comparisonView({ response }, { status: 'results', plans: [
+    { id: 'early', walk: '400 米' }, { id: 'school', walk: '300 米' },
+  ] });
+  assert.equal(view.plans[1].schoolShuttleType, 'fixed_shuttle');
+  assert.equal(Boolean(view.plans[1].later), false);
+  assert.equal(view.laterCount, 0);
+});
+
 test('附近收录点只用同一坐标系，缺少合法坐标时不猜测地点', () => {
   assert.equal(nearestPlace({ ...places[2], latitude: 91 }, places), null);
   assert.equal(nearestPlace(places[2], [{ ...places[2], coordinate_system: 'WGS-84' }]), null);

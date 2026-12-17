@@ -78,11 +78,11 @@ function sortPlans(plans, preferences) {
 const finished = (kind, plans, message = '', state = plans.length ? 'results' : 'no_match') => ({ kind, state, plans, message });
 
 async function shuttleRoutes(amap, input, departure, deadline, timetable) {
-  const { origin, destination, identity_category: identity } = input;
+  const { origin, destination, identity_category: identity, shuttle_types = Object.keys(labels) } = input;
   const date = clockLabel(departure).slice(0, 10);
   const weekday = new Date(departure + dayOffset).getUTCDay() || 7;
   const { trips, rules } = timetable;
-  const inRange = trips.filter(trip => labels[trip.type] && trip.boarding_point && trip.alighting_point &&
+  const inRange = trips.filter(trip => shuttle_types.includes(trip.type) && trip.boarding_point && trip.alighting_point &&
     metersBetween(origin, trip.boarding_point) < metersBetween(origin, trip.alighting_point) &&
     metersBetween(destination, trip.alighting_point) < metersBetween(destination, trip.boarding_point));
   if (!inRange.length) return finished('shuttle', [], '起终点附近暂无已收录的校车接驳。');
@@ -149,7 +149,7 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
         }
       }
       return {
-        id: trip.id, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil((arrive - departure) / 1000),
+        id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil((arrive - departure) / 1000),
         shuttle_at: trip.departure_start, board_by: clockLabel(start - boardingMarginSeconds * 1000),
         boarding: trip.boarding_stop, alighting: trip.alighting_stop,
         walk_distance_m: first.meters === null || last.meters === null ? null : first.meters + last.meters,
@@ -178,7 +178,13 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
 }
 
 export async function compareJourneys(input, { now = Date.now, amap, timetable = savedTimetable } = {}) {
-  const { origin, destination, departure_mode, departure_at, latest_arrival_at, identity_category, preferences = [] } = input ?? {};
+  const { origin, destination, departure_mode, departure_at, latest_arrival_at, identity_category,
+    preferences = [], shuttle_only = false, shuttle_types } = input ?? {};
+  if (typeof shuttle_only !== 'boolean' || (shuttle_types !== undefined &&
+      (!Array.isArray(shuttle_types) || !shuttle_types.length ||
+        shuttle_types.some(type => typeof type !== 'string' || !Object.hasOwn(labels, type))))) {
+    throw new RangeError('请核对查询范围。');
+  }
   if (!pointValid(origin) || !pointValid(destination)) throw new RangeError('请选择有效的出发地和目的地。');
   if (metersBetween(origin, destination) < 1) throw new RangeError('请选择不同的出发地和目的地。');
   if (metersBetween(origin, cityCenter) > 100000 || metersBetween(destination, cityCenter) > 100000) {
@@ -195,13 +201,14 @@ export async function compareJourneys(input, { now = Date.now, amap, timetable =
     throw new RangeError('请核对出发时间和最晚到达时间。');
   }
   const maps = amap ?? amapRouting();
-  const groups = await Promise.all([
+  const school = Promise.resolve().then(() => shuttleRoutes(maps, input, departure, deadline, timetable()))
+    .catch(() => finished('shuttle', [], '校车资料暂不可用，请稍后重试。', 'unavailable'));
+  const groups = shuttle_only ? [await school] : await Promise.all([
     maps.transit(origin, destination, departure).then((routes) => {
       const plans = routes.filter(route => departure + route.duration_s * 1000 <= deadline);
       return finished('public', sortPlans(plans, preferences), plans.length ? '' : '高德暂无符合条件的公交或地铁方案。');
     }).catch(() => finished('public', [], '高德公交和地铁查询暂不可用，请检查地图配置后重试。', 'unavailable')),
-    Promise.resolve().then(() => shuttleRoutes(maps, input, departure, deadline, timetable()))
-      .catch(() => finished('shuttle', [], '校车资料暂不可用，请稍后重试。', 'unavailable')),
+    school,
   ]);
   return { departure_at: clockLabel(departure), groups };
 }

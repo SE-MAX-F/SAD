@@ -1,6 +1,6 @@
 const config = require('../../config/runtime');
 const { resultsView, diagnosesView } = require('../../domain/presentation');
-const { comparisonView, sortOptions, sortRequest } = require('../../domain/comparison');
+const { comparisonView, sortOptions, sortRequest, isCampusPair } = require('../../domain/comparison');
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
 const { explain } = require('../../services/results');
@@ -25,7 +25,7 @@ function adviceParagraphs(text, view) {
 
 Page({
   ...journeyActions,
-  data: { journeyMode: false, journey: null, openJourneyId: '', mode: config.MODE, sortOptions, view: resultsView(null), navigationError: '', explanation: '',
+  data: { journeyMode: false, journey: null, campusShuttles: null, openJourneyId: '', mode: config.MODE, sortOptions, view: resultsView(null), navigationError: '', explanation: '',
     explanationAction: '', explanationLoading: false, advice: [], adviceExpanded: false, longAdvice: false,
     diagnoses: [], diagnosesExpanded: false, showLater: false, diagnosisSummary: '', adjustmentMessage: '' },
 
@@ -122,6 +122,7 @@ Page({
   async run(request) {
     if (!queryState.claim(request)) return;
     this.request = request;
+    if (!request.adjustment_selection) this.setData({ campusShuttles: null, openJourneyId: '' });
     try {
       const response = await queryService().query(request);
       if (request.adjustment_selection && !response.adjustment_confirmation?.applied) {
@@ -137,7 +138,9 @@ Page({
         if (request.adjustment_selection && queryState.read()?.status === 'failed') {
           throw new Error(queryState.read().error);
         }
+        if (request.adjustment_selection) this.setData({ campusShuttles: null, openJourneyId: '' });
         this.refresh();
+        this.loadCampusShuttles(request, response);
         if (request.adjustment_selection) this.setData({ adjustmentMessage: '已采纳建议并重新计算。' });
         // 每次成功的正式查询只发起一次。返回、翻看其他方案或失败后由用户主动重试。
         if (config.MODE === 'API' && queryState.read()?.status === 'complete' &&
@@ -149,6 +152,30 @@ Page({
         this.setData({ adjustmentMessage: error.body?.issues?.[0]?.message || error.message });
         this.refresh();
       } else if (queryState.fail(request, error.message)) this.refresh();
+    }
+  },
+
+  async loadCampusShuttles(request, response) {
+    if (config.MODE !== 'API' || !isCampusPair(request.conditions) ||
+        !['results', 'no_match', 'needs_input', 'data_insufficient'].includes(response.overall_state) ||
+        (!response.conditions?.identity_category && this.data.view.chooseIdentity)) return;
+    const shownTypes = this.data.view.plans.map(plan => plan.schoolShuttleType).filter(Boolean);
+    const missingTypes = ['fixed_shuttle', 'teacher_shuttle'].filter(type => !shownTypes.includes(type));
+    if (!missingTypes.length) return;
+    const current = () => this.request === request && queryState.read()?.request === request;
+    const campusRequest = response.conditions?.departure_at ? {
+      ...request, conditions: { ...request.conditions, departure_at: response.conditions.departure_at },
+      interaction_context: { ...request.interaction_context, departure_intent: 'scheduled' },
+    } : request;
+    this.setData({ campusShuttles: { loading: true, plans: [] } });
+    try {
+      const { sections: [school] } = await compare(campusRequest, { shuttleTypes: missingTypes });
+      if (!current()) return;
+      this.setData({
+        campusShuttles: school.plans.length || !shownTypes.length || school.state === 'unavailable' ? school : null,
+      });
+    } catch (error) {
+      if (current()) this.setData({ campusShuttles: { plans: [], state: 'unavailable', message: error.message } });
     }
   },
 
