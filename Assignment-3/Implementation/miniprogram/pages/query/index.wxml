@@ -14,7 +14,15 @@
         </button>
       </view>
     </view>
-    <view class="search-card">
+    <navigator url="/pages/journey-planner/index" class="shuttle-entry journey-primary-entry" hover-class="pressed">
+      <view class="shuttle-entry-icon"><view class="icon pin"></view></view>
+      <view class="shuttle-entry-text">
+        <view class="shuttle-entry-title">查询出行方案</view>
+        <view class="shuttle-entry-note">一次比较公交地铁和同济校车</view>
+      </view>
+      <text class="shuttle-entry-arrow" aria-hidden="true">›</text>
+    </navigator>
+    <view class="search-card journey-assistant-card">
       <view class="row search-head">
         <view class="ai-heading"><view class="ai-spark"></view>AI 一句话查询</view>
         <button class="btn new-query" hover-class="pressed" bindtap="confirmNewQuery">＋ 新建查询</button>

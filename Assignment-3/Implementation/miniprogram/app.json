@@ -4,12 +4,14 @@
     "pages/results/index",
     "pages/guide/index",
     "pages/feedback/index",
-    "pages/shuttle-timetable/index"
+    "pages/shuttle-timetable/index",
+    "pages/journey-planner/index",
+    "pages/journey-results/index"
   ],
-  "requiredPrivateInfos": ["getLocation"],
+  "requiredPrivateInfos": ["getLocation", "chooseLocation"],
   "permission": {
     "scope.userLocation": {
-      "desc": "用于在您主动定位时获取当前位置"
+      "desc": "用于出行查询时获取当前位置并规划路线"
     }
   },
   "window": {

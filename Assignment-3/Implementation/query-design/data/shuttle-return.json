@@ -1,0 +1,101 @@
+{
+  "source": "嘉定校区管委办《嘉定校区教师班车时刻表》https://jiading.tongji.edu.cn/83/86/c5916a295814/page.htm；教师班车方向和走向与 2026.09.14 VER 15.6 时刻表对照",
+  "groups": [
+    {
+      "type": "fixed_shuttle",
+      "stop": "STOP-JD-GUANGLOU",
+      "calendar": "CAL-SHUTTLE-WORKDAY",
+      "minutes": 55,
+      "times": [
+        "08:45",
+        "14:00",
+        "20:30"
+      ]
+    },
+    {
+      "type": "fixed_shuttle",
+      "stop": "STOP-JD-GUANGLOU",
+      "weekdays": [
+        6,
+        7
+      ],
+      "minutes": 55,
+      "times": [
+        "11:00",
+        "17:30"
+      ],
+      "holiday_policy": "run",
+      "calendar_note": "法定节假日按周日班次，具体以临时通知为准。"
+    },
+    {
+      "type": "fixed_shuttle",
+      "stop": "STOP-JD-GUANGLOU",
+      "weekdays": [
+        6
+      ],
+      "minutes": 55,
+      "times": [
+        "15:30"
+      ],
+      "holiday_policy": "stop",
+      "calendar_note": "仅周六运行，法定节假日按周日班次。"
+    },
+    {
+      "type": "teacher_shuttle",
+      "stop": "STOP-JD-F-SOUTH",
+      "calendar": "CAL-TEACHER-WORKDAY",
+      "minutes": 55,
+      "times": [
+        "06:30",
+        "06:45",
+        "07:05",
+        "08:45",
+        "10:00",
+        "12:05",
+        "14:00",
+        "15:30",
+        "16:40",
+        "17:30",
+        "19:00"
+      ],
+      "route_note": "中环直达"
+    },
+    {
+      "type": "teacher_shuttle",
+      "stop": "STOP-JD-F-SOUTH",
+      "calendar": "CAL-TEACHER-WORKDAY",
+      "minutes": 55,
+      "times": [
+        "08:00"
+      ],
+      "departure_end": "08:45",
+      "route_note": "在 08:00 至 08:45 之间坐满发车"
+    },
+    {
+      "type": "teacher_shuttle",
+      "stop": "STOP-JD-F-SOUTH",
+      "calendar": "CAL-TEACHER-WORKDAY",
+      "minutes": 65,
+      "times": [
+        "12:15"
+      ],
+      "route_note": "走内环停靠曹杨八村",
+      "stops": [
+        "曹杨八村"
+      ]
+    },
+    {
+      "type": "teacher_shuttle",
+      "stop": "STOP-JD-F-SOUTH",
+      "calendar": "CAL-TEACHER-WEEKEND",
+      "minutes": 65,
+      "times": [
+        "07:00"
+      ],
+      "route_note": "走内环停靠曹杨八村",
+      "stops": [
+        "曹杨八村"
+      ]
+    }
+  ]
+}
