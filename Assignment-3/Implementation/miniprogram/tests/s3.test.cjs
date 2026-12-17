@@ -147,6 +147,41 @@ test('修改条件预填手动页，普通返回保留当前条件，空输入�
   assert.equal(queryState.read().response.overall_state, 'no_match');
 });
 
+test('两校区旧查询无匹配时补查校车并保留原方案页', async t => {
+  const { home, requests, stack } = mountPages(t);
+  home.edit({ ...formWithDeparture, destinationIndex: 3, departureIntent: 'now' });
+  home.submit();
+  const old = requests[0];
+  const actualAt = '2026-12-18T09:30:15+08:00';
+  old.success({ statusCode: 200, data: {
+    query_id: old.data.query_id, request_revision: old.data.request_revision,
+    result_id: 'R-school-supplement', overall_state: 'no_match',
+    conditions: { ...old.data.conditions, departure_at: actualAt },
+    field_issues: [], candidate_outcomes: [], ranking: { ranked: [], unranked: [], preferences_used: [] },
+    sources: [], explanation: { state: 'not_requested' },
+  } });
+  await new Promise(setImmediate);
+  assert.equal(requests.length, 2);
+  const supplement = requests[1];
+  assert.match(supplement.url, /journey-comparison$/);
+  assert.equal(supplement.data.shuttle_only, true);
+  assert.deepEqual(supplement.data.shuttle_types, ['fixed_shuttle', 'teacher_shuttle']);
+  assert.equal(supplement.data.departure_at, actualAt);
+  supplement.success({ statusCode: 200, data: {
+    departure_at: '2026-12-18T09:30', groups: [{ kind: 'shuttle', state: 'results',
+      plans: [{ id: 'school-trip', vehicle_type: 'fixed_shuttle', title: '同济定班车',
+        arrive_at: '2026-12-18T10:56', duration_s: 5160, shuttle_at: '09:55',
+        boarding: '广楼南侧', alighting: '四平校区西南门', legs: [] }],
+    }],
+  } });
+  await new Promise(setImmediate);
+  const results = stack.at(-1);
+  assert.equal(results.data.journeyMode, false);
+  assert.equal(results.data.campusShuttles.plans[0].arrivalTime, '10:56');
+  results.toggleJourney(event({ id: 'school-trip' }));
+  assert.equal(results.data.openJourneyId, 'school-trip');
+});
+
 test('手动高德选点和 AI 更新时间沿用同一新版结果，单组失败后仍能查看另一组', async t => {
   const { home, stack, requests } = mountPages(t);
   const poi = { id: 'sample-poi', place_id: null, name: '五角场', longitude: 121.514, latitude: 31.298,

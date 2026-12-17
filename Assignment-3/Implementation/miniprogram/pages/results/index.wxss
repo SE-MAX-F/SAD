@@ -202,3 +202,10 @@ page { background: #f3f7fd; }
 .later-toggle::after { border: none; }
 .later-toggle .chevron { transform: rotate(135deg); margin-top: -4px; }
 .later-toggle .up { transform: rotate(-45deg); margin-top: 4px; }
+
+.campus-shuttles { margin-top: 26rpx; }
+.live-shuttle-plan .icon { width: 17px; height: 17px; }
+.live-shuttle-plan .details { border-top: 1rpx solid #e3e9f3; padding: 12rpx 0 4rpx; }
+.live-shuttle-plan .trip-step { border-bottom: 1rpx solid #e3e9f3; padding: 12rpx 0; }
+.live-shuttle-plan .step-title { font-weight: 650; }
+.live-shuttle-plan .compact { width: auto; padding: 0 15rpx; margin: 10rpx 0 0; }

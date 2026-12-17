@@ -1,4 +1,5 @@
-<block wx:if="{{journeyMode}}"><include src="./journey.wxml" /></block>
+<import src="./journey.wxml" />
+<block wx:if="{{journeyMode}}"><template is="journey-results" data="{{journey, openJourneyId}}" /></block>
 <view wx:else class="comparison">
   <view wx:if="{{view.route}}" class="summary">
     <view class="route">
@@ -30,7 +31,7 @@
     </view>
   </view>
 
-  <view wx:if="{{view.status !== 'results' && !view.chooseIdentity}}" class="panel">
+  <view wx:if="{{view.status !== 'results' && !view.chooseIdentity && (!campusShuttles || !campusShuttles.plans.length)}}" class="panel">
     <view class="heading">{{view.title}}</view>
     <view wx:if="{{view.detail}}" class="muted">{{view.detail}}</view>
     <view wx:if="{{view.stage}}" class="muted">失败环节 · {{view.stage}}</view>
@@ -119,6 +120,18 @@
       {{showLater ? '收起更晚的班次' : '另有 ' + view.laterCount + ' 个更晚的班次'}}<view class="chevron {{showLater ? 'up' : ''}}"></view>
     </button>
   </block>
+  <view wx:if="{{campusShuttles}}" class="campus-shuttles">
+    <view class="row">
+      <view class="heading">同济校车接驳</view>
+      <text class="muted">学校班次 · 高德接驳</text>
+    </view>
+    <view wx:if="{{campusShuttles.loading}}" class="panel muted">正在核对维护端班次…</view>
+    <view wx:elif="{{campusShuttles.message}}" class="callout">{{campusShuttles.message}}</view>
+    <button wx:if="{{campusShuttles.state === 'needs_identity'}}" class="secondary stack" bindtap="edit">补充乘车身份</button>
+    <button wx:if="{{campusShuttles.state === 'unavailable'}}" class="secondary stack" bindtap="retry">重试查询</button>
+    <template is="school-shuttle-card" wx:for="{{campusShuttles.plans}}" wx:key="id" wx:for-item="plan"
+      data="{{plan, openJourneyId}}" />
+  </view>
   <view wx:if="{{diagnoses.length}}" class="panel diagnosis-panel">
     <button class="diagnosis-toggle" bindtap="toggleDiagnoses" aria-expanded="{{diagnosesExpanded}}" hover-class="pressed">
       <text>{{diagnosisSummary}}</text>

@@ -1,5 +1,6 @@
 const config = require('../../config/runtime');
 const { requestJson } = require('../../services/http');
+const { timeParts } = require('../../domain/comparison');
 
 const sections = [
   { kind: 'public', title: '公交 / 地铁', source: '高德地图' },
@@ -19,19 +20,26 @@ function journeyInput({ conditions, interaction_context: context }) {
   };
 }
 
-async function compare(request) {
-  const result = await requestJson(wx, config, '/api/v1/journey-comparison', 'POST', journeyInput(request));
+async function compare(request, { shuttleTypes } = {}) {
+  const result = await requestJson(wx, config, '/api/v1/journey-comparison', 'POST', {
+    ...journeyInput(request), ...(shuttleTypes ? { shuttle_only: true, shuttle_types: shuttleTypes } : {}),
+  });
   if (typeof result?.departure_at !== 'string' || !Array.isArray(result.groups)) {
     throw new Error('服务返回的方案格式有误，请重试。');
   }
   return {
     departure: displayTime(result.departure_at),
-    sections: sections.map(section => {
+    sections: sections.filter(section => !shuttleTypes || section.kind === 'shuttle').map(section => {
       const group = result.groups.find(item => item.kind === section.kind);
       if (!Array.isArray(group?.plans)) throw new Error('服务返回的方案格式有误，请重试。');
       return {
         ...section, ...group, plans: group.plans.map(plan => ({
           ...plan, minutes: Math.ceil(plan.duration_s / 60),
+          ...(section.kind === 'shuttle' ? {
+            durationParts: timeParts(plan.duration_s),
+            arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
+            arrivalTime: plan.arrive_at.slice(11, 16),
+          } : {}),
           arrival: (plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(5, 10) + ' ') +
             plan.arrive_at.slice(11, 16),
           legs: plan.legs.map((leg, index) => ({ ...leg, index })),

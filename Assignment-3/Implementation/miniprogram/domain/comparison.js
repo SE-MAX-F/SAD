@@ -1,3 +1,14 @@
+const schoolShuttleTypes = {
+  'P-JD-SP-SHUTTLE': 'fixed_shuttle',
+  'P-JD-SP-TEACHER': 'teacher_shuttle',
+};
+
+function isCampusPair(conditions) {
+  const from = conditions?.origin?.place_id;
+  const to = conditions?.destination?.place_id;
+  return (from === 'CAMPUS-JD' && to === 'CAMPUS-SP') || (from === 'CAMPUS-SP' && to === 'CAMPUS-JD');
+}
+
 const sortOptions = [
   { key: 'duration_s', label: '耗时最短' },
   { key: 'walk_distance_m', label: '少步行' },
@@ -76,6 +87,7 @@ function cardDetails(plan, candidate, response, day) {
   return {
     ...plan,
     durationParts: timeParts(itinerary.duration_s),
+    schoolShuttleType: schoolShuttleTypes[candidate.plan_id] || '',
     lines: lines.every(line => line.name) ? lines : [],
     boardingName,
     departure: shortTime(first?.start_at, day),
@@ -144,7 +156,7 @@ function comparisonView(context, view) {
   const allPlans = view.plans.map((plan, index) => cardDetails(plan, candidates[index], response, day));
   // 收起晚班仅影响卡片展示，推荐理由和 AI 建议仍然比较完整结果。
   const firstStart = Date.parse(firstRideStart(candidates[0]));
-  const later = allPlans.map((card, index) => index > 0 && !conditions.latest_arrival_at &&
+  const later = allPlans.map((card, index) => index > 0 && !conditions.latest_arrival_at && !card.schoolShuttleType &&
     Date.parse(firstRideStart(candidates[index])) - firstStart > LATER_GAP_MS);
   const plans = allPlans.map((card, index) => later[index] ? { ...card, later: true } : card);
   // 按完整排序判断并列。即使第二项折叠，也不能把显示顺序当成推荐依据。
@@ -177,4 +189,4 @@ function comparisonView(context, view) {
   };
 }
 
-module.exports = { sortOptions, sortRequest, comparisonView };
+module.exports = { sortOptions, sortRequest, comparisonView, isCampusPair, timeParts };
