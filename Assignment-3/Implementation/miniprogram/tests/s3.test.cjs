@@ -583,108 +583,6 @@ test('正式自然语言识别凭据样式后清空输入且不发送请求', as
   assert.equal(requests.length, 0);
 });
 
-test('定位拒绝或失败后保留手选，旧回调和重复点击不会改写起点', t => {
-  const { home, requests } = mountPages(t);
-  home.loadNormal();
-  const calls = [];
-  global.wx.getLocation = options => calls.push(options);
-  home.locateOrigin();
-  home.locateOrigin();
-  assert.equal(calls.length, 1);
-  assert.equal(home.data.locating, true);
-  assert.equal(calls[0].type, 'gcj02');
-  calls[0].fail({ errMsg: 'getLocation:fail auth deny' });
-  assert.equal(home.data.locationStatus, 'denied');
-  assert.equal(queryState.readForm().originIndex, normalForm().originIndex);
-
-  home.locateOrigin();
-  calls[1].success({ latitude: NaN, longitude: 121.21 });
-  assert.equal(home.data.locationStatus, 'failed');
-
-  const point = { latitude: 31.28, longitude: 121.21 };
-  home.locateOrigin();
-  home.changePlace(event({ field: 'originIndex' }, 3));
-  home.locateOrigin();
-  assert.equal(calls.length, 3);
-  calls[2].success(point);
-  assert.equal(queryState.readForm().originIndex, 2);
-  assert.equal(home.data.locationStatus, '');
-  assert.equal(home.data.locating, false);
-
-  home.locateOrigin();
-  calls[3].success(point);
-  assert.equal(home.locationFix.index, 2);
-  assert.equal(home.data.originLabel, '我的位置');
-  assert.equal(home.data.usingLocation, true);
-  assert.match(home.data.locationMessage, /同济大学嘉定校区.*直线约/);
-  assert.doesNotMatch(home.data.locationMessage, /手动选择/);
-  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.place_id, places[2].place_id);
-  assert.equal(requests.length, 0);
-  home.newQuery();
-  assert.equal(home.locationFix, null);
-  assert.equal(home.data.locationStatus, '');
-  assert.equal(home.data.usingLocation, false);
-});
-
-test('手机定位自动收起面板，查询只发送收录地点，手选同一校区也能退出我的位置', async t => {
-  const { home, requests } = mountPages(t);
-  wx.getDeviceInfo = () => ({ platform: 'android' });
-  wx.getAccountInfoSync = () => ({ miniProgram: { envVersion: 'develop' } });
-  home.onLoad();
-  home.newQuery();
-  const point = { latitude: 31.29274, longitude: 121.21416 };
-  wx.getLocation = options => options.success(point);
-  home.openSheet(event({ sheet: 'origin' }));
-  home.locateOrigin();
-  assert.equal(home.data.sheet, '');
-  assert.equal(home.data.originLabel, '我的位置');
-  assert.equal(home.data.originName, '同济大学嘉定校区');
-  assert.match(home.data.locationMessage, /748 米/);
-  assert.equal(home.data.naturalText, '');
-  assert.match(home.data.demoText, /明天上午 9:40/);
-  assert.equal(requests.length, 0);
-  home.openSheet(event({ sheet: 'origin' }));
-  home.closeSheet();
-  assert.equal(home.data.usingLocation, true);
-  const pending = home.sendNatural();
-  const parse = requests.at(-1);
-  assert.match(parse.url, /ai\/parse$/);
-  assert.equal(parse.data.known_conditions.origin.place_id, 'CAMPUS-JD');
-  assert.doesNotMatch(JSON.stringify([home.data, parse.data, home.locationFix]), /31\.29274/);
-  parse.fail({ errMsg: 'request:fail timeout' });
-  await pending;
-  home.openSheet(event({ sheet: 'origin' }));
-  home.pickOrigin(event({ index: 2 }));
-  assert.equal(home.data.usingLocation, false);
-  assert.equal(home.data.originLabel, '嘉定校区');
-  assert.equal(home.locationFix, null);
-  home.edit({ destinationIndex: 4 });
-  home.locateOrigin();
-  assert.equal(prepareConditions(queryState.readForm()).conditions.origin.latitude, places[2].latitude);
-  home.edit({ originIndex: 3 });
-  assert.equal(home.data.usingLocation, false);
-  assert.equal(home.data.originLabel, '四平路校区');
-});
-
-test('远离收录点、与目的地相同、课表锁定起点时均不自动改写', t => {
-  const { home } = mountPages(t);
-  home.edit({ originIndex: 2, destinationIndex: 3 });
-  wx.getLocation = options => options.success({ latitude: 31.31, longitude: 121.50 });
-  home.locateOrigin();
-  assert.match(home.data.locationMessage, /附近没有/);
-  assert.equal(home.data.form.originIndex, 2);
-  wx.getLocation = options => options.success(places[3]);
-  home.locateOrigin();
-  assert.match(home.data.locationMessage, /目的地相同/);
-  assert.equal(home.data.form.originIndex, 2);
-  home.edit({ courseSources: { origin: 'course' } });
-  wx.getLocation = () => assert.fail('不应改写上一门课带入的起点');
-  home.locateOrigin();
-  assert.equal(home.data.locationStatus, 'blocked');
-  assert.equal(home.data.form.originIndex, 2);
-  assert.equal(home.data.usingLocation, false);
-});
-
 test('多乘车段地图只采用当前段的详情，并保留缺坐标时的地址', async t => {
   const { home, mount, requests } = mountPages(t);
   home.loadNormal();
@@ -2358,21 +2256,15 @@ test('RF-S7-02 连续导入、过时回执与 A 的在途转换不污染 B', asy
   assert.equal(home.data.targetIndex, 0);
 });
 
-test('出发地面板可以直接手选，关闭后丢弃未返回的定位，不改写出发地', t => {
+test('出发地面板手选校区，关闭后不改写已选起点', t => {
   const { home, requests } = mountPages(t);
-  let locate;
-  wx.getLocation = options => { locate = options; };
-  home.openSheet(event({ sheet: 'origin' }));
-  home.locateOrigin();
-  home.closeSheet();
-  locate.success({ latitude: 31.28, longitude: 121.21 });
-  assert.equal(home.locationFix, null);
-  assert.equal(home.data.locating, false);
-  assert.equal(home.data.locationStatus, '');
   home.openSheet(event({ sheet: 'origin' }));
   home.pickOrigin(event({ index: places.indexOf(campusPlaces['3']) }));
   assert.equal(home.data.originName, '同济大学嘉定校区');
   assert.equal(home.data.sheet, '');
+  home.openSheet(event({ sheet: 'origin' }));
+  home.closeSheet();
+  assert.equal(home.data.originName, '同济大学嘉定校区');
   assert.equal(requests.length, 0);
 });
 

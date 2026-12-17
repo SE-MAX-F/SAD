@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 
 const localConfig = new URL('../../../.env.amap.local', import.meta.url);
-const baseUrl = 'https://restapi.amap.com/v5/direction/';
+const baseUrl = 'https://restapi.amap.com/';
+let activeRouting;
 
 function getKey() {
   if (process.env.AMAP_WEB_KEY || process.env.AMAP_WEB_SERVICE_KEY) {
@@ -30,13 +31,10 @@ export function clockLabel(milliseconds) {
 export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
   // 按接口排队，避免校园两种候车点并行试算挤占个人账号 QPS。
   const availableAt = new Map();
-  async function request(path, params, origin, destination) {
+  async function request(path, params) {
     if (!key) throw new Error('未配置高德 Web 服务 Key。');
-    const coordinate = ({ longitude, latitude }) => [longitude, latitude].map(value => value.toFixed(6)).join(',');
     const url = new URL(path, baseUrl);
-    url.search = new URLSearchParams({
-      origin: coordinate(origin), destination: coordinate(destination), key, ...params,
-    });
+    url.search = new URLSearchParams({ ...params, key });
     const time = Math.max(Date.now(), availableAt.get(path) ?? 0);
     const delay = time - Date.now();
     if (delay > 3500) throw new Error('地图查询繁忙，请稍后重试。');
@@ -46,14 +44,22 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
     if (!response.ok) throw new Error('高德地图暂时不可用。');
     const body = await response.json();
     if (body.status !== '1') throw new Error('高德地图查询失败，请核对接口权限或配额。');
-    return body.route;
+    return body;
+  }
+
+  async function direction(path, params, origin, destination) {
+    const coordinate = ({ longitude, latitude }) => [longitude, latitude].map(value => value.toFixed(6)).join(',');
+    const { route } = await request('v5/direction/' + path, {
+      ...params, origin: coordinate(origin), destination: coordinate(destination),
+    });
+    return route;
   }
 
   async function walking(origin, destination) {
     if (origin.longitude === destination.longitude && origin.latitude === destination.latitude) {
       return { seconds: 0, meters: 0 };
     }
-    const route = await request('walking', { show_fields: 'cost' }, origin, destination);
+    const route = await direction('walking', { show_fields: 'cost' }, origin, destination);
     const path = route?.paths?.[0];
     const seconds = metric(path?.cost?.duration);
     const meters = metric(path?.distance);
@@ -62,7 +68,7 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
 
   async function transit(origin, destination, departure) {
     const local = clockLabel(departure);
-    const route = await request('transit/integrated', {
+    const route = await direction('transit/integrated', {
       city1: '021', city2: '021', strategy: '0', AlternativeRoute: '3', show_fields: 'cost',
       date: local.slice(0, 10), time: local.slice(11).replace(':', '-'),
     }, origin, destination);
@@ -90,5 +96,28 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
     }).sort((a, b) => a.duration_s - b.duration_s);
   }
 
-  return { walking, transit };
+  async function places(keywords) {
+    const { tips } = await request('v3/assistant/inputtips', { keywords, city: '021', citylimit: 'true' });
+    const seen = new Set();
+    return (Array.isArray(tips) ? tips : []).flatMap(({ name, district, address, location }) => {
+      if (typeof name !== 'string' || !name.trim() || name.length > 120 || typeof location !== 'string') return [];
+      const [lng, lat, extra] = location.split(',');
+      const longitude = metric(lng);
+      const latitude = metric(lat);
+      if (extra !== undefined || longitude === null || latitude === null || longitude > 180 || latitude > 90) return [];
+      const id = [name, longitude, latitude].join('@');
+      if (seen.has(id)) return [];
+      seen.add(id);
+      return [{
+        id, place_id: null, name, longitude, latitude, coordinate_system: 'GCJ-02',
+        address: [district, address].filter(value => typeof value === 'string' && value.trim()).join(' '),
+      }];
+    }).slice(0, 8);
+  }
+
+  return { walking, transit, places };
+}
+
+export function amapRouting() {
+  return activeRouting ??= createAmapRouting();
 }

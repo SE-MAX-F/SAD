@@ -1,19 +1,14 @@
 const { places, scheduledTime } = require('../../domain/conditions');
-const { validCoordinates } = require('../../domain/coordinates');
+const { requestJson } = require('../../services/http');
+const config = require('../../config/runtime');
 
 const campuses = places.filter(({ place_id }) => ['CAMPUS-JD', 'CAMPUS-SP'].includes(place_id));
 const nowInShanghai = () => new Date(Date.now() + 8 * 3600000).toISOString();
 
-function locationPoint(point, name) {
-  if (!validCoordinates(point?.latitude, point?.longitude)) return null;
-  return {
-    place_id: null, name, latitude: point.latitude, longitude: point.longitude, coordinate_system: 'GCJ-02',
-  };
-}
-
 Page({
   data: {
-    origin: null, destination: null, locateByDefault: true, locating: false, opening: false, error: '',
+    origin: null, destination: null, opening: false, error: '',
+    searchField: '', keyword: '', matches: [], searching: false, searchMessage: '',
     departureMode: 'now', departDate: '', departTime: '', deadlineEnabled: false, arrivalDate: '', arrivalTime: '',
     identityOptions: ['请选择身份', '学生', '教职工'], identityIndex: 0,
     campuses,
@@ -22,36 +17,10 @@ Page({
   onLoad() {
     const local = nowInShanghai();
     this.setData({ departDate: local.slice(0, 10), departTime: local.slice(11, 16), arrivalDate: local.slice(0, 10) });
-    wx.getSetting?.({ success: ({ authSetting }) => {
-      if (authSetting['scope.userLocation'] && this.data.locateByDefault) this.locate();
-    } });
-  },
-
-  locate(continueQuery = false) {
-    if (this.data.locating) return;
-    const operation = {};
-    this.locationOperation = operation;
-    this.setData({ locateByDefault: true, locating: true, error: '' });
-    const finish = (data) => {
-      if (this.locationOperation !== operation || !this.data.locateByDefault) return;
-      this.locationOperation = null;
-      const origin = locationPoint(data, '当前位置');
-      if (!origin) {
-        this.setData({ origin: null, locating: false, error: '未取得当前位置。请选起点，或授权后重试定位。' });
-        return;
-      }
-      this.setData({ origin, locating: false });
-      if (continueQuery) this.submit();
-    };
-    wx.getLocation({ type: 'gcj02', success: finish, fail: () => finish(null) });
   },
 
   onUnload() {
-    this.locationOperation = null;
-  },
-
-  locateManually() {
-    this.locate();
+    this.placeSearch = null;
   },
 
   pickCampus(event) {
@@ -62,22 +31,56 @@ Page({
   },
 
   applyPoint(field, point) {
-    if (field === 'origin') this.locationOperation = null;
-    this.setData({ [field]: point, error: '', ...(field === 'origin' ? { locateByDefault: false, locating: false } : {}) });
+    this.closeSearch();
+    this.setData({ [field]: point, error: '' });
   },
 
-  pickMap(event) {
+  openSearch(event) {
     const { field } = event.currentTarget.dataset;
     if (!['origin', 'destination'].includes(field)) return;
-    wx.chooseLocation({
-      success: (point) => {
-        const selected = locationPoint(point, point.name || point.address || '地图选点');
-        if (selected) this.applyPoint(field, selected);
-      },
-      fail: (error) => {
-        if (!/cancel/i.test(error?.errMsg || '')) this.setData({ error: '地图选点暂不可用，可以选择下方的校区。' });
-      },
-    });
+    this.placeSearch = null;
+    this.setData({ searchField: field, keyword: '', matches: [], searching: false, searchMessage: '' });
+  },
+
+  closeSearch() {
+    this.placeSearch = null;
+    this.setData({ searchField: '', matches: [], searching: false, searchMessage: '' });
+  },
+
+  changeKeyword(event) {
+    this.placeSearch = null;
+    this.setData({ keyword: event.detail.value, matches: [], searching: false, searchMessage: '' });
+  },
+
+  async searchPlaces() {
+    if (!this.data.searchField || this.data.searching) return;
+    const term = this.data.keyword.trim();
+    if (term.length < 2) {
+      this.setData({ searchMessage: '请输入至少两个字。' });
+      return;
+    }
+    const request = {};
+    this.placeSearch = request;
+    this.setData({ searching: true, matches: [], searchMessage: '' });
+    try {
+      const { places } = await requestJson(wx, config, '/api/v1/journey-places?q=' + encodeURIComponent(term));
+      if (request !== this.placeSearch) return;
+      this.setData({ matches: places, searchMessage: places.length ? '' : '未找到地点，请换个名称或补充区名。' });
+    } catch (error) {
+      if (request === this.placeSearch) this.setData({ searchMessage: error.message });
+    } finally {
+      if (request === this.placeSearch) {
+        this.placeSearch = null;
+        this.setData({ searching: false });
+      }
+    }
+  },
+
+  pickSearchResult(event) {
+    const place = this.data.matches[Number(event.currentTarget.dataset.index)];
+    if (!this.data.searchField || !place) return;
+    const { id, address, ...point } = place;
+    this.applyPoint(this.data.searchField, point);
   },
 
   setDepartureMode(event) {
@@ -102,13 +105,9 @@ Page({
 
   submit() {
     const { origin, destination, departureMode, departDate, departTime, deadlineEnabled, arrivalDate, arrivalTime, identityIndex } = this.data;
-    if (this.data.opening || this.data.locating) return;
+    if (this.data.opening || this.data.searchField) return;
     if (!destination) {
       this.setData({ error: '请先选择目的地。' });
-      return;
-    }
-    if (!origin && this.data.locateByDefault) {
-      this.locate(true);
       return;
     }
     if (!origin) {

@@ -67,11 +67,6 @@ const homeActions = {
   closeSheet() {
     if (this.data.sheet === 'lesson') this.setData({ editRow: null });
     const setting = ['identity', 'preferences'].includes(this.data.sheet);
-    if (this.data.sheet === 'origin') {
-      this.locationRequest = null;
-      this.setData({ locating: false, locationStatus: this.locationFix ? 'located' : '',
-        locationMessage: this.locationFix ? this.data.originName + '附近，距参考点直线约 ' + this.locationFix.distance + '。' : '' });
-    }
     this.setData({ sheet: '' });
     if (setting && this.data.homeView === 'course' && this.data.targetIndex && !this.data.coursePreview &&
         !this.data.officialCourseMissing.length && !this.data.courseError && !this.data.courseBusy) {
@@ -81,7 +76,7 @@ const homeActions = {
   pickOrigin(event) {
     const index = Number(event.currentTarget.dataset.index);
     if (!this.data.placeOptions.some(item => item.index === index)) return;
-    if (this.data.form.originIndex !== index || this.data.usingLocation) this.edit({ originIndex: index });
+    if (this.data.form.originIndex !== index) this.edit({ originIndex: index });
     this.closeSheet();
   },
   swapPlaces() {

@@ -2,15 +2,13 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { defaultFeedbackDatabase } from './feedback/store.js';
-import { createAmapRouting, clockLabel } from './amap-routing.js';
+import { amapRouting, clockLabel } from './amap-routing.js';
 import { readShuttleTimetable } from './maintenance/trips.js';
 
 const dayOffset = 8 * 3600000;
 const cityCenter = { longitude: 121.47, latitude: 31.23 };
 const walkingConnectionMeters = 4000;
 const boardingMarginSeconds = 120;
-let liveAmap;
-
 const labels = { fixed_shuttle: '同济定班车', teacher_shuttle: '同济教师班车' };
 const timePattern = /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\+08:00$/;
 
@@ -174,7 +172,7 @@ export async function compareJourneys(input, { now = Date.now, amap, timetable =
   if (!Number.isFinite(departure) || Number.isNaN(deadline) || deadline < departure) {
     throw new RangeError('请核对出发时间和最晚到达时间。');
   }
-  const maps = amap ?? (liveAmap ??= createAmapRouting());
+  const maps = amap ?? amapRouting();
   const groups = await Promise.all([
     maps.transit(origin, destination, departure).then((routes) => {
       const plans = routes.filter(route => departure + route.duration_s * 1000 <= deadline);
