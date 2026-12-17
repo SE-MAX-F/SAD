@@ -24,8 +24,8 @@ page { background: #f3f7fd; }
 }
 .summary { padding: 15px 26rpx 6px; }
 .summary .note { padding-bottom: 5px; }
-.route, .place, .conditions, .with-icon, .link, .tabs, .summary-row, .times, .duration,
-.unit-group, .lines, .leg, .chip, .reason, .metrics, .departure, .card-actions {
+.route, .place, .conditions, .with-icon, .link, .tabs, .summary-row,
+.lines, .leg, .chip, .reason, .metrics, .departure, .card-actions {
   display: flex;
   align-items: center;
 }
@@ -51,7 +51,7 @@ page { background: #f3f7fd; }
   transform: rotate(45deg);
 }
 .route-arrow::after, .leg-arrow::after { position: absolute; top: -3px; right: 0; }
-.summary-row, .times { justify-content: space-between; gap: 6px; }
+.summary-row { justify-content: space-between; gap: 6px; }
 .conditions {
   flex-wrap: wrap;
   gap: 2px 16rpx;
@@ -99,12 +99,11 @@ page { background: #f3f7fd; }
 .reason { gap: 8px; margin-bottom: 7px; color: #184caa; font-size: 13px; }
 .ribbon { flex: none; color: #1554e8; background: #e9f0ff; font-weight: 600; padding: 3px 7px; border-radius: 6px; }
 .advantage { min-width: 0; }
-.times { flex-wrap: wrap; }
-.duration { color: #102344; gap: 3px; font-size: 16px; line-height: 1.2; font-weight: 600; }
-.unit-group { align-items: baseline; gap: 2px; }
-.number { font-size: 32px; font-weight: 700; letter-spacing: -0.5px; }
-.eta { font-size: 14px; color: #415676; text-align: right; margin-left: auto; }
-.arrival { color: #102344; font-size: 19px; font-weight: 600; }
+.plan-timing { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 14rpx; color: #102344; font-variant-numeric: tabular-nums; }
+.plan-arrival { font-size: 30px; font-weight: 700; line-height: 1.2; }
+.plan-duration { min-width: 0; text-align: right; }
+.plan-duration-value { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 4px; font-size: 14px; line-height: 1.5; }
+.duration-digit { font-size: 20px; font-weight: 650; margin-right: 2px; }
 .lines, .departure, .metrics { flex-wrap: wrap; }
 .lines { gap: 6px 10rpx; margin: 12px 0; }
 .leg { gap: 10rpx; }
@@ -191,9 +190,8 @@ page { background: #f3f7fd; }
   .place, .with-icon { gap: 3px; }
   .sort, .conditions { font-size: 14px; }
   .conditions { gap: 2px 6px; }
-  .number { font-size: 28px; }
-  .duration { font-size: 15px; }
-  .arrival { font-size: 17px; }
+  .plan-arrival { font-size: 27px; }
+  .duration-digit { font-size: 18px; }
   .lines, .leg { gap: 5px; }
   .chip { padding: 3px 5px; }
   .metrics { gap: 3px 6px; }
@@ -203,17 +201,11 @@ page { background: #f3f7fd; }
 .later-toggle .chevron { transform: rotate(135deg); margin-top: -4px; }
 .later-toggle .up { transform: rotate(-45deg); margin-top: 4px; }
 
-.shuttle-times { display: flex; align-items: center; justify-content: space-between; gap: 14rpx; }
-.shuttle-clock { min-width: 0; }
-.shuttle-clock-end { text-align: right; }
-.shuttle-clock-label { color: #52647d; font-size: 13px; }
-.shuttle-clock-value { color: #102344; font-size: 25px; font-weight: 650; line-height: 1.3; }
-.shuttle-ride-duration { color: #415676; font-size: 14px; margin-top: 6px; }
 .shuttle-phases { border-bottom: 1rpx solid #e3e9f3; padding-bottom: 8rpx; }
 .shuttle-phases .row { gap: 16rpx; padding: 4rpx 0; font-size: 14px; color: #415676; }
 .campus-shuttles { margin-top: 26rpx; }
-.live-shuttle-plan .icon { width: 17px; height: 17px; }
-.live-shuttle-plan .details { border-top: 1rpx solid #e3e9f3; padding: 12rpx 0 4rpx; }
-.live-shuttle-plan .trip-step { border-bottom: 1rpx solid #e3e9f3; padding: 12rpx 0; }
-.live-shuttle-plan .step-title { font-weight: 650; }
-.live-shuttle-plan .compact { width: auto; padding: 0 15rpx; margin: 10rpx 0 0; }
+.journey-plan .icon { width: 17px; height: 17px; }
+.journey-plan .details { border-top: 1rpx solid #e3e9f3; padding: 12rpx 0 4rpx; }
+.journey-plan .trip-step { border-bottom: 1rpx solid #e3e9f3; padding: 12rpx 0; }
+.journey-plan .step-title { font-weight: 650; }
+.journey-plan .compact { width: auto; padding: 0 15rpx; margin: 10rpx 0 0; }
