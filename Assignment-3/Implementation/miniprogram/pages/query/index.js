@@ -1024,8 +1024,8 @@ Page({
     const payload = parsedRequest || prepareConditions(form);
     const { origin, destination } = payload.conditions || {};
     const synthetic = [origin, destination].some(point => ['O', 'D'].includes(point?.place_id));
-    const journeyMode = config.MODE === 'API' && !synthetic;
-    const { request, error, duplicate } = queryState.start(source, payload, journeyMode);
+    const allowJourneyFallback = config.MODE === 'API' && !synthetic;
+    const { request, error, duplicate } = queryState.start(source, payload, allowJourneyFallback);
     if (duplicate) return;
     if (error) {
       this.setData({ error });

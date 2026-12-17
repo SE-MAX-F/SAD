@@ -57,6 +57,7 @@ Page({
   refresh() {
     const context = queryState.read();
     if (context?.journeyMode) {
+      if (!this.data.journeyMode) wx.setNavigationBarTitle?.({ title: '出行方案' });
       this.setData({ journeyMode: true, journey: journeyView(context),
         ...(context.status === 'loading' ? { openJourneyId: '' } : {}) });
       return;
@@ -68,8 +69,9 @@ Page({
     const hasPlans = view.plans.length > 0;
     const changed = this.resultShown !== context?.response;
     this.resultShown = context?.response;
+    if (this.data.journeyMode) wx.setNavigationBarTitle?.({ title: '方案比较' });
     this.setData({
-      view, diagnoses,
+      journeyMode: false, view, diagnoses,
       diagnosesExpanded: changed ? !hasPlans : this.data.diagnosesExpanded,
       showLater: changed ? false : this.data.showLater,
       diagnosisSummary: hasPlans && allLate
@@ -120,21 +122,18 @@ Page({
   async run(request) {
     if (!queryState.claim(request)) return;
     this.request = request;
-    if (queryState.read().journeyMode) {
-      try {
-        const journey = await compare(request);
-        if (queryState.completeJourney(request, journey)) this.refresh();
-      } catch (error) {
-        if (queryState.fail(request, error.message)) this.refresh();
-      }
-      return;
-    }
     try {
       const response = await queryService().query(request);
       if (request.adjustment_selection && !response.adjustment_confirmation?.applied) {
         throw new Error('服务未确认采纳，请保留原结果并重新查询。');
       }
       if (queryState.complete(request, response)) {
+        if (queryState.useJourneyFallback(request)) {
+          this.refresh();
+          const journey = await compare(request);
+          if (queryState.completeJourney(request, journey)) this.refresh();
+          return;
+        }
         if (request.adjustment_selection && queryState.read()?.status === 'failed') {
           throw new Error(queryState.read().error);
         }
@@ -160,7 +159,7 @@ Page({
     const payload = sortRequest(previous, key, resultId);
     if (!payload) return;
     queryState.edit({ preferences: payload.conditions.preferences, preferenceNotes: [] });
-    const { request } = queryState.start(previous.inputSource, payload);
+    const { request } = queryState.start(previous.inputSource, payload, previous.allowJourneyFallback);
     this.setData({ adjustmentMessage: '', navigationError: '' });
     this.refresh();
     return this.run(request);
@@ -251,7 +250,7 @@ Page({
     const payload = previousRequest && {
       conditions: previousRequest.conditions, interaction_context: previousRequest.interaction_context,
     };
-    const { request } = queryState.start(previous?.inputSource, payload, previous?.journeyMode);
+    const { request } = queryState.start(previous?.inputSource, payload, previous?.allowJourneyFallback);
     if (!request) return;
     this.setData({ adjustmentMessage: '' });
     this.refresh();
