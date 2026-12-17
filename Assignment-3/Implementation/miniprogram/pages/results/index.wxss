@@ -99,14 +99,14 @@ page { background: #f3f7fd; }
 .reason { gap: 8px; margin-bottom: 7px; color: #184caa; font-size: 13px; }
 .ribbon { flex: none; color: #1554e8; background: #e9f0ff; font-weight: 600; padding: 3px 7px; border-radius: 6px; }
 .advantage { min-width: 0; }
-.times { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: #102344; font-variant-numeric: tabular-nums; }
+.times { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #102344; font-variant-numeric: tabular-nums; }
 .duration { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; font-size: 14px; }
 .unit-group { display: flex; align-items: baseline; gap: 2px; }
-.number { font-size: 30px; font-weight: 700; line-height: 1.2; }
-.eta { text-align: right; font-size: 14px; color: #334c70; }
+.number { font-size: 30px; font-weight: 700; line-height: 1.15; }
+.eta { text-align: right; font-size: 14px; color: #334c70; line-height: 1.35; }
 .arrival { font-size: 18px; font-weight: 700; color: #102344; }
 .lines, .departure, .metrics { flex-wrap: wrap; }
-.lines { gap: 6px 10rpx; margin: 12px 0; }
+.lines { gap: 6px 10rpx; margin: 8px 0; }
 .leg { gap: 10rpx; }
 .leg-arrow { width: 11px; height: 1.5px; }
 .leg-arrow::after { width: 5px; height: 5px; border-width: 1.5px; top: -2.5px; }
