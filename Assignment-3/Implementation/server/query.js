@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { saveResult } from './result-access.js';
+import { planSource } from './plan-source.js';
 
 const queryScript = fileURLToPath(new URL('../query-design/run_query.py', import.meta.url));
 const shanghaiTime = new Intl.DateTimeFormat('sv-SE', {
@@ -21,6 +22,8 @@ export function isObject(value) {
 
 export function runCalculation(mode, payload, resultId) {
   const args = ['-B', queryScript, '--mode', mode];
+  const source = planSource();
+  if (source) args.push('--data', source);
   if (resultId) args.push('--result-id', resultId);
   if (mode === 'query' || mode === 'trial') args.push('--with-guide');
   return runPythonJson(args, payload);

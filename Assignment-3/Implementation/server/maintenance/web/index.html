@@ -8,19 +8,21 @@
   <link rel="stylesheet" href="./hifi.css">
   <link rel="stylesheet" href="./maintenance-ui.css">
   <link rel="stylesheet" href="./trips.css">
+  <link rel="stylesheet" href="./release.css">
 </head>
 <body class="admin" data-r4>
   <div class="admin-shell">
     <aside class="sidebar">
       <div class="admin-brand">JiGo<small>维护后台</small></div>
       <nav class="side-nav" aria-label="维护导航">
+        <a href="#trips" class="active" aria-current="page">班次管理</a>
+        <a href="#import">公告与发布 <span id="nav-count" hidden></span></a>
         <a href="./feedback.html">反馈工作台</a>
-        <a class="active" href="./" aria-current="page">班次维护</a>
       </nav>
     </aside>
     <main class="admin-main">
       <header class="admin-top">
-        <div class="breadcrumb">维护后台 / <strong>班次维护</strong></div>
+        <div class="breadcrumb">维护后台 / <strong id="section-name">班次管理</strong></div>
         <label class="maintenance-font-control">字号
           <select id="maintenance-font-size">
             <option value="standard">标准</option>
@@ -30,13 +32,19 @@
         </label>
       </header>
 
+      <a id="back-feedback" hidden class="text-link">← 返回原反馈</a>
+      <section id="board">
       <div class="admin-heading trip-heading">
         <div>
-          <h1>班次维护</h1>
-          <p>查看时刻表，按车型和方向维护班次。</p>
+          <h1>班次管理</h1>
+          <p>编辑班次和乘车规则，确认发布后对乘客生效。</p>
         </div>
-        <button class="btn" id="new-trip" type="button" disabled>新增班次</button>
+        <div class="actions">
+          <a href="#import" class="btn outline">AI 导入公告</a>
+          <button class="btn" id="new-trip" type="button" disabled>＋ 新增班次</button>
+        </div>
       </div>
+      <a href="#pending" id="draft-banner" hidden></a>
 
       <section class="card trip-board" aria-label="班次时刻表">
         <div class="trip-toolbar">
@@ -60,11 +68,66 @@
         <div class="trip-table-wrap" tabindex="0" role="region" aria-label="班次列表">
           <table class="trip-table">
             <thead>
-              <tr><th scope="col">发车</th><th scope="col">车型与方向</th><th scope="col">运行日</th><th scope="col">上下车点</th><th scope="col">操作</th></tr>
+              <tr><th scope="col">发车</th><th scope="col">车型与方向</th><th scope="col">运行日</th><th scope="col">上下车点</th><th scope="col">状态</th><th scope="col">操作</th></tr>
             </thead>
             <tbody id="trip-list"></tbody>
           </table>
         </div>
+      </section>
+      </section>
+      <section id="releases" hidden>
+        <div class="admin-heading"><h1>公告与发布</h1><a href="#trips" class="text-link">返回班次管理 →</a></div>
+        <nav class="work-tabs" aria-label="公告与发布">
+          <a href="#import">导入公告</a>
+          <a href="#pending">待发布 <span id="pending-count"></span></a>
+          <a href="#history">发布记录</a>
+        </nav>
+        <p id="release-message" hidden role="status"></p>
+        <section id="notice-panel" class="split">
+          <div class="work-card">
+            <div class="line"><h2>公告原文</h2><button class="text-link" id="notice-example">填入示例</button></div>
+            <label>资料来源<input id="notice-title" placeholder="如学校公告标题或链接" maxlength="3000"></label>
+            <label>公告内容<textarea rows="10" maxlength="8000" id="notice-text" placeholder="粘贴单条班次公告，保留日期、站点和乘车要求"></textarea></label>
+            <div class="line"><span class="hint" id="model-mode"></span><button class="btn" id="extract-notice">AI 提取字段</button></div>
+          </div>
+          <div class="work-card">
+            <h2>核对班次</h2>
+            <label>关联班次<select id="notice-trip"></select></label>
+            <div id="notice-fields"></div>
+            <p class="hint" id="notice-info" role="status">提取后可点击字段定位原句。只将勾选的内容带入草稿。</p>
+            <div class="line"><button id="notice-manual" class="text-link">手动录入</button>
+            <button id="notice-adopt" class="btn" disabled>核对并填写草稿</button></div>
+          </div>
+        </section>
+        <section id="pending-panel" hidden>
+          <p id="nothing-pending" class="work-card">当前没有待发布的修改。可从班次管理编辑，或导入新公告。</p>
+          <div id="check-panel" hidden>
+            <div class="work-card">
+              <div class="line">
+                <select id="pending-select" aria-label="待发布的草稿"></select>
+                <button id="edit-item" class="text-link">继续编辑</button>
+              </div>
+              <div id="changes"></div>
+              <details id="proof"><summary>来源与核对依据</summary><div id="proof-text"></div></details>
+              <div id="trial-controls">
+                <label>试算日期<input id="check-date" type="date"></label>
+                <label>出发时间<input id="check-time" type="time" value="16:26"></label>
+                <label>乘车身份<select id="check-identity"><option value="student">学生</option><option value="staff">教职工</option></select></label>
+              </div>
+              <div class="line">
+                <label class="tick"><input type="checkbox" id="checked-source">已核对原始资料、适用范围和改动</label>
+                <button class="btn" id="try-draft" disabled>检查并试算</button>
+              </div>
+              <p id="check-info" role="status" hidden></p>
+            </div>
+            <div class="work-card" id="impact" hidden>
+              <div class="line"><h2>方案对比</h2><span id="trial-label" class="hint"></span></div>
+              <div id="impact-details"></div>
+              <div class="line"><span id="publish-info" role="status"></span><button id="confirm-release" class="btn">确认发布</button></div>
+            </div>
+          </div>
+        </section>
+        <section id="history-panel" class="work-card" hidden><h2>发布记录</h2><div id="history-list"></div></section>
       </section>
     </main>
   </div>
@@ -79,6 +142,7 @@
         <button class="trip-close" id="close-trip" type="button" aria-label="关闭" title="关闭"><span aria-hidden="true">×</span></button>
       </header>
       <div class="trip-form-body">
+        <details id="trip-origin" hidden><summary>查看带入的公告和原句</summary><div id="trip-origin-text"></div></details>
         <fieldset>
           <legend>发车与站点</legend>
           <div class="trip-fields">
@@ -124,7 +188,7 @@
               <label><input type="checkbox" name="weekdays" value="6">周六</label>
               <label><input type="checkbox" name="weekdays" value="7">周日</label>
             </fieldset>
-            <label class="trip-wide">法定节假日
+            <label class="trip-wide">法定节假日 <small>发布时按每周运行日和例外日期计算，请将公告中的加班、停运逐日填在下方。</small>
               <select name="holiday_policy">
                 <option value="follow_weekdays">沿用每周运行日</option>
                 <option value="run">运行</option>
@@ -160,32 +224,50 @@
         </fieldset>
       </div>
       <footer class="trip-dialog-footer">
+        <button class="btn secondary" id="return-feedback" type="button" hidden><span aria-hidden="true">←</span>返回原反馈</button>
         <p id="trip-form-status" role="status"></p>
-        <button class="btn" id="save-trip" type="submit">保存班次</button>
+        <button class="btn" id="save-trip" type="submit">保存草稿</button>
       </footer>
     </form>
+  </dialog>
+  <dialog id="leave-trip" class="trip-dialog" aria-labelledby="leave-title" aria-describedby="leave-message">
+    <div class="trip-dialog-header">
+      <div>
+        <h2 id="leave-title">班次修改尚未保存</h2>
+        <p id="leave-message"></p>
+      </div>
+    </div>
+    <footer class="trip-dialog-footer">
+      <button type="button" class="btn outline" id="discard-trip"></button>
+      <button type="button" class="btn" id="keep-editing" autofocus>继续编辑</button>
+    </footer>
   </dialog>
   <dialog id="rules-dialog" class="trip-dialog" aria-labelledby="rules-heading">
     <form id="rules-form">
       <header class="trip-dialog-header">
         <div>
           <h2 id="rules-heading">车型规则</h2>
-          <p class="hint">保存后应用于该车型的全部班次。</p>
+          <p class="hint">确认发布后，该车型所有班次共用以下规则。</p>
         </div>
         <button class="trip-close" id="close-rules" type="button" aria-label="关闭" title="关闭"><span aria-hidden="true">×</span></button>
       </header>
       <div class="trip-form-body">
         <div class="trip-fields">
           <label class="trip-wide">车型<select name="type" required></select></label>
+          <label>允许乘坐<select name="access"><option value="campus">学生及教职工</option><option value="student">仅学生</option><option value="staff">仅教职工</option><option value="public">不限身份</option></select></label>
+          <label>预约要求<select name="booking"><option value="none">无需预约</option><option value="student">学生须预约</option><option value="all">均需预约</option></select></label>
+          <label>学生票价（元）<input type="number" name="student" min="0" max="1000" step=".01" required></label>
+          <label>教职工票价（元）<input type="number" name="staff" min="0" max="1000" step=".01" required></label>
           <label class="trip-wide">乘车资格<textarea name="eligibility" rows="2" maxlength="3000" required></textarea></label>
           <label class="trip-wide">预约规则<textarea name="reservation" rows="2" maxlength="3000" required></textarea></label>
           <label class="trip-wide">票价及支付方式<textarea name="fare" rows="2" maxlength="3000" required></textarea></label>
           <label class="trip-wide">通用乘车说明<textarea name="boarding_note" rows="2" maxlength="3000"></textarea></label>
+          <label class="trip-wide">规则来源<input name="source_rule" required maxlength="3000" placeholder="填写公告标题或核对依据"></label>
         </div>
       </div>
       <footer class="trip-dialog-footer">
         <p id="rules-status" role="status"></p>
-        <button class="btn" id="save-rules" type="submit">保存车型规则</button>
+        <button class="btn" id="save-rules" type="submit">保存规则草稿</button>
       </footer>
     </form>
   </dialog>

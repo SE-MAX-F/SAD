@@ -60,6 +60,7 @@ ALLOWED_KEYS = {
 }
 ALLOWED_KEYS['publish'] = ALLOWED_KEYS['check']
 ALLOWED_KEYS['impact'] = ALLOWED_KEYS['check'] | {'conditions'}
+ALLOWED_KEYS['preview_plan'] = {'action', 'base_version_id', 'plan', 'conditions'}
 
 
 def _issue(code, field, message):
@@ -431,6 +432,25 @@ def _impact_plans(snapshot, conditions):
     return [plans[key] for key in ranking['ranked'] + ranking['unranked']]
 
 
+def preview_plan(db_path, payload):
+    """用维护端生成的完整线路试算，始终只读当前公开库。"""
+    snapshot = _load_snapshot(db_path)
+    updated = payload.get('plan')
+    conditions = payload.get('conditions')
+    if not isinstance(updated, dict) or not isinstance(conditions, dict):
+        raise CliError(2, 'INVALID_REQUEST', '缺少试算线路或出行条件。')
+    current = next((p for p in snapshot['plans'] if p['plan_id'] == updated.get('plan_id')), None)
+    if not current or current['version_id'] != payload.get('base_version_id'):
+        return dict(state='conflict', message='公开班次已更新，请重新检查。')
+    candidate = _with_updated_plan(snapshot, updated)
+    _validate_plan_data_structure(candidate, '发布试算')
+    before = _impact_plans(snapshot, conditions)
+    after = _impact_plans(candidate, conditions)
+    if before is None or after is None:
+        return dict(state='incomplete', message='当前试算条件不在资料覆盖范围内，请检查日期及方向。')
+    return dict(state='ready', before=before, after=after)
+
+
 def preview_impact(db_path, payload):
     conditions = payload.get('conditions')
     if not isinstance(conditions, dict):
@@ -523,6 +543,7 @@ ACTIONS = {
     'read': read_published,
     'check': check_update,
     'impact': preview_impact,
+    'preview_plan': preview_plan,
     'publish': publish_update,
 }
 
