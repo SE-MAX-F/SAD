@@ -17,14 +17,14 @@ node maintenance/preview.js
 
 在列表上方点「车型规则」，按车型统一修改乘车资格、预约、票价及通用乘车说明。保存后，该车型的所有班次均显示最新版规则。运行日、节假日和临时调整仍按班次设置。
 
-班次和车型规则分别存放在 SQLite 的 `maintenance_trips`、`maintenance_trip_rules` 表。预览默认使用用户主目录下的 `~/.jigo/maintenance.sqlite`，切换工作树时仍使用同一个数据库文件。启动时终端会显示实际路径。用 `JIGO_MAINTENANCE_DB` 指定其他文件，用 `JIGO_MAINTENANCE_PORT` 指定端口。维护数据和查询公开版本保存在同一文件的不同表。后续联动时，由发布适配器将核对后的班次转换为查询方案和运行日历。
+班次和车型规则分别存放在 SQLite 的 `maintenance_trips`、`maintenance_trip_rules` 表。预览默认使用项目根目录下的 `local-data/maintenance.sqlite`。每个工作树使用自己的数据库，该目录由 Git 忽略。组员首次启动时，从仓库的线路资料初始化班次和车型规则。启动时终端会显示实际路径。用 `JIGO_MAINTENANCE_DB` 指定其他文件，用 `JIGO_MAINTENANCE_PORT` 指定端口。维护数据和查询公开版本保存在同一文件的不同表。后续联动时，由发布适配器将核对后的班次转换为查询方案和运行日历。
 
-### 从旧工作树迁移数据库
+### 将已有数据库迁入项目目录
 
-首次使用新路径前，关闭仍写入旧库的维护预览及共用该库的 Express 服务。从仓库根目录执行以下命令。旧库在其他工作树时，把最后一个参数换成那份 SQLite 文件的完整路径。
+首次启动新版服务前，关闭仍写入旧库的维护预览及共用该库的 Express 服务。从要保存数据的项目根目录执行以下命令。若原库仍在工作树的 `tmp` 目录，末尾参数改成原文件路径。
 
 ```powershell
-python Assignment-3/Implementation/server/maintenance/migrate_database.py tmp/a3-maintenance-drafts/drafts.sqlite
+python Assignment-3/Implementation/server/maintenance/migrate_database.py "$HOME/.jigo/maintenance.sqlite"
 ```
 
 迁移使用 SQLite 备份接口复制整个数据库，包括班次、规则、公开版本、草稿和反馈。校验通过后写入默认位置，保留旧文件作为备份。目标已存在时，迁移会停在原处，报告目标路径。启动维护预览后，在终端核对实际路径并打开班次维护页。使用自定义位置时，迁移命令可加 `--destination`，启动时把 `JIGO_MAINTENANCE_DB` 指向该文件。

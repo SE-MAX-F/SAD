@@ -1,10 +1,10 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 
-export const defaultFeedbackDatabase = join(homedir(), '.jigo', 'maintenance.sqlite');
+export const defaultFeedbackDatabase = fileURLToPath(new URL('../../../../local-data/maintenance.sqlite', import.meta.url));
 
 export function openFeedbackDatabase() {
   const planData = process.env.JISHICHUFA_PLAN_DATA;

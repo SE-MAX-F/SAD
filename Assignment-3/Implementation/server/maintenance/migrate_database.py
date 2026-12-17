@@ -35,8 +35,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="旧 SQLite 文件")
     parser.add_argument(
-        "--destination", type=Path, default=Path.home() / ".jigo" / "maintenance.sqlite",
-        help="目标 SQLite 文件，默认使用 ~/.jigo/maintenance.sqlite",
+        "--destination", type=Path, default=Path(__file__).resolve().parents[4] / "local-data" / "maintenance.sqlite",
+        help="目标 SQLite 文件，默认使用项目根目录的 local-data/maintenance.sqlite",
     )
     args = parser.parse_args()
     try:
