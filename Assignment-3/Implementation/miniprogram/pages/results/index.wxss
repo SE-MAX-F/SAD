@@ -121,9 +121,24 @@ page { background: #f3f7fd; }
 }
 .bus { color: #1554e8; background: #edf3ff; }
 .vehicle { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231554E8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%222.5%22%20width%3D%2216%22%20height%3D%2217%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M4%2012h16M7%2019v2.5m10-2.5v2.5M8%2016h.2m7.6%200h.2M10%206h4%22%2F%3E%3C%2Fsvg%3E"); }
-.metro-14 { background: #777700; }
+.metro-1 { background: #e4002b; }
 .metro-2 { background: #4d8400; }
+.metro-3 { background: #ffd100; color: #102344; }
+.metro-4 { background: #5f259f; }
+.metro-5 { background: #944da8; }
+.metro-6 { background: #d71671; }
+.metro-7 { background: #e85d00; }
+.metro-8 { background: #0095d9; }
+.metro-9 { background: #4ca3d8; }
+.metro-10 { background: #9b6bb3; }
 .metro-11 { background: #922034; }
+.metro-12 { background: #007a53; }
+.metro-13 { background: #d965a8; }
+.metro-14 { background: #777700; }
+.metro-15 { background: #8f7a58; }
+.metro-16 { background: #1e9e7e; }
+.metro-17 { background: #b57970; }
+.metro-18 { background: #b97a33; }
 .plan-name { font-size: 16px; line-height: 1.45; font-weight: 600; margin: 9px 0; }
 .departure { gap: 4px 12px; color: #1b458c; font-weight: 500; font-size: 15px; }
 .required, .warning { font-size: 14px; color: #8c4608; background: #fff3dc; border-radius: 6px; padding: 2px 7px; }
