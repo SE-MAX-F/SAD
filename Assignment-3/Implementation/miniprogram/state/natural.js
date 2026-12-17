@@ -12,6 +12,7 @@ function createNaturalFlow(queryState, parse) {
   function apply(result) {
     queryState.edit(result.patch);
     task.pending = result.question;
+    if (result.placeQueries) return { placeQueries: result.placeQueries, question: result.question };
     return result.question ? { question: result.question } : { ready: true, request: result.request };
   }
 

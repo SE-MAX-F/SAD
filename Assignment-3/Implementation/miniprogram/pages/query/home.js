@@ -44,6 +44,7 @@ function formLabels(form) {
 const homeActions = {
   showView(view) {
     if (this.data.parsing || this.data.opening || this.data.timeChoice || this.data.courseChoice) return;
+    if (view !== 'home' && this.data.reviewPlaceFields.length) this.reviseNatural();
     this.placeSearchOperation = null;
     this.setData({ homeView: view, sheet: '', typing: false, error: '' });
     wx.pageScrollTo?.({ scrollTop: 0, duration: 0 });
