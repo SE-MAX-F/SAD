@@ -37,6 +37,16 @@ function shuttleTiming(plan, departure) {
   };
 }
 
+function sectionAdvantage(plans, shuttle) {
+  if (!plans.length) return '';
+  if (plans.length === 1) return shuttle ? '优先推荐校车方案' : '当前最优方案';
+  const [first, next] = plans;
+  const saved = Number.isFinite(next.duration_s) && Number.isFinite(first.duration_s) ? next.duration_s - first.duration_s : 0;
+  if (saved >= 60) return `比下一方案少用 ${durationLabel(saved)}`;
+  if (first.fare_yuan != null && next.fare_yuan != null && first.fare_yuan < next.fare_yuan) return '票价更低';
+  return '综合排序最优';
+}
+
 async function compare(request, { shuttleTypes } = {}) {
   const result = await requestJson(wx, config, '/api/v1/journey-comparison', 'POST', {
     ...journeyInput(request), ...(shuttleTypes ? { shuttle_only: true, shuttle_types: shuttleTypes } : {}),
@@ -50,15 +60,18 @@ async function compare(request, { shuttleTypes } = {}) {
       const group = result.groups.find(item => item.kind === section.kind);
       if (!Array.isArray(group?.plans)) throw new Error('服务返回的方案格式有误，请重试。');
       const shuttle = section.kind === 'shuttle';
+      const advantageText = sectionAdvantage(group.plans, shuttle);
       return {
-        ...section, ...group, plans: group.plans.map(plan => {
-          const legs = plan.legs.map((leg, index) => ({ ...leg, index }));
+        ...section, ...group, plans: group.plans.map((plan, index) => {
+          const legs = plan.legs.map((leg, stepIndex) => ({ ...leg, index: stepIndex }));
           const lines = legs.filter(leg => leg.kind === '乘车' && leg.title)
             .map(leg => ({ ...lineInfo(leg.title), step: leg.index }));
           return {
             ...plan,
+            recommended: index === 0,
+            advantageText: index === 0 ? advantageText : '',
             lines,
-            durationParts: timeParts(plan.duration_s, !shuttle),
+            durationParts: timeParts(plan.duration_s),
             ...(shuttle ? shuttleTiming(plan, result.departure_at) : {}),
             arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
             arrivalTime: plan.arrive_at.slice(11, 16),
