@@ -1,0 +1,183 @@
+import { readFileSync } from 'node:fs';
+import { Router, json } from 'express';
+import { isClockTime } from './review.js';
+
+const demoData = new URL('../../query-design/data/demo-route.json', import.meta.url);
+const typesByPlan = {
+  'P-JD-SP-SHUTTLE': 'fixed_shuttle',
+  'P-JD-SP-TEACHER': 'teacher_shuttle',
+  'P-JD-SP-BEIAN': 'beian_bus',
+};
+const types = new Set(Object.values(typesByPlan));
+const holidayPolicies = new Set(['follow_weekdays', 'run', 'stop', 'by_notice']);
+const requiredText = {
+  origin: '出发区域', destination: '到达区域', boarding_stop: '上车点', alighting_stop: '下车点',
+  eligibility: '乘车资格', reservation: '预约规则', fare: '票价及支付方式', source: '资料来源',
+};
+const optionalText = ['calendar_note', 'route_note', 'boarding_note'];
+const tripIdPattern = /^[A-Za-z0-9_-]{1,120}$/;
+const validDate = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value);
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+};
+
+function validateTrip(body) {
+  const { type, departure_kind, departure_start, departure_end, weekdays, holiday_policy,
+    valid_from, valid_to, exceptions, stops, duration_min, duration_max } = body;
+  const trip = {};
+  for (const [key, label] of Object.entries(requiredText)) {
+    const value = body[key];
+    if (typeof value !== 'string' || !value.trim() || value.length > 3000) {
+      return { error: `请填写${label}（最多 3000 字）。` };
+    }
+    trip[key] = value.trim();
+  }
+  for (const key of optionalText) {
+    const value = body[key] ?? '';
+    if (typeof value !== 'string' || value.length > 3000) return { error: '每项说明最多 3000 字。' };
+    trip[key] = value.trim();
+  }
+  if (!types.has(type)) return { error: '请选择车型。' };
+  if (!['fixed', 'when_full'].includes(departure_kind) || typeof departure_start !== 'string' || !isClockTime(departure_start)
+    || (departure_kind === 'when_full' && (typeof departure_end !== 'string' || !isClockTime(departure_end) || departure_end <= departure_start))) {
+    return { error: '请填写有效的发车时间。坐满发车的结束时间须晚于开始时间。' };
+  }
+  if (!Array.isArray(weekdays) || weekdays.some((day) => !Number.isInteger(day) || day < 1 || day > 7)
+    || !holidayPolicies.has(holiday_policy)) return { error: '请核对每周运行日和节假日规则。' };
+  if ((![null, undefined, ''].includes(valid_from) && !validDate(valid_from))
+    || (![null, undefined, ''].includes(valid_to) && !validDate(valid_to))
+    || (valid_from && valid_to && valid_to < valid_from)) return { error: '请核对班次适用起止日期。' };
+  if (!Array.isArray(exceptions) || exceptions.length > 366
+    || exceptions.some((item) => !validDate(item?.date) || !['run', 'stop'].includes(item.action)
+      || (valid_from && item.date < valid_from) || (valid_to && item.date > valid_to))
+    || new Set(exceptions.map(({ date }) => date)).size !== exceptions.length) {
+    return { error: '每个例外日期限填一次，须在适用期内并标为运行或停运。' };
+  }
+  if (!weekdays.length && holiday_policy !== 'run' && !exceptions.some(({ action }) => action === 'run')) {
+    return { error: '请选择每周运行日、节假日运行或至少一个加班日期。' };
+  }
+  if (!Array.isArray(stops) || stops.length > 40
+    || stops.some((stop) => typeof stop !== 'string' || !stop.trim() || stop.length > 120)) {
+    return { error: '经停站最多 40 个，每站最多 120 字。' };
+  }
+  if (![duration_min, duration_max].every((value) => value === null
+    || (Number.isInteger(value) && value > 0 && value <= 1440))
+    || (duration_min === null) !== (duration_max === null)
+    || (duration_min !== null && duration_max < duration_min)) {
+    return { error: '请填写完整的预计车程范围，最长用时须大于或等于最短用时。' };
+  }
+
+  return { trip: {
+    ...trip, type, departure_kind, departure_start, departure_end: departure_kind === 'when_full' ? departure_end : null,
+    weekdays: [...new Set(weekdays)].sort(), holiday_policy, valid_from: valid_from || null, valid_to: valid_to || null,
+    exceptions: exceptions.map(({ date, action }) => ({ date, action })).sort((a, b) => a.date.localeCompare(b.date)),
+    stops: stops.map((stop) => stop.trim()), duration_min, duration_max,
+  } };
+}
+
+function initialTrips(database) {
+  const { places, sources } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
+  const references = new Map(sources.map(({ evidence_id, title, reference }) => [evidence_id, [title, reference].filter(Boolean).join(' ')]));
+  const current = database.prepare('SELECT plan_id, version_id, plan_json FROM published_plan_versions WHERE is_current = 1').all();
+  return current.filter(({ plan_id }) => typesByPlan[plan_id]).flatMap(({ plan_id, version_id, plan_json }) => {
+    const plan = JSON.parse(plan_json);
+    return plan.legs.flatMap((leg) => leg.trips.map((run) => {
+      const calendar = plan.calendars?.[run.calendar_id] ?? leg.calendar;
+      const duration = Math.round((run.arrival_offset_s - run.departure_offset_s) / 60);
+      const source = (plan.source_refs ?? []).map((ref) => references.get(ref) ?? ref).join('\n');
+      return {
+        id: run.trip_id, origin_version: version_id,
+        details: {
+          type: typesByPlan[plan_id], origin: placeNames.get(plan.coverage_origin), destination: placeNames.get(plan.coverage_destination),
+          boarding_stop: placeNames.get(leg.from), alighting_stop: placeNames.get(leg.to),
+          stops: run.intermediate_stops ?? leg.intermediate_stops ?? [], route_note: run.route_note ?? leg.route_note ?? '',
+          departure_kind: 'fixed', departure_start: run.departure_time_official, departure_end: null,
+          valid_from: calendar.valid_from, valid_to: calendar.valid_to, weekdays: calendar.weekdays,
+          holiday_policy: 'follow_weekdays', calendar_note: calendar.note ?? '',
+          exceptions: Object.entries(calendar.exceptions ?? {}).map(([date, action]) => ({ date, action })).sort((a, b) => a.date.localeCompare(b.date)),
+          duration_min: duration, duration_max: duration,
+          eligibility: plan.eligibility_state === 'restricted' ? '限符合资格的师生' : '公众可乘',
+          reservation: plan.reservation_state === 'not_required' ? '无需预约' :
+            [plan.reservation_channel, plan.reservation_deadline_rule].filter(Boolean).join('；'),
+          fare: plan.fare_components.map(({ note }) => note).join('\n'),
+          boarding_note: [plan.credential_note, '预计车程为原查询库中的演示估算。'].filter(Boolean).join('\n'),
+          source,
+        },
+      };
+    }));
+  });
+}
+
+function initializeTrips(database) {
+  database.exec('BEGIN IMMEDIATE');
+  try {
+    database.exec(`
+      CREATE TABLE IF NOT EXISTS maintenance_trips (
+        id TEXT PRIMARY KEY,
+        revision INTEGER NOT NULL CHECK (revision > 0),
+        details_json TEXT NOT NULL,
+        origin_version TEXT,
+        updated_at TEXT NOT NULL
+      ) STRICT
+    `);
+    if (!database.prepare('SELECT 1 FROM maintenance_trips LIMIT 1').get()) {
+      const insert = database.prepare(`
+        INSERT INTO maintenance_trips (id, revision, details_json, origin_version, updated_at) VALUES (?, 1, ?, ?, ?)
+      `);
+      const importedAt = new Date().toISOString();
+      for (const { id, origin_version, details } of initialTrips(database)) {
+        insert.run(id, JSON.stringify(details), origin_version, importedAt);
+      }
+    }
+    database.exec('COMMIT');
+  } catch (error) {
+    database.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function record({ details_json, ...metadata }) {
+  return { ...JSON.parse(details_json), ...metadata };
+}
+
+export function createTripRouter({ database, authorizeMaintenance }) {
+  initializeTrips(database);
+  const router = Router();
+  const readAll = database.prepare('SELECT * FROM maintenance_trips');
+  const create = database.prepare(`
+    INSERT INTO maintenance_trips (id, revision, details_json, updated_at) VALUES (?, 1, ?, ?)
+    ON CONFLICT(id) DO NOTHING RETURNING *
+  `);
+  const update = database.prepare(`
+    UPDATE maintenance_trips SET details_json = ?, updated_at = ?, revision = revision + 1
+    WHERE id = ? AND revision = ? RETURNING *
+  `);
+  router.use(authorizeMaintenance, (_request, response, next) => {
+    response.set('Cache-Control', 'no-store');
+    next();
+  });
+  router.get('/', (_request, response) => response.json({ trips: readAll.all().map(record) }));
+  router.put('/:id', json({ limit: '96kb' }), (request, response) => {
+    const { id } = request.params;
+    const revision = request.body?.revision;
+    if (!tripIdPattern.test(id) || !Number.isSafeInteger(revision) || revision < 0) {
+      return response.status(400).json({ message: '班次编号或修订号无效。' });
+    }
+    const { trip, error } = validateTrip(request.body);
+    if (error) return response.status(422).json({ message: error });
+    const data = JSON.stringify(trip);
+    const now = new Date().toISOString();
+    const saved = revision === 0 ? create.get(id, data, now) : update.get(data, now, id, revision);
+    if (!saved) return response.status(409).json({ message: '该班次已保存或被其他人修改。关闭后重新读取，再核对并保存。' });
+    return response.status(revision === 0 ? 201 : 200).json({ trip: record(saved) });
+  });
+  router.use((error, _request, response, next) => {
+    if (error.status === 400 || error.status === 413) {
+      return response.status(error.status).json({ message: '班次数据格式有误或内容过长。' });
+    }
+    return next(error);
+  });
+  return router;
+}

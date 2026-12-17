@@ -84,7 +84,7 @@ $result.ranking
 - 多项缺失时在 `clarification.items` 集中返回各项。全部点选后小程序在一次补问请求中带上 `clarification_answers`，按字段名提供选择。选择已收录地点或填写规范的 `HH:mm`，服务端直接合并并核对课表限制。自由表述交给模型识别。攻略追问只向模型提供当前问题和上一轮主题，事实来自本次查询快照。联调时可设置 `JIGO_MODEL_METRICS=1` 查看任务、模型、HTTP 状态、耗时及用量，默认关闭。
 - 查看旧攻略时请求 `GET /api/v1/plans/{plan_id}/versions/{version_id}/status`。返回 `change_reasons` 时显示原因并保留原攻略。使用 SQLite 时可区分原公开版本与当前公开版本。
 
-接口字段见[服务接口与恢复约定](../../Assignment-2/Interfaces/服务接口与恢复约定.md)，公告核对见[维护端公告提取接入](server/maintenance/extractions/README.md)。
+接口字段见[服务接口与恢复约定](../../Assignment-2/Interfaces/服务接口与恢复约定.md)，启动维护预览和逐条编辑班次见[班次维护说明](server/maintenance/README.md)。
 
 ## 课表截图识别
 

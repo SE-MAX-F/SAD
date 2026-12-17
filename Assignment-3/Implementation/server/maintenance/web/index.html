@@ -3,82 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>公告核对与草稿 · 济时出发</title>
+  <title>班次维护 · 济时出发</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./hifi.css">
-  <style>
-    .review-card h3 { font-size: 13px; }
-    .review-toolbar { align-items: center; }
-    .review-toolbar #sample-control[hidden], #evidence-location[hidden] { display: none; }
-    .review-toolbar #sample-control { white-space: nowrap; }
-    .review-toolbar select { min-width: 126px; }
-    .review-toolbar .draft-stage { width: fit-content; background: var(--blue-soft); color: var(--blue); }
-    .review-toolbar .draft-stage[data-state="passed"], .review-toolbar .draft-stage[data-state="published"] { background: #e6f5ef; color: #236b56; }
-    .review-toolbar .draft-stage[data-state="blocked"], .review-toolbar .draft-stage[data-state="outcome_unknown"] { background: #fff1f0; color: #973a3a; }
-    .source-metadata { margin: 12px 0 0; }
-    .source-metadata dt { color: var(--sub); font-size: 11px; margin-bottom: 5px; }
-    .source-metadata dd { margin: 0; padding: 8px; min-height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcfe; font-size: 12px; overflow-wrap: anywhere; }
-    .review-card #evidence-location { color: var(--sub); }
-    .published-snapshot { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 14px; }
-    .published-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 0; }
-    .published-times div { background: var(--blue-soft); border-radius: 8px; padding: 8px 10px; }
-    .published-times dt { color: var(--sub); font-size: 11px; }
-    .published-times dd { margin: 2px 0 0; font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-    .draft-fields { border: 0; min-width: 0; margin: 0; padding: 0; }
-    .draft-fields .r4-field:first-child { margin-top: 0; }
-    .draft-fields label { display: block; font-size: 13px; font-weight: 650; margin-bottom: 6px; }
-    .draft-fields .r4-field-head label { margin: 0; }
-    .draft-fields input { font-variant-numeric: tabular-nums; }
-    .draft-fields textarea { display: block; }
-    .review-card .review-instruction { margin: 9px 0; }
-    .extraction-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 9px 0 11px; }
-    .extraction-toolbar .btn { width: auto; min-height: 34px; padding: 6px 12px; }
-    .extraction-toolbar .hint { margin: 0; }
-    #extraction-status { color: var(--sub); margin: 0 0 12px; }
-    #extraction-status:empty { display: none; }
-    .draft-fields .r4-quote:not(:disabled) { cursor: pointer; }
-    .draft-fields .r4-quote[aria-pressed="true"] { background: #e8efff; color: var(--blue); }
-    .draft-fields .r4-quote:disabled { opacity: 1; color: var(--sub); }
-    .draft-fields .adopt-candidate[hidden], .draft-fields .r4-diff[hidden], .draft-fields .r4-field-head span[hidden] { display: none; }
-    .draft-fields .adopt-candidate { padding: 0; margin-top: 8px; }
-    .review-verified label { display: flex; align-items: start; gap: 8px; margin: 0; }
-    .review-verified input { margin-top: 3px; }
-    .review-card .draft-issue { margin-top: 5px; color: #9a4a04; }
-    .draft-issue:empty { display: none; }
-
-    .review-card .draft-status { margin-top: 10px; color: var(--teal); }
-    .review-card .draft-status.error { color: #a51a24; }
-    #check-results { margin: 10px 0 14px; }
-    #check-results ul { margin: 4px 0 0; padding-inline-start: 18px; }
-    #check-results section { margin-top: 10px; }
-    .review-reread { margin-top: 12px; padding: 0; }
-    #publication-summary, #version-query { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
-    #publication-summary p, #query-output p { margin: 7px 0; overflow-wrap: anywhere; }
-    #publication-summary strong { color: #236b56; }
-    #query-output { display: grid; gap: 8px; margin-top: 8px; }
-    #query-output .query-observation { background: var(--blue-soft); border-radius: 8px; padding: 8px 10px; }
-    #query-output .query-observation[data-available="true"] { background: #e6f5ef; }
-    #publish-preview { max-width: min(480px, calc(100% - 32px)); border: 1px solid var(--line); border-radius: 14px; padding: 22px; color: var(--ink); }
-    #publish-preview::backdrop { background: #172b4e70; }
-    #confirm-detail { white-space: pre-line; line-height: 1.65; margin: 12px 0 16px; }
-    #publish-preview form { display: flex; justify-content: flex-end; gap: 8px; }
-  </style>
   <link rel="stylesheet" href="./maintenance-ui.css">
+  <link rel="stylesheet" href="./trips.css">
 </head>
-<body class="admin" data-page="review" data-r4>
+<body class="admin" data-r4>
   <div class="admin-shell">
     <aside class="sidebar">
       <div class="admin-brand">JiGo<small>维护后台</small></div>
       <nav class="side-nav" aria-label="维护导航">
         <a href="./feedback.html">反馈工作台</a>
-        <a class="active" href="#review-workspace" aria-current="page">公告与草稿</a>
+        <a class="active" href="./" aria-current="page">班次维护</a>
       </nav>
     </aside>
-
     <main class="admin-main">
       <header class="admin-top">
-        <div class="breadcrumb">维护后台 / <strong>核对与编辑</strong></div>
+        <div class="breadcrumb">维护后台 / <strong>班次维护</strong></div>
         <label class="maintenance-font-control">字号
           <select id="maintenance-font-size">
             <option value="standard">标准</option>
@@ -87,148 +29,153 @@
           </select>
         </label>
       </header>
-      <div class="admin-heading">
+
+      <div class="admin-heading trip-heading">
         <div>
-          <h1>公告核对与草稿</h1>
-          <p id="route-label">正在读取班次资料</p>
-          <a class="text-link maintenance-actions-link" href="#operations-heading">前往保存、检查与发布</a>
+          <h1>班次维护</h1>
+          <p>按时刻表逐条登记班次，核对站点、运行日和乘车规则。保存后更新维护库。</p>
         </div>
+        <button class="btn" id="new-trip" type="button" disabled>新增班次</button>
       </div>
 
-      <section class="r4-toolbar card review-toolbar" aria-label="公告核对进度" id="review-workspace">
-        <div class="r4-tabs"><strong>修订现有班次</strong></div>
-        <label id="sample-control" hidden>公告样例<select id="review-sample" disabled></select></label>
-        <div class="r4-status">
-          <span id="draft-stage" class="badge draft-stage" role="status">正在读取草稿</span>
-          <span id="draft-revision"></span>
+      <section class="card trip-board" aria-label="班次时刻表">
+        <div class="trip-toolbar">
+          <label>车型
+            <select id="type-filter">
+              <option value="">全部车型</option>
+              <option value="teacher_shuttle">教师班车</option>
+              <option value="fixed_shuttle">定班车</option>
+              <option value="beian_bus">北安跨线</option>
+            </select>
+          </label>
+          <label>方向
+            <select id="direction-filter"><option value="">全部方向</option></select>
+          </label>
+          <button class="btn outline" id="reload-trips" type="button">重新读取</button>
+        </div>
+        <p id="trip-status" class="trip-status" role="status">正在读取班次…</p>
+        <div class="trip-table-wrap" tabindex="0" role="region" aria-label="班次列表">
+          <table class="trip-table">
+            <thead>
+              <tr><th scope="col">发车</th><th scope="col">车型与方向</th><th scope="col">运行日</th><th scope="col">上下车点</th><th scope="col">操作</th></tr>
+            </thead>
+            <tbody id="trip-list"></tbody>
+          </table>
         </div>
       </section>
-
-      <form id="draft-form">
-        <div class="r4-grid">
-          <section class="card review-card r4-source" aria-labelledby="source-heading">
-            <h2 id="source-heading"><span class="r4-step" aria-hidden="true">01</span>原文与来源</h2>
-            <dl class="r4-meta source-metadata">
-              <div><dt>发布方</dt><dd id="source-publisher">—</dd></div>
-              <div><dt>公告标题</dt><dd id="source-title">—</dd></div>
-              <div class="wide"><dt>链接或文件入口</dt><dd id="source-entry">—</dd></div>
-              <div><dt>公告发布时间</dt><dd id="source-date">—</dd></div>
-              <div class="wide"><dt>适用方向</dt><dd id="source-direction">—</dd></div>
-            </dl>
-            <h3 class="r4-source-heading">原文定位视图</h3>
-            <p id="source-original" class="source-paper" tabindex="0">正在读取公告原文…</p>
-            <p id="evidence-location" role="status" hidden></p>
-            <div class="published-snapshot">
-              <h3>当前公开班次</h3>
-              <p id="version-label"></p>
-              <dl class="published-times">
-                <div><dt>发车时间</dt><dd id="published-departure">—</dd></div>
-                <div><dt>到站时间</dt><dd id="published-arrival">—</dd></div>
-              </dl>
-            </div>
-          </section>
-
-          <section class="card review-card r4-fields" aria-labelledby="draft-heading">
-            <h2 id="draft-heading"><span class="r4-step" aria-hidden="true">02</span>字段、依据与人工核对</h2>
-            <p class="hint review-instruction">核对草稿字段和原句，点击依据定位公告原文。</p>
-            <div class="extraction-toolbar">
-              <button id="extract-fields" class="btn outline" type="button" disabled>AI 提取候选</button>
-              <span id="extraction-mode" class="hint"></span>
-            </div>
-            <p id="extraction-status" role="status"></p>
-            <fieldset id="draft-fields" class="draft-fields" disabled>
-              <div id="maintenance-form" tabindex="0" aria-label="公告草稿字段"></div>
-              <label class="r4-label" for="change-summary">相对原版的变更摘要</label>
-              <textarea id="change-summary" rows="2"></textarea>
-              <div class="r4-field review-verified">
-                <label><input id="review-verified" type="checkbox">已人工核对公告来源和草稿字段</label>
-              </div>
-            </fieldset>
-          </section>
-
-          <aside class="card review-card r4-operations" aria-labelledby="operations-heading">
-            <h2 id="operations-heading"><span class="r4-step" aria-hidden="true">03</span>保存、检查与发布</h2>
-            <div id="check-results" aria-live="polite">
-              <h3>检查结果</h3>
-              <p id="check-status"></p>
-              <section class="r4-blocking" hidden>
-                <h3>发布前需修正</h3>
-                <ul id="blocking-issues"></ul>
-              </section>
-              <section class="r4-warning" hidden>
-                <h3>一般提醒</h3>
-                <ul id="check-warnings"></ul>
-              </section>
-            </div>
-            <div class="review-ops">
-              <button id="save-draft" class="btn outline" type="submit" disabled>保存草稿</button>
-              <button id="check-draft" class="btn outline" type="button" disabled>检查资料</button>
-              <button id="preview-impact" class="btn outline" aria-haspopup="dialog" type="button" hidden disabled>预览发布影响</button>
-              <button id="preview-publish" class="btn outline" type="button" disabled>查看发布确认</button>
-            </div>
-            <button id="reload-draft" class="text-link review-reread" type="button">重新读取草稿</button>
-            <p id="save-status" class="draft-status" role="status"></p>
-            <section id="publication-summary" aria-live="polite" hidden>
-              <h3>发布结果</h3>
-              <div id="publication-detail"></div>
-            </section>
-            <section id="version-query" hidden>
-              <h3>公开版查询验证</h3>
-              <p id="verification-conditions" class="hint"></p>
-              <button id="verify-version" class="btn outline" type="button" disabled>按同一条件查询</button>
-              <div id="query-output" aria-live="polite"></div>
-              <button id="view-query-plans" class="btn outline" type="button" aria-haspopup="dialog" hidden>查看本次完整方案</button>
-            </section>
-          </aside>
-        </div>
-      </form>
     </main>
   </div>
-  <dialog id="query-plans" aria-labelledby="query-plans-heading">
-    <header class="query-plans-header">
-      <div>
-        <h2 id="query-plans-heading">本次完整方案</h2>
-        <p id="query-plans-context"></p>
+
+  <dialog id="trip-dialog" class="trip-dialog" aria-labelledby="trip-dialog-title">
+    <form id="trip-form">
+      <header class="trip-dialog-header">
+        <div>
+          <h2 id="trip-dialog-title">新增班次</h2>
+          <p id="trip-version" class="hint"></p>
+        </div>
+        <button class="btn outline" id="close-trip" type="button">关闭</button>
+      </header>
+      <div class="trip-form-body">
+        <fieldset>
+          <legend>发车与站点</legend>
+          <div class="trip-fields">
+            <label>车型
+              <select name="type" required>
+                <option value="">请选择</option>
+                <option value="teacher_shuttle">教师班车</option>
+                <option value="fixed_shuttle">定班车</option>
+                <option value="beian_bus">北安跨线</option>
+              </select>
+            </label>
+            <label>发车方式
+              <select name="departure_kind">
+                <option value="fixed">定点发车</option>
+                <option value="when_full">时段内坐满发车</option>
+              </select>
+            </label>
+            <label><span id="departure-label">发车时间</span><input name="departure_start" type="time" required></label>
+            <label id="departure-end-field" hidden>时段结束<input name="departure_end" type="time" disabled></label>
+            <label>出发区域<input name="origin" placeholder="如四平路校区" maxlength="120" required></label>
+            <label>到达区域<input name="destination" placeholder="如嘉定校区" maxlength="120" required></label>
+            <label>上车点<input name="boarding_stop" maxlength="160" required></label>
+            <label>下车点<input name="alighting_stop" maxlength="160" required></label>
+            <label class="trip-wide">经停站 <small>按乘车顺序填写，每行一站，直达时留空</small>
+              <textarea name="stops" rows="2"></textarea>
+            </label>
+            <label>预计车程下限（分钟）<input name="duration_min" type="number" min="1" max="1440"></label>
+            <label>预计车程上限（分钟）<input name="duration_max" type="number" min="1" max="1440"></label>
+            <label class="trip-wide">走向与停靠说明<textarea name="route_note" rows="2" maxlength="3000"></textarea></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>运行日期</legend>
+          <div class="trip-fields">
+            <fieldset class="trip-days trip-wide">
+              <legend>每周运行日</legend>
+              <label><input type="checkbox" name="weekdays" value="1">周一</label>
+              <label><input type="checkbox" name="weekdays" value="2">周二</label>
+              <label><input type="checkbox" name="weekdays" value="3">周三</label>
+              <label><input type="checkbox" name="weekdays" value="4">周四</label>
+              <label><input type="checkbox" name="weekdays" value="5">周五</label>
+              <label><input type="checkbox" name="weekdays" value="6">周六</label>
+              <label><input type="checkbox" name="weekdays" value="7">周日</label>
+            </fieldset>
+            <label class="trip-wide">法定节假日
+              <select name="holiday_policy">
+                <option value="follow_weekdays">沿用每周运行日</option>
+                <option value="run">运行</option>
+                <option value="stop">停运</option>
+                <option value="by_notice">以临时通知为准</option>
+              </select>
+            </label>
+            <label>适用起日<input name="valid_from" type="date"></label>
+            <label>适用止日<input name="valid_to" type="date"></label>
+            <div class="trip-wide">
+              <p class="trip-exception-label">例外日期 <small>指定日期优先于每周和节假日规则</small></p>
+              <div id="trip-exceptions"></div>
+              <button class="btn outline" id="add-exception" type="button">添加例外日期</button>
+            </div>
+            <label class="trip-wide">运行规则说明 <small>可记录调休、寒暑假及临时停班</small>
+              <textarea name="calendar_note" rows="2" maxlength="3000"></textarea>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>乘车规则与来源</legend>
+          <div class="trip-fields">
+            <label class="trip-wide">乘车资格<textarea name="eligibility" rows="2" maxlength="3000" required></textarea></label>
+            <label class="trip-wide">预约规则 <small>可填写预约入口、开放时间和免预约条件</small>
+              <textarea name="reservation" rows="2" maxlength="3000" required></textarea>
+            </label>
+            <label class="trip-wide">票价及支付方式<textarea name="fare" rows="2" maxlength="3000" required></textarea></label>
+            <label class="trip-wide">其他乘车说明 <small>可填写证件、排队和载客限制</small>
+              <textarea name="boarding_note" rows="2" maxlength="3000"></textarea>
+            </label>
+            <label class="trip-wide">资料来源 <small>填写时刻表标题、版本、链接或核对日期</small>
+              <textarea name="source" rows="3" maxlength="3000" required></textarea>
+            </label>
+          </div>
+        </fieldset>
       </div>
-      <form method="dialog"><button class="btn outline" type="submit">关闭</button></form>
-    </header>
-    <div id="query-plans-list"></div>
-  </dialog>
-  <dialog id="impact-preview" aria-labelledby="impact-heading" aria-describedby="impact-context">
-    <header class="query-plans-header">
-      <div>
-        <h2 id="impact-heading">发布影响预览 <span>草稿未发布</span></h2>
-        <p id="impact-context"></p>
-      </div>
-      <form method="dialog"><button class="btn outline" type="submit" autofocus>返回核对</button></form>
-    </header>
-    <section class="impact-overview" aria-labelledby="impact-title">
-      <h3 id="impact-title"></h3>
-      <dl id="impact-metrics"></dl>
-    </section>
-    <div class="impact-list-title">
-      <h3>候选方案</h3>
-      <span>展开查看步行、候车和乘车步骤</span>
-    </div>
-    <div class="impact-grid impact-columns" aria-hidden="true">
-      <span>路线</span><span>当前公开版</span><span>草稿试算版</span><span>变化</span>
-    </div>
-    <div id="impact-routes"></div>
-  </dialog>
-  <dialog id="publish-preview" aria-labelledby="preview-heading">
-    <h2 id="preview-heading">确认班次调整</h2>
-    <div class="departure-comparison" role="group" aria-label="发车时间对比">
-      <div><span>原公开发车</span><strong id="confirm-old-departure"></strong></div>
-      <span aria-hidden="true">→</span>
-      <div><span>草稿发车</span><strong id="confirm-new-departure"></strong></div>
-    </div>
-    <div id="confirm-detail"></div>
-    <form method="dialog">
-      <button class="btn outline" type="submit">返回核对</button>
-      <button id="confirm-publish" class="btn" type="button" hidden>确认发布</button>
+      <footer class="trip-dialog-footer">
+        <p id="trip-form-status" role="status"></p>
+        <button class="btn" id="save-trip" type="submit">保存班次</button>
+      </footer>
     </form>
   </dialog>
+  <template id="exception-template">
+    <div class="trip-exception">
+      <input type="date" aria-label="例外日期" required>
+      <select aria-label="例外日期运行状态">
+        <option value="run">运行</option>
+        <option value="stop">停运</option>
+      </select>
+      <button class="btn outline" type="button">移除</button>
+    </div>
+  </template>
   <script type="module" src="./maintenance-ui.js"></script>
-  <script type="module" src="./editor.js"></script>
+  <script type="module" src="./trips.js"></script>
 </body>
 </html>

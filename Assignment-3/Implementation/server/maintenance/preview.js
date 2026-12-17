@@ -11,6 +11,7 @@ import { createDraftRouter } from './drafts.js';
 import { createPreviewSamples, feedbackDemoScenario } from './preview-samples.js';
 import { createPublisher } from './publication.js';
 import { todayInShanghai } from './review.js';
+import { createTripRouter } from './trips.js';
 import { createMaintenanceWebRouter } from './web-router.js';
 
 const host = '127.0.0.1';
@@ -68,6 +69,7 @@ app.use('/api/v1/admin/feedback', createFeedbackReviewRouter({
   authorizeMaintenance: authorizePreview,
   reviewerFor: () => '本机维护员',
 }));
+app.use('/api/v1/admin/trips', createTripRouter({ database, authorizeMaintenance: authorizePreview }));
 app.use('/api/v1/admin', createDraftRouter({
   database,
   authorizeMaintenance: authorizePreview,
@@ -81,7 +83,7 @@ app.use('/api/v1', authorizePreview, createFeedbackRouter(feedbackStore));
 const server = app.listen(port, host);
 server.once('listening', () => {
   const actualPort = server.address().port;
-  console.log(`维护后台本机预览 http://${host}:${actualPort}/maintenance/?draft=publish-demo`);
+  console.log(`维护后台本机预览 http://${host}:${actualPort}/maintenance/`);
 });
 server.once('error', (error) => {
   database.close();
