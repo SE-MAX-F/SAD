@@ -3,7 +3,7 @@ import { Router, json } from 'express';
 import { isClockTime } from './review.js';
 
 const demoData = new URL('../../query-design/data/demo-route.json', import.meta.url);
-const typesByPlan = {
+export const typesByPlan = {
   'P-JD-SP-SHUTTLE': 'fixed_shuttle',
   'P-JD-SP-TEACHER': 'teacher_shuttle',
   'P-JD-SP-BEIAN': 'beian_bus',
@@ -23,7 +23,7 @@ const validDate = (value) => {
   return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
 };
 
-function validateTrip(body) {
+export function validateTrip(body) {
   const { type, departure_kind, departure_start, departure_end, weekdays, holiday_policy,
     valid_from, valid_to, exceptions, stops, duration_min, duration_max } = body;
   const trip = {};
@@ -70,6 +70,17 @@ function validateTrip(body) {
     return { error: '请填写完整的预计车程范围，最长用时须大于或等于最短用时。' };
   }
 
+  if (body.announcement != null) {
+    const { text, fields } = body.announcement;
+    if (typeof text !== 'string' || !text.trim() || text.length > 8000 || !Array.isArray(fields)
+        || fields.length > 12 || fields.some(f => !f || typeof f.field !== 'string'
+          || typeof f.evidence_quote !== 'string' || !f.evidence_quote.trim()
+          || !Number.isSafeInteger(f.evidence_paragraph)
+          || !text.split(/\r?\n/).map(p => p.trim()).filter(Boolean)[f.evidence_paragraph - 1]?.includes(f.evidence_quote))) {
+      return { error: '公告或引用已改变，请重新核对原文。' };
+    }
+    trip.announcement = { text, fields };
+  }
   return { trip: {
     ...trip, type, departure_kind, departure_start, departure_end: departure_kind === 'when_full' ? departure_end : null,
     weekdays: [...new Set(weekdays)].sort(), holiday_policy, valid_from: valid_from || null, valid_to: valid_to || null,
@@ -82,15 +93,16 @@ function hasTable(database, name) {
   return Boolean(database?.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?").get(name));
 }
 
-function initialTrips(database) {
+function initialTrips(database, publicPlans) {
   const { places, sources, plans } = JSON.parse(readFileSync(demoData, 'utf8'));
   const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
   const references = new Map(sources.map(({ evidence_id, title, reference }) => [evidence_id, [title, reference].filter(Boolean).join(' ')]));
-  const current = hasTable(database, 'published_plan_versions')
+  const current = publicPlans ?? (hasTable(database, 'published_plan_versions')
     ? database.prepare('SELECT plan_json FROM published_plan_versions WHERE is_current = 1').all().map(({ plan_json }) => JSON.parse(plan_json))
-    : plans;
+    : plans);
   return current.filter(({ plan_id }) => typesByPlan[plan_id]).flatMap((plan) => {
     const { plan_id, version_id } = plan;
+    const fare = plan.fare_components[0];
     return plan.legs.flatMap((leg) => leg.trips.map((run) => {
       const calendar = plan.calendars?.[run.calendar_id] ?? leg.calendar;
       const duration = Math.round((run.arrival_offset_s - run.departure_offset_s) / 60);
@@ -112,7 +124,13 @@ function initialTrips(database) {
           fare: plan.fare_components.map(({ note }) => note).join('\n'),
           boarding_note: plan.credential_note ?? '',
           trip_note: '预计车程为原查询库中的演示估算。',
-          source,
+          source, ...run.timetable, ...plan.shuttle_rules,
+          student_fen: fare.amount_fen,
+          staff_fen: fare.amount_fen_by_identity?.staff ?? fare.amount_fen,
+          access: plan.eligibility_state !== 'restricted' ? 'public' :
+            plan.allowed_identity_categories.length > 1 ? 'campus' : plan.allowed_identity_categories[0],
+          booking: plan.reservation_state !== 'required' ? 'none' :
+            plan.reservation_exempt_identities?.includes('staff') ? 'student' : 'all',
         },
       };
     }));
@@ -120,11 +138,12 @@ function initialTrips(database) {
 }
 
 function typeRules(details) {
-  return Object.fromEntries(Object.keys(ruleLabels).map((key) => [key, details[key] ?? '']));
+  return Object.fromEntries([...Object.keys(ruleLabels), 'student_fen', 'staff_fen', 'access', 'booking', 'source_rule']
+    .map((key) => [key, details[key] ?? '']));
 }
 
 function withoutTypeRules(details, shared) {
-  const { eligibility, reservation, fare, boarding_note, ...trip } = details;
+  const { eligibility, reservation, fare, boarding_note, student_fen, staff_fen, access, booking, source_rule, ...trip } = details;
   const estimate = '预计车程为原查询库中的演示估算。';
   const legacyRules = { eligibility, reservation, fare, boarding_note: boarding_note?.replace(estimate, '').trim() };
   const extras = Object.entries(legacyRules)
@@ -180,19 +199,33 @@ function initializeTrips(database) {
   }
 }
 
-function record({ details_json, ...metadata }) {
+export function record({ details_json, ...metadata }) {
   return { ...JSON.parse(details_json), ...metadata };
 }
 
-export function readShuttleTimetable(database) {
-  const tripRows = hasTable(database, 'maintenance_trips')
-    ? database.prepare('SELECT id, details_json FROM maintenance_trips').all().map(record)
-    : null;
-  const seed = tripRows?.length ? [] : initialTrips(database);
-  const trips = tripRows?.length ? tripRows : seed.map(({ id, details }) => ({ id, ...details }));
-  const ruleRows = hasTable(database, 'maintenance_trip_rules')
-    ? database.prepare('SELECT type, details_json FROM maintenance_trip_rules').all().map(record)
-    : seed.map(({ details }) => details);
+export function publicCatalog(database, plans) {
+  const seed = initialTrips(database, plans);
+  const rules = Object.fromEntries(seed.map(({ details }) => [details.type, typeRules(details)]));
+  const trips = seed.map(({ id, details, origin_version }) => ({
+    id, origin_version, ...withoutTypeRules(details, rules[details.type]),
+  }));
+  return { trips, rules };
+}
+
+// 旧发布入口改时会重命名班次。列表补入新编号，保留所有人工修订，避免未编辑的旧编号成为新增草稿。
+export function managedTrips(database, current) {
+  const rows = database.prepare('SELECT * FROM maintenance_trips ORDER BY updated_at DESC').all().map(record);
+  const live = new Map(current.trips.map(trip => [trip.id, trip]));
+  const saved = rows.filter(row => {
+    const published = live.delete(row.id);
+    return published || !row.origin_version || row.revision > 1;
+  });
+  return saved.concat([...live.values()].map(trip => ({ ...trip, revision: 0 })));
+}
+
+export function readShuttleTimetable(database, plans) {
+  // 乘客端只能读取查询引擎使用的公开版本，不能从维护草稿回填。
+  const { trips, rules } = publicCatalog(database, plans);
   return {
     trips: trips.map(({ id, type, origin, destination, boarding_stop, alighting_stop, stops,
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
@@ -201,14 +234,15 @@ export function readShuttleTimetable(database) {
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
       exceptions, calendar_note, route_note, duration_min, duration_max,
     })),
-    rules: Object.fromEntries(ruleRows.map((rule) => [rule.type, typeRules(rule)])),
+    rules: Object.fromEntries(Object.entries(rules).map(([type, rule]) => [
+      type, Object.fromEntries(Object.keys(ruleLabels).map(key => [key, rule[key]])),
+    ])),
   };
 }
 
 export function createTripRouter({ database, authorizeMaintenance }) {
   initializeTrips(database);
   const router = Router();
-  const readAll = database.prepare('SELECT * FROM maintenance_trips');
   const readRules = database.prepare('SELECT * FROM maintenance_trip_rules');
   const updateRule = database.prepare(`
     UPDATE maintenance_trip_rules SET details_json = ?, revision = revision + 1
@@ -227,10 +261,13 @@ export function createTripRouter({ database, authorizeMaintenance }) {
     response.set('Cache-Control', 'no-store');
     next();
   });
-  router.get('/', (_request, response) => response.json({
-    trips: readAll.all().map(record),
-    rules: Object.fromEntries(readRules.all().map((row) => [row.type, record(row)])),
-  }));
+  router.get('/', (_request, response) => {
+    const current = publicCatalog(database);
+    response.json({
+      trips: managedTrips(database, current),
+      rules: Object.fromEntries(readRules.all().map((row) => [row.type, { ...current.rules[row.type], ...record(row) }])),
+    });
+  });
   router.put('/rules/:type', parseJson, (request, response) => {
     const { type } = request.params;
     const revision = request.body?.revision;
@@ -245,6 +282,18 @@ export function createTripRouter({ database, authorizeMaintenance }) {
       }
       rule[key] = value.trim();
     }
+    for (const key of ['student_fen', 'staff_fen']) {
+      if (!Number.isSafeInteger(request.body[key]) || request.body[key] < 0 || request.body[key] > 100000) {
+        return response.status(422).json({ message: '请填写按身份计费的单程金额。' });
+      }
+      rule[key] = request.body[key];
+    }
+    const { access, booking, source_rule } = request.body;
+    if (!['campus', 'public', 'student', 'staff'].includes(access) || !['none', 'student', 'all'].includes(booking)
+        || typeof source_rule !== 'string' || !source_rule.trim() || source_rule.length > 3000) {
+      return response.status(422).json({ message: '请核对资格、预约选项并填写规则来源。' });
+    }
+    Object.assign(rule, { access, booking, source_rule: source_rule.trim() });
     const saved = updateRule.get(JSON.stringify(rule), type, revision);
     if (!saved) return response.status(409).json({ message: '车型规则已更新。请关闭窗口，重新读取后再修改。' });
     return response.json({ rule: record(saved) });

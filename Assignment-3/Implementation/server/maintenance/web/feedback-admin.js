@@ -91,6 +91,10 @@ function showDetail(feedback, version) {
   activeFeedback = feedback;
   versionStatus = version;
   const { snapshot, review_state: state } = feedback;
+  const params = new URLSearchParams({ feedback: feedback.feedback_id });
+  const oneTrip = snapshot.trip_id && ['P-JD-SP-SHUTTLE', 'P-JD-SP-TEACHER', 'P-JD-SP-BEIAN'].includes(snapshot.plan_id);
+  if (oneTrip) params.set('trip', snapshot.trip_id);
+  get('open-trip-maintenance').href = './?' + params + '#trips';
   const current = version?.current_published_version_id;
   const updated = version?.change_reasons.includes('updated') ?? false;
   get('review-content').hidden = false;
@@ -129,9 +133,10 @@ function showDetail(feedback, version) {
   get('start-review').hidden = !['pending', 'needs_evidence', 'needs_update'].includes(state);
   get('start-review').textContent = state === 'pending' ? '开始核验' : '继续核验';
   const canLink = updated && ['reviewing', 'needs_update'].includes(state);
-  get('open-trip-maintenance').hidden = state !== 'needs_update' || canLink;
-  // 没有可关联的公开版本时，引导维护员登记班次调整。
-  const maintainNext = !get('open-trip-maintenance').hidden;
+  const maintainNext = state === 'needs_update' && !canLink;
+  const jump = get('open-trip-maintenance');
+  jump.hidden = !maintainNext && !(oneTrip && ['pending', 'reviewing'].includes(state));
+  jump.textContent = maintainNext ? '前往班次维护' : '查看对应班次';
   get('open-trip-maintenance').classList.toggle('outline', !maintainNext);
   get('start-review').classList.toggle('outline', maintainNext);
   const instructions = {

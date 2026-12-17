@@ -14,7 +14,11 @@
       </picker>
     </view>
 
-    <view wx:if="{{!trips.length}}" class="card muted">当前方向和车型下没有已收录的班次。</view>
+    <view wx:if="{{trips.length}}" class="published-summary">
+      <text>共 {{trips.length}} 个班次</text>
+      <button class="refresh-timetable" hover-class="trip-pressed" bindtap="loadTimetable">刷新时刻表</button>
+    </view>
+    <view wx:else class="card muted">当前方向和车型下没有已收录的班次。</view>
     <view wx:for="{{trips}}" wx:key="id" class="shuttle-row">
       <button class="trip-line" data-id="{{item.id}}" bindtap="toggleTrip" aria-expanded="{{openId === item.id}}" hover-class="trip-pressed">
         <view class="trip-line-top">
