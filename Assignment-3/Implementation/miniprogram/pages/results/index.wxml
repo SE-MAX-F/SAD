@@ -88,6 +88,7 @@
       <template is="plan-lines" data="{{lines: item.lines, title: item.name || item.title}}" />
       <view wx:if="{{item.departureText || item.rideOnly || item.reservation}}" class="departure">
         <view wx:if="{{item.departureText || item.rideOnly}}" class="with-icon"><view class="icon clock"></view>{{item.departureText || '发车时间待核对'}}</view>
+        <text wx:if="{{item.leaveAtTime}}" class="note">建议 {{item.leaveAtTime}} 出门</text>
         <text wx:if="{{item.rideDurationText}}" class="note">乘车约 {{item.rideDurationText}}</text>
         <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
       </view>
