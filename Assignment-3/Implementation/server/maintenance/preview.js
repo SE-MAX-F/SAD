@@ -84,6 +84,7 @@ const server = app.listen(port, host);
 server.once('listening', () => {
   const actualPort = server.address().port;
   console.log(`维护后台本机预览 http://${host}:${actualPort}/maintenance/`);
+  console.log(`维护数据库 ${databasePath}`);
 });
 server.once('error', (error) => {
   database.close();
