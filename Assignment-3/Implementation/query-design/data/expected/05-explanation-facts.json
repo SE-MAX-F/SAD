@@ -13,12 +13,12 @@
   "cases": [
     {
       "case_id": "sp_timetable_compare_three",
-      "title": "选课跨校区三方案比较（2026-11-06 周五 09:40 → 14:00）",
+      "title": "选课跨校区四方案比较（2026-11-06 周五 09:40 → 14:00）",
       "source_scenario": "01-timetable-cross-campus.json",
       "facts": [
         {
           "fact_id": "F-SP1-RANK-DUR",
-          "value": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"]
+          "value": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-CJDL-METRO-1", "I-JD-SP-SHUTTLE-1"]
         },
         {
           "fact_id": "F-SP1-TEACHER",
@@ -75,13 +75,13 @@
     },
     {
       "case_id": "sp_fare_unknown_ranking",
-      "title": "按费用优先排序（北安跨线 2 元排第一，两条 5 元校车按耗时排序）",
+      "title": "按费用优先排序（北安跨线 2 元排第一，两条 5 元校车按耗时排序，10 元地铁排最后）",
       "source_scenario": "03-unknown-fare-and-identity.json",
       "facts": [
         {
           "fact_id": "F-SP2-RANK-FARE",
           "value": {
-            "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-TEACHER-1", "I-JD-SP-SHUTTLE-1"],
+            "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-TEACHER-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-CJDL-METRO-1"],
             "unranked": []
           }
         },
@@ -138,7 +138,7 @@
         }
       ],
       "required_points": [
-        "12:25 出发已错过 12:15 校车与 12:30 北安跨线（步行 10 分钟 12:35 到站），三条方案最早均晚于 13:45 截止时间",
+        "12:25 出发已错过 12:15 校车与 12:30 北安跨线（步行 10 分钟 12:35 到站），昌吉东路地铁最早 14:30 到达，四条方案最早均晚于 13:45 截止时间",
         "经试算验证：若可提前至 12:10 出发可赶上 12:15 教师班车（13:25 到达，余量 20 分钟）；提前至 12:09 可赶上 12:15 定班车（13:15 到达，余量 30 分钟）"
       ],
       "required_limitations": [
@@ -179,7 +179,7 @@
         }
       ],
       "required_points": [
-        "要求 07:10 前到达四平路校区超出收录班次当日可行能力，三条方案均无经试算验证的当日提前出发调整",
+        "要求 07:10 前到达四平路校区超出收录班次当日可行能力，四条方案均无经试算验证的当日提前出发调整",
         "06:30 出发最快到达时刻为 08:00（教师班车 07:00 班次，晚 50 分钟）"
       ],
       "required_limitations": [
@@ -201,7 +201,7 @@
           "value": {
             "version_id": "V-JD-SP-SHUTTLE-1",
             "shuttle_state": "ineligible",
-            "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1"]
+            "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-CJDL-METRO-1", "I-JD-SP-BEIAN-1"]
           }
         },
         {
@@ -212,7 +212,7 @@
             "selected_trips": ["JD-SP-DB-1640"],
             "arrive_at": "2026-12-04T17:40:00+08:00",
             "duration_s": 4440,
-            "ranked": ["I-JD-SP-SHUTTLE-2", "I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1"]
+            "ranked": ["I-JD-SP-SHUTTLE-2", "I-JD-SP-TEACHER-1", "I-JD-SP-CJDL-METRO-1", "I-JD-SP-BEIAN-1"]
           }
         }
       ],

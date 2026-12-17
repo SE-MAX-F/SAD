@@ -38,7 +38,7 @@
       "expected_output": {
         "overall_state": "results",
         "coverage_complete": true,
-        "ranked": ["I-JD-SP-BEIAN-1"],
+        "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-CJDL-METRO-1"],
         "beian_applicable": {
           "selected_trips": ["BEIAN-JD-SP-1230"],
           "arrive_at": "2026-12-04T13:51:00+08:00",
@@ -71,7 +71,7 @@
       }
     },
     "all_blocked_adjustable_1225_to_1345": {
-      "description": "周五 12:25 手动出发（departure_mode=fixed）要求 13:45 前到达四平：三条方案均无法按时到达（overall_state=no_match），全部给出经试算验证的提前出发建议；并对教师班车建议 12:10 执行采纳成功、过时拒绝与早于最早离开下界拒绝三项确认检查。",
+      "description": "周五 12:25 手动出发（departure_mode=fixed）要求 13:45 前到达四平：四条方案均无法按时到达（overall_state=no_match），全部给出经试算验证的提前出发建议；并对教师班车建议 12:10 执行采纳成功、过时拒绝与早于最早离开下界拒绝三项确认检查。",
       "request": {
         "query_id": "Q-DEMO-SP-02B",
         "request_revision": 1,
@@ -136,6 +136,15 @@
             "suggested_departure_at": "2026-12-04T11:10:00+08:00",
             "verification_arrive_at": "2026-12-04T12:41:00+08:00",
             "arrival_margin_s": 3840
+          },
+          "P-JD-SP-CJDL-METRO": {
+            "earliest_possible_arrival": "2026-12-04T14:30:00+08:00",
+            "earliest_arrival_trip_ids": ["M11-CJDL-JTDX-1303", "M10-JTDX-TJDX-1356"],
+            "shortfall_s": 2700,
+            "trial_status": "verified",
+            "suggested_departure_at": "2026-12-04T11:41:00+08:00",
+            "verification_arrive_at": "2026-12-04T13:42:00+08:00",
+            "arrival_margin_s": 180
           }
         }
       },
@@ -168,7 +177,7 @@
       }
     },
     "unreachable_0630_to_0710": {
-      "description": "周五 06:30 出发要求 07:10 前到达四平：当日所有首班车均无法在 07:10 前抵达，三条方案均返回 no_feasible_same_day_departure（trial_adjustment=null）。",
+      "description": "周五 06:30 出发要求 07:10 前到达四平：当日所有首班车均无法在 07:10 前抵达，四条方案均返回 no_feasible_same_day_departure（trial_adjustment=null）。",
       "request": {
         "query_id": "Q-DEMO-SP-02C",
         "request_revision": 1,

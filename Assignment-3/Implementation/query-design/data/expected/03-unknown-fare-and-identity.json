@@ -44,7 +44,7 @@
         "ranking": {
           "preferences_used": ["total_fare_fen"],
           "tie_breaker": "duration_s",
-          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-TEACHER-1", "I-JD-SP-SHUTTLE-1"],
+          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-TEACHER-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-CJDL-METRO-1"],
           "unranked": []
         },
         "beian_fare": {
@@ -93,11 +93,12 @@
         "candidate_states": {
           "P-JD-SP-SHUTTLE": "ineligible",
           "P-JD-SP-TEACHER": "ineligible",
-          "P-JD-SP-BEIAN": "applicable"
+          "P-JD-SP-BEIAN": "applicable",
+          "P-JD-SP-CJDL-METRO": "applicable"
         },
         "ranking": {
           "preferences_used": ["duration_s"],
-          "ranked": ["I-JD-SP-BEIAN-1"],
+          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-CJDL-METRO-1"],
           "unranked": []
         },
         "beian_arrive_at": "2026-12-04T11:31:00+08:00"
@@ -134,7 +135,7 @@
         }
       },
       "manual_derivation": [
-        "教职工乘坐三条路线均为 200 分，按耗时依次为教师班车、北安跨线、直达定班车。",
+        "教职工乘坐三条班车与北安跨线路线均为 200 分，按耗时依次为教师班车、北安跨线、直达定班车；昌吉东路地铁 1000 分排最后。",
         "教职工属于教师班车 reservation_exempt_identities，攻略显示无需预约。"
       ],
       "expected_output": {
@@ -143,13 +144,14 @@
         "ranking": {
           "preferences_used": ["total_fare_fen"],
           "tie_breaker": "duration_s",
-          "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1"],
+          "ranked": ["I-JD-SP-TEACHER-1", "I-JD-SP-BEIAN-1", "I-JD-SP-SHUTTLE-1", "I-JD-SP-CJDL-METRO-1"],
           "unranked": []
         },
         "fares_by_plan": {
           "P-JD-SP-SHUTTLE": 200,
           "P-JD-SP-TEACHER": 200,
-          "P-JD-SP-BEIAN": 200
+          "P-JD-SP-BEIAN": 200,
+          "P-JD-SP-CJDL-METRO": 1000
         }
       }
     },
@@ -184,7 +186,7 @@
         }
       },
       "manual_derivation": [
-        "未填乘车身份（identity_category=null）时先返回不限身份的北安跨线，不把限乘校车判成资格不符。",
+        "未填乘车身份（identity_category=null）时先返回不限身份的北安跨线与昌吉东路地铁，不把限乘校车判成资格不符。",
         "同时设置 coverage_complete=false、can_add_identity=true 及 recovery={action: edit_conditions, stage: eligibility}，提示补选身份后再查校车。"
       ],
       "expected_output": {
@@ -193,13 +195,17 @@
         "can_add_identity": true,
         "ranking": {
           "preferences_used": ["duration_s"],
-          "ranked": ["I-JD-SP-BEIAN-1"],
+          "ranked": ["I-JD-SP-BEIAN-1", "I-JD-SP-CJDL-METRO-1"],
           "unranked": []
         },
         "version_refs": [
           {
             "plan_id": "P-JD-SP-BEIAN",
             "version_id": "V-JD-SP-BEIAN-1"
+          },
+          {
+            "plan_id": "P-JD-SP-CJDL-METRO",
+            "version_id": "V-JD-SP-CJDL-METRO-1"
           }
         ],
         "recovery": {

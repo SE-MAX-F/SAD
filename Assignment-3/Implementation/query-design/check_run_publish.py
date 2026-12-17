@@ -69,8 +69,8 @@ def main():
 
         # 1. 初始化与重复初始化
         first = init_store(db_path, dict(action='init'))
-        check(checks, 'init 用 demo-route.json 初始化 5 条公开方案',
-              [first['state'], first['plan_count']], ['initialized', 5])
+        check(checks, 'init 用 demo-route.json 初始化 7 条公开方案',
+              [first['state'], first['plan_count']], ['initialized', 7])
         again = init_store(db_path, dict(action='init'))
         check(checks, '已有公开资料时 init 不改动并返回 already_initialized',
               again['state'], 'already_initialized')
@@ -86,7 +86,7 @@ def main():
         draft_rows = conn.execute('SELECT COUNT(*) FROM maintenance_drafts').fetchone()[0]
         conn.close()
         check(checks, 'overwrite=true 恢复基准公开资料且保留维护草稿表',
-              [reset['state'], reset['plan_count'], draft_rows], ['initialized', 5, 1])
+              [reset['state'], reset['plan_count'], draft_rows], ['initialized', 7, 1])
 
         # 2. 读取公开版
         read_v1 = read_published(db_path, dict(action='read', plan_id='P-JD-SP-SHUTTLE', trip_id='JD-SP-DB-1630'))
@@ -101,10 +101,11 @@ def main():
               ['E-TJ-STUDENT-BUS-202605', 'E-TJ-TEACHER-BUS-202609', 'E-TJ-HOLIDAY-202610-STUDENT'])
         all_plans = [
             read_published(db_path, dict(action='read', plan_id=pid))
-            for pid in ('P-JD-SP-SHUTTLE', 'P-JD-SP-TEACHER', 'P-JD-SP-BEIAN', 'P-JD-HQ-L11-METRO', 'P-JD-HQ-DZ1-METRO')
+            for pid in ('P-JD-SP-SHUTTLE', 'P-JD-SP-TEACHER', 'P-JD-SP-BEIAN', 'P-JD-HQ-L11-METRO', 'P-JD-HQ-DZ1-METRO',
+                        'P-JD-SP-CJDL-METRO', 'P-JD-HQ-CJDL-METRO')
         ]
-        check(checks, 'read 可读取全部 5 条方案（地铁频率窗口段不列为班次）',
-              [p['state'] for p in all_plans], ['ok'] * 5)
+        check(checks, 'read 可读取全部 7 条方案（地铁频率窗口段不列为班次）',
+              [p['state'] for p in all_plans], ['ok'] * 7)
         check(checks, 'read 未知方案与未知班次返回 not_found',
               [read_published(db_path, dict(action='read', plan_id='P-NONE'))['state'],
                read_published(db_path, dict(action='read', plan_id='P-JD-SP-SHUTTLE', trip_id='JD-SP-DB-9999'))['state']],
