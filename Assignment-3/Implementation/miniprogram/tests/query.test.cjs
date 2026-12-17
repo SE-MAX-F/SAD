@@ -32,7 +32,10 @@ const runMock = async (store) => {
 test('S1-01 原生页面及配置完整，WXML 事件已绑定', () => {
   assert.equal(json(join(root, 'project.config.json')).compileType, 'miniprogram');
   const pages = json(join(root, 'app.json')).pages;
-  assert.deepEqual(pages, ['pages/query/index', 'pages/results/index', 'pages/guide/index', 'pages/feedback/index']);
+  assert.deepEqual(pages, [
+    'pages/query/index', 'pages/results/index', 'pages/guide/index',
+    'pages/feedback/index', 'pages/shuttle-timetable/index',
+  ]);
   try {
     for (const path of pages) {
       json(join(root, path + '.json'));

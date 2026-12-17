@@ -3,7 +3,8 @@
     "pages/query/index",
     "pages/results/index",
     "pages/guide/index",
-    "pages/feedback/index"
+    "pages/feedback/index",
+    "pages/shuttle-timetable/index"
   ],
   "requiredPrivateInfos": ["getLocation"],
   "permission": {

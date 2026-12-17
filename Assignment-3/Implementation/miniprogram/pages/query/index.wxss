@@ -299,3 +299,20 @@
   .time-mode { min-width: 64px; }
   .window-card .field-title, .manual-clock .field-title { font-size: var(--body); }
 }
+
+.shuttle-entry {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 20rpx 22rpx;
+  margin: 20rpx 0 0;
+  background: #fff;
+  border: 1rpx solid #e3e9f3;
+  border-radius: 20rpx;
+  color: #172746;
+}
+.shuttle-entry-icon { display: grid; place-items: center; flex: none; width: 58rpx; height: 58rpx; border-radius: 15rpx; background: #eaf0ff; color: #3157d5; }
+.shuttle-entry-text { flex: 1; min-width: 0; }
+.shuttle-entry-title { font-weight: 700; }
+.shuttle-entry-note { color: #526078; font-size: 23rpx; }
+.shuttle-entry-arrow { flex: none; color: #3157d5; font-size: 40rpx; line-height: 1; }

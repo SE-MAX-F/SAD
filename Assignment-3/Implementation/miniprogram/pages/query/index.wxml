@@ -97,6 +97,15 @@
       </view>
     </view>
 
+    <navigator url="/pages/shuttle-timetable/index" class="shuttle-entry" hover-class="pressed">
+      <view class="shuttle-entry-icon"><view class="icon calendar"></view></view>
+      <view class="shuttle-entry-text">
+        <view class="shuttle-entry-title">班车时刻表</view>
+        <view class="shuttle-entry-note">查看发车时间、上车点与乘车规则</view>
+      </view>
+      <text class="shuttle-entry-arrow" aria-hidden="true">›</text>
+    </navigator>
+
     <view class="destinations">
       <view class="section-title">常用目的地</view>
       <view class="shortcuts">

@@ -78,13 +78,19 @@ function validateTrip(body) {
   } };
 }
 
+function hasTable(database, name) {
+  return Boolean(database?.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?").get(name));
+}
+
 function initialTrips(database) {
-  const { places, sources } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const { places, sources, plans } = JSON.parse(readFileSync(demoData, 'utf8'));
   const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
   const references = new Map(sources.map(({ evidence_id, title, reference }) => [evidence_id, [title, reference].filter(Boolean).join(' ')]));
-  const current = database.prepare('SELECT plan_id, version_id, plan_json FROM published_plan_versions WHERE is_current = 1').all();
-  return current.filter(({ plan_id }) => typesByPlan[plan_id]).flatMap(({ plan_id, version_id, plan_json }) => {
-    const plan = JSON.parse(plan_json);
+  const current = hasTable(database, 'published_plan_versions')
+    ? database.prepare('SELECT plan_json FROM published_plan_versions WHERE is_current = 1').all().map(({ plan_json }) => JSON.parse(plan_json))
+    : plans;
+  return current.filter(({ plan_id }) => typesByPlan[plan_id]).flatMap((plan) => {
+    const { plan_id, version_id } = plan;
     return plan.legs.flatMap((leg) => leg.trips.map((run) => {
       const calendar = plan.calendars?.[run.calendar_id] ?? leg.calendar;
       const duration = Math.round((run.arrival_offset_s - run.departure_offset_s) / 60);
@@ -176,6 +182,27 @@ function initializeTrips(database) {
 
 function record({ details_json, ...metadata }) {
   return { ...JSON.parse(details_json), ...metadata };
+}
+
+export function readShuttleTimetable(database) {
+  const tripRows = hasTable(database, 'maintenance_trips')
+    ? database.prepare('SELECT id, details_json FROM maintenance_trips').all().map(record)
+    : null;
+  const seed = tripRows?.length ? [] : initialTrips(database);
+  const trips = tripRows?.length ? tripRows : seed.map(({ id, details }) => ({ id, ...details }));
+  const ruleRows = hasTable(database, 'maintenance_trip_rules')
+    ? database.prepare('SELECT type, details_json FROM maintenance_trip_rules').all().map(record)
+    : seed.map(({ details }) => details);
+  return {
+    trips: trips.map(({ id, type, origin, destination, boarding_stop, alighting_stop, stops,
+      departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
+      exceptions, calendar_note, route_note, duration_min, duration_max }) => ({
+      id, type, origin, destination, boarding_stop, alighting_stop, stops,
+      departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
+      exceptions, calendar_note, route_note, duration_min, duration_max,
+    })),
+    rules: Object.fromEntries(ruleRows.map((rule) => [rule.type, typeRules(rule)])),
+  };
 }
 
 export function createTripRouter({ database, authorizeMaintenance }) {

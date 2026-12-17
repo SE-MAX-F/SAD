@@ -4,6 +4,7 @@ import { createFeedbackStore, openFeedbackDatabase } from './feedback/store.js';
 import { handleQuery, handleQueryBodyError } from './query.js';
 import { generateTimetableConditions, importTimetable } from './timetable.js';
 import { recognizeTimetable } from './timetable-ocr.js';
+import { handleShuttleTimetable } from './shuttle-timetable.js';
 import { handleParse } from './parse.js';
 import { handleExplanation, handleGuide, handleGuideAnswer, handleGuideVersion } from './result-handlers.js';
 
@@ -24,6 +25,7 @@ app.get('/health', (_request, response) => {
   response.json({ status: 'ok' });
 });
 
+app.get('/api/v1/shuttle-timetable', handleShuttleTimetable);
 app.post('/api/v1/queries', express.json(), handleQuery, handleQueryBodyError);
 app.post('/api/v1/timetables/imports', express.json(), importTimetable, handleQueryBodyError);
 app.post('/api/v1/timetables/ocr', express.json({ limit: '7mb' }), recognizeTimetable, handleQueryBodyError);
