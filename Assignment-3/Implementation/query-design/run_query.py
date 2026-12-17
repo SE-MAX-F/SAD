@@ -1239,6 +1239,9 @@ def _plan_display(result, plan_data):
                 else None
             )
             detail = _leg_detail(leg, selected_trip)
+            # 从运行间隔展开的班次没有单独公布发车时刻。
+            if selected_trip and not selected_trip.get('window_id'):
+                detail['fixed_departure'] = True
             if any(value is not None for value in detail.values()):
                 leg_details[leg_id] = detail
         diagnosis = item.get('diagnosis') or {}

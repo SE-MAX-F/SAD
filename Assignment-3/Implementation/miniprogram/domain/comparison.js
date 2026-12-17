@@ -90,13 +90,23 @@ function cardDetails(plan, candidate, response, day) {
   const lines = rides.map(step => ({ ...lineInfo(labels[step.leg_id] || ''), step: step.sequence }));
   const boardingName = display.place_names?.[first?.from] || '';
   const schoolShuttleType = schoolShuttleTypes[candidate.plan_id] || '';
+  const fixedRide = rides.find(step => display.leg_details?.[step.leg_id]?.fixed_departure === true);
+  const rideOnly = Boolean(fixedRide || schoolShuttleType);
+  const rideSeconds = rides.length && rides.every(step => Number.isFinite(step.duration_s) && step.duration_s >= 0)
+    ? rides.reduce((total, step) => total + step.duration_s, 0) : null;
+  const departure = shortTime(first?.start_at, day);
+  const boardAt = fixedRide ? shortTime(fixedRide.start_at, day) : departure;
+  const departureLine = fixedRide && fixedRide !== first
+    ? lineInfo(labels[fixedRide.leg_id] || '').name || '接驳班次' : '';
   return {
     ...plan,
-    durationParts: schoolShuttleType ? timeParts(first?.duration_s, true) : timeParts(itinerary.duration_s),
+    durationParts: rideOnly ? timeParts(rideSeconds, true) : timeParts(itinerary.duration_s),
+    rideOnly,
     schoolShuttleType,
     lines: lines.every(line => line.name) ? lines : [],
     boardingName,
-    departure: shortTime(first?.start_at, day),
+    departure,
+    departureText: boardAt ? [departureLine, boardAt, rideOnly ? '发车' : '预计上车'].filter(Boolean).join(' ') : '',
     deadlineTight: Date.parse(itinerary.arrive_at) === Date.parse(response.conditions.latest_arrival_at),
     fareDetails: fareBreakdown(itinerary, labels),
     walkText: plan.walk.replace('千米', '公里'),
