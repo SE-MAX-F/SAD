@@ -91,6 +91,25 @@ p['legs'][1]['calendar']['exceptions']['2026-11-03'] = 'stop'
 check('接续按次日停运判断', calculate(q, p)['state'], 'ineligible')
 
 q, p = fresh()
+q['departure_at'] = '2026-11-02T21:30:00+08:00'
+p['legs'][0]['trips'] = [dict(trip_id='N2200', service_run_key='N2200', service_date='2026-11-02', departure_offset_s=79200, arrival_offset_s=81000)]
+p['legs'][1]['trips'] = [  # 22:38 就绪时 11 月 2 日末班 22:30 已开出，另一班属于 11 月 3 日。
+    dict(trip_id='B2230', service_run_key='B2230', service_date='2026-11-02', departure_offset_s=81000, arrival_offset_s=82500),
+    dict(trip_id='B0545', service_run_key='B0545', service_date='2026-11-03', departure_offset_s=20700, arrival_offset_s=22200),
+]
+missed_last = calculate(q, p)
+check('错过末班不在换乘点等待次日班次', [missed_last['state'], missed_last['reasons'], missed_last['itinerary']],
+      ['ineligible', ['收录班次中没有当日开始且完整可衔接的班次组'], None])
+q['latest_arrival_at'] = '2026-11-03T08:00:00+08:00'
+missed_last = calculate(q, p)
+check('次日班次不进入截止时间诊断', [missed_last['state'], 'diagnosis' in missed_last], ['ineligible', False])
+del q['latest_arrival_at']
+p['legs'][1]['trips'][1] = dict(trip_id='B0015', service_run_key='B0015', service_date='2026-11-02', departure_offset_s=87300, arrival_offset_s=88800)
+late_run = calculate(q, p)['itinerary']
+check('同一服务日期的午夜后班次仍可接续', [late_run['selected_trips'], late_run['arrive_at']],
+      [['N2200', 'B0015'], '2026-11-03T00:45:00+08:00'])
+
+q, p = fresh()
 p['legs'][0]['trips'][1]['arrival_offset_s'] = 69300  # 18:10 发、19:15 到，接不上末班。
 p['legs'][0]['trips'].append(dict(trip_id='A1820', service_run_key='A1820', service_date='2026-11-02', departure_offset_s=66000, arrival_offset_s=67200))
 check('前班无法完成时回退到后班', calculate(q, p)['itinerary']['selected_trips'], ['A1820', 'B1855'])

@@ -22,7 +22,11 @@ def trip_times(trip):
 
 
 def _search_group(choices, walks, start, deadline, apply_deadline, require_same_day_first_leg, earliest_arrival=False):
-    """按发车顺序回退搜索完整可衔接班次组；`deadline` 仅在 `apply_deadline` 时约束末段到达。"""
+    """按发车顺序回退搜索完整可衔接班次组；`deadline` 仅在 `apply_deadline` 时约束末段到达。
+
+    后续段只接续服务日期不晚于本段就绪日期的班次：上一段到达后可在午夜后接续当天服务日期的班次，
+    但不在换乘点跨过午夜等待下一服务日期的班次（错过末班即无衔接）。
+    """
     def rec(index, current):
         if index == len(choices):
             return []
@@ -33,6 +37,8 @@ def _search_group(choices, walks, start, deadline, apply_deadline, require_same_
             if dep < ready:
                 continue
             if index == 0 and require_same_day_first_leg and dep.date() != start.date():
+                continue
+            if index > 0 and trip['service_date'] > ready.date().isoformat():
                 continue
             if apply_deadline and last_leg and deadline is not None:
                 final_arrival = arr + timedelta(seconds=walks[-1]['duration_s'])
