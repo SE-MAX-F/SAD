@@ -57,7 +57,8 @@ test('固定班次显示发车时刻，主时长保留全程用时并附乘车�
   let [card] = present(context).plans;
   assert.equal(card.rideOnly, true);
   assert.equal(card.departureText, '18:10 发车');
-  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 35, unit: '分钟' }]);
+  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 29, unit: '分钟' }]);
+  assert.equal(card.leaveAtTime, '17:56');
   assert.equal(card.rideDurationText, '55 分钟');
   assert.equal(card.arrival, '19:25');
 

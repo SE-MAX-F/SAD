@@ -98,11 +98,25 @@ function cardDetails(plan, candidate, response, day) {
   const boardAt = fixedRide ? shortTime(fixedRide.start_at, day) : departure;
   const departureLine = fixedRide && fixedRide !== first
     ? lineInfo(labels[fixedRide.leg_id] || '').name || '接驳班次' : '';
+  const firstIndex = itinerary.steps.indexOf(first);
+  const preSteps = firstIndex > 0 ? itinerary.steps.slice(0, firstIndex) : [];
+  const firstWait = preSteps.find(step => step.type === 'wait');
+  const boardingMargin = 120;
+  const extraWait = rideOnly && firstWait && firstWait.duration_s > boardingMargin
+    ? firstWait.duration_s - boardingMargin : 0;
+  const travelSeconds = Math.max(0, itinerary.duration_s - extraWait);
+  const preWalkSeconds = preSteps.filter(step => step.type === 'walk')
+    .reduce((total, step) => total + (step.duration_s || 0), 0);
+  const leaveMs = extraWait && first?.start_at
+    ? Date.parse(first.start_at) - (boardingMargin + preWalkSeconds) * 1000 : NaN;
+  const leaveAtTime = Number.isFinite(leaveMs)
+    ? shortTime(new Date(leaveMs + 8 * 3600000).toISOString().slice(0, 19) + '+08:00', day) : '';
   return {
     ...plan,
-    durationParts: timeParts(itinerary.duration_s),
+    durationParts: timeParts(travelSeconds),
     rideOnly,
     rideDurationText: rideOnly && Number.isFinite(rideSeconds) ? durationLabel(rideSeconds, true) : '',
+    leaveAtTime,
     schoolShuttleType,
     lines: lines.every(line => line.name) ? lines : [],
     boardingName,
