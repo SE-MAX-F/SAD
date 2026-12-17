@@ -21,7 +21,7 @@ function journeyInput({ conditions, interaction_context: context }) {
 }
 
 function shuttleTiming(plan, departure) {
-  const { shuttle_timing: timing, board_by: boardBy } = plan;
+  const { shuttle_timing: timing, board_by: boardBy, leave_at: leaveAt } = plan;
   const day = departure.slice(0, 10);
   const phases = timing ? [
     { label: timing.access?.mode === 'transit' ? '上车前公交／地铁' : '步行到上车点', seconds: timing.access?.duration_s },
@@ -30,6 +30,7 @@ function shuttleTiming(plan, departure) {
     { label: timing.egress?.mode === 'transit' ? '下车后公交／地铁' : '下车后步行', seconds: timing.egress?.duration_s },
   ] : [];
   return {
+    leaveAtTime: leaveAt ? (leaveAt.slice(0, 10) === day ? leaveAt.slice(11, 16) : displayTime(leaveAt)) : '',
     boardingDeadline: boardBy ? (boardBy.slice(0, 10) === day ? boardBy.slice(11, 16) : displayTime(boardBy)) : '',
     shuttleRideDuration: durationLabel(timing?.ride_s),
     phases: phases.filter(phase => Number.isFinite(phase.seconds) && phase.seconds >= 0)

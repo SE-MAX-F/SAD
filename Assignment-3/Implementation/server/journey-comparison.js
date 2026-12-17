@@ -158,9 +158,11 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
           fare.push(cost === null ? '公交地铁接驳费用待核对' : '公交地铁接驳约 ' + cost + ' 元');
         }
       }
+      const travelSeconds = first.seconds + boardingMarginSeconds + rideSeconds + last.seconds;
+      const leaveAt = start - (boardingMarginSeconds + first.seconds) * 1000;
       return {
-        id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil((arrive - departure) / 1000),
-        shuttle_at: trip.departure_start, board_by: clockLabel(start - boardingMarginSeconds * 1000),
+        id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil(travelSeconds),
+        leave_at: clockLabel(leaveAt), shuttle_at: trip.departure_start, board_by: clockLabel(start - boardingMarginSeconds * 1000),
         shuttle_timing: {
           access: { mode: first.transit ? 'transit' : 'walk', duration_s: first.seconds },
           wait_s: (start - atStop) / 1000,
