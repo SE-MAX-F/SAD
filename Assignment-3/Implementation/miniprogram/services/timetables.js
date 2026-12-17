@@ -1,6 +1,6 @@
 const config = require('../config/runtime');
 const { requestJson } = require('./http');
-const { places, identities, scheduledTime, prepareConditions } = require('../domain/conditions');
+const { places, placeFields, selectedPlace, identities, scheduledTime, prepareConditions } = require('../domain/conditions');
 const { courseLabel } = require('../domain/timetable');
 const { firstMonday, reviewDraft } = require('../domain/semester');
 
@@ -168,7 +168,7 @@ async function convert(timetable, form, previous, target, link) {
     target_course_session_id: target.course_session_id,
     previous_course_session_id: previous?.course_session_id,
     known_conditions: {
-      origin: places[form.originIndex],
+      origin: selectedPlace(form, 'origin'),
       ...(departure ? { departure_at: departure, departure_mode: form.departureMode } : {}),
       identity_category: identities[form.identityIndex]?.value ?? null,
       luggage: form.luggage.trim() || null,
@@ -185,7 +185,6 @@ async function convert(timetable, form, previous, target, link) {
       !['query_ready', 'needs_input'].includes(result.state)) {
     throw new Error(result.clarification?.question || result.field_issues?.[0]?.message || '无法生成课程条件。');
   }
-  const indexOf = place => places.findIndex(item => item.place_id === place?.place_id);
   const latest = conditions.latest_arrival_at;
   const earliest = conditions.departure_at;
   const labels = {};
@@ -193,7 +192,7 @@ async function convert(timetable, form, previous, target, link) {
     if (origin === 'course') labels[field] = courseLabel(['origin', 'departure_at', 'departure_mode'].includes(field) ? previous : target);
   }
   const draft = {
-    ...form, originIndex: indexOf(conditions.origin), destinationIndex: indexOf(conditions.destination),
+    ...form, ...placeFields('origin', conditions.origin), ...placeFields('destination', conditions.destination),
     departureIntent: result.departure_intent ?? 'scheduled', departureMode: conditions.departure_mode ?? 'fixed',
     departureOrigin: previous ? 'course' : form.departureOrigin,
     departureCleared: false, date: earliest?.slice(0, 10) || '', time: earliest?.slice(11, 16) || '',

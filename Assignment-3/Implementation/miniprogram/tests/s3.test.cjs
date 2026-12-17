@@ -20,7 +20,7 @@ const formWithDeparture = {
 
 const event = (dataset, value) => ({ currentTarget: { dataset }, detail: { value } });
 
-function mountPages(t, reply) {
+function mountPages(t, reply, { legacyResults = false } = {}) {
   queryState.edit(initialForm);
   const requests = [];
   const suggestions = [];
@@ -58,7 +58,15 @@ function mountPages(t, reply) {
       requests.push(options);
       if (reply) pending.push(reply(options));
     },
-    navigateTo({ url }) { mount(url); },
+    navigateTo({ url }) {
+      // 历史攻略与排序验收仍使用旧接口的合成资料。
+      const context = queryState.read();
+      if (legacyResults && url === '/pages/results/index' && context?.journeyMode) {
+        queryState.cancel(context.request);
+        queryState.start(context.inputSource, context.request);
+      }
+      mount(url);
+    },
     navigateBack() {
       stack.pop().onUnload?.();
       stack.at(-1).onShow?.();
@@ -77,7 +85,7 @@ async function send(home, key) {
   await home.sendNatural();
 }
 
-function useExpress(t, base) {
+function useExpress(t, base, options) {
   return mountPages(t, async (options) => {
     try {
       const url = new URL(options.url);
@@ -88,7 +96,7 @@ function useExpress(t, base) {
     } catch (error) {
       options.fail({ errMsg: error.message });
     }
-  });
+  }, options);
 }
 
 const newTrip = { origin: '同济大学嘉定校区', destination: '上海虹桥火车站',
@@ -128,9 +136,60 @@ test('修改条件预填手动页，普通返回保留当前条件，空输入�
   assert.match(home.data.currentTrip.time, /09:50/);
   await home.sendNatural();
   assert.equal(requests.length, 2);
-  assert.ok(requests.every(call => call.url.endsWith('/queries')));
-  assert.equal(requests[1].data.conditions.departure_at, '2026-11-06T09:50:00+08:00');
-  assert.equal(requests[1].data.conditions.luggage, '行李箱');
+  assert.ok(requests.every(call => call.url.endsWith('/journey-comparison')));
+  assert.equal(requests[1].data.departure_at, '2026-11-06T09:50:00+08:00');
+  assert.equal(queryState.read().request.conditions.luggage, '行李箱');
+});
+
+test('手动高德选点和 AI 更新时间沿用同一新版结果，单组失败后仍能查看另一组', async t => {
+  const { home, stack, requests } = mountPages(t);
+  const poi = { id: 'sample-poi', place_id: null, name: '五角场', longitude: 121.514, latitude: 31.298,
+    coordinate_system: 'GCJ-02', address: '上海市杨浦区' };
+  home.openManual();
+  home.pickOrigin(event({ index: 2 }));
+  home.openPlaceSearch(event({ field: 'destination' }));
+  home.changePlaceKeyword(event({}, '五角场'));
+  const search = home.searchPlaces();
+  assert.match(requests[0].url, /journey-places/);
+  requests[0].success({ statusCode: 200, data: { places: [poi] } });
+  await search;
+  home.pickSearchResult(event({ index: 0 }));
+  home.submit();
+  assert.match(requests[1].url, /journey-comparison$/);
+  assert.equal(requests[1].data.departure_mode, 'now');
+  assert.equal(requests[1].data.destination.name, '五角场');
+  const response = {
+    departure_at: '2026-12-18T07:30',
+    groups: [
+      { kind: 'public', state: 'results', plans: [{ id: 'bus', title: '合成地铁', duration_s: 3600,
+        arrive_at: '2026-12-18T08:30', legs: [] }] },
+      { kind: 'shuttle', state: 'unavailable', message: '校车资料暂不可用。', plans: [] },
+    ],
+  };
+  requests[1].success({ statusCode: 200, data: response });
+  await new Promise(setImmediate);
+  const results = stack.at(-1);
+  assert.deepEqual(results.data.journey.sections.map(group => [group.kind, group.state]),
+    [['public', 'results'], ['shuttle', 'unavailable']]);
+  assert.equal(results.data.journey.sections[0].plans[0].arrival, '08:30');
+  const retry = results.retry();
+  assert.equal(requests[2].url, requests[1].url);
+  assert.deepEqual(requests[2].data, requests[1].data);
+  requests[2].success({ statusCode: 200, data: response });
+  await retry;
+  assert.equal(requests.length, 3);
+  results.edit();
+  assert.equal(home.data.destinationName, '五角场');
+  home.showView('home');
+  home.changeNaturalText(event({}, '明天上午8点出发'));
+  const pending = home.sendNatural();
+  assert.equal(requests[3].data.known_conditions.destination.name, '五角场');
+  await replyWithChanges(requests[3], { departure_date: '2026-12-18', departure_time: '08:00' });
+  await pending;
+  assert.equal(requests[4].url, requests[1].url);
+  assert.equal(requests[4].data.destination.name, '五角场');
+  assert.equal(requests[4].data.departure_at, '2026-12-18T08:00:00+08:00');
+  assert.equal(stack.at(-1).data.journeyMode, true);
 });
 
 test('解除课表限制和新建查询均需确认，保留已导入课表，手填时刻不被清除', async t => {
@@ -201,7 +260,7 @@ test('解除课表限制后可以直接用一句话补充出发时间，原路�
   await replyWithChanges(requests[0], { departure_time: '10:10' });
   await pending;
   assert.equal(requests.length, 2);
-  const { conditions } = requests[1].data;
+  const conditions = requests[1].data;
   assert.equal(conditions.origin.place_id, places[draft.originIndex].place_id);
   assert.equal(conditions.destination.place_id, places[draft.destinationIndex].place_id);
   assert.equal(conditions.departure_at, '2026-11-06T10:10:00+08:00');
@@ -223,7 +282,7 @@ test('出行助手区分改条件、方案试算及普通乘车问题，相对�
 
 async function prepareAssistantEdit(t, form = {}) {
   const base = process.env.JIGO_DEMO_API_TEST_URL;
-  const testPage = useExpress(t, base);
+  const testPage = useExpress(t, base, { legacyResults: true });
   const { home, stack, pending } = testPage;
   home.edit({ ...initialForm, originIndex: 2, destinationIndex: 4, departureOrigin: 'user',
     departureIntent: 'scheduled', identityIndex: 1, date: '2026-12-16', time: '09:40', ...form });
@@ -460,12 +519,14 @@ for (const action of ['cancel', 'keep', 'release']) {
       return;
     }
     assert.equal(requests.length, 2);
-    assert.match(requests[1].url, /\/queries$/);
-    const { conditions, interaction_context: context } = requests[1].data;
+    assert.match(requests[1].url, /\/journey-comparison$/);
+    const conditions = requests[1].data;
+    const context = queryState.read().request.interaction_context;
     if (action === 'keep') {
       assert.equal(conditions.destination.place_id, 'CAMPUS-SP');
       assert.equal(conditions.latest_arrival_at, '2026-11-06T14:00:00+08:00');
-      assert.equal(conditions.departure_mode, 'earliest');
+      assert.equal(conditions.departure_mode, 'scheduled');
+      assert.equal(queryState.read().request.conditions.departure_mode, 'earliest');
     } else {
       assert.equal(conditions.destination.place_id, 'HUB-HQ-RAIL');
       assert.equal(conditions.departure_at, '2026-12-14T09:40:00+08:00');
@@ -494,7 +555,7 @@ test('解除课表后仅给新日期，补问时刻再查询，不套用旧下�
   assert.equal(requests[1].data.known_conditions.latest_arrival_at, undefined);
   await replyWithChanges(requests[1], { departure_time: '10:30' });
   await next;
-  assert.equal(requests[2].data.conditions.departure_at, '2026-12-14T10:30:00+08:00');
+  assert.equal(requests[2].data.departure_at, '2026-12-14T10:30:00+08:00');
 });
 
 test('明确现在出发且清除旧时间时，确认后才改用服务端时间', async t => {
@@ -508,9 +569,9 @@ test('明确现在出发且清除旧时间时，确认后才改用服务端时�
   assert.equal(requests.length, 1);
   assert.equal(home.data.courseChoice.proposed.time, '现在出发');
   home.resolveCourseChoice(event({ action: 'release' }));
-  assert.equal(requests[1].data.interaction_context.departure_intent, 'now');
-  assert.equal(requests[1].data.conditions.departure_at, undefined);
-  assert.equal(requests[1].data.conditions.latest_arrival_at, undefined);
+  assert.equal(requests[1].data.departure_mode, 'now');
+  assert.equal(requests[1].data.departure_at, undefined);
+  assert.equal(requests[1].data.latest_arrival_at, undefined);
 });
 
 test('只选下一节课时，晚于上课时间出发也要先确认', async t => {
@@ -523,8 +584,8 @@ test('只选下一节课时，晚于上课时间出发也要先确认', async t 
   assert.equal(requests.length, 1);
   assert.match(home.data.courseChoice.original.time, /14:00/);
   home.resolveCourseChoice(event({ action: 'release' }));
-  assert.equal(requests[1].data.conditions.departure_at, '2026-11-06T15:00:00+08:00');
-  assert.equal(requests[1].data.conditions.latest_arrival_at, undefined);
+  assert.equal(requests[1].data.departure_at, '2026-11-06T15:00:00+08:00');
+  assert.equal(requests[1].data.latest_arrival_at, undefined);
 });
 
 test('重复说明相同出发时间并修改偏好，保留课表而不重复确认', async t => {
@@ -533,8 +594,8 @@ test('重复说明相同出发时间并修改偏好，保留课表而不重复�
   await replyWithChanges(requests[0], { departure_time: '09:40', preferences: ['walk_distance_m'] });
   await sending;
   assert.equal(home.data.courseChoice, null);
-  assert.equal(requests[1].data.conditions.latest_arrival_at, '2026-11-06T14:00:00+08:00');
-  assert.deepEqual(requests[1].data.conditions.preferences, ['walk_distance_m']);
+  assert.equal(requests[1].data.latest_arrival_at, '2026-11-06T14:00:00+08:00');
+  assert.deepEqual(requests[1].data.preferences, ['walk_distance_m']);
 });
 
 test('普通查询时间倒置时只提示修改，真实服务异常时保留输入', async t => {
@@ -628,7 +689,7 @@ test('多乘车段地图只采用当前段的详情，并保留缺坐标时的�
 test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
-  const { home, stack, requests, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const { home, stack, requests, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL, { legacyResults: true });
   home.changeCourseJson(event({}, JSON.stringify([{ ...courses[1], start_time: '' }])));
   await home.importOfficialCourses(event({}));
   assert.ok(home.data.importIssues.some(issue => issue.includes('第 1 条 · 上课时间')));
@@ -668,7 +729,7 @@ test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   assert.equal(approved.conditions.departure_mode, 'earliest');
   assert.match(home.data.coursePreview.departure, /09:40/);
   assert.match(home.data.coursePreview.arrival, /14:00/);
-  assert.equal(requests.filter(item => item.url.endsWith('/queries')).length, 0);
+  assert.equal(requests.filter(item => item.url.endsWith('/queries') || item.url.endsWith('/journey-comparison')).length, 0);
   home.applyCourse();
   await pending.at(-1);
   assert.deepEqual(requests.at(-1).data, approved);
@@ -708,7 +769,7 @@ test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
 test('课表未填身份先显示公共交通，补身份只重查一次，保留课表和偏好', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
-  const { home, stack, requests, suggestions, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const { home, stack, requests, suggestions, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL, { legacyResults: true });
   home.edit({ preferences: ['duration_s'], luggage: '行李箱' });
   await home.importOfficialCourses(event({ sample: 'complete' }));
   home.changeCourse(event({ field: 'previousIndex' }, 1));
@@ -753,7 +814,7 @@ test('课表未填身份先显示公共交通，补身份只重查一次，保�
 test('C5 有可行路线时折叠受阻项，全部受阻时展开，比较基准为用户的截止时间', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
-  const { home, stack, pending, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const { home, stack, pending, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL, { legacyResults: true });
   const date = '2026-12-16';
   home.edit({ ...formWithDeparture, date, time: '09:40', destinationIndex: 3, luggage: '', preferences: [],
     arrivalDate: date, arrivalTime: '11:05' });
@@ -784,7 +845,7 @@ test('C5 有可行路线时折叠受阻项，全部受阻时展开，比较基�
 test('公共交通赶不上时，结果页补选教职工查校车，沿用最晚到达时间', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
-  const { home, stack, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const { home, stack, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL, { legacyResults: true });
   home.edit({ ...formWithDeparture, time: '09:40', identityIndex: 0, destinationIndex: 3,
     arrivalDate: '2026-11-06', arrivalTime: '11:05' });
   home.submit();
@@ -816,7 +877,7 @@ test('仅主动记住时保存身份，一句话明确的本次身份优先，�
   assert.equal(requests[0].data.known_conditions.identity_category, 'student');
   await replyWithChanges(requests[0], { ...newTrip, identity_category: 'staff' });
   await sent;
-  assert.equal(requests[1].data.conditions.identity_category, 'staff');
+  assert.equal(requests[1].data.identity_category, 'staff');
   stack.at(-1).edit();
   assert.equal(home.data.form.identityIndex, 2);
   assert.equal(home.data.defaultIdentity, 1);
@@ -861,7 +922,7 @@ test('普通地点选择隐藏合成起终点，展开测试工具不改变已�
 test('虹桥两条换乘攻略显示同版本站名和发车时间，保留全部乘车段下标', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
-  const { home, stack, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const { home, stack, pending } = useExpress(t, process.env.JIGO_S3C_TEST_URL, { legacyResults: true });
   home.edit({ ...initialForm, originIndex: 2, destinationIndex: 4, identityIndex: 1,
     departureIntent: 'scheduled', departureOrigin: 'user', date: '2026-12-14', time: '09:40' });
   home.submit();
@@ -903,7 +964,7 @@ test('虹桥两条换乘攻略显示同版本站名和发车时间，保留全�
 test('出行助手逐轮展示短驳车问答，按需展开来源，地铁和短驳车的对话相互独立', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
-  const { home, stack, pending, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const { home, stack, pending, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL, { legacyResults: true });
   home.edit({ ...initialForm, originIndex: 2, destinationIndex: 4, identityIndex: 1,
     departureIntent: 'scheduled', departureOrigin: 'user', date: '2026-12-16', time: '09:40' });
   home.submit();
@@ -966,7 +1027,7 @@ test('出行助手逐轮展示短驳车问答，按需展开来源，地铁和�
 test('多段攻略直接提问，歧义选段后原题续答，站序、跨段和费用使用当前行程', {
   skip: !process.env.JIGO_S3C_TEST_URL,
 }, async t => {
-  const { home, stack, pending, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL);
+  const { home, stack, pending, requests } = useExpress(t, process.env.JIGO_S3C_TEST_URL, { legacyResults: true });
   home.edit({ ...initialForm, originIndex: 2, destinationIndex: 4, identityIndex: 1,
     departureIntent: 'scheduled', departureOrigin: 'user', date: '2026-12-16', time: '09:40' });
   home.submit();
@@ -1300,8 +1361,11 @@ test('S3C-01 正式补问续轮沿用任务标识并只提交服务生成的查�
   reply(next, { state: 'query_ready', form_conditions: conditions, departure_intent: 'scheduled', query_request: ready });
   await second;
   assert.equal(requests.length, 3);
-  assert.match(requests[2].url, /\/api\/v1\/queries$/);
-  assert.deepEqual(requests[2].data, ready);
+  assert.match(requests[2].url, /\/api\/v1\/journey-comparison$/);
+  assert.deepEqual(requests[2].data, {
+    origin: conditions.origin, destination: conditions.destination,
+    departure_mode: 'scheduled', departure_at: conditions.departure_at, identity_category: conditions.identity_category, preferences: [],
+  });
 });
 
 test('缺出发地、虹桥节点和时间时集中补齐，只有一次续查，解析失败保留全部选择', async t => {
@@ -1329,8 +1393,8 @@ test('缺出发地、虹桥节点和时间时集中补齐，只有一次续查�
   assert.deepEqual(requests[2].data.clarification_answers, answers);
   await replyWithChanges(requests[2], answers);
   await again;
-  assert.equal(requests.filter(req => req.url.endsWith('/queries')).length, 1);
-  assert.equal(requests[3].data.conditions.departure_at, '2026-12-14T09:40:00+08:00');
+  assert.equal(requests.filter(req => req.url.endsWith('/journey-comparison')).length, 1);
+  assert.equal(requests[3].data.departure_at, '2026-12-14T09:40:00+08:00');
 });
 
 test('明确选择地点和钟点时合并原条件，保留课表来源与冲突选择', {
@@ -1527,9 +1591,12 @@ test('S3-06 课次缺项手动补齐，确认前保留原条件，确认后使�
   home.applyCourse();
   home.applyCourse();
   assert.equal(requests.length, 1);
-  assert.equal(new URL(requests[0].url).pathname, '/api/v1/queries');
-  assert.deepEqual(requests[0].data.conditions, {
-    ...expected.query_request_by_duration.conditions, preferences: [],
+  assert.equal(new URL(requests[0].url).pathname, '/api/v1/journey-comparison');
+  const { origin, destination, departure_at, latest_arrival_at, identity_category } =
+    expected.query_request_by_duration.conditions;
+  assert.deepEqual(requests[0].data, {
+    origin, destination, departure_at, latest_arrival_at, identity_category,
+    departure_mode: 'scheduled', preferences: [],
   });
 });
 
@@ -1567,7 +1634,7 @@ test('S3-08 自然语言与选课输入经过真实 Express，结果与攻略保
       evidence.push({ base, status: response.status, request: options.data, response: publicResult });
     }
     options.success({ statusCode: response.status, data });
-  });
+  }, { legacyResults: true });
   const { home, stack } = mounted;
   const queryTraffic = () => mounted.requests.map((request, index) => ({ request, pending: mounted.pending[index] }))
     .filter(({ request }) => new URL(request.url).pathname === '/api/v1/queries');
@@ -1672,9 +1739,10 @@ test('S3B-01 原表缺目的地可应用单课，缺起点时只补起点', (t) 
   assert.equal(home.data.coursePreview.canQuery, true);
   home.applyCourse();
   assert.equal(requests.length, 1);
-  assert.equal(requests[0].data.conditions.departure_at, '2026-11-06T12:30:00+08:00');
-  assert.equal(requests[0].data.conditions.latest_arrival_at, '2026-11-06T14:00:00+08:00');
-  assert.match(stack[1].data.view.inputSource, /courses-v1/);
+  assert.equal(requests[0].data.departure_at, '2026-11-06T12:30:00+08:00');
+  assert.equal(requests[0].data.latest_arrival_at, '2026-11-06T14:00:00+08:00');
+  assert.equal(stack[1].data.journey.deadline, '2026-11-06 14:00');
+  assert.match(queryState.read().inputSource, /courses-v1/);
 });
 
 test('S3B-02 RF-01 校区 3 与 4 分开，跨日拒绝并保留未收录校区原值', () => {
@@ -1713,13 +1781,13 @@ test('C2 正式解析的现在出发先确认，取消、沿用与采用新需�
   await ask('cancel');
   assert.deepEqual(queryState.readForm(), original);
   await ask('keep');
-  assert.equal(requests.at(-1).data.conditions.departure_at, '2026-11-06T12:30:00+08:00');
-  assert.equal(requests.at(-1).data.conditions.destination.place_id, places[3].place_id);
+  assert.equal(requests.at(-1).data.departure_at, '2026-11-06T12:30:00+08:00');
+  assert.equal(requests.at(-1).data.destination.place_id, places[3].place_id);
   stack.at(-1).edit();
   await ask('now');
-  assert.equal(requests.at(-1).data.interaction_context.departure_intent, 'now');
-  assert.equal(requests.at(-1).data.conditions.departure_at, undefined);
-  assert.equal(requests.at(-1).data.conditions.destination.place_id, places[4].place_id);
+  assert.equal(requests.at(-1).data.departure_mode, 'now');
+  assert.equal(requests.at(-1).data.departure_at, undefined);
+  assert.equal(requests.at(-1).data.destination.place_id, places[4].place_id);
 });
 
 test('出发和最晚到达时间可双向跨过首尾，取消、确认和过期操作相互隔离', t => {
@@ -1877,8 +1945,8 @@ test('S3B-03 RF-03 时间按钮与自然语言共用冲突确认，取消无查�
   assert.deepEqual(queryState.readForm(), original);
   await send(home, 'now');
   home.resolveTimeChoice(event({ action: 'keep' }));
-  assert.equal(requests[0].data.conditions.departure_mode, 'earliest');
-  assert.equal(requests[0].data.conditions.departure_at, '2026-11-06T09:40:00+08:00');
+  assert.equal(stack[1].data.journey.earliest, true);
+  assert.equal(requests[0].data.departure_at, '2026-11-06T09:40:00+08:00');
   stack[1].edit();
   await send(home, 'now');
   home.resolveTimeChoice(event({ action: 'edit' }));
@@ -1889,10 +1957,10 @@ test('S3B-03 RF-03 时间按钮与自然语言共用冲突确认，取消无查�
   home.editTimeChoice(event({ field: 'time' }, '09:45'));
   home.resolveTimeChoice(event({ action: 'save' }));
   assert.equal(requests.length, 2);
-  assert.equal(requests[1].data.conditions.departure_at, '2026-11-06T09:45:00+08:00');
-  assert.equal(requests[1].data.conditions.latest_arrival_at, '2026-11-06T14:00:00+08:00');
-  assert.equal(requests[1].data.interaction_context.condition_origins.departure_at, 'user');
-  assert.equal(requests[1].data.interaction_context.condition_origins.latest_arrival_at, 'course');
+  assert.equal(requests[1].data.departure_at, '2026-11-06T09:45:00+08:00');
+  assert.equal(requests[1].data.latest_arrival_at, '2026-11-06T14:00:00+08:00');
+  assert.equal(queryState.read().request.interaction_context.condition_origins.departure_at, 'user');
+  assert.equal(queryState.read().request.interaction_context.condition_origins.latest_arrival_at, 'course');
 });
 
 test('S3B-04 RF-04 现在出发的条件一致，按钮等待提交，完整自然语言自动提交', async (t) => {
@@ -2061,7 +2129,7 @@ test('从周课表生成到校期限与下课出发下限，未确认不查车�
   const form = queryState.readForm();
   assert.match(prepareConditions({ ...form, time: '09:39' }).error, /早于/);
   assert.equal(prepareConditions(form).interaction_context.condition_origins.departure_at, 'course');
-  assert.equal(requests.filter(o => o.url.endsWith('/queries')).length, 0);
+  assert.equal(requests.filter(o => o.url.endsWith('/queries') || o.url.endsWith('/journey-comparison')).length, 0);
   home.timetable.timetable_access.expires_at = new Date(0).toISOString();
   home.submit();
   assert.equal(home.data.board, null);
@@ -2069,7 +2137,7 @@ test('从周课表生成到校期限与下课出发下限，未确认不查车�
   assert.equal(home.data.form.courseLowerBound, '');
   assert.equal(home.data.form.destinationIndex, form.destinationIndex);
   assert.match(home.data.error, /课表已失效.*重新导入/);
-  assert.equal(requests.filter(o => o.url.endsWith('/queries')).length, 0);
+  assert.equal(requests.filter(o => o.url.endsWith('/queries') || o.url.endsWith('/journey-comparison')).length, 0);
   home.backToSchedule();
   assert.equal(home.data.homeView, 'schedule');
   assert.equal(home.data.board, null);
@@ -2153,7 +2221,7 @@ test('RF-S7-01 正式导入保留缺项，补充同一课次后生成相邻窗�
   assert.equal(conditions.departure_at.slice(11, 16), '09:40');
   assert.equal(conditions.latest_arrival_at.slice(11, 16), '10:00');
   assert.equal(requests.at(-1).data.target_course_session_id, home.data.courses[1].course_session_id);
-  assert.equal(requests.filter(call => call.url.endsWith('/queries')).length, 0);
+  assert.equal(requests.filter(call => call.url.endsWith('/queries') || call.url.endsWith('/journey-comparison')).length, 0);
 });
 
 test('RF-S7-01 起止时间不明、倒序及跨日课次不得生成窗口', reviewHttp, async t => {
@@ -2293,8 +2361,8 @@ test('手动填写只在对调后有线路时允许互换，保留身份和钟�
   home.changeTime(event({ field: 'arrivalTime' }, '15:00'));
   home.submit();
   assert.equal(requests.length, 1);
-  assert.equal(requests[0].data.conditions.departure_mode, 'earliest');
-  assert.equal(requests[0].data.conditions.latest_arrival_at, '2026-11-06T15:00:00+08:00');
+  assert.equal(queryState.read().request.conditions.departure_mode, 'earliest');
+  assert.equal(requests[0].data.latest_arrival_at, '2026-11-06T15:00:00+08:00');
 });
 
 async function pickSlot(home, sheet, index) {
@@ -2317,16 +2385,16 @@ test('课表两门课自动预览，调整提前量不累扣，确认后只发�
   assert.equal(home.data.courses[1].start_time, '14:00');
   assert.equal(home.courseDraft.form.arrivalTime, '13:50');
   assert.equal(home.courseDraft.request.conditions.latest_arrival_at, '2026-11-06T13:50:00+08:00');
-  assert.equal(requests.filter(item => item.url.endsWith('/queries')).length, 0);
+  assert.equal(requests.filter(item => item.url.endsWith('/journey-comparison')).length, 0);
   home.applyCourse();
   home.applyCourse();
   await pending.at(-1);
-  const calls = requests.filter(item => item.url.endsWith('/queries'));
+  const calls = requests.filter(item => item.url.endsWith('/journey-comparison'));
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].data.conditions.latest_arrival_at, '2026-11-06T13:50:00+08:00');
-  assert.equal(calls[0].data.interaction_context.condition_origins.latest_arrival_at, 'course');
-  assert.equal(queryState.read().response.conditions.latest_arrival_at, '2026-11-06T13:50:00+08:00');
-  assert.ok(stack.at(-1).data.view.plans.length);
+  assert.equal(calls[0].data.latest_arrival_at, '2026-11-06T13:50:00+08:00');
+  assert.equal(queryState.read().request.interaction_context.condition_origins.latest_arrival_at, 'course');
+  assert.equal(stack.at(-1).data.journey.deadline, '2026-11-06 13:50');
+  assert.deepEqual(stack.at(-1).data.journey.sections.map(group => group.kind), ['public', 'shuttle']);
   stack.at(-1).edit();
   home.newQuery();
   assert.equal(home.data.leadIndex, 0);
@@ -2342,7 +2410,7 @@ test('预留时间超过课间空档时保留选择并阻止查询，改成相�
   assert.equal(home.data.coursePreview, null);
   assert.match(home.data.courseError, /上一门课/);
   home.applyCourse();
-  assert.equal(requests.filter(item => item.url.endsWith('/queries')).length, 0);
+  assert.equal(requests.filter(item => item.url.endsWith('/queries') || item.url.endsWith('/journey-comparison')).length, 0);
   await home.changeLead(event({}, 2));
   assert.equal(home.data.coursePreview.window, '0 分钟');
   assert.equal(home.data.coursePreview.deadline, '09:40');
@@ -2398,5 +2466,5 @@ test('缺教室演示从列表进入补录，允许稍后再补，只保存对�
   await home.buildCoursePreview();
   assert.equal(home.data.coursePreview.canQuery, true);
   assert.equal(home.data.coursePreview.leave, '09:40');
-  assert.equal(requests.filter(item => item.url.endsWith('/queries')).length, 0);
+  assert.equal(requests.filter(item => item.url.endsWith('/queries') || item.url.endsWith('/journey-comparison')).length, 0);
 });

@@ -1,4 +1,5 @@
-<view class="comparison">
+<block wx:if="{{journeyMode}}"><include src="./journey.wxml" /></block>
+<view wx:else class="comparison">
   <view wx:if="{{view.route}}" class="summary">
     <view class="route">
       <view class="place"><view class="dot"></view>{{view.originName}}</view>

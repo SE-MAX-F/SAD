@@ -1,6 +1,6 @@
 const config = require('../../config/runtime');
 const {
-  places, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions,
+  places, identities, preferenceLabels, initialForm, normalForm, scheduledTime, nowConflict, nowPatch, clearDeparturePatch, prepareConditions, selectedPlace,
 } = require('../../domain/conditions');
 const { naturalInput, courseInput, parseNatural, apiNaturalSource } = require('../../services/inputs');
 const { courseLabel, reserveCampusTime } = require('../../domain/timetable');
@@ -13,11 +13,12 @@ const { destinations, navigationMetrics, formLabels, homeActions } = require('./
 const { leads, importClock, calendar, windowLabel, hasRepair, courseActions } = require('./course');
 const { initialSchedule, scheduleActions } = require('./schedule');
 const { clockActions } = require('./clock');
+const { initialPlaceSearch, placeSearchActions } = require('./places');
 const hasCredential = (text) => /\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24,})\b/i.test(text);
 
 const demoSentence = '明天上午 9:40 从同济大学嘉定校区去上海虹桥火车站。';
 function canShowDemo(form) {
-  return form.originIndex < 0 && form.destinationIndex < 0 &&
+  return !selectedPlace(form, 'origin') && !selectedPlace(form, 'destination') &&
     !form.date && !form.time && !form.arrivalDate && !form.arrivalTime &&
     form.departureIntent === 'now' && form.departureMode === 'fixed' &&
     !form.departureCleared && form.departureOrigin === 'default' &&
@@ -38,7 +39,7 @@ function placePicker(form, withExamples) {
   const choices = withExamples || hasExample ? allPlaces : travelPlaces;
   const selected = index => Math.max(0, choices.findIndex(item => item.index === index));
   return { placeOptions: choices, originPicker: selected(form.originIndex), destinationPicker: selected(form.destinationIndex),
-    originName: places[form.originIndex]?.name || '请选择', destinationName: places[form.destinationIndex]?.name || '请选择' };
+    originName: selectedPlace(form, 'origin')?.name || '', destinationName: selectedPlace(form, 'destination')?.name || '' };
 }
 const preferenceSummary = (form) =>
   (form.preferences.length ? form.preferences.map((key) => preferenceLabels[key]).join(' → ') :
@@ -56,12 +57,12 @@ function replyFields(protocol) {
 }
 
 function tripSummary(form) {
-  const place = index => places[index]?.name.replace(/^同济大学/, '') || '待补充';
+  const place = field => selectedPlace(form, field)?.name.replace(/^同济大学/, '') || '待补充';
   const clock = form.time ? form.time + (form.departureMode === 'earliest' ? ' 最早可离开' : ' 出发') : '出发时间待补充';
   const departure = form.departureIntent === 'now' ? '现在出发' : [form.date, clock].filter(Boolean).join(' ');
   const limit = form.arrivalTime ? [form.arrivalDate !== form.date && form.arrivalDate, form.arrivalTime, '前到达']
     .filter(Boolean).join(' ') : '';
-  return { route: place(form.originIndex) + ' → ' + place(form.destinationIndex),
+  return { route: place('origin') + ' → ' + place('destination'),
     time: [departure, limit].filter(Boolean).join('，') };
 }
 
@@ -70,7 +71,9 @@ Page({
   ...courseActions,
   ...scheduleActions,
   ...clockActions,
+  ...placeSearchActions,
   data: {
+    ...initialPlaceSearch,
     clock: null,
     ...initialSchedule,
     homeView: config.MODE === 'MOCK' ? 'manual' : 'home',
@@ -180,6 +183,7 @@ Page({
   },
 
   onUnload() {
+    this.placeSearchOperation = null;
     this.voice?.cancel();
     this.scanTask = null;
     this.natural?.cancel();
@@ -227,6 +231,7 @@ Page({
   },
 
   newQuery() {
+    this.placeSearchOperation = null;
     this.scanTask = null;
     this.cancelNatural();
     this.timetableOperation = null;
@@ -256,7 +261,7 @@ Page({
     const withExamples = config.MODE === 'MOCK' || (data.showTools ?? this.data.showTools) ||
       (data.naturalEnabled ?? this.data.naturalEnabled);
     const courseActive = Boolean(form.courseLowerBound || Object.keys(form.courseSources).length);
-    const currentTrip = courseActive || form.destinationIndex >= 0 || form.originIndex >= 0 ||
+    const currentTrip = courseActive || selectedPlace(form, 'origin') || selectedPlace(form, 'destination') ||
       form.date || form.arrivalDate ? tripSummary(form) : null;
     if (!canShowDemo(form) ||
         ('naturalText' in data && !('demoText' in data))) data.demoText = '';
@@ -299,7 +304,9 @@ Page({
   changePlace(event) {
     const selected = this.data.placeOptions[Number(event.detail.value)];
     const field = event.currentTarget.dataset.field;
-    if (selected && selected.index !== this.data.form[field]) this.edit({ [field]: selected.index });
+    if (selected && (selected.index !== this.data.form[field] || this.data.form[field.replace('Index', 'Point')])) {
+      this.edit({ [field]: selected.index });
+    }
   },
 
   changeIntent(event) {
@@ -985,7 +992,11 @@ Page({
     if (this.data.opening) return;
     const form = queryState.readForm();
     const source = inputSource || (Object.keys(form.courseSources).length ? form.timetableSource || courseInput.source : '');
-    const { request, error, duplicate } = queryState.start(source, parsedRequest);
+    const payload = parsedRequest || prepareConditions(form);
+    const { origin, destination } = payload.conditions || {};
+    const synthetic = [origin, destination].some(point => ['O', 'D'].includes(point?.place_id));
+    const journeyMode = config.MODE === 'API' && !synthetic;
+    const { request, error, duplicate } = queryState.start(source, payload, journeyMode);
     if (duplicate) return;
     if (error) {
       this.setData({ error });

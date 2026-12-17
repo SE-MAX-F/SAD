@@ -83,7 +83,7 @@ function createQueryState() {
     }
   }
 
-  function start(inputSource = '', parsedRequest) {
+  function start(inputSource = '', parsedRequest, journeyMode = false) {
     if (current?.status === 'loading') return { duplicate: true };
     const payload = parsedRequest || prepareConditions(form);
     if (payload.error) return payload;
@@ -91,7 +91,7 @@ function createQueryState() {
     revision += 1;
     const request = { query_id: 'Q-' + session + '-' + revision, request_revision: revision, ...payload };
     current = {
-      request, inputSource, preferenceNotes: form.preferenceNotes.slice(),
+      request, inputSource, journeyMode, preferenceNotes: form.preferenceNotes.slice(),
       status: 'loading', response: null, selection: null, dispatched: false,
     };
     return { request };
@@ -147,6 +147,12 @@ function createQueryState() {
   function fail(request, error) {
     if (current?.request !== request || current.status !== 'loading') return false;
     current = { ...current, status: 'failed', error };
+    return true;
+  }
+
+  function completeJourney(request, journey) {
+    if (current?.request !== request || current.status !== 'loading' || !current.journeyMode) return false;
+    current = { ...current, status: 'complete', journey };
     return true;
   }
 
@@ -267,7 +273,7 @@ function createQueryState() {
   }
 
   return { read, readForm, readRevision, edit, reset, requestEditor, consumeEditor, readDefaultIdentity, rememberIdentity, start, startWithIdentity,
-    startAdjustment, restoreAdjustment, claim, complete, fail, select, cancel, prepareNow, previewNow, adoptNow,
+    startAdjustment, restoreAdjustment, claim, complete, completeJourney, fail, select, cancel, prepareNow, previewNow, adoptNow,
     checkChange, applyChange };
 }
 

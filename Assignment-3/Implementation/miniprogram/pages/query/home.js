@@ -1,4 +1,4 @@
-const { places } = require('../../domain/conditions');
+const { places, selectedPlace } = require('../../domain/conditions');
 const { queryState } = require('../../state/query');
 
 const preferences = [
@@ -28,7 +28,7 @@ function navigationMetrics() {
 }
 
 function formLabels(form) {
-  const origin = places[form.originIndex];
+  const origin = selectedPlace(form, 'origin');
   const selected = form.preferences.length ? form.preferences : form.preferenceNotes;
   const options = preferences.map(([key, label]) => ({ key, label, order: selected.indexOf(key) + 1 }));
   const first = options.find(item => item.order === 1);
@@ -44,6 +44,7 @@ function formLabels(form) {
 const homeActions = {
   showView(view) {
     if (this.data.parsing || this.data.opening || this.data.timeChoice || this.data.courseChoice) return;
+    this.placeSearchOperation = null;
     this.setData({ homeView: view, sheet: '', typing: false, error: '' });
     wx.pageScrollTo?.({ scrollTop: 0, duration: 0 });
   },
@@ -65,6 +66,7 @@ const homeActions = {
     this.setData({ sheet: event.currentTarget.dataset.sheet, typing: false });
   },
   closeSheet() {
+    this.placeSearchOperation = null;
     if (this.data.sheet === 'lesson') this.setData({ editRow: null });
     const setting = ['identity', 'preferences'].includes(this.data.sheet);
     this.setData({ sheet: '' });
@@ -76,7 +78,7 @@ const homeActions = {
   pickOrigin(event) {
     const index = Number(event.currentTarget.dataset.index);
     if (!this.data.placeOptions.some(item => item.index === index)) return;
-    if (this.data.form.originIndex !== index) this.edit({ originIndex: index });
+    if (this.data.form.originIndex !== index || this.data.form.originPoint) this.edit({ originIndex: index });
     this.closeSheet();
   },
   swapPlaces() {
@@ -115,7 +117,7 @@ const homeActions = {
     // 只为快捷入口补入已收录的嘉定起点，填写后仍需用户确认。保留原有日期、身份和课表约束。
     const patch = {};
     if (changed) patch.destinationIndex = destinationIndex;
-    if (form.originIndex < 0 || places[form.originIndex]?.place_id === 'O') patch.originIndex = findPlace('CAMPUS-JD');
+    if (!selectedPlace(form, 'origin') || selectedPlace(form, 'origin').place_id === 'O') patch.originIndex = findPlace('CAMPUS-JD');
     if (Object.keys(patch).length) this.edit(patch);
     this.openManual();
   },

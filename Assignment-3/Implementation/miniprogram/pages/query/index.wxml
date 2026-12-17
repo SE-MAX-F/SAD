@@ -14,15 +14,7 @@
         </button>
       </view>
     </view>
-    <navigator url="/pages/journey-planner/index" class="shuttle-entry journey-primary-entry" hover-class="pressed">
-      <view class="shuttle-entry-icon"><view class="icon pin"></view></view>
-      <view class="shuttle-entry-text">
-        <view class="shuttle-entry-title">查询出行方案</view>
-        <view class="shuttle-entry-note">一次比较公交地铁和同济校车</view>
-      </view>
-      <text class="shuttle-entry-arrow" aria-hidden="true">›</text>
-    </navigator>
-    <view class="search-card journey-assistant-card">
+    <view class="search-card">
       <view class="row search-head">
         <view class="ai-heading"><view class="ai-spark"></view>AI 一句话查询</view>
         <button class="btn new-query" hover-class="pressed" bindtap="confirmNewQuery">＋ 新建查询</button>
@@ -224,7 +216,7 @@
               </view>
             </view>
           </button>
-          <view wx:if="{{!previousIndex && originPicker}}" class="origin-note muted">当前出发地 · {{originName}}</view>
+          <view wx:if="{{!previousIndex && originName}}" class="origin-note muted">当前出发地 · {{originName}}</view>
         </view>
         <view wx:if="{{courseError && courseError !== importMessage && !coursePreview}}" class="callout wrap">{{courseError}}</view>
         <view wx:for="{{courseMissing}}" wx:key="key" class="callout stack">
@@ -278,7 +270,7 @@
           <view class="point-body row">
             <view class="flex-copy">
               <view class="point-label">{{form.courseSources.origin ? '出发地 · 上一门课' : '出发地'}}</view>
-              <view class="{{originPicker ? 'point-name' : 'point-placeholder'}} wrap">{{originPicker ? originName : '选择出发地'}}</view>
+              <view class="{{originName ? 'point-name' : 'point-placeholder'}} wrap">{{originName || '选择出发地'}}</view>
             </view>
             <view class="chevron"></view>
           </view>
@@ -289,12 +281,13 @@
             <view class="point-body row">
               <view class="flex-copy">
                 <view class="point-label">{{form.courseSources.destination ? '目的地 · 要去的课' : '目的地'}}</view>
-                <view class="{{destinationPicker ? 'point-name' : 'point-placeholder'}} wrap">{{destinationPicker ? destinationName : '选择目的地'}}</view>
+                <view class="{{destinationName ? 'point-name' : 'point-placeholder'}} wrap">{{destinationName || '选择目的地'}}</view>
               </view>
               <view class="chevron"></view>
             </view>
           </view>
         </picker>
+        <button wx:if="{{mode === 'API'}}" class="btn trip-edit place-search-link" data-field="destination" bindtap="openPlaceSearch">搜索其他目的地</button>
       </view>
       <button wx:if="{{canSwap}}" class="btn swap" hover-class="pressed" bindtap="swapPlaces" aria-label="交换起终点"><view class="icon reverse"></view>互换</button>
     </view>
@@ -382,10 +375,30 @@
   <view wx:if="{{sheet || homeView === 'me'}}" class="{{sheet ? 'sheet' : 'settings'}}">
     <view wx:if="{{sheet === 'origin'}}" class="card sheet-list">
       <view class="heading">选择出发地</view>
-      <button wx:for="{{placeOptions}}" wx:key="index" class="btn row sheet-item {{form.originIndex === item.index ? 'selected' : ''}}"
+      <button wx:for="{{placeOptions}}" wx:key="index" class="btn row sheet-item {{!form.originPoint && form.originIndex === item.index ? 'selected' : ''}}"
         data-index="{{item.index}}" hover-class="pressed" bindtap="pickOrigin">
         <text>{{item.index === -1 ? '暂不选择' : item.name}}</text>
-        <view wx:if="{{form.originIndex === item.index}}" class="check-mark"></view>
+        <view wx:if="{{!form.originPoint && form.originIndex === item.index}}" class="check-mark"></view>
+      </button>
+      <button wx:if="{{mode === 'API'}}" class="btn row sheet-item" data-field="origin" bindtap="openPlaceSearch">
+        <text>搜索其他出发地</text><view class="chevron"></view>
+      </button>
+    </view>
+
+    <view wx:if="{{sheet === 'place-search'}}" class="card sheet-list">
+      <view class="heading">{{searchField === 'origin' ? '搜索出发地' : '搜索目的地'}}</view>
+      <view class="row place-search-input">
+        <input class="control" value="{{placeKeyword}}" maxlength="40" bindinput="changePlaceKeyword"
+          confirm-type="search" bindconfirm="searchPlaces" placeholder="输入上海地点，如五角场或航站楼" />
+        <button class="btn primary" loading="{{searchingPlaces}}" disabled="{{searchingPlaces}}" bindtap="searchPlaces">搜索</button>
+      </view>
+      <view wx:if="{{placeSearchMessage}}" class="muted stack">{{placeSearchMessage}}</view>
+      <button wx:for="{{placeMatches}}" wx:key="id" class="btn row sheet-item" data-index="{{index}}" bindtap="pickSearchResult">
+        <view class="flex-copy wrap">
+          <view>{{item.name}}</view>
+          <view wx:if="{{item.address}}" class="muted">{{item.address}}</view>
+        </view>
+        <view class="chevron"></view>
       </button>
     </view>
 

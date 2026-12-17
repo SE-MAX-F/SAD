@@ -56,6 +56,25 @@ export function runsOn(trip, date, weekday) {
   return trip.weekdays.includes(weekday);
 }
 
+const planMetrics = {
+  duration_s: plan => plan.duration_s,
+  walk_distance_m: plan => plan.walk_distance_m,
+  total_fare_fen: plan => plan.fare_yuan == null ? null : Math.round(plan.fare_yuan * 100),
+  transfer_count: plan => Math.max(0, plan.legs.filter(leg => leg.kind === '乘车').length - 1),
+};
+
+function sortPlans(plans, preferences) {
+  const metrics = [...new Set([...preferences, 'duration_s'])];
+  return plans.sort((a, b) => {
+    for (const metric of metrics) {
+      const left = planMetrics[metric](a) ?? Infinity;
+      const right = planMetrics[metric](b) ?? Infinity;
+      if (left !== right) return left - right;
+    }
+    return 0;
+  });
+}
+
 const finished = (kind, plans, message = '', state = plans.length ? 'results' : 'no_match') => ({ kind, state, plans, message });
 
 async function shuttleRoutes(amap, input, departure, deadline, timetable) {
@@ -149,7 +168,7 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
       return null;
     }
   }));
-  const feasible = plans.filter(Boolean).sort((a, b) => a.duration_s - b.duration_s);
+  const feasible = sortPlans(plans.filter(Boolean), input.preferences ?? []);
   let message = failed ? '部分接驳路线未取得数据。' : '';
   if (!feasible.length) {
     message ||= missed ? '按到站时间赶不上已收录班次，或其余班次不符合条件。' :
@@ -159,7 +178,7 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
 }
 
 export async function compareJourneys(input, { now = Date.now, amap, timetable = savedTimetable } = {}) {
-  const { origin, destination, departure_mode, departure_at, latest_arrival_at, identity_category } = input ?? {};
+  const { origin, destination, departure_mode, departure_at, latest_arrival_at, identity_category, preferences = [] } = input ?? {};
   if (!pointValid(origin) || !pointValid(destination)) throw new RangeError('请选择有效的出发地和目的地。');
   if (metersBetween(origin, destination) < 1) throw new RangeError('请选择不同的出发地和目的地。');
   if (metersBetween(origin, cityCenter) > 100000 || metersBetween(destination, cityCenter) > 100000) {
@@ -167,6 +186,9 @@ export async function compareJourneys(input, { now = Date.now, amap, timetable =
   }
   if (!['now', 'scheduled'].includes(departure_mode)) throw new RangeError('请选择出发时间。');
   if (identity_category != null && !['student', 'staff'].includes(identity_category)) throw new RangeError('乘车身份不受支持。');
+  if (!Array.isArray(preferences) || preferences.some(key => !Object.hasOwn(planMetrics, key))) {
+    throw new RangeError('请核对出行偏好。');
+  }
   const departure = departure_mode === 'now' ? now() : dateValue(departure_at);
   const deadline = latest_arrival_at ? dateValue(latest_arrival_at) : Infinity;
   if (!Number.isFinite(departure) || Number.isNaN(deadline) || deadline < departure) {
@@ -176,7 +198,7 @@ export async function compareJourneys(input, { now = Date.now, amap, timetable =
   const groups = await Promise.all([
     maps.transit(origin, destination, departure).then((routes) => {
       const plans = routes.filter(route => departure + route.duration_s * 1000 <= deadline);
-      return finished('public', plans, plans.length ? '' : '高德暂无符合条件的公交或地铁方案。');
+      return finished('public', sortPlans(plans, preferences), plans.length ? '' : '高德暂无符合条件的公交或地铁方案。');
     }).catch(() => finished('public', [], '高德公交和地铁查询暂不可用，请检查地图配置后重试。', 'unavailable')),
     Promise.resolve().then(() => shuttleRoutes(maps, input, departure, deadline, timetable()))
       .catch(() => finished('shuttle', [], '校车资料暂不可用，请稍后重试。', 'unavailable')),

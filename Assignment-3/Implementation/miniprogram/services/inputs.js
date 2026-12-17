@@ -1,7 +1,7 @@
 const naturalFixture = require('../fixtures/natural-v1');
 const courseFixture = require('../fixtures/courses-v1');
 const { generateCourseForm } = require('../domain/timetable');
-const { places, identities, scheduledTime } = require('../domain/conditions');
+const { placeFields, selectedPlace, identities, scheduledTime } = require('../domain/conditions');
 const config = require('../config/runtime');
 const { requestJson } = require('./http');
 
@@ -15,7 +15,7 @@ const apiNaturalSource = '自然语言 · 正式解析';
 
 function parseContext(form) {
   const known = {
-    origin: places[form.originIndex], destination: places[form.destinationIndex],
+    origin: selectedPlace(form, 'origin'), destination: selectedPlace(form, 'destination'),
     identity_category: identities[form.identityIndex]?.value, luggage: form.luggage || undefined,
     preferences: form.preferences.slice(), departure_mode: form.departureMode,
     departure_date: form.departureIntent === 'scheduled' ? form.date || undefined : undefined,
@@ -84,8 +84,8 @@ function parseResult(result, form, correlation, releaseCourse = false) {
   const [date, time] = readTime(result.departure_intent === 'now' ? conditions : request?.conditions ?? conditions, 'departure');
   const [arrivalDate, arrivalTime] = readTime(request?.conditions ?? conditions, 'latest_arrival');
   const patch = {
-    originIndex: places.findIndex(place => place.place_id === conditions.origin?.place_id),
-    destinationIndex: places.findIndex(place => place.place_id === conditions.destination?.place_id),
+    ...placeFields('origin', conditions.origin),
+    ...placeFields('destination', conditions.destination),
     identityIndex: Math.max(0, identities.findIndex(item => item.value === conditions.identity_category)),
     luggage: conditions.luggage || '', preferences: conditions.preferences ?? [], preferenceNotes: [],
     departureIntent: result.departure_intent, departureMode: conditions.departure_mode ?? 'fixed',

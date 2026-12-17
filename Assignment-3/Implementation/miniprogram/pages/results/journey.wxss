@@ -1,0 +1,16 @@
+.journey-results .result-summary { margin-top: 0; }
+.journey-results .summary-bottom { margin-top: 10rpx; }
+.journey-results .compact { flex: none; font-size: 24rpx; line-height: 2.4; padding: 0 15rpx; }
+.journey-results .route-group { margin-top: 26rpx; }
+.journey-results .group-heading .muted { font-size: 22rpx; }
+.journey-results .group-note { margin-top: 12rpx; }
+.journey-results .candidate { padding: 0; margin: 12rpx 0; }
+.journey-results .candidate-toggle { display: block; width: 100%; text-align: left; padding: 18rpx 22rpx; line-height: 1.45; background: #fff; color: #172746; border-radius: 28rpx; }
+.journey-results .number { font-size: 45rpx; font-weight: 750; color: #294bbf; font-variant-numeric: tabular-nums; }
+.journey-results .candidate-time { justify-content: flex-start; align-items: baseline; }
+.journey-results .name, .journey-results .board, .journey-results .step-title { font-weight: 650; }
+.journey-results .board { margin-top: 6rpx; }
+.journey-results .reservation { margin-top: 5rpx; }
+.journey-results .action-label { margin-top: 9rpx; text-align: right; color: #3157d5; font-size: 24rpx; }
+.journey-results .details { border-top: 1rpx solid #e3e9f3; padding: 14rpx 22rpx 20rpx; }
+.journey-results .trip-step { border-bottom: 1rpx solid #e3e9f3; padding: 12rpx 0; margin-bottom: 6rpx; }
