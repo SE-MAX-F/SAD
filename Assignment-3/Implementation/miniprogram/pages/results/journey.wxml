@@ -80,7 +80,7 @@
         <view class="departure">
           <view class="with-icon"><view class="icon clock"></view>{{plan.shuttle_at ? plan.shuttle_at + ' 发车' : '发车时间待核对'}}</view>
           <text wx:if="{{plan.leaveAtTime}}" class="note">建议 {{plan.leaveAtTime}} 出门</text>
-          <view wx:if="{{plan.reservationBadge}}" class="{{plan.reservationBadge === '需提前预约' ? 'required' : 'note'}}">{{plan.reservationBadge}}</view>
+          <view wx:if="{{plan.reservationBadge}}" class="{{plan.reservation_state === 'required' ? 'required' : 'note'}}">{{plan.reservationBadge}}</view>
         </view>
         <view class="boarding with-icon"><view class="icon pin"></view>{{plan.boarding}}上车</view>
       </block>

@@ -22,9 +22,9 @@
       </view>
     </view>
 
-    <view wx:if="{{plan.reservation}}" class="jg-callout">
+    <view wx:if="{{plan.reservationBadge || plan.reservation}}" class="jg-callout">
       <view class="jg-callout-title">{{plan.reservationBadge || '乘车提示'}}</view>
-      <view class="jg-muted">{{plan.reservation}}</view>
+      <view wx:if="{{plan.reservation}}" class="jg-muted">{{plan.reservation}}</view>
     </view>
 
     <view class="jg-card">

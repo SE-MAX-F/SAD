@@ -120,6 +120,12 @@ function refreshTeacherDefaults(type, rule) {
   return { ...rule, ...Object.fromEntries(unchanged.map(key => [key, defaults[key]])) };
 }
 
+function bookingFromPlan(plan) {
+  if (plan.reservation_state === 'not_required') return 'none';
+  if (plan.reservation_state !== 'required') return '';
+  return plan.reservation_exempt_identities?.includes('staff') ? 'student' : 'all';
+}
+
 function initialTrips(database, publicPlans) {
   const { places, sources, plans } = JSON.parse(readFileSync(demoData, 'utf8'));
   const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
@@ -154,8 +160,7 @@ function initialTrips(database, publicPlans) {
           staff_fen: fare.amount_fen_by_identity?.staff ?? fare.amount_fen,
           access: plan.eligibility_state !== 'restricted' ? 'public' :
             plan.allowed_identity_categories.length > 1 ? 'campus' : plan.allowed_identity_categories[0],
-          booking: plan.reservation_state !== 'required' ? 'none' :
-            plan.reservation_exempt_identities?.includes('staff') ? 'student' : 'all',
+          booking: bookingFromPlan(plan),
         },
       };
     }));
@@ -308,13 +313,13 @@ export function readShuttleTimetable(database, plans, { includeReverse = false }
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
       exceptions, calendar_note, route_note, duration_min, duration_max,
       access: access ?? rules[type]?.access ?? 'campus',
-      booking: booking ?? rules[type]?.booking ?? 'none',
+      booking: booking ?? rules[type]?.booking ?? '',
     })),
     rules: Object.fromEntries(Object.entries(rules).map(([type, rule]) => [
       type, {
         ...Object.fromEntries(Object.keys(ruleLabels).map(key => [key, rule[key]])),
         access: rule.access ?? 'campus',
-        booking: rule.booking ?? 'none',
+        booking: rule.booking ?? '',
       },
     ])),
   };

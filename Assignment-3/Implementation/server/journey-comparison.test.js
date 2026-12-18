@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { compareJourneys } from './journey-comparison.js';
@@ -27,6 +28,7 @@ test('嘉定与四平路往返都返回公交组和校车组，校车匹配实�
     assert.deepEqual(groups.map(({ kind, state }) => [kind, state]), [['public', 'results'], ['shuttle', 'results']]);
     assert.match(groups[1].plans[0].boarding, boarding);
     const teacher = groups[1].plans.find(({ vehicle_type }) => vehicle_type === 'teacher_shuttle');
+    assert.equal(teacher.reservation_state, 'required');
     assert.match(teacher.reservation, /学生请提前预约.*未预约的学生可现场排队，临发车时仍有余座方可上车/);
     assert.equal(groups[1].plans[0].legs[0].distance_m, 440);
   }
@@ -181,16 +183,28 @@ test('乘车资格限制生效：仅限教职工时排除学生并保留教职�
   assert.equal(staffRes.groups[0].state, 'results');
 });
 
-test('预约规则跟随后台发布配置，改为均需预约时教职工不再免预约', async () => {
-  const timetable = readShuttleTimetable(undefined, undefined, { includeReverse: true });
-  timetable.rules.teacher_shuttle = {
-    ...timetable.rules.teacher_shuttle,
-    booking: 'all',
-    reservation: '师生均须在「同济大学移动门户」提前预约。',
-  };
-  timetable.trips = timetable.trips.map(trip => trip.type === 'teacher_shuttle' ? { ...trip, booking: 'all' } : trip);
-  const res = await compareJourneys({
-    ...request(jd, sp, '06:00'), shuttle_only: true, shuttle_types: ['teacher_shuttle'], identity_category: 'staff',
-  }, { amap: map, timetable: () => timetable });
-  assert.equal(res.groups[0].plans[0].reservation, '师生均须在「同济大学移动门户」提前预约。');
+test('校车补查按已发布的预约规则和本次身份返回预约状态，保留例外说明', async () => {
+  const { plans } = JSON.parse(readFileSync(new URL('../query-design/data/demo-route.json', import.meta.url), 'utf8'));
+  const teacher = plans.find(plan => plan.plan_id === 'P-JD-SP-TEACHER');
+  const input = { ...request(jd, sp, '06:00'), shuttle_only: true, shuttle_types: ['teacher_shuttle'] };
+  for (const [status, exempt, reservation, booking] of [
+    ['required', ['staff'], '学生需在移动门户预约，持校医院转诊单可免预约一次。', 'student'],
+    ['required', [], '师生均须在「同济大学移动门户」提前预约。', 'all'],
+    ['not_required', [], '不用提前预约，刷校园卡即可乘车。', 'none'],
+    [undefined, [], '请查看校方通知。', ''],
+  ]) {
+    const timetable = readShuttleTimetable(undefined, [{
+      ...teacher, reservation_state: status, reservation_exempt_identities: exempt, shuttle_rules: { reservation },
+    }]);
+    assert.equal(timetable.rules.teacher_shuttle.booking, booking);
+    for (const identity of ['student', 'staff']) {
+      const { groups } = await compareJourneys({ ...input, identity_category: identity },
+        { amap: map, timetable: () => timetable });
+      const plan = groups[0].plans[0];
+      const expected = exempt.includes(identity) ? 'not_required' : status ?? 'unspecified';
+      assert.equal(plan.reservation_state, expected, `${booking} / ${identity}`);
+      assert.equal(plan.reservation, exempt.includes(identity)
+        ? '教职工免预约，按规定刷一卡通乘车。' : reservation);
+    }
+  }
 });

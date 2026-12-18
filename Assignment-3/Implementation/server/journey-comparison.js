@@ -76,6 +76,14 @@ function sortPlans(plans, preferences) {
 
 const finished = (kind, plans, message = '', state = plans.length ? 'results' : 'no_match') => ({ kind, state, plans, message });
 
+function shuttleReservation(booking, identity, reservation) {
+  if (booking === 'student' && identity === 'staff') {
+    return { reservation_state: 'not_required', reservation: '教职工免预约，按规定刷一卡通乘车。' };
+  }
+  if (booking === 'all' || booking === 'student') return { reservation_state: 'required', reservation };
+  return { reservation_state: booking === 'none' ? 'not_required' : 'unspecified', reservation };
+}
+
 async function shuttleRoutes(amap, input, departure, deadline, timetable) {
   const { origin, destination, identity_category: identity, shuttle_types = Object.keys(labels) } = input;
   const date = clockLabel(departure).slice(0, 10);
@@ -168,9 +176,6 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
       const travelSeconds = first.seconds + boardingMarginSeconds + rideSeconds + last.seconds;
       const leaveAt = start - (boardingMarginSeconds + first.seconds) * 1000;
       const expectedAtStop = start - boardingMarginSeconds * 1000;
-      const booking = trip.booking ?? rule.booking ?? 'none';
-      const reservation = booking === 'student' && identity === 'staff'
-        ? '教职工免预约，按规定刷一卡通乘车。' : rule.reservation;
       return {
         id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil(travelSeconds),
         leave_at: clockLabel(leaveAt), shuttle_at: trip.departure_start, board_by: clockLabel(expectedAtStop),
@@ -183,7 +188,7 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
         boarding: trip.boarding_stop, alighting: trip.alighting_stop,
         walk_distance_m: first.meters === null || last.meters === null ? null : first.meters + last.meters,
         fare_text: fare.filter(Boolean).join('；'),
-        reservation,
+        ...shuttleReservation(trip.booking ?? rule.booking, identity, rule.reservation),
         boarding_note: rule.boarding_note,
         legs: [
           ...(first.transit?.legs ?? [{ kind: '步行到上车点', to: trip.boarding_stop, distance_m: first.meters, point: a }]),

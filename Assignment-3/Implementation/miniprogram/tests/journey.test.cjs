@@ -55,8 +55,15 @@ test('旧版方案比较直接展示可乘校车，即使班次晚于第一条�
   assert.equal(view.laterCount, 0);
 });
 
-test('学生教师班车含转诊免预约特例时仍显示需提前预约', async () => {
+test('接驳预约标签只读本次乘客的预约状态，转诊特例和否定句保留在攻略说明里', async () => {
   const { compare } = require('../pages/results/journey');
+  const cases = [
+    ['required', '学生需在移动门户预约，持校医院转诊单可免预约一次。未预约的学生可现场排队候补。', '需提前预约'],
+    ['not_required', '不用提前预约，刷校园卡即可乘车。', '免预约'],
+    ['required', '', '需提前预约'],
+    ['unspecified', '预约要求见通知。', ''],
+    [undefined, '学生请提前预约。', ''],
+  ];
   global.wx = {
     request({ success }) {
       success({
@@ -68,13 +75,13 @@ test('学生教师班车含转诊免预约特例时仍显示需提前预约', as
             {
               kind: 'shuttle',
               state: 'results',
-              plans: [{
-                id: 't1', vehicle_type: 'teacher_shuttle', title: '同济教师班车',
+              plans: cases.map(([reservation_state, reservation], index) => ({
+                id: 't' + index, vehicle_type: 'teacher_shuttle', title: '同济教师班车',
                 arrive_at: '2026-12-18T07:20', duration_s: 4000, shuttle_at: '06:20',
                 boarding: '复楼南侧', alighting: '四平校区西南门',
-                reservation: '学生请提前预约。持校医院转诊单可免预约乘坐一次。未预约的学生可现场排队候补。',
+                reservation_state, reservation,
                 legs: [{ kind: '乘车', title: '同济教师班车', from: '复楼南侧', to: '四平校区西南门' }],
-              }],
+              })),
             },
           ],
         },
@@ -83,7 +90,9 @@ test('学生教师班车含转诊免预约特例时仍显示需提前预约', as
   };
   try {
     const out = await compare({ conditions: { origin: places[2], destination: places[3], identity_category: 'student' } });
-    assert.equal(out.sections[0].plans[0].reservationBadge, '需提前预约');
+    const plans = out.sections[0].plans;
+    assert.deepEqual(plans.map(plan => plan.reservationBadge), cases.map(item => item[2]));
+    assert.deepEqual(plans.map(plan => plan.reservation), cases.map(item => item[1]));
   } finally {
     delete global.wx;
   }
