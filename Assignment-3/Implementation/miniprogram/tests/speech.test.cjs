@@ -190,3 +190,13 @@ test('查询页：点麦克风录音，再点结束，识别文字填入输入�
   assert.equal(page.data.voiceState, 'idle');
   assert.equal(client.stops, 2);
 });
+
+test('查询页：语音提示行不影响输入框与补问区的互斥显示', () => {
+  const { readFileSync } = require('node:fs');
+  const { join } = require('node:path');
+  const wxml = readFileSync(join(__dirname, '../pages/query/index.wxml'), 'utf8');
+  assert.match(wxml, /<view wx:if="\{\{!question \|\| reviewPlacesPending\}\}" class="sentence-box /);
+  assert.match(wxml, /<view wx:elif="\{\{question && !reviewPlacesPending\}\}" class="followup">/);
+  // 补问区接在语音提示的 wx:if / wx:elif 链后时必须带 question 条件，用 wx:else 会在未录音时和输入框同时出现。
+  assert.doesNotMatch(wxml, /wx:else class="followup"/);
+});

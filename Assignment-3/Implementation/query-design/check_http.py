@@ -195,7 +195,9 @@ def check_timetable(call):
               ('F楼南侧（复楼南侧）', status))
         if status == 'required':
             check('学生预约渠道', answer['reservation']['channel'], '微信「同济大学移动门户」小程序「班车预约」')
-            for fact in (answer['reservation']['channel'], '6:00', '预约成功凭证', '转诊单', '一次'):
+            standby = '未预约的学生可现场排队，临发车时仍有余座方可上车。'
+            check('学生候补乘车说明', answer['reservation']['standby_note'], standby)
+            for fact in (answer['reservation']['channel'], '提前预约', '6:00', '转诊单', '一次', standby):
                 check(f'学生预约回答须包括{fact}', fact in answer['text'], True)
         else:
             check('教职工免预约', answer['reservation'], dict(status='not_required', channel=None, deadline_rule=None))
