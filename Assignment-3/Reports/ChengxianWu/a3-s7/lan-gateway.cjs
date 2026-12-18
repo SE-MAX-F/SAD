@@ -12,13 +12,14 @@ if (![computerIp, phoneIp].every(ip => isIPv4(ip) && !ip.startsWith('127.') && !
 const routes = {
   GET: [
     /^\/health$/,
+    /^\/api\/v1\/journey-places$/,
     /^\/api\/v1\/shuttle-timetable$/,
     /^\/api\/v1\/results\/[A-Za-z0-9_-]+\/guides$/,
     /^\/api\/v1\/plans\/[A-Za-z0-9_-]+\/versions\/[A-Za-z0-9_-]+\/status$/,
     /^\/api\/v1\/feedback-submissions\/[A-Za-z0-9_-]+$/,
   ],
   POST: [
-    /^\/api\/v1\/(queries|ai\/parse|timetables\/imports|timetables\/ocr|feedback|feedback-submissions)$/,
+    /^\/api\/v1\/(queries|journey-comparison|ai\/parse|timetables\/imports|timetables\/ocr|feedback|feedback-submissions)$/,
     /^\/api\/v1\/timetables\/[A-Za-z0-9_-]+\/conditions$/,
     /^\/api\/v1\/results\/[A-Za-z0-9_-]+\/(explanations|guide-answers)$/,
   ],

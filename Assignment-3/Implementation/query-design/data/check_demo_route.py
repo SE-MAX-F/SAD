@@ -338,9 +338,11 @@ def main():
         check(checks, f'{identity} 教师班车上车点、方向、路线说明及预约提示与身份一致',
               [guide['boarding_point']['name'], bool(guide['boarding_point']['address']),
                guide['direction'], guide['route_note'],
-               reservation['status'], reservation['channel'], bool(reservation['deadline_rule'])],
+               reservation['status'], reservation['channel'], bool(reservation['deadline_rule']),
+               reservation.get('standby_note'), '仍有余座方可上车' in (reservation['deadline_rule'] or '')],
               ['F楼南侧（复楼南侧）', True, '往四平路校区', '中环直达',
-               'required' if channel else 'not_required', channel, bool(channel)])
+               'required' if channel else 'not_required', channel, bool(channel),
+               '未预约的学生可现场排队，临发车时仍有余座方可上车。' if channel else None, bool(channel)])
     blocked = run_query(make_jd_sp_request(
         'Q-DEMO-STAFF-TRIAL', '2026-12-04T12:25:00+08:00', identity_category='staff',
         latest_arrival_at='2026-12-04T13:45:00+08:00'), demo)
@@ -652,11 +654,13 @@ def main():
         for label, part in [('方案', detail), ('攻略', ride)]:
             check(checks, f'{route} {label}的途中站点及停靠方式',
                   (part['intermediate_stops'], note in part['route_note']), (stops, True))
+        check(checks, f'{route} 接驳首段标明固定发车', detail.get('fixed_departure'), True)
     m11_detail = l11_disp['leg_details']['LEG-JD-HQ-M11']
     b7_detail = l11_disp['place_details']['STOP-JD-JIA3-B7']
-    check(checks, '虹桥 plan_display.leg_details 输出地铁方向、站数与首末班车',
-          [m11_detail['direction'], m11_detail['stop_count'], m11_detail['first_train'], m11_detail['last_train']],
-          ['往迪士尼方向', 16, '05:37', '22:11'])
+    check(checks, '虹桥地铁段输出方向、站数及首末班车，间隔展开的车次不标固定发车',
+          [m11_detail['direction'], m11_detail['stop_count'], m11_detail['first_train'], m11_detail['last_train'],
+           m11_detail.get('fixed_departure')],
+          ['往迪士尼方向', 16, '05:37', '22:11', None])
     check(checks, '虹桥 plan_display.place_details 输出站点地址、官方称谓与 GCJ-02 坐标',
           [b7_detail['name'], bool(b7_detail['address']), b7_detail['official_labels'],
            b7_detail['coordinates']['coordinate_system']],
@@ -703,6 +707,9 @@ def main():
               sp_guide_out['plan_display']['P-JD-SP-BEIAN']['leg_details']['LEG-JD-SP-BEIAN']['intermediate_stops'],
           ],
           ['中环直达', '中途不停靠，直达', ['封浜', '真如西村', '曹杨八村', '曹杨路兰溪路']])
+    check(checks, '主线标明定班车、教师班车与北安跨线的固定发车',
+          [sp_guide_out['plan_display'][f'P-JD-SP-{route}']['leg_details'][f'LEG-JD-SP-{route}'].get('fixed_departure')
+           for route in ('SHUTTLE', 'TEACHER', 'BEIAN')], [True, True, True])
     sp_cjdl = sp_guide_out['plan_display']['P-JD-SP-CJDL-METRO']
     for ride_index, segment, direction, stops in [
         (0, 'CJDL-M11', '往迪士尼方向', ('上海赛车场 嘉定新城 马陆 陈翔公路 南翔 桃浦新村 武威路 祁连山路 '

@@ -34,7 +34,7 @@ test('S1-01 原生页面及配置完整，WXML 事件已绑定', () => {
   const pages = json(join(root, 'app.json')).pages;
   assert.deepEqual(pages, [
     'pages/query/index', 'pages/results/index', 'pages/guide/index',
-    'pages/feedback/index', 'pages/shuttle-timetable/index',
+    'pages/journey-guide/index', 'pages/feedback/index', 'pages/shuttle-timetable/index',
   ]);
   try {
     for (const path of pages) {
@@ -45,7 +45,8 @@ test('S1-01 原生页面及配置完整，WXML 事件已绑定', () => {
       const modulePath = require.resolve(join(root, path + '.js'));
       require(modulePath);
       delete require.cache[modulePath];
-      const markup = readFileSync(join(root, path + '.wxml'), 'utf8');
+      let markup = readFileSync(join(root, path + '.wxml'), 'utf8');
+      if (path === 'pages/results/index') markup += readFileSync(join(root, 'pages/results/journey.wxml'), 'utf8');
       for (const [, handler] of markup.matchAll(/\bbind\w+="(\w+)"/g)) {
         assert.equal(typeof page[handler], 'function', handler);
       }

@@ -1,9 +1,10 @@
 const config = require('../../config/runtime');
 const { resultsView, diagnosesView } = require('../../domain/presentation');
-const { comparisonView, sortOptions, sortRequest } = require('../../domain/comparison');
+const { comparisonView, sortOptions, sortRequest, isCampusPair } = require('../../domain/comparison');
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
 const { explain } = require('../../services/results');
+const { compare, journeyView, journeyActions } = require('./journey');
 
 const expiredExplanation = '查询结果已过期，请重新查询后再获取解释。';
 const explanationAccessErrors = {
@@ -23,7 +24,8 @@ function adviceParagraphs(text, view) {
 }
 
 Page({
-  data: { mode: config.MODE, sortOptions, view: resultsView(null), navigationError: '', explanation: '',
+  ...journeyActions,
+  data: { journeyMode: false, journey: null, campusShuttles: null, openJourneyId: '', mode: config.MODE, sortOptions, view: resultsView(null), navigationError: '', explanation: '',
     explanationAction: '', explanationLoading: false, advice: [], adviceExpanded: false, longAdvice: false,
     diagnoses: [], diagnosesExpanded: false, showLater: false, diagnosisSummary: '', adjustmentMessage: '' },
 
@@ -54,6 +56,12 @@ Page({
 
   refresh() {
     const context = queryState.read();
+    if (context?.journeyMode) {
+      if (!this.data.journeyMode) wx.setNavigationBarTitle?.({ title: '出行方案' });
+      this.setData({ journeyMode: true, journey: journeyView(context),
+        ...(context.status === 'loading' ? { openJourneyId: '' } : {}) });
+      return;
+    }
     const view = comparisonView(context, resultsView(context));
     const diagnoses = diagnosesView(context, queryState.readForm());
     const deadline = diagnoses[0]?.deadline;
@@ -61,8 +69,9 @@ Page({
     const hasPlans = view.plans.length > 0;
     const changed = this.resultShown !== context?.response;
     this.resultShown = context?.response;
+    if (this.data.journeyMode) wx.setNavigationBarTitle?.({ title: '方案比较' });
     this.setData({
-      view, diagnoses,
+      journeyMode: false, view, diagnoses,
       diagnosesExpanded: changed ? !hasPlans : this.data.diagnosesExpanded,
       showLater: changed ? false : this.data.showLater,
       diagnosisSummary: hasPlans && allLate
@@ -113,16 +122,25 @@ Page({
   async run(request) {
     if (!queryState.claim(request)) return;
     this.request = request;
+    if (!request.adjustment_selection) this.setData({ campusShuttles: null, openJourneyId: '' });
     try {
       const response = await queryService().query(request);
       if (request.adjustment_selection && !response.adjustment_confirmation?.applied) {
         throw new Error('服务未确认采纳，请保留原结果并重新查询。');
       }
       if (queryState.complete(request, response)) {
+        if (queryState.useJourneyFallback(request)) {
+          this.refresh();
+          const journey = await compare(request);
+          if (queryState.completeJourney(request, journey)) this.refresh();
+          return;
+        }
         if (request.adjustment_selection && queryState.read()?.status === 'failed') {
           throw new Error(queryState.read().error);
         }
+        if (request.adjustment_selection) this.setData({ campusShuttles: null, openJourneyId: '' });
         this.refresh();
+        this.loadCampusShuttles(request, response);
         if (request.adjustment_selection) this.setData({ adjustmentMessage: '已采纳建议并重新计算。' });
         // 每次成功的正式查询只发起一次。返回、翻看其他方案或失败后由用户主动重试。
         if (config.MODE === 'API' && queryState.read()?.status === 'complete' &&
@@ -137,6 +155,30 @@ Page({
     }
   },
 
+  async loadCampusShuttles(request, response) {
+    if (config.MODE !== 'API' || !isCampusPair(request.conditions) ||
+        !['results', 'no_match', 'needs_input', 'data_insufficient'].includes(response.overall_state) ||
+        (!response.conditions?.identity_category && this.data.view.chooseIdentity)) return;
+    const shownTypes = this.data.view.plans.map(plan => plan.schoolShuttleType).filter(Boolean);
+    const missingTypes = ['fixed_shuttle', 'teacher_shuttle'].filter(type => !shownTypes.includes(type));
+    if (!missingTypes.length) return;
+    const current = () => this.request === request && queryState.read()?.request === request;
+    const campusRequest = response.conditions?.departure_at ? {
+      ...request, conditions: { ...request.conditions, departure_at: response.conditions.departure_at },
+      interaction_context: { ...request.interaction_context, departure_intent: 'scheduled' },
+    } : request;
+    this.setData({ campusShuttles: { loading: true, plans: [] } });
+    try {
+      const { sections: [school] } = await compare(campusRequest, { shuttleTypes: missingTypes });
+      if (!current()) return;
+      this.setData({
+        campusShuttles: school.plans.length || !shownTypes.length || school.state === 'unavailable' ? school : null,
+      });
+    } catch (error) {
+      if (current()) this.setData({ campusShuttles: { plans: [], state: 'unavailable', message: error.message } });
+    }
+  },
+
   changeSort(event) {
     if (config.MODE !== 'API' || this.openingGuide) return;
     const previous = queryState.read();
@@ -144,7 +186,7 @@ Page({
     const payload = sortRequest(previous, key, resultId);
     if (!payload) return;
     queryState.edit({ preferences: payload.conditions.preferences, preferenceNotes: [] });
-    const { request } = queryState.start(previous.inputSource, payload);
+    const { request } = queryState.start(previous.inputSource, payload, previous.allowJourneyFallback);
     this.setData({ adjustmentMessage: '', navigationError: '' });
     this.refresh();
     return this.run(request);
@@ -221,17 +263,25 @@ Page({
     }
   },
 
+  async onPullDownRefresh() {
+    try {
+      if (this.data.journeyMode) await this.retry();
+    } finally {
+      wx.stopPullDownRefresh();
+    }
+  },
+
   retry() {
     const previous = queryState.read();
     const previousRequest = previous?.request;
     const payload = previousRequest && {
       conditions: previousRequest.conditions, interaction_context: previousRequest.interaction_context,
     };
-    const { request } = queryState.start(previous?.inputSource, payload);
+    const { request } = queryState.start(previous?.inputSource, payload, previous?.allowJourneyFallback);
     if (!request) return;
     this.setData({ adjustmentMessage: '' });
     this.refresh();
-    this.run(request);
+    return this.run(request);
   },
 
   edit() {

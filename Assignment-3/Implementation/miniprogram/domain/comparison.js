@@ -1,3 +1,14 @@
+const schoolShuttleTypes = {
+  'P-JD-SP-SHUTTLE': 'fixed_shuttle',
+  'P-JD-SP-TEACHER': 'teacher_shuttle',
+};
+
+function isCampusPair(conditions) {
+  const from = conditions?.origin?.place_id;
+  const to = conditions?.destination?.place_id;
+  return (from === 'CAMPUS-JD' && to === 'CAMPUS-SP') || (from === 'CAMPUS-SP' && to === 'CAMPUS-JD');
+}
+
 const sortOptions = [
   { key: 'duration_s', label: '耗时最短' },
   { key: 'walk_distance_m', label: '少步行' },
@@ -29,15 +40,20 @@ function shortTime(value, day) {
   return prefix + value.slice(11, 16);
 }
 
-function timeParts(seconds) {
+function timeParts(seconds, roundToMinute = false) {
   if (!Number.isFinite(seconds) || seconds < 0) return [];
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor(seconds / 60) % 60;
+  const duration = roundToMinute ? Math.ceil(seconds / 60) * 60 : seconds;
+  const hours = Math.floor(duration / 3600);
+  const minutes = Math.floor(duration / 60) % 60;
   return [
     { value: hours, unit: '小时' },
     { value: minutes, unit: '分钟' },
-    { value: seconds % 60, unit: '秒' },
-  ].filter(part => part.value || (seconds === 0 && part.unit === '分钟'));
+    { value: duration % 60, unit: '秒' },
+  ].filter(part => part.value || (duration === 0 && part.unit === '分钟'));
+}
+
+function durationLabel(seconds, roundToMinute = true) {
+  return timeParts(seconds, roundToMinute).map(part => part.value + ' ' + part.unit).join(' ');
 }
 
 function lineInfo(name) {
@@ -73,12 +89,39 @@ function cardDetails(plan, candidate, response, day) {
   const labels = display.line_names || {};
   const lines = rides.map(step => ({ ...lineInfo(labels[step.leg_id] || ''), step: step.sequence }));
   const boardingName = display.place_names?.[first?.from] || '';
+  const schoolShuttleType = schoolShuttleTypes[candidate.plan_id] || '';
+  const fixedRide = rides.find(step => display.leg_details?.[step.leg_id]?.fixed_departure === true);
+  const rideOnly = Boolean(fixedRide || schoolShuttleType);
+  const rideSeconds = rides.length && rides.every(step => Number.isFinite(step.duration_s) && step.duration_s >= 0)
+    ? rides.reduce((total, step) => total + step.duration_s, 0) : null;
+  const departure = shortTime(first?.start_at, day);
+  const boardAt = fixedRide ? shortTime(fixedRide.start_at, day) : departure;
+  const departureLine = fixedRide && fixedRide !== first
+    ? lineInfo(labels[fixedRide.leg_id] || '').name || '接驳班次' : '';
+  const firstIndex = itinerary.steps.indexOf(first);
+  const preSteps = firstIndex > 0 ? itinerary.steps.slice(0, firstIndex) : [];
+  const firstWait = preSteps.find(step => step.type === 'wait');
+  const boardingMargin = 120;
+  const extraWait = rideOnly && firstWait && firstWait.duration_s > boardingMargin
+    ? firstWait.duration_s - boardingMargin : 0;
+  const travelSeconds = Math.max(0, itinerary.duration_s - extraWait);
+  const preWalkSeconds = preSteps.filter(step => step.type === 'walk')
+    .reduce((total, step) => total + (step.duration_s || 0), 0);
+  const leaveMs = extraWait && first?.start_at
+    ? Date.parse(first.start_at) - (boardingMargin + preWalkSeconds) * 1000 : NaN;
+  const leaveAtTime = Number.isFinite(leaveMs)
+    ? shortTime(new Date(leaveMs + 8 * 3600000).toISOString().slice(0, 19) + '+08:00', day) : '';
   return {
     ...plan,
-    durationParts: timeParts(itinerary.duration_s),
+    durationParts: timeParts(travelSeconds),
+    rideOnly,
+    rideDurationText: rideOnly && Number.isFinite(rideSeconds) ? durationLabel(rideSeconds, true) : '',
+    leaveAtTime,
+    schoolShuttleType,
     lines: lines.every(line => line.name) ? lines : [],
     boardingName,
-    departure: shortTime(first?.start_at, day),
+    departure,
+    departureText: boardAt ? [departureLine, boardAt, rideOnly ? '发车' : '预计上车'].filter(Boolean).join(' ') : '',
     deadlineTight: Date.parse(itinerary.arrive_at) === Date.parse(response.conditions.latest_arrival_at),
     fareDetails: fareBreakdown(itinerary, labels),
     walkText: plan.walk.replace('千米', '公里'),
@@ -144,7 +187,7 @@ function comparisonView(context, view) {
   const allPlans = view.plans.map((plan, index) => cardDetails(plan, candidates[index], response, day));
   // 收起晚班仅影响卡片展示，推荐理由和 AI 建议仍然比较完整结果。
   const firstStart = Date.parse(firstRideStart(candidates[0]));
-  const later = allPlans.map((card, index) => index > 0 && !conditions.latest_arrival_at &&
+  const later = allPlans.map((card, index) => index > 0 && !conditions.latest_arrival_at && !card.schoolShuttleType &&
     Date.parse(firstRideStart(candidates[index])) - firstStart > LATER_GAP_MS);
   const plans = allPlans.map((card, index) => later[index] ? { ...card, later: true } : card);
   // 按完整排序判断并列。即使第二项折叠，也不能把显示顺序当成推荐依据。
@@ -177,4 +220,4 @@ function comparisonView(context, view) {
   };
 }
 
-module.exports = { sortOptions, sortRequest, comparisonView };
+module.exports = { sortOptions, sortRequest, comparisonView, isCampusPair, durationLabel, timeParts, lineInfo };

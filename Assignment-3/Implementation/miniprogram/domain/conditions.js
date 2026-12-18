@@ -8,7 +8,7 @@ const hongqiaoRail = {
 };
 const places = [normal.conditions.origin, normal.conditions.destination, campusPlaces['3'], campusPlaces['1'], hongqiaoRail];
 const preferenceLabels = {
-  duration_s: '总耗时', total_fare_fen: '费用', walk_distance_m: '步行距离', transfer_count: '换乘次数',
+  duration_s: '最早到达', total_fare_fen: '费用', walk_distance_m: '步行距离', transfer_count: '换乘次数',
 };
 const identities = [
   { label: '未填写', value: null },
@@ -56,6 +56,8 @@ function canChooseIdentity(response) {
 const initialForm = {
   originIndex: -1,
   destinationIndex: -1,
+  originPoint: null,
+  destinationPoint: null,
   departureIntent: 'now',
   date: '',
   time: '',
@@ -97,13 +99,25 @@ function scheduledTime(date, time) {
   return shanghai.slice(0, 16) === value.slice(0, 16) ? value : null;
 }
 
+function selectedPlace(form, field) {
+  return form[field + 'Point'] || places[form[field + 'Index']];
+}
+
+function placeFields(field, point) {
+  const index = places.findIndex(place => place.place_id === point?.place_id);
+  const hasCoordinates = point?.coordinate_system === 'GCJ-02' &&
+    Number.isFinite(point.longitude) && Number.isFinite(point.latitude);
+  return { [field + 'Index']: index, [field + 'Point']: index < 0 && hasCoordinates ? point : null };
+}
+
 function prepareConditions(form) {
-  const origin = places[form.originIndex];
-  const destination = places[form.destinationIndex];
+  const origin = selectedPlace(form, 'origin');
+  const destination = selectedPlace(form, 'destination');
   if (!origin && !destination) return { error: '请选择出发地和目的地。' };
   if (!origin) return { error: '请选择出发地。' };
   if (!destination) return { error: '请选择目的地。' };
-  if (origin.place_id === destination.place_id) return { error: '请选择不同的出发地和目的地。' };
+  if ((origin.place_id && origin.place_id === destination.place_id) ||
+      (origin.longitude === destination.longitude && origin.latitude === destination.latitude)) return { error: '请选择不同的出发地和目的地。' };
 
   const scheduled = form.departureIntent === 'scheduled';
   const departureAt = scheduled ? scheduledTime(form.date, form.time) : null;
@@ -159,6 +173,11 @@ function prepareConditions(form) {
 }
 
 function editForm(form, patch) {
+  patch = {
+    ...('originIndex' in patch ? { originPoint: null } : {}),
+    ...('destinationIndex' in patch ? { destinationPoint: null } : {}),
+    ...patch,
+  };
   const courseSources = { ...form.courseSources };
   if (!('courseSources' in patch)) {
     if ('originIndex' in patch) delete courseSources.origin;
@@ -187,5 +206,5 @@ const clearDeparturePatch = {
 
 module.exports = {
   places, identities, canChooseIdentity, preferenceLabels, initialForm, normalForm, scheduledTime, prepareConditions, editForm,
-  nowConflict, nowPatch, clearDeparturePatch, activeLocation, withQueryLocation,
+  nowConflict, nowPatch, clearDeparturePatch, selectedPlace, placeFields, activeLocation, withQueryLocation,
 };

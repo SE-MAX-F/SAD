@@ -3,6 +3,7 @@ import { Router, json } from 'express';
 import { isClockTime } from './review.js';
 
 const demoData = new URL('../../query-design/data/demo-route.json', import.meta.url);
+const returnData = new URL('../../query-design/data/shuttle-return.json', import.meta.url);
 export const typesByPlan = {
   'P-JD-SP-SHUTTLE': 'fixed_shuttle',
   'P-JD-SP-TEACHER': 'teacher_shuttle',
@@ -15,6 +16,11 @@ const requiredText = {
   source: '资料来源',
 };
 const ruleLabels = { eligibility: '乘车资格', reservation: '预约规则', fare: '票价及支付方式', boarding_note: '通用乘车说明' };
+const previousTeacherDefaults = {
+  reservation: '微信「同济大学移动门户」小程序「班车预约」；每天 6:00 开放次日班次预约，所乘班次须与预约班次一致。学生须出示预约成功凭证，持校医院转诊单可免预约乘坐一次。',
+  fare: '在校学生单程 5 元（须提前预约后刷一卡通）；在职（含校聘）、退休教职工单程 2 元（刷一卡通）。',
+  boarding_note: '在职（含校聘）及退休教职工刷一卡通 2 元；在校学生须在微信「同济大学移动门户」小程序提前预约并出示预约成功凭证后刷一卡通 5 元（持校医院转诊单免预约乘一次）；现场不售票、不接受现金。',
+};
 const optionalText = ['calendar_note', 'route_note', 'trip_note'];
 const tripIdPattern = /^[A-Za-z0-9_-]{1,120}$/;
 const validDate = (value) => {
@@ -93,6 +99,33 @@ function hasTable(database, name) {
   return Boolean(database?.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = ?").get(name));
 }
 
+function rulesFromPlan(plan) {
+  const reservationDetails = [plan.reservation_deadline_rule, plan.reservation_standby_note].filter(Boolean).join('');
+  return {
+    eligibility: plan.eligibility_state === 'restricted' ? '限符合资格的师生' : '公众可乘',
+    reservation: plan.reservation_state === 'not_required' ? '无需预约' :
+      [plan.reservation_channel, reservationDetails].filter(Boolean).join('；'),
+    fare: plan.fare_components.map(({ note }) => note).join('\n'),
+    boarding_note: plan.credential_note ?? '',
+  };
+}
+
+function refreshTeacherDefaults(type, rule) {
+  if (type !== 'teacher_shuttle') return rule;
+  // 仅升级仍使用旧默认文案的字段，保留维护者已编辑的规则。
+  const unchanged = Object.keys(previousTeacherDefaults).filter(key => rule[key] === previousTeacherDefaults[key]);
+  if (!unchanged.length) return rule;
+  const { plans } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const defaults = rulesFromPlan(plans.find(({ plan_id }) => typesByPlan[plan_id] === type));
+  return { ...rule, ...Object.fromEntries(unchanged.map(key => [key, defaults[key]])) };
+}
+
+function bookingFromPlan(plan) {
+  if (plan.reservation_state === 'not_required') return 'none';
+  if (plan.reservation_state !== 'required') return '';
+  return plan.reservation_exempt_identities?.includes('staff') ? 'student' : 'all';
+}
+
 function initialTrips(database, publicPlans) {
   const { places, sources, plans } = JSON.parse(readFileSync(demoData, 'utf8'));
   const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
@@ -102,6 +135,8 @@ function initialTrips(database, publicPlans) {
     : plans);
   return current.filter(({ plan_id }) => typesByPlan[plan_id]).flatMap((plan) => {
     const { plan_id, version_id } = plan;
+    const type = typesByPlan[plan_id];
+    const rules = refreshTeacherDefaults(type, rulesFromPlan(plan));
     const fare = plan.fare_components[0];
     return plan.legs.flatMap((leg) => leg.trips.map((run) => {
       const calendar = plan.calendars?.[run.calendar_id] ?? leg.calendar;
@@ -110,7 +145,7 @@ function initialTrips(database, publicPlans) {
       return {
         id: run.trip_id, origin_version: version_id,
         details: {
-          type: typesByPlan[plan_id], origin: placeNames.get(plan.coverage_origin), destination: placeNames.get(plan.coverage_destination),
+          type, origin: placeNames.get(plan.coverage_origin), destination: placeNames.get(plan.coverage_destination),
           boarding_stop: placeNames.get(leg.from), alighting_stop: placeNames.get(leg.to),
           stops: run.intermediate_stops ?? leg.intermediate_stops ?? [], route_note: run.route_note ?? leg.route_note ?? '',
           departure_kind: 'fixed', departure_start: run.departure_time_official, departure_end: null,
@@ -118,23 +153,50 @@ function initialTrips(database, publicPlans) {
           holiday_policy: 'follow_weekdays', calendar_note: calendar.note ?? '',
           exceptions: Object.entries(calendar.exceptions ?? {}).map(([date, action]) => ({ date, action })).sort((a, b) => a.date.localeCompare(b.date)),
           duration_min: duration, duration_max: duration,
-          eligibility: plan.eligibility_state === 'restricted' ? '限符合资格的师生' : '公众可乘',
-          reservation: plan.reservation_state === 'not_required' ? '无需预约' :
-            [plan.reservation_channel, plan.reservation_deadline_rule].filter(Boolean).join('；'),
-          fare: plan.fare_components.map(({ note }) => note).join('\n'),
-          boarding_note: plan.credential_note ?? '',
+          ...rules,
           trip_note: '预计车程为原查询库中的演示估算。',
           source, ...run.timetable, ...plan.shuttle_rules,
           student_fen: fare.amount_fen,
           staff_fen: fare.amount_fen_by_identity?.staff ?? fare.amount_fen,
           access: plan.eligibility_state !== 'restricted' ? 'public' :
             plan.allowed_identity_categories.length > 1 ? 'campus' : plan.allowed_identity_categories[0],
-          booking: plan.reservation_state !== 'required' ? 'none' :
-            plan.reservation_exempt_identities?.includes('staff') ? 'student' : 'all',
+          booking: bookingFromPlan(plan),
         },
       };
     }));
   });
+}
+
+function reverseTrips() {
+  const { groups, source } = JSON.parse(readFileSync(returnData, 'utf8'));
+  const { places, plans } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const placeNames = new Map(places.map(({ place_id, name }) => [place_id, name]));
+  return groups.flatMap((group, index) => {
+    const plan = plans.find(({ plan_id }) => typesByPlan[plan_id] === group.type);
+    const calendar = plan.calendars[group.calendar];
+    return group.times.map((time) => ({
+      id: `SP-JD-${group.type}-${index}-${time.replace(':', '')}`,
+      details: {
+        type: group.type, origin: placeNames.get('CAMPUS-SP'), destination: placeNames.get('CAMPUS-JD'),
+        boarding_stop: placeNames.get('STOP-SP-CHIFENG200'), alighting_stop: placeNames.get(group.stop),
+        departure_kind: group.departure_end ? 'when_full' : 'fixed', departure_start: time,
+        departure_end: group.departure_end ?? null,
+        weekdays: group.weekdays ?? calendar.weekdays,
+        valid_from: plan.valid_from, valid_to: plan.valid_to,
+        holiday_policy: group.holiday_policy ?? 'follow_weekdays',
+        exceptions: Object.entries(calendar?.exceptions ?? {}).map(([date, action]) => ({ date, action })).sort((a, b) => a.date.localeCompare(b.date)),
+        calendar_note: group.calendar_note ?? (group.calendar ? '按对应日期运行，具体以校方临时通知为准。' : ''),
+        stops: group.stops ?? [], route_note: group.route_note ?? '',
+        duration_min: group.minutes, duration_max: group.minutes, source,
+        trip_note: '预计车程沿用离线演示参考耗时。',
+      },
+    }));
+  });
+}
+
+function missingReverseTrips(trips) {
+  return reverseTrips().filter(({ id, details }) => !trips.some((trip) =>
+    trip.id === id || (trip.type === details.type && trip.origin === details.origin && trip.destination === details.destination)));
 }
 
 function typeRules(details) {
@@ -145,7 +207,9 @@ function typeRules(details) {
 function withoutTypeRules(details, shared) {
   const { eligibility, reservation, fare, boarding_note, student_fen, staff_fen, access, booking, source_rule, ...trip } = details;
   const estimate = '预计车程为原查询库中的演示估算。';
-  const legacyRules = { eligibility, reservation, fare, boarding_note: boarding_note?.replace(estimate, '').trim() };
+  const legacyRules = refreshTeacherDefaults(details.type, {
+    eligibility, reservation, fare, boarding_note: boarding_note?.replace(estimate, '').trim(),
+  });
   const extras = Object.entries(legacyRules)
     .filter(([key, value]) => value && value !== shared[key])
     .map(([key, value]) => `${ruleLabels[key]}原班次记录：${value}`);
@@ -181,6 +245,15 @@ function initializeTrips(database) {
       for (const { id, details_json } of database.prepare('SELECT id, details_json FROM maintenance_trips').all()) {
         const details = JSON.parse(details_json);
         removeLegacy.run(JSON.stringify(withoutTypeRules(details, rules.get(details.type) ?? {})), id);
+      }
+    }
+    const teacherRow = database.prepare('SELECT details_json FROM maintenance_trip_rules WHERE type = ?').get('teacher_shuttle');
+    if (teacherRow) {
+      const saved = JSON.parse(teacherRow.details_json);
+      const refreshed = refreshTeacherDefaults('teacher_shuttle', saved);
+      if (refreshed !== saved) {
+        database.prepare('UPDATE maintenance_trip_rules SET details_json = ?, revision = revision + 1 WHERE type = ?')
+          .run(JSON.stringify(refreshed), 'teacher_shuttle');
       }
     }
     if (!hasTrips) {
@@ -223,19 +296,31 @@ export function managedTrips(database, current) {
   return saved.concat([...live.values()].map(trip => ({ ...trip, revision: 0 })));
 }
 
-export function readShuttleTimetable(database, plans) {
+export function readShuttleTimetable(database, plans, { includeReverse = false } = {}) {
   // 乘客端只能读取查询引擎使用的公开版本，不能从维护草稿回填。
-  const { trips, rules } = publicCatalog(database, plans);
+  const { trips: publicTrips, rules } = publicCatalog(database, plans);
+  const trips = includeReverse
+    ? publicTrips.concat(missingReverseTrips(publicTrips).map(({ id, details }) => ({ id, ...details })))
+    : publicTrips;
+  const { places } = JSON.parse(readFileSync(demoData, 'utf8'));
+  const byName = new Map(places.map(({ name, longitude, latitude }) => [name, { name, longitude, latitude }]));
   return {
     trips: trips.map(({ id, type, origin, destination, boarding_stop, alighting_stop, stops,
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
-      exceptions, calendar_note, route_note, duration_min, duration_max }) => ({
+      exceptions, calendar_note, route_note, duration_min, duration_max, access, booking }) => ({
       id, type, origin, destination, boarding_stop, alighting_stop, stops,
+      boarding_point: byName.get(boarding_stop) ?? null, alighting_point: byName.get(alighting_stop) ?? null,
       departure_kind, departure_start, departure_end, weekdays, holiday_policy, valid_from, valid_to,
       exceptions, calendar_note, route_note, duration_min, duration_max,
+      access: access ?? rules[type]?.access ?? 'campus',
+      booking: booking ?? rules[type]?.booking ?? '',
     })),
     rules: Object.fromEntries(Object.entries(rules).map(([type, rule]) => [
-      type, Object.fromEntries(Object.keys(ruleLabels).map(key => [key, rule[key]])),
+      type, {
+        ...Object.fromEntries(Object.keys(ruleLabels).map(key => [key, rule[key]])),
+        access: rule.access ?? 'campus',
+        booking: rule.booking ?? '',
+      },
     ])),
   };
 }

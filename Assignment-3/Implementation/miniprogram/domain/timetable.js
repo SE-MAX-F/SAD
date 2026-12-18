@@ -40,13 +40,13 @@ function generateCourseForm(courses, previousId, targetId, form, campusPlaces) {
   const targetLabel = courseLabel(target);
   const courseSources = { ...form.courseSources, destination: targetLabel, latest_arrival_at: targetLabel };
   const draft = {
-    ...form, destinationIndex: places.indexOf(campusPlaces[target.campus_code]),
+    ...form, destinationPoint: null, destinationIndex: places.indexOf(campusPlaces[target.campus_code]),
     arrivalDate: target.date, arrivalTime: target.start_time, courseSources,
   };
   if (previous) {
     const previousLabel = courseLabel(previous);
     Object.assign(draft, {
-      originIndex: places.indexOf(campusPlaces[previous.campus_code]), date: previous.date, time: previous.end_time,
+      originPoint: null, originIndex: places.indexOf(campusPlaces[previous.campus_code]), date: previous.date, time: previous.end_time,
       departureIntent: 'scheduled', departureMode: 'earliest', departureOrigin: 'course',
       departureCleared: false, courseLowerBound: scheduledTime(previous.date, previous.end_time),
     });

@@ -1,4 +1,6 @@
-<view class="comparison">
+<import src="./journey.wxml" />
+<block wx:if="{{journeyMode}}"><template is="journey-results" data="{{journey, openJourneyId}}" /></block>
+<view wx:else class="comparison">
   <view wx:if="{{view.route}}" class="summary">
     <view class="route">
       <view class="place"><view class="dot"></view>{{view.originName}}</view>
@@ -29,7 +31,7 @@
     </view>
   </view>
 
-  <view wx:if="{{view.status !== 'results' && !view.chooseIdentity}}" class="panel">
+  <view wx:if="{{view.status !== 'results' && !view.chooseIdentity && (!campusShuttles || !campusShuttles.plans.length)}}" class="panel">
     <view class="heading">{{view.title}}</view>
     <view wx:if="{{view.detail}}" class="muted">{{view.detail}}</view>
     <view wx:if="{{view.stage}}" class="muted">失败环节 · {{view.stage}}</view>
@@ -80,30 +82,17 @@
         <text class="ribbon">推荐方案</text>
         <text class="advantage">{{view.advantageText}}</text>
       </view>
-      <view class="times">
-        <view class="duration">
-          <view wx:for="{{item.durationParts}}" wx:key="unit" wx:for-item="part" class="unit-group">
-            <text class="number">{{part.value}}</text>{{part.unit}}
-          </view>
-          <text wx:if="{{!item.durationParts.length}}">耗时未知</text>
-        </view>
-        <view class="eta">
-          <view wx:if="{{item.arrivalDay}}" class="note">{{item.arrivalDay}}</view>
-          预计 <text class="arrival">{{item.arrival}}</text> 到达
-        </view>
-      </view>
+      <template is="plan-timing"
+        data="{{arrivalTime: item.arrival, arrivalDay: item.arrivalDay, durationParts: item.durationParts}}" />
       <view wx:if="{{item.deadlineTight}}" class="warning">预计恰好在最晚时刻到达，没有预留时间。</view>
-      <view wx:if="{{item.lines.length}}" class="lines">
-        <view wx:for="{{item.lines}}" wx:key="step" wx:for-item="line" wx:for-index="segment" class="leg">
-          <view wx:if="{{segment}}" class="leg-arrow"></view>
-          <view class="chip {{line.color}}"><view wx:if="{{line.color === 'bus'}}" class="icon vehicle"></view>{{line.name}}</view>
-        </view>
-      </view>
-      <view wx:else class="plan-name">{{item.name || item.title}}</view>
-      <view wx:if="{{item.departure || item.reservation}}" class="departure">
-        <view wx:if="{{item.departure}}" class="with-icon"><view class="icon clock"></view>{{item.departure}} 发车</view>
+      <template is="plan-lines" data="{{lines: item.lines, title: item.name || item.title}}" />
+      <view wx:if="{{item.departureText || item.rideOnly || item.reservation}}" class="departure">
+        <view wx:if="{{item.departureText || item.rideOnly}}" class="with-icon"><view class="icon clock"></view>{{item.departureText || '发车时间待核对'}}</view>
+        <text wx:if="{{item.leaveAtTime}}" class="note">建议 {{item.leaveAtTime}} 出门</text>
+        <text wx:if="{{item.rideDurationText}}" class="note">乘车约 {{item.rideDurationText}}</text>
         <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
       </view>
+      <view wx:if="{{item.reservationStandby}}" class="note">{{item.reservationStandby}}</view>
       <view wx:if="{{item.boardingName && !view.commonStop}}" class="boarding with-icon"><view class="icon pin"></view>{{item.boardingName}}上车</view>
       <view class="metrics">
         <text>{{item.fare}}</text><text class="sep"></text><text>步行 {{item.walkText}}</text><text class="sep"></text>
@@ -118,6 +107,9 @@
       {{showLater ? '收起更晚的班次' : '另有 ' + view.laterCount + ' 个更晚的班次'}}<view class="chevron {{showLater ? 'up' : ''}}"></view>
     </button>
   </block>
+  <template wx:if="{{campusShuttles}}" is="journey-section"
+    data="{{section: campusShuttles, loading: campusShuttles.loading, shuttle: true,
+      compact: !campusShuttles.loading && !campusShuttles.plans.length, openJourneyId}}" />
   <view wx:if="{{diagnoses.length}}" class="panel diagnosis-panel">
     <button class="diagnosis-toggle" bindtap="toggleDiagnoses" aria-expanded="{{diagnosesExpanded}}" hover-class="pressed">
       <text>{{diagnosisSummary}}</text>

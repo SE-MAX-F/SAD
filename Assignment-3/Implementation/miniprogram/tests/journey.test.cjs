@@ -29,6 +29,75 @@ test('班车余量按上海日期及上车前步行计算，零余量、错过�
   assert.equal(readiness({}, ms('09:42:00')), null);
 });
 
+test('旧版方案比较直接展示可乘校车，即使班次晚于第一条路线', () => {
+  const day = '2026-12-15';
+  const make = (plan_id, id, time, duration_s) => ({
+    plan_id, version_id: 'V', state: 'applicable', itinerary: {
+      itinerary_id: id, duration_s, arrive_at: instant(time),
+      steps: [{ type: 'ride', start_at: instant(time), duration_s: 3300, from: 'STOP', sequence: 0 }],
+    },
+  });
+  const early = make('P-PUBLIC', 'early', '09:30:00', 7200);
+  const later = make('P-JD-SP-SHUTTLE', 'school', '12:15:00', 13000);
+  const response = {
+    conditions: { departure_at: day + 'T09:00:00+08:00', origin: places[2], destination: places[3] },
+    ranking: { preferences_used: ['duration_s'] }, candidate_outcomes: [early, later],
+  };
+  const view = comparisonView({ response }, { status: 'results', plans: [
+    { id: 'early', walk: '400 米' }, { id: 'school', walk: '300 米' },
+  ] });
+  assert.equal(view.plans[1].schoolShuttleType, 'fixed_shuttle');
+  assert.equal(view.plans[1].departure, '12:15');
+  assert.deepEqual(view.plans[0].durationParts, [{ value: 2, unit: '小时' }]);
+  assert.deepEqual(view.plans[1].durationParts, [{ value: 3, unit: '小时' }, { value: 36, unit: '分钟' }, { value: 40, unit: '秒' }]);
+  assert.equal(view.plans[1].rideDurationText, '55 分钟');
+  assert.equal(Boolean(view.plans[1].later), false);
+  assert.equal(view.laterCount, 0);
+});
+
+test('接驳预约标签只读本次乘客的预约状态，转诊特例和否定句保留在攻略说明里', async () => {
+  const { compare } = require('../pages/results/journey');
+  const cases = [
+    ['required', '学生需在移动门户预约，持校医院转诊单可免预约一次。未预约的学生可现场排队候补。', '需提前预约'],
+    ['not_required', '不用提前预约，刷校园卡即可乘车。', '免预约'],
+    ['required', '', '需提前预约'],
+    ['unspecified', '预约要求见通知。', ''],
+    [undefined, '学生请提前预约。', ''],
+  ];
+  global.wx = {
+    request({ success }) {
+      success({
+        statusCode: 200,
+        data: {
+          departure_at: '2026-12-18T06:00',
+          groups: [
+            { kind: 'public', state: 'no_match', plans: [] },
+            {
+              kind: 'shuttle',
+              state: 'results',
+              plans: cases.map(([reservation_state, reservation], index) => ({
+                id: 't' + index, vehicle_type: 'teacher_shuttle', title: '同济教师班车',
+                arrive_at: '2026-12-18T07:20', duration_s: 4000, shuttle_at: '06:20',
+                boarding: '复楼南侧', alighting: '四平校区西南门',
+                reservation_state, reservation,
+                legs: [{ kind: '乘车', title: '同济教师班车', from: '复楼南侧', to: '四平校区西南门' }],
+              })),
+            },
+          ],
+        },
+      });
+    },
+  };
+  try {
+    const out = await compare({ conditions: { origin: places[2], destination: places[3], identity_category: 'student' } });
+    const plans = out.sections[0].plans;
+    assert.deepEqual(plans.map(plan => plan.reservationBadge), cases.map(item => item[2]));
+    assert.deepEqual(plans.map(plan => plan.reservation), cases.map(item => item[1]));
+  } finally {
+    delete global.wx;
+  }
+});
+
 test('附近收录点只用同一坐标系，缺少合法坐标时不猜测地点', () => {
   assert.equal(nearestPlace({ ...places[2], latitude: 91 }, places), null);
   assert.equal(nearestPlace(places[2], [{ ...places[2], coordinate_system: 'WGS-84' }]), null);

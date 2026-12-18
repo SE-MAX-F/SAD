@@ -5,6 +5,8 @@ import { handleQuery, handleQueryBodyError } from './query.js';
 import { generateTimetableConditions, importTimetable } from './timetable.js';
 import { recognizeTimetable } from './timetable-ocr.js';
 import { handleShuttleTimetable } from './shuttle-timetable.js';
+import { handleJourneyComparison } from './journey-comparison.js';
+import { handleJourneyPlaces } from './journey-places.js';
 import { handleParse } from './parse.js';
 import { handleTranscribe } from './speech.js';
 import { handleExplanation, handleGuide, handleGuideAnswer, handleGuideVersion } from './result-handlers.js';
@@ -27,6 +29,8 @@ app.get('/health', (_request, response) => {
 });
 
 app.get('/api/v1/shuttle-timetable', handleShuttleTimetable);
+app.get('/api/v1/journey-places', handleJourneyPlaces);
+app.post('/api/v1/journey-comparison', express.json(), handleJourneyComparison, handleQueryBodyError);
 app.post('/api/v1/queries', express.json(), handleQuery, handleQueryBodyError);
 app.post('/api/v1/timetables/imports', express.json(), importTimetable, handleQueryBodyError);
 app.post('/api/v1/timetables/ocr', express.json({ limit: '7mb' }), recognizeTimetable, handleQueryBodyError);

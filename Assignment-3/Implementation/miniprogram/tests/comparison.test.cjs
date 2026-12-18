@@ -39,6 +39,7 @@ test('比较页按服务端顺序展示，推荐理由明确说明和哪趟车�
   assert.deepEqual(view.plans.map(item => item.id), context.response.ranking.ranked);
   assert.deepEqual(view.plans[0].durationParts, [{ value: 1, unit: '小时' }, { value: 35, unit: '分钟' }]);
   assert.equal(view.plans[0].departure, '18:10');
+  assert.equal(view.plans[0].departureText, '18:10 预计上车');
   assert.equal(view.plans[0].fareDetails, '公交 6 元 · 地铁 4 元');
   assert.equal(view.advantageText, '比 18:31 班次早到 21 分钟');
   secondCandidate(context).itinerary.arrive_at = '2026-11-02T19:47:00+08:00';
@@ -46,6 +47,26 @@ test('比较页按服务端顺序展示，推荐理由明确说明和哪趟车�
   secondCandidate(context).itinerary.duration_s -= 21 * 60;
   assert.equal(present(context).advantageText, '');
   assert.equal(present(context).tied, true);
+});
+
+test('固定班次显示发车时刻，主时长保留全程用时并附乘车时长参考', () => {
+  const context = contextWithAlternatives();
+  const candidate = context.response.candidate_outcomes[0];
+  const details = context.response.plan_display[candidate.plan_id];
+  details.leg_details = { L1: { fixed_departure: true } };
+  let [card] = present(context).plans;
+  assert.equal(card.rideOnly, true);
+  assert.equal(card.departureText, '18:10 发车');
+  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 29, unit: '分钟' }]);
+  assert.equal(card.leaveAtTime, '17:56');
+  assert.equal(card.rideDurationText, '55 分钟');
+  assert.equal(card.arrival, '19:25');
+
+  const laterRide = candidate.itinerary.steps.find(step => step.leg_id === 'L2');
+  details.leg_details = { L2: { fixed_departure: true } };
+  [card] = present(context).plans;
+  assert.equal(card.departureText, '2号线 ' + laterRide.start_at.slice(11, 16) + ' 发车');
+  assert.equal(card.boardingName, '测试车站');
 });
 
 test('同价、同换乘或同步行按服务端的耗时比较，保留旧响应与明确多项偏好', () => {

@@ -1,7 +1,7 @@
 const naturalFixture = require('../fixtures/natural-v1');
 const courseFixture = require('../fixtures/courses-v1');
 const { generateCourseForm } = require('../domain/timetable');
-const { places, identities, scheduledTime, activeLocation } = require('../domain/conditions');
+const { placeFields, selectedPlace, identities, scheduledTime, activeLocation } = require('../domain/conditions');
 const config = require('../config/runtime');
 const { requestJson } = require('./http');
 
@@ -15,7 +15,7 @@ const apiNaturalSource = '自然语言 · 正式解析';
 
 function parseContext(form) {
   const known = {
-    origin: places[form.originIndex], destination: places[form.destinationIndex],
+    origin: selectedPlace(form, 'origin'), destination: selectedPlace(form, 'destination'),
     identity_category: identities[form.identityIndex]?.value, luggage: form.luggage || undefined,
     preferences: form.preferences.slice(), departure_mode: form.departureMode,
     departure_date: form.departureIntent === 'scheduled' ? form.date || undefined : undefined,
@@ -42,11 +42,12 @@ function readTime(conditions, prefix) {
     conditions[prefix + '_time'] ?? at?.slice(11, 16) ?? ''];
 }
 
-async function parseNatural({ text, answers, form, pending, correlation }) {
+async function parseNatural({ text, answers, form, pending, correlation }, allowPlaceSearch = false) {
   let result;
   try {
     result = await requestJson(wx, config, '/api/v1/ai/parse', 'POST', {
       ...parseContext(form), ...correlation, text, pending_question: pending?.protocol,
+      ...(allowPlaceSearch ? { allow_place_search: true } : {}),
       ...(answers ? { clarification_answers: answers } : {}),
     });
   } catch (error) {
@@ -84,8 +85,8 @@ function parseResult(result, form, correlation, releaseCourse = false) {
   const [date, time] = readTime(result.departure_intent === 'now' ? conditions : request?.conditions ?? conditions, 'departure');
   const [arrivalDate, arrivalTime] = readTime(request?.conditions ?? conditions, 'latest_arrival');
   const patch = {
-    originIndex: places.findIndex(place => place.place_id === conditions.origin?.place_id),
-    destinationIndex: places.findIndex(place => place.place_id === conditions.destination?.place_id),
+    ...placeFields('origin', conditions.origin),
+    ...placeFields('destination', conditions.destination),
     identityIndex: Math.max(0, identities.findIndex(item => item.value === conditions.identity_category)),
     luggage: conditions.luggage || '', preferences: conditions.preferences ?? [], preferenceNotes: [],
     departureIntent: result.departure_intent, departureMode: conditions.departure_mode ?? 'fixed',
@@ -101,10 +102,12 @@ function parseResult(result, form, correlation, releaseCourse = false) {
   if (fix && patch.originIndex === form.originIndex && result.condition_origins?.origin !== 'user' &&
       !releaseCourse && result.departure_intent === 'now') patch.locationFix = fix;
   return {
-    patch, request,
-    question: question ? { text: question.question, protocol: question } : null,
+    patch, request, placeQueries: result.place_queries,
+    question: question && question.code !== 'place_search_required' ? { text: question.question, protocol: question } : null,
   };
 }
+
+const parseJourneyNatural = input => parseNatural(input, true);
 
 const courseInput = {
   version: courseFixture.version,
@@ -120,4 +123,4 @@ const courseInput = {
   },
 };
 
-module.exports = { naturalInput, courseInput, parseNatural, apiNaturalSource };
+module.exports = { naturalInput, courseInput, parseNatural, parseJourneyNatural, apiNaturalSource };

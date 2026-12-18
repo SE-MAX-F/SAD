@@ -1173,9 +1173,13 @@ def _reservation_for(plan, identity):
     """攻略初次展示和后续追问共用本次乘车人的预约要求。"""
     if identity in plan.get('reservation_exempt_identities', []):
         return dict(status='not_required', channel=None, deadline_rule=None)
-    return dict(status=plan.get('reservation_state') or 'unspecified',
-                channel=plan.get('reservation_channel'),
-                deadline_rule=plan.get('reservation_deadline_rule'))
+    reservation = dict(status=plan.get('reservation_state') or 'unspecified',
+                       channel=plan.get('reservation_channel'),
+                       deadline_rule=plan.get('reservation_deadline_rule'))
+    if standby := plan.get('reservation_standby_note'):
+        reservation['standby_note'] = standby
+        reservation['deadline_rule'] = (reservation['deadline_rule'] or '') + standby
+    return reservation
 
 
 def _place_detail(place_id, place):
@@ -1235,6 +1239,9 @@ def _plan_display(result, plan_data):
                 else None
             )
             detail = _leg_detail(leg, selected_trip)
+            # 从运行间隔展开的班次没有单独公布发车时刻。
+            if selected_trip and not selected_trip.get('window_id'):
+                detail['fixed_departure'] = True
             if any(value is not None for value in detail.values()):
                 leg_details[leg_id] = detail
         diagnosis = item.get('diagnosis') or {}

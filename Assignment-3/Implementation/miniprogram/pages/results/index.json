@@ -1,5 +1,6 @@
 {
   "navigationBarTitleText": "方案比较",
+  "enablePullDownRefresh": true,
   "navigationBarBackgroundColor": "#edf5ff",
   "backgroundColor": "#f3f7fd"
 }

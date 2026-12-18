@@ -12,6 +12,11 @@ const places = new Map(route.places.filter(place => placeIds.has(place.place_id)
   }]));
 const airport = '虹桥机场';
 const catalog = [...places.keys(), airport];
+const placeAliases = new Map([
+  ['嘉定校区', '同济大学嘉定校区'], ['同济嘉定校区', '同济大学嘉定校区'],
+  ['四平校区', '同济大学四平路校区'], ['四平路校区', '同济大学四平路校区'], ['同济四平路校区', '同济大学四平路校区'],
+  ['虹桥火车站', '上海虹桥火车站'], ['上海虹桥站', '上海虹桥火车站'],
+]);
 const metadataFields = ['identity_category', 'luggage', 'preferences', 'departure_mode'];
 const intents = ['route_query', 'modify_query', 'arrival_check', 'guide_question', 'unclear'];
 const operations = new Map();
@@ -20,11 +25,16 @@ function fingerprint(body) {
   return createHash('sha256').update(JSON.stringify(body)).digest('hex');
 }
 
+function knownSelectedPoint(point) {
+  return point?.coordinate_system === 'GCJ-02' && Number.isFinite(point.longitude) && Number.isFinite(point.latitude) &&
+    typeof point.name === 'string' && point.name.trim() && point.name.length <= 120;
+}
+
 function projectKnown(form) {
   const input = Object.fromEntries(metadataFields.filter(key => form[key] != null).map(key => [key, form[key]]));
   for (const field of ['origin', 'destination']) {
     const name = typeof form[field] === 'string' ? form[field] : form[field]?.name;
-    if (catalog.includes(name)) input[field] = name;
+    if (catalog.includes(name) || knownSelectedPoint(form[field])) input[field] = name;
   }
   for (const prefix of ['departure', 'latest_arrival']) {
     const at = form[prefix + '_at'];
@@ -63,8 +73,14 @@ function mergeForm(known, origins, parsed) {
     }
   }
   for (const [field, value] of Object.entries(parsed.changes)) {
-    form[field] = ['origin', 'destination'].includes(field) ? places.get(value) ?? value : value;
     provenance[field] = 'user';
+    if (field === 'origin' || field === 'destination') {
+      const other = field === 'origin' ? 'destination' : 'origin';
+      const confirmed = [known[field], known[other]].find(point => knownSelectedPoint(point) && point.name === value);
+      form[field] = confirmed ?? places.get(value) ?? places.get(placeAliases.get(value)) ?? value;
+    } else {
+      form[field] = value;
+    }
   }
   return { form, provenance };
 }
@@ -93,6 +109,7 @@ export async function handleParse(request, response) {
   if (![query_id, parse_operation_id, text].every(value => typeof value === 'string' && value.trim())
       || !Number.isSafeInteger(request_revision) || request_revision < 1
       || !isObject(known) || !isObject(origins) || text.length > 500
+      || (body.allow_place_search != null && typeof body.allow_place_search !== 'boolean')
       || (body.course_lower_bound != null && !Number.isFinite(Date.parse(body.course_lower_bound)))
       || ['departure_at', 'latest_arrival_at'].some(field => known[field] != null && typeof known[field] !== 'string')) {
     return response.status(400).json({ error_code: 'INVALID_PARSE_REQUEST' });
@@ -118,12 +135,12 @@ export async function handleParse(request, response) {
 }
 
 // 明确的钟点和已收录的地点可直接校验，仍走同一套条件合并与课表冲突处理。
-function explicitReply(text, pending, answers) {
+function explicitReply(text, pending, answers, placeCatalog) {
   const field = pending?.field;
   const value = text.trim();
   const valid = (key, input) => typeof input === 'string' && (
     (['departure_time', 'latest_arrival_time'].includes(key) && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(input)) ||
-    (['origin', 'destination'].includes(key) && catalog.includes(input)));
+    (['origin', 'destination'].includes(key) && placeCatalog.includes(input)));
   const changes = {};
   if (Array.isArray(pending?.items)) {
     if (!isObject(answers) || !pending.items.length) return null;
@@ -147,14 +164,15 @@ async function parseRequest(body, meta, known) {
     const projected = projectKnown(known);
     if (typeof projected.luggage === 'string') delete projected.luggage;
     const pending = body.pending_question;
-    const reply = explicitReply(body.text, pending, body.clarification_answers);
+    const placeCatalog = [...new Set([...catalog, ...[projected.origin, projected.destination].filter(Boolean)])];
+    const reply = explicitReply(body.text, pending, body.clarification_answers, placeCatalog);
     if (body.clarification_answers != null && !reply) {
       return { status: 400, payload: { ...meta, error_code: 'INVALID_CLARIFICATION' } };
     }
     if (reply) return { status: 200, payload: { ...meta, ...resolveParse(body, reply, reference_now) } };
     const { output } = await completeModel('parse', {
-      text: body.text, reference_now, timezone: 'Asia/Shanghai', place_catalog: catalog,
-      known_conditions: projected,
+      text: body.text, reference_now, timezone: 'Asia/Shanghai', place_catalog: placeCatalog,
+      known_conditions: projected, ...(body.allow_place_search ? { allow_place_search: true } : {}),
       pending_question: isObject(pending) ? { field: pending.field,
         fields: Array.isArray(pending.items) ? pending.items.map(item => item?.field) : undefined } : null,
     });
@@ -199,19 +217,26 @@ export function resolveParse(body, output, referenceNow) {
   const { known_conditions: known = {}, condition_origins: origins = {} } = body;
   const projected = projectKnown(known);
   const changes = Object.fromEntries(Object.entries(output.changes).filter(([key, value]) =>
-    origins[sourceField(key)] !== 'course' || projected[key] !== value));
-  const changed = [...Object.keys(changes), ...output.clear_fields].find(key => origins[sourceField(key)] === 'course');
+    origins[sourceField(key)] !== 'course' ||
+      projected[key] !== (['origin', 'destination'].includes(key) ? placeAliases.get(value) ?? value : value)));
+  const ambiguousFields = body.allow_place_search ? output.ambiguities.map(item => item.field) : [];
+  const changed = [...Object.keys(changes), ...output.clear_fields, ...ambiguousFields]
+    .find(key => origins[sourceField(key)] === 'course');
   const merged = mergeForm(known, origins, { ...output, changes });
   const proposed = buildParseResult(body, output, referenceNow, merged);
   const now = output.departure_intent === 'now';
-  const newTime = proposed.query_request?.conditions.departure_at;
+  const proposedForm = proposed.form_conditions;
+  const draftDeparture = proposed.place_queries && (proposedForm.departure_at ??
+    (proposedForm.departure_date && proposedForm.departure_time
+      ? proposedForm.departure_date + 'T' + proposedForm.departure_time + ':00+08:00' : null));
+  const newTime = proposed.query_request?.conditions.departure_at ?? draftDeparture;
   const early = body.course_lower_bound && (now || (newTime && Date.parse(newTime) < Date.parse(body.course_lower_bound)));
   const late = proposed.clarification?.code === 'invalid_time_order' && origins.latest_arrival_at === 'course';
   const departureConflict = early || (now && origins.departure_at === 'course');
   const arrivalConflict = late || (now && origins.latest_arrival_at === 'course');
   if (!changed && !departureConflict && !arrivalConflict) return proposed;
   if (['out_of_scope', 'unsupported_condition'].includes(proposed.state)) return proposed;
-  if (['guide_question', 'unclear'].includes(output.intent) || output.ambiguities.length) {
+  if (['guide_question', 'unclear'].includes(output.intent) || (!body.allow_place_search && output.ambiguities.length)) {
     return { ...proposed, form_conditions: known, condition_origins: origins,
       departure_intent: body.departure_intent ?? 'scheduled' };
   }
@@ -229,14 +254,20 @@ export function resolveParse(body, output, referenceNow) {
   };
 }
 
-function missingConditions(form, ambiguities, useNow) {
+function missingConditions(form, ambiguities, useNow, queries) {
   const fields = new Map();
   const add = (field, question, options = []) => {
     if (!fields.has(field)) fields.set(field, { field, question, options });
   };
-  for (const item of ambiguities) add(item.field, item.question, item.candidates);
-  if (!isObject(form.origin)) add('origin', '从哪里出发？', [...places.keys()].filter(name => name !== form.destination?.name));
-  if (!isObject(form.destination)) add('destination', '想去哪里？', [...places.keys()].filter(name => name !== form.origin?.name));
+  for (const item of ambiguities) {
+    if (!queries[item.field]) add(item.field, item.question, item.candidates);
+  }
+  if (!isObject(form.origin) && !queries.origin) {
+    add('origin', '从哪里出发？', [...places.keys()].filter(name => name !== form.destination?.name));
+  }
+  if (!isObject(form.destination) && !queries.destination) {
+    add('destination', '想去哪里？', [...places.keys()].filter(name => name !== form.origin?.name));
+  }
   if (!useNow && !form.departure_at && !form.departure_time) add('departure_time', '请补充出发时刻。');
   if (form.latest_arrival_date && !form.latest_arrival_at && !form.latest_arrival_time) {
     add('latest_arrival_time', '请补充最晚到达的钟点。');
@@ -247,9 +278,25 @@ function missingConditions(form, ambiguities, useNow) {
   return { ...items[0], question: items.map(item => item.question).join(' '), items };
 }
 
+function placeQueries(form, ambiguities) {
+  const queries = {};
+  const unresolved = field => typeof form[field] === 'string' ? [form[field]] : [];
+  for (const field of ['origin', 'destination']) {
+    const terms = ambiguities.find(item => item.field === field)?.candidates || unresolved(field);
+    if (terms.length) {
+      queries[field] = [...new Set(terms)];
+      delete form[field];
+    }
+  }
+  return queries;
+}
+
 function buildParseResult(body, output, referenceNow, { form, provenance }) {
   const { text, query_id, request_revision, selection } = body;
   const { intent, guide_topics, ride_segment_hint } = output;
+  const allowPlaceSearch = body.allow_place_search === true && ['route_query', 'modify_query', 'arrival_check'].includes(intent);
+  const queries = allowPlaceSearch ? placeQueries(form, output.ambiguities) : {};
+  const needsPlace = Object.keys(queries).length > 0;
   const today = referenceNow.slice(0, 10);
   const explicitlyNow = output.departure_intent === 'now';
   if (explicitlyNow && form.departure_mode !== 'earliest') {
@@ -269,20 +316,30 @@ function buildParseResult(body, output, referenceNow, { form, provenance }) {
     && !(form.latest_arrival_at?.slice(0, 10) > today)
     && (explicitlyNow || !/凌晨|早上|上午|中午|下午|傍晚|晚上|下课后|明天|后天|周[一二三四五六日天]/.test(text));
   const departure_intent = useNow ? 'now' : 'scheduled';
+  if (needsPlace && !useNow && form.departure_time && !form.departure_at && !form.departure_date) {
+    form.departure_date = today;
+  }
+  if (needsPlace && form.latest_arrival_time && !form.latest_arrival_date) {
+    form.latest_arrival_date = form.departure_at?.slice(0, 10) || form.departure_date || today;
+  }
   if (intent === 'guide_question') {
     if (isObject(selection) && typeof selection.result_id === 'string') state = 'guide_ready';
     else clarification = question('selection', '请先选择要查看的行程。');
   } else if (intent === 'unclear') clarification = question('intent', '你想查询路线，还是查看乘车攻略？');
-  else if (form.origin === airport || form.destination === airport
-      || output.unsupported_conditions.some(item => item.code === 'place_out_of_scope')) state = 'out_of_scope';
+  else if (!allowPlaceSearch && (form.origin === airport || form.destination === airport
+      || output.unsupported_conditions.some(item => item.code === 'place_out_of_scope'))) state = 'out_of_scope';
   else if (output.unsupported_conditions.length) state = 'unsupported_condition';
-  else clarification = missingConditions(form, output.ambiguities, useNow);
-  if (state === 'needs_input' && !clarification) {
+  else clarification = missingConditions(form, output.ambiguities, useNow, queries);
+  if (!clarification && state === 'needs_input' && needsPlace) {
+    clarification = { ...question(Object.keys(queries)[0], '请先确认地点。'), code: 'place_search_required' };
+  }
+  const timeReady = useNow || form.departure_at || form.departure_time;
+  if (state === 'needs_input' && (!clarification || (needsPlace && timeReady))) {
     const conditions = toQueryConditions(form, today, useNow);
     if (conditions.latest_arrival_at && Date.parse(conditions.latest_arrival_at) < Date.parse(conditions.departure_at ?? referenceNow)) {
       clarification = { ...question('latest_arrival_time', '最晚到达时间早于出发时间，请修改出发时间或到达限制。'),
         code: 'invalid_time_order' };
-    } else {
+    } else if (!clarification) {
       state = 'query_ready';
       const precision = { ...body.place_precision };
       for (const field of ['origin', 'destination']) {
@@ -295,6 +352,7 @@ function buildParseResult(body, output, referenceNow, { form, provenance }) {
   return {
     state, intent, form_conditions: form, condition_origins: provenance, departure_intent,
     query_request, clarification, unsupported_conditions: output.unsupported_conditions,
+    ...(needsPlace && state === 'needs_input' ? { place_queries: queries } : {}),
     ...(state === 'guide_ready' ? { selection, guide_topics, ride_segment_hint } : {}),
     ...(state === 'out_of_scope' ? { supported_places: [...places.keys()] } : {}),
   };

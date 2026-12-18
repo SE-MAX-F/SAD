@@ -105,7 +105,7 @@ def decode_content(result):
     return obj
 
 
-def merge_and_validate(obj, case, suite, *, check_time_order=True):
+def merge_and_validate(obj, case, suite, *, check_time_order=True, allow_place_queries=False):
     keys = {"changes", "clear_fields", "ambiguities", "unsupported_conditions"}
     if set(obj) != keys:
         raise ValueError("解析顶层字段不符合试验约定")
@@ -124,9 +124,20 @@ def merge_and_validate(obj, case, suite, *, check_time_order=True):
     for field in clears:
         merged.pop(field, None)
     merged.update(changes)
+    def valid_place(value):
+        if not isinstance(value, str):
+            return False
+        if value in suite["place_catalog"]:
+            return True
+        if not allow_place_queries or not 2 <= len(value) <= 40 or not value.isprintable():
+            return False
+        term = re.sub(r"\s+", "", value).casefold()
+        text = re.sub(r"\s+", "", case.get("text", "")).casefold()
+        return len(term) >= 2 and term in text
+
     for field in ("origin", "destination"):
-        if field in merged and merged[field] not in suite["place_catalog"]:
-            raise ValueError("地点未匹配给定候选")
+        if field in merged and not valid_place(merged[field]):
+            raise ValueError("地点未匹配给定候选或用户原文")
     if "departure_date" in merged:
         value = merged["departure_date"]
         if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
@@ -172,7 +183,8 @@ def merge_and_validate(obj, case, suite, *, check_time_order=True):
         if item["field"] not in ("origin", "destination") or item["field"] in changes:
             raise ValueError("歧义字段不能同时选定")
         if (not isinstance(item["candidates"], list) or len(item["candidates"]) < 2
-                or any(v not in suite["place_catalog"] for v in item["candidates"])
+                or (allow_place_queries and len(item["candidates"]) > 3)
+                or any(not valid_place(v) for v in item["candidates"])
                 or not isinstance(item["question"], str) or not item["question"].strip()):
             raise ValueError("歧义候选或补问不合规")
     for item in obj["unsupported_conditions"]:
