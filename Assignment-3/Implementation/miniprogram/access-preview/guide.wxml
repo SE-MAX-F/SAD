@@ -1,0 +1,89 @@
+<template name="line">
+  <view class="line" style="color:{{ride.color}}">
+    <view class="line-name" style="background:{{ride.color}}">{{ride.line}}</view>
+    <view class="direction">{{ride.direction}}</view>
+  </view>
+</template>
+
+<view class="preview guide" wx:if="{{trip}}">
+  <view class="panel summary">
+    <view class="places">
+      <view class="dot start"/>{{trip.origin}}<view class="icon arrow"/>
+      <view class="dot finish"/>{{trip.destination}}<text class="sample">{{trip.date}} · 模拟</text>
+    </view>
+    <view class="summary-info">全程 {{trip.duration}} · {{trip.end}} 到达 · {{trip.fare}}</view>
+  </view>
+
+  <view class="panel departure-card">
+    <view class="first-info">
+      <image wx:if="{{trip.picture}}" class="landmark" src="{{trip.picture}}" mode="aspectFill"/>
+      <view class="headline inline">
+        <view class="inline when"><text class="clock-time">{{trip.first.start}}</text>发车</view>
+        <template is="line" data="{{ride: trip.first}}" wx:if="{{trip.first.metro}}"/>
+        <view wx:else class="bus-title inline"><view class="icon bus"/>{{trip.first.line}}</view>
+      </view>
+      <view class="station-name inline"><view class="icon station"/>{{trip.firstStop}}</view>
+      <view class="approach inline">
+        <view class="icon {{trip.mode}}"/>{{trip.approach}}
+        <text wx:if="{{trip.first.metro}}" class="via">经嘉定校区北门</text>
+      </view>
+    </view>
+    <view class="readiness {{trip.tone}}">
+      <view class="status">{{trip.tone === 'safe' ? '✓' : '!'}}</view>
+      <view><view class="timing">{{trip.timing}}</view><view class="hint">{{trip.hint}}</view></view>
+    </view>
+    <button class="navigate" bindtap="navigate"><view class="icon nav"/>导航至{{trip.first.metro ? '地铁站' : '上车点'}}</button>
+  </view>
+
+  <view class="panel timeline">
+    <view class="timeline-title inline">
+      <text>全程路线</text>
+      <button class="link sources" bindtap="sources">资料来源<view class="chevron"/></button>
+    </view>
+    <view class="track transfer">
+      <view class="mark origin"><view class="icon station"/></view>
+      <view class="station-row"><text>{{trip.origin}}</text><text class="time">{{trip.start}}</text></view>
+      <view class="detail inline"><view class="icon {{trip.mode}}"/>{{trip.approach}}</view>
+      <view class="detail inline" wx:if="{{trip.reserve}}"><view class="icon clock"/>停车进站约 {{trip.reserve}} 分钟</view>
+    </view>
+    <block wx:for="{{trip.rides}}" wx:for-item="ride" wx:key="id">
+      <view class="track ride" style="color:{{ride.color}}">
+        <view class="mark vehicle" style="background:{{ride.color}}"><view class="icon {{ride.metro ? 'train' : 'bus'}}"/></view>
+        <view class="station-row" wx:if="{{ride.showBoard}}">
+          <text>{{ride.board}}</text><text class="time blue">{{ride.start}} 发车</text>
+        </view>
+        <view class="direction-row {{ride.showBoard ? 'below' : ''}}">
+          <template is="line" data="{{ride: ride}}"/>
+          <text wx:if="{{!ride.showBoard}}" class="time">{{ride.start}}</text>
+        </view>
+        <button wx:if="{{ride.stops.length}}" class="stops" bindtap="toggleStops" data-id="{{ride.id}}"
+          aria-expanded="{{!!expanded[ride.id]}}">
+          <view class="chevron {{expanded[ride.id] ? 'up' : 'down'}}"/>{{ride.stopLabel}}
+        </button>
+        <view wx:else class="ride-time">{{ride.stopLabel}}</view>
+        <block wx:if="{{expanded[ride.id]}}">
+          <view wx:if="{{ride.note}}" class="stop-note">{{ride.note}}</view>
+          <view class="intermediate" wx:for="{{ride.stops}}" wx:key="*this">
+            <view class="stop-dot" style="border-color:{{ride.color}}"/>{{item}}
+          </view>
+        </block>
+      </view>
+      <view class="track transfer">
+        <view class="mark exit" style="border-color:{{ride.color}}"/>
+        <view class="station-row"><text>{{ride.exit}}</text><text class="time">{{ride.end}}</text></view>
+        <view class="detail inline"><view class="icon {{index + 1 === trip.rides.length ? 'walk' : 'clock'}}"/>{{ride.onward}}</view>
+      </view>
+    </block>
+    <view class="track final">
+      <view class="mark destination"><view class="icon station"/></view>
+      <view class="station-row blue"><text>{{trip.target}}</text><text>{{trip.end}}</text></view>
+    </view>
+  </view>
+  <view class="footer">
+    <button class="feedback" bindtap="feedback"><view class="icon chat"/>反馈问题</button>
+    <button class="ask" bindtap="ask"><view class="ai-spark"/>问问 AI</button>
+  </view>
+</view>
+<view class="preview" wx:elif="{{unavailable}}">
+  <view class="panel">这趟模拟行程不可用。<navigator class="link" open-type="redirect" url="/access-preview/results">返回方案比较</navigator></view>
+</view>

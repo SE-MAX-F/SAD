@@ -40,6 +40,16 @@ stops（途经站点，包括半道在哪儿停）、transfers（全程换乘次
 arrival（终点到达时刻）、fare（全程费用）、walk（全程步行距离）。
 不推断未表达的意图。无法理解、超出这些内容或要求修改行程，返回空数组。
 """,
+    "sorted_overviews": """
+为同一批出行方案的四种排序选择各自最有用的首屏建议。views 中每个键对应一个独立的排序。
+分别在各自的 choices 中选一个 fact_id，按 preferences 优先级说明首选的收益和代价。
+候选是同一对方案的详略两种说法。优先简洁，若详版包含重要的时间、票价、步行或换乘代价则选详版。
+并列时优先体现 tie_breaker 的差异。其余方案由页面展开显示。
+walk_warning 为 true 时选择便于判断是否多走一段路以便更早到达的提醒。只有一项时选择该项。
+context 和 reminders 仅供参考。禁止生成或改写正文、数值。仅输出如下 JSON，原样复制 result_id，
+把每个值替换成该排序中选中的 fact_id。
+{"result_id":"原结果ID","by_sort":{"duration_s":"F-1","walk_distance_m":"F-1","transfer_count":"F-1","total_fare_fen":"F-1"}}
+""",
     "overview": """
 为出行比较页选择首屏最值得看的一个事实。按 preferences 的顺序兼顾用户目标与代价，
 主指标相同时优先体现 tie_breaker 的差异。choices 依照备选路线的排名排列。

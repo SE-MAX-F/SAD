@@ -1,3 +1,4 @@
+import { readFile } from './notices.js';
 const api = '/api/v1/admin/feedback';
 const feedbackId = new URL(location.href).searchParams.get('feedback');
 const get = (id) => document.getElementById(id);
@@ -64,6 +65,7 @@ async function loadQueue() {
       issue.append(element('strong', `${item.issue_label} · ${scopeLabel(item.snapshot)} · ${item.snapshot.line_name ?? item.plan_id}`),
         element('small', `${item.snapshot.service_date ?? ''} ${item.snapshot.departure_time ?? ''} · ${timeFormat.format(new Date(item.submitted_at))} 收到`));
       const state = document.createElement('td');
+      if (item.photo_count) issue.append(element('small', '附 ' + item.photo_count + ' 张图片', 'photo-count'));
       state.append(element('span', labels[item.review_state], badgeClass(item.review_state)));
       const action = document.createElement('td');
       const link = element('a', item.review_state === 'resolved' ? '查看核验 →' : '核对反馈 →', 'text-link');
@@ -85,6 +87,63 @@ async function loadQueue() {
   } finally {
     get('reload-queue').disabled = false;
   }
+}
+
+function viewPhoto(url, params, index, count) {
+  const viewer = get('photo-viewer');
+  const large = viewer.querySelector('img');
+  const extract = get('read-evidence');
+  const status = get('evidence-status');
+  const text = get('evidence-text');
+  const add = get('append-evidence');
+  large.src = url;
+  large.classList.remove('zoomed');
+  large.onclick = () => large.classList.toggle('zoomed');
+  get('photo-title').textContent = '反馈图片 ' + (index + 1) + ' / ' + count + '　点击图片缩放';
+  get('use-photo').href = './?' + params + '&photo=' + index + '#import';
+  get('photo-evidence').hidden = text.hidden = add.hidden = true;
+  text.value = '';
+  extract.hidden = reviewForm.hidden;
+  const controller = new AbortController();
+  const { signal } = controller;
+  viewer.onclose = () => controller.abort();
+  extract.onclick = async () => {
+    extract.hidden = true;
+    get('photo-evidence').hidden = false;
+    status.textContent = '正在本机识别图片…';
+    try {
+      const picture = await fetch(url, { signal });
+      if (!picture.ok) throw new Error('无法读取图片。');
+      const image_base64 = await readFile(await picture.blob());
+      const response = await fetch('/api/v1/admin/notices/recognize', {
+        method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image_base64, text_only: true }),
+      });
+      const data = await response.json();
+      if (signal.aborted) return;
+      if (!response.ok) throw new Error(data.message);
+      text.value = data.text;
+      text.hidden = add.hidden = false;
+      status.textContent = '请核对原图，只保留相关文字并删除个人信息。加入后仍需保存核验记录。';
+    } catch (err) {
+      if (!signal.aborted) {
+        status.textContent = err.message || '识别失败，请重试。';
+        extract.hidden = false;
+      }
+    }
+  };
+  add.onclick = () => {
+    const excerpt = text.value.trim();
+    const value = [reviewEvidence.value.trim(), excerpt].filter(Boolean).join('\n');
+    if (!excerpt || value.length > reviewEvidence.maxLength) {
+      status.textContent = '请保留需要引用的原句，核验依据合计限 1000 字。';
+      return;
+    }
+    reviewEvidence.value = value;
+    updateReviewSave();
+    viewer.close();
+    reviewEvidence.focus();
+  };
+  viewer.showModal();
 }
 
 function showDetail(feedback, version) {
@@ -118,6 +177,25 @@ function showDetail(feedback, version) {
   get('review-sources').replaceChildren(...(sources.length ? sources : [element('li', '原快照未记录来源标题。')]));
   get('report-type').textContent = feedback.issue_label;
   get('report-description').textContent = feedback.description;
+  const photos = get('report-photos');
+  photos.hidden = !feedback.photo_count;
+  photos.replaceChildren();
+  for (let i = 0; i < feedback.photo_count; i++) {
+    const thumb = element('button', '', 'photo-thumb');
+    thumb.type = 'button';
+    const image = element('img');
+    image.alt = '查看反馈图片 ' + (i + 1);
+    image.src = api + '/' + encodeURIComponent(feedback.feedback_id) + '/photos/' + i;
+    image.onerror = () => { thumb.textContent = '图片读取失败'; thumb.disabled = true; };
+    thumb.append(image);
+    thumb.onclick = () => viewPhoto(image.src, params, i, feedback.photo_count);
+    photos.append(thumb);
+  }
+  if (feedback.photo_count) {
+    const hint = state === 'reviewing' ? '点开图片可提取核验依据，或将图片带入公告页。'
+      : state === 'resolved' ? '点开图片查看原图。' : '点开图片可核对公告。开始核验后可提取图片文字。';
+    photos.append(element('small', hint, 'feedback-muted'));
+  }
   get('report-id').textContent = feedback.feedback_id;
   get('report-date').textContent = `提交于 ${timeFormat.format(new Date(feedback.submitted_at))}`;
   get('review-state').className = badgeClass(state);

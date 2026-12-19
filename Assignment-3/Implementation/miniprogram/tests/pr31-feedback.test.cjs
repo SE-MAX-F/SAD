@@ -55,6 +55,67 @@ async function mountFeedback(t, intercept) {
   return { page, calls, itinerary, step };
 }
 
+test('反馈图片可预览和删除，丢失回执后保留本次图片，核查成功释放数据', httpTest, async t => {
+  const { page, calls } = await mountFeedback(t, async (call, send) => {
+    const response = await send();
+    if (call.path !== '/api/v1/feedback') return response;
+    assert.equal(response.statusCode, 200);
+    return null;
+  });
+  wx.chooseMedia = options => {
+    assert.equal(options.count, 3);
+    options.success({ tempFiles: ['a','b','c'].map(tempFilePath => ({ tempFilePath, size: 70 })) });
+  };
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  wx.getFileSystemManager = () => ({ readFile({ success }) { success({ data: png }); } });
+  wx.previewImage = ({current}) => assert.equal(current,'b');
+  const second = { currentTarget: {dataset: {index:1}} };
+  page.addPhotos();
+  page.previewPhoto(second);
+  page.removePhoto(second);
+  assert.deepEqual(page.data.photos, ['a','c']);
+  page.describe(event('核对站牌'));
+  await page.submit();
+  assert.equal(page.data.state, 'unknown');
+  assert.deepEqual(calls.at(-1).data.images, [png,png]);
+  assert.equal(JSON.stringify(page.data).includes(png), false);
+  await page.check();
+  assert.equal(page.data.state, 'saved');
+  assert.deepEqual(page.data.photos, []);
+});
+
+test('取消、相册权限不足、大图和损坏附图均可恢复，移除后能改为纯文字提交', httpTest, async t => {
+  const { page, calls } = await mountFeedback(t);
+  page.describe(event('联调 · 核对站牌时间'));
+  wx.chooseMedia = ({ fail }) => fail({ errMsg: 'chooseMedia:fail cancel' });
+  page.addPhotos();
+  assert.equal(page.data.choosing, false);
+  assert.equal(page.data.message, '');
+  wx.chooseMedia = ({ fail }) => fail({ errMsg: 'chooseMedia:fail auth deny' });
+  page.addPhotos();
+  assert.match(page.data.message, /权限/);
+  wx.chooseMedia = ({ success }) => success({ tempFiles: [
+    { tempFilePath: 'bad', size: 3 }, { tempFilePath: 'large', size: 2097153 },
+  ] });
+  page.addPhotos();
+  assert.match(page.data.message, /2 MB/);
+  assert.deepEqual(page.data.photos, ['bad']);
+  wx.getFileSystemManager = () => ({ readFile({ fail }) { fail(); } });
+  await page.submit();
+  assert.equal(calls.length, 0);
+  assert.match(page.data.message, /读取失败/);
+  wx.getFileSystemManager = () => ({ readFile({ success }) { success({ data: 'YWJj' }); } });
+  await page.submit();
+  assert.equal(page.data.state, 'failed');
+  assert.equal(page.data.description, '联调 · 核对站牌时间');
+  assert.deepEqual(page.data.photos, ['bad']);
+  page.removePhoto({ currentTarget: { dataset: { index: 0 } } });
+  await page.submit();
+  assert.equal(page.data.state, 'saved');
+  assert.equal(calls[2].data.previous_submission_key, calls[1].data.submission_key);
+  assert.equal(Object.hasOwn(calls.at(-1).data, 'images'), false);
+});
+
 test('RF-PR31-01 正文两次未抵达，核到 pending 后按原键和正文重发且仅保存一条', httpTest, async t => {
   let sends = 0;
   let finish;

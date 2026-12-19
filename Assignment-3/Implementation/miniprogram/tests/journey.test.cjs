@@ -29,6 +29,19 @@ test('班车余量按上海日期及上车前步行计算，零余量、错过�
   assert.equal(readiness({}, ms('09:42:00')), null);
 });
 
+test('地铁接驳到站时刻向上取整，赶车余量保留实际秒数', () => {
+  const trip = { date: '2026-12-15', start: '09:40', startAt: ms('09:40:00'),
+    first: { station: true, at: ms('10:13:00'), accessMs: (1250 + 240) * 1000, parkingMinutes: 4 } };
+  const bike = readiness(trip, trip.startAt);
+  assert.match(bike.hint, /10:05 到站台/);
+  assert.match(bike.title, /提前 8 分钟/);
+  assert.equal(readiness(trip, ms('09:48:10')).tone, 'tight');
+  assert.equal(readiness(trip, ms('09:48:11')).missed, true);
+  const walk = readiness({ ...trip, first: { station: true, at: ms('10:15:00'), accessMs: 1991000 } }, trip.startAt);
+  assert.match(walk.hint, /10:14 到地铁口/);
+  assert.match(walk.title, /仅提前 1 分钟/);
+});
+
 test('旧版方案比较直接展示可乘校车，即使班次晚于第一条路线', () => {
   const day = '2026-12-15';
   const make = (plan_id, id, time, duration_s) => ({
@@ -96,6 +109,46 @@ test('接驳预约标签只读本次乘客的预约状态，转诊特例和否�
   } finally {
     delete global.wx;
   }
+});
+
+test('自选目的地的步行和骑行分卡，骑行攻略展示北门、停车与可导航的进站口', async t => {
+  const { compare, journeyComparisonView } = require('../pages/results/journey');
+  const { journeyComparison } = await import('../../server/journey-comparison.js');
+  const point = { ...places[2], name: '昌吉东路站1号出入口' };
+  const ride = { kind: '乘车', title: '地铁11号线', from: '昌吉东路', to: '嘉定新城' };
+  const bike = { id: 'bike', arrive_at: '2026-12-18T09:40', duration_s: 2400, walk_distance_m: 566, fare_yuan: 5,
+    legs: [{ kind: '骑行', duration_s: 1250, distance_m: 3161, to: point.name, point, via: '嘉定校区北门' },
+      { kind: '停车', duration_s: 240 }, { kind: '步行', distance_m: 97 }, ride, { kind: '步行', distance_m: 469 }] };
+  const walk = { ...bike, id: 'walk', arrive_at: '2026-12-18T09:50', walk_distance_m: 3056, duration_s: 3053,
+    legs: [{ kind: '步行', distance_m: 2587 }, ride, { kind: '步行', distance_m: 469 }] };
+  const data = {
+    departure_at: '2026-12-18T09:00', groups: [{ kind: 'public', plans: [bike, walk] }, { kind: 'shuttle', plans: [] }],
+  };
+  data.comparison = journeyComparison(data, {});
+  global.wx = { request: ({ success }) => success({ statusCode: 200, data }) };
+  t.after(() => { delete global.wx; });
+  const request = { conditions: { origin: { ...places[2], selection_source: 'authorized_location' }, destination: point } };
+  const out = await compare(request);
+  const [a, b] = out.sections[1].plans;
+  assert.equal(a.approach.mode, 'cycle');
+  const context = { request, journey: out, status: 'complete' };
+  const view = journeyComparisonView(context);
+  assert.equal(view.originName, '我的位置');
+  assert.equal(view.activeSort, 'duration_s');
+  assert.match(view.advantageText, /步行去昌吉东路.*10 分钟 53 秒/);
+  assert.equal(view.plans[0].fare, '票价 5 元');
+  const cheap = journeyComparisonView({ ...context, sortKey: 'total_fare_fen' });
+  assert.deepEqual(cheap.plans.map(plan => plan.id), ['walk', 'bike']);
+  assert.equal(cheap.plans[1].unranked, true);
+  assert.equal(cheap.advantageText, '');
+  assert.equal(a.walkText, '566 米');
+  assert.equal(a.transferText, '无需换乘');
+  assert.equal(a.timeline.originName, '我的位置');
+  assert.match(a.timeline.steps[0].label, /北门.*昌吉东路站.*3.2 公里/);
+  assert.equal(a.timeline.steps[0].point, point);
+  assert.match(a.timeline.steps[1].label, /4 分钟/);
+  assert.equal(b.approach.mode, 'walk');
+  assert.equal(b.cycleHint, '');
 });
 
 test('附近收录点只用同一坐标系，缺少合法坐标时不猜测地点', () => {
@@ -234,7 +287,7 @@ test('模拟晚出发，预览与取消保留原行程，确认后用新查询�
   await recalculate(false);
   assert.equal(state.read(), base);
   assert.match(page.data.change.difference, /晚 21 分钟/);
-  assert.match(page.data.change.place, /地铁昌吉东路站/);
+  assert.match(page.data.change.place, /昌吉东路站（1号口）/);
   assert.match(page.data.change.ready, /提前 7 分钟/);
   assert.equal(page.data.change.fare, '费用不变');
   page.cancelChange();

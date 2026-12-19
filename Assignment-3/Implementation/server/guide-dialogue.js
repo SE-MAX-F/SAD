@@ -62,7 +62,7 @@ function itinerarySummary(trip, kinds, text) {
   return parts.join('');
 }
 
-function segmentAnswer(guide, kinds, nth, question) {
+function segmentAnswer(guide, kinds, nth, question, credential) {
   const { boarding_point: start, alighting_point: end, reservation, intermediate_stops: stops } = guide;
   const parts = [];
   if (kinds.has('boarding')) parts.push(start.name
@@ -73,6 +73,9 @@ function segmentAnswer(guide, kinds, nth, question) {
       const channel = reservation.channel ? '预约渠道为' + reservation.channel + '。' : '资料未提供预约渠道，请查看原公告。';
       const deadline = reservation.deadline_rule || (/截止|提前|最晚/.test(question) ? '资料未注明预约截止时间。' : '');
       parts.push('此乘车段需要预约。' + channel + deadline);
+      if (/出示[^。]{0,20}预约(?:成功)?凭证/.test(credential || '') && !/预约(?:成功)?凭证/.test(channel + deadline)) {
+        parts.push('已预约的乘客请出示对应班次的预约成功凭证。');
+      }
     } else if (reservation.status === 'not_required') parts.push('此乘车段无需预约。');
     else parts.push('当前资料未说明是否需要预约，请查看原公告。');
   }
@@ -148,7 +151,7 @@ async function resolveTurn(context, body, select, previous, model) {
   }
   const guide = select(context, id, ride.step_index).body;
   return { ...guide, scope: 'ride', answer_mode: mode,
-    text: summary + segmentAnswer(guide, kinds, nth, question),
+    text: summary + segmentAnswer(guide, kinds, nth, question, context.result.plan_display?.[trip.plan_id]?.credential_note),
     memory: { step: ride.step_index, kinds: [...kinds], listedStops: !!ride.intermediate_stops?.length &&
       (kinds.has('stops') || (previous?.step === ride.step_index && previous.listedStops)) } };
 }

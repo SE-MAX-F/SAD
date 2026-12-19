@@ -44,7 +44,7 @@ function formLabels(form) {
 const homeActions = {
   showView(view) {
     if (this.data.parsing || this.data.opening || this.data.timeChoice || this.data.courseChoice) return;
-    if (view !== 'home' && this.data.reviewPlaceFields.length) this.reviseNatural();
+    if (view !== 'home' && (this.data.reviewPlaceFields.length || this.data.question || this.data.voiceState !== 'idle')) this.reviseNatural();
     this.placeSearchOperation = null;
     this.setData({ homeView: view, sheet: '', typing: false, error: '' });
     wx.pageScrollTo?.({ scrollTop: 0, duration: 0 });
@@ -57,6 +57,19 @@ const homeActions = {
       return this.openSchedule();
     }
     this.showView(view);
+    if (view === 'shuttle') {
+      if (!this.allTrips || this.data.shuttleError) return this.loadTimetable();
+      this.updateShuttleDay();
+    }
+  },
+  async refreshShuttle() {
+    if (this.data.shuttleRefreshing) return;
+    this.setData({ shuttleRefreshing: true });
+    try {
+      await this.loadTimetable();
+    } finally {
+      this.setData({ shuttleRefreshing: false });
+    }
   },
   openManual() {
     this.cancelNatural();
@@ -79,6 +92,7 @@ const homeActions = {
   pickOrigin(event) {
     const index = Number(event.currentTarget.dataset.index);
     if (!this.data.placeOptions.some(item => item.index === index)) return;
+    this.skipAutoLocation = index === -1;
     if (this.data.form.originIndex !== index || this.data.form.originPoint || this.data.usingLocation) this.edit({ originIndex: index });
     this.closeSheet();
   },

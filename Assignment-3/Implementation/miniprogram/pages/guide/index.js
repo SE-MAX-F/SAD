@@ -3,6 +3,7 @@ const { validCoordinates } = require('../../domain/coordinates');
 const { guideView } = require('../../domain/presentation');
 const { journey } = require('../../domain/journey');
 const travel = require('./travel');
+const { openPoint } = require('./boarding');
 const { queryState } = require('../../state/query');
 const { guides, versionStatus } = require('../../services/results');
 const { initialChat, guideChat, assistant } = require('./assistant');
@@ -71,12 +72,9 @@ Page({
     this.setData({ showRefs: !this.data.showRefs });
   },
 
-  openMapPoint(point, context) {
+  openMapPoint(point, context, walking = false) {
     this.mapReturnContext = context;
-    return new Promise((resolve, reject) => wx.openLocation({
-      latitude: point.coordinates.latitude, longitude: point.coordinates.longitude,
-      name: point.name, address: point.address || '', success: resolve, fail: reject,
-    }));
+    return openPoint(point, context.response?.conditions?.origin || context.request?.conditions?.origin, walking);
   },
 
   async openAccessMap(event) {
@@ -110,7 +108,8 @@ Page({
     const context = queryState.read();
     const { guide, liveGuide, stepIndex, openingMap } = this.data;
     const result = context?.response;
-    if (!guide || !liveGuide || !result?.result_access?.token || openingMap) return;
+    if (!guide || !liveGuide || !result?.result_access?.token || openingMap || this.data.versionChanged) return;
+    const walking = event?.currentTarget?.dataset?.walk === true;
     const needsSelection = liveGuide.state === 'needs_selection';
     const direct = event?.currentTarget?.dataset?.step;
     const index = needsSelection ? (Number.isInteger(direct) ? direct : stepIndex) : liveGuide.step_index;
@@ -124,7 +123,7 @@ Page({
     this.setData({ openingMap: true, mapError: '', mapTarget: null });
     try {
       const detail = needsSelection ? await guides(result, guide.itineraryId, index) : liveGuide;
-      if (!current()) return;
+      if (!current() || this.data.versionChanged) return;
       if (detail.itinerary_id !== guide.itineraryId || detail.plan_id !== guide.planId ||
           detail.version_id !== guide.version || detail.step_index !== index) {
         this.setData({ mapError: '未取得当前乘车段的上车点，请重试或查看文字攻略。' });
@@ -138,11 +137,19 @@ Page({
         this.setData({ mapError: '当前乘车段缺少可用的上车点坐标，请查看文字攻略。' });
         return;
       }
-      await this.openMapPoint(point, context);
+      if (walking) {
+        const first = this.data.trip?.first;
+        if (!first || first.index !== index || first.mode === 'cycle' || this.data.risk?.missed || this.data.risk?.history) return;
+        if (first.coords?.latitude !== coords.latitude || first.coords?.longitude !== coords.longitude) {
+          this.setData({ mapError: '上车点坐标已变化，请重新查询后导航。' });
+          return;
+        }
+      }
+      await this.openMapPoint(point, context, walking);
     } catch {
       if (current()) {
         this.mapReturnContext = null;
-        this.setData({ mapError: '上车地点地图未打开，请重试或查看文字攻略。' });
+        this.setData({ mapError: walking ? '步行导航未打开，请重试或查看上车点地图。' : '上车地点地图未打开，请重试或查看文字攻略。' });
       }
     } finally {
       if (current()) this.setData({ openingMap: false });

@@ -72,6 +72,9 @@ async function startFixture(t) {
       headers: { ...headers, 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+    if (response.headers.get('content-type') === 'image/jpeg') {
+      return { status: response.status, data: Buffer.from(await response.arrayBuffer()), headers: response.headers };
+    }
     return { status: response.status, data: await response.json() };
   }
 
@@ -97,6 +100,39 @@ async function startFixture(t) {
 
   return { request, register, restart, runPublish, guideInput, guideToken };
 }
+
+test('附图与原反馈一起持久化，重复请求不再写入，查看图片要求维护权限', async t => {
+  const { request, register, restart } = await startFixture(t);
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const entry = await register();
+  entry.body.images = [png, png, png];
+  const first = await request(submit, entry);
+  assert.equal(first.status, 200, JSON.stringify(first.data));
+  await restart();
+  assert.deepEqual((await request(submit, entry)).data, first.data);
+  entry.body.images.pop();
+  assert.equal((await request(submit, entry)).status, 409);
+  const url = reviewQueue + '/' + first.data.feedback_id;
+  const { data } = await request(url, { headers: admin });
+  assert.equal(data.feedback.photo_count, 3);
+  assert.equal(JSON.stringify(data).includes(png), false);
+  assert.equal((await request(url + '/photos/0')).status, 403);
+  assert.equal((await request(url + '/photos/3', { headers: admin })).status, 404);
+  const picture = await request(url + '/photos/2', { headers: admin });
+  assert.equal(picture.data.readUInt16BE(0), 0xffd8);
+  assert.equal(picture.headers.get('cache-control'), 'no-store');
+  const jpeg = await register();
+  jpeg.body.images = [picture.data.toString('base64')];
+  assert.equal((await request(submit, jpeg)).status, 200);
+  for (const images of [[png, 'YWJj'], [png,png,png,png], 'bad']) {
+    const bad = await register();
+    bad.body.images = images;
+    const response = await request(submit, bad);
+    assert.equal(response.data.state, 'failed');
+    assert.equal(response.data.error_code, 'INVALID_PHOTOS');
+  }
+  assert.equal((await request(reviewQueue, { headers: admin })).data.feedback.length, 2);
+});
 
 test('嘉定到虹桥的多段行程可反馈整个方案或单段，核查和后台详情保留相同关联', async t => {
   const { request } = await startFixture(t);

@@ -28,6 +28,27 @@ export function clockLabel(milliseconds) {
   return new Date(milliseconds + 8 * 3600000).toISOString().slice(0, 16);
 }
 
+function location(value) {
+  if (typeof value !== 'string') return null;
+  const [longitude, latitude, extra] = value.split(',').map(metric);
+  return extra === undefined && longitude > 0 && longitude <= 180 && latitude > 0 && latitude <= 90
+    ? { longitude, latitude } : null;
+}
+
+function rideDetails(line) {
+  const stop = line.departure_stop;
+  const entrance = location(stop?.entrance?.location);
+  const coords = entrance || location(stop?.location);
+  const name = stop?.name || '';
+  const stops = Array.isArray(line.via_stops) ? line.via_stops.map(item => item?.name).filter(Boolean) : [];
+  return {
+    ...(coords && name ? { point: { ...coords, coordinate_system: 'GCJ-02',
+      name: entrance && stop.entrance.name ? name.replace(/站$/, '') + '站' + stop.entrance.name : name } } : {}),
+    duration_s: metric(line.cost?.duration), stops,
+    direction: line.name?.match(/--([^()（）]+)[)）]$/)?.[1] || '',
+  };
+}
+
 export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
   // 按接口排队，避免校园两种候车点并行试算挤占个人账号 QPS。
   const availableAt = new Map();
@@ -55,15 +76,32 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
     return route;
   }
 
-  async function walking(origin, destination) {
+  async function activeRoute(mode, origin, destination) {
     if (origin.longitude === destination.longitude && origin.latitude === destination.latitude) {
       return { seconds: 0, meters: 0 };
     }
-    const route = await direction('walking', { show_fields: 'cost' }, origin, destination);
+    const route = await direction(mode, { show_fields: 'cost' }, origin, destination);
     const path = route?.paths?.[0];
-    const seconds = metric(path?.cost?.duration);
+    const seconds = metric(path?.cost?.duration ?? path?.duration);
     const meters = metric(path?.distance);
-    return seconds === null || meters === null ? null : { seconds, meters };
+    return seconds && meters ? { seconds: Math.ceil(seconds), meters: Math.ceil(meters) } : null;
+  }
+
+  // 仅在点击导航时请求折线和逐段指引。排序、候车试算继续使用轻量的 walking。
+  async function walkingGuide(origin, destination) {
+    const route = await direction('walking', { show_fields: 'cost,polyline,navi' }, origin, destination);
+    const path = route?.paths?.[0];
+    const seconds = metric(path?.cost?.duration ?? path?.duration);
+    const meters = metric(path?.distance);
+    if (!seconds || !meters || !Array.isArray(path.steps) || !path.steps.length) return null;
+    const steps = [];
+    for (const step of path.steps) {
+      const instruction = typeof step?.instruction === 'string' && step.instruction.trim();
+      const points = typeof step?.polyline === 'string' && step.polyline.split(';').map(location);
+      if (!instruction || !points || points.length < 2 || points.some(p => !p)) return null;
+      steps.push({ instruction, distance_m: metric(step.step_distance), points });
+    }
+    return { duration_s: Math.ceil(seconds), distance_m: Math.ceil(meters), steps };
   }
 
   async function transit(origin, destination, departure) {
@@ -78,9 +116,11 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
       const legs = (candidate.segments ?? []).flatMap((segment) => {
         const line = segment.bus?.buslines?.[0];
         const walkDistance = metric(segment.walking?.distance);
-        const walking = walkDistance ? [{ kind: '步行', distance_m: walkDistance }] : [];
+        const walking = walkDistance ? [{ kind: '步行', distance_m: walkDistance,
+          duration_s: metric(segment.walking?.cost?.duration) }] : [];
         if (line) return [...walking, {
           kind: '乘车', title: line.name, from: line.departure_stop?.name, to: line.arrival_stop?.name,
+          ...rideDetails(line),
         }];
         if (segment.railway?.name) return [...walking, {
           kind: '乘车', title: segment.railway.name,
@@ -115,7 +155,11 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
     }).slice(0, 8);
   }
 
-  return { walking, transit, places };
+  return {
+    configured: Boolean(key), transit, places, walkingGuide,
+    walking: (from, to) => activeRoute('walking', from, to),
+    cycling: (from, to) => activeRoute('bicycling', from, to),
+  };
 }
 
 export function amapRouting() {

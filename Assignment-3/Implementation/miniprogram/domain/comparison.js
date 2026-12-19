@@ -1,3 +1,5 @@
+const { planDisplay } = require('./presentation');
+
 const schoolShuttleTypes = {
   'P-JD-SP-SHUTTLE': 'fixed_shuttle',
   'P-JD-SP-TEACHER': 'teacher_shuttle',
@@ -16,15 +18,16 @@ const sortOptions = [
   { key: 'total_fare_fen', label: '费用最低' },
 ];
 
-// 变更排序时仍向服务端查询。保留多项偏好中其余项的相对次序，单项偏好直接替换。
+// 只更新下次编辑、补身份或重查时复用的条件，本次按服务端随结果给出的顺序展示。
 function sortRequest(context, key, resultId) {
-  const response = context?.response;
-  if (context?.status !== 'complete' || response?.overall_state !== 'results' ||
+  const response = context?.journey?.comparison || context?.response;
+  if (context?.status !== 'complete' || !response?.ranking ||
       response.result_id !== resultId || !sortOptions.some(item => item.key === key) ||
-      response.ranking.preferences_used[0] === key) return null;
+      (context.sortKey || response.ranking.preferences_used[0]) === key) return null;
   const { conditions, interaction_context: interaction } = context.request;
   const current = conditions.preferences || [];
-  const preferences = current.length > 1 ? [key, ...current.filter(item => item !== key)] : [key];
+  const preferences = response.sort_views?.[key]?.ranking.preferences_used ||
+    (current.length > 1 ? [key, ...current.filter(item => item !== key)] : [key]);
   return {
     conditions: { ...conditions, preferences },
     ...(interaction ? { interaction_context: {
@@ -80,39 +83,55 @@ function fareBreakdown(itinerary, labels) {
   }).filter(Boolean).join(' · ');
 }
 
-function cardDetails(plan, candidate, response, day) {
-  const itinerary = candidate.itinerary;
-  const metadata = response.plan_display?.[candidate.plan_id];
-  const display = metadata?.version_id === candidate.version_id ? metadata : {};
+// 比较页和攻略切换栏共用建议出门时间。地铁接驳按原出发时间计算，含停车及候车。
+function planTiming(candidate, display, stationAccess) {
+  const { itinerary } = candidate;
   const rides = itinerary.steps.filter(step => step.type === 'ride');
   const first = rides[0];
-  const labels = display.line_names || {};
-  const lines = rides.map(step => ({ ...lineInfo(labels[step.leg_id] || ''), step: step.sequence }));
-  const boardingName = display.place_names?.[first?.from] || '';
   const schoolShuttleType = schoolShuttleTypes[candidate.plan_id] || '';
   const fixedRide = rides.find(step => display.leg_details?.[step.leg_id]?.fixed_departure === true);
-  const rideOnly = Boolean(fixedRide || schoolShuttleType);
-  const rideSeconds = rides.length && rides.every(step => Number.isFinite(step.duration_s) && step.duration_s >= 0)
-    ? rides.reduce((total, step) => total + step.duration_s, 0) : null;
-  const departure = shortTime(first?.start_at, day);
-  const boardAt = fixedRide ? shortTime(fixedRide.start_at, day) : departure;
-  const departureLine = fixedRide && fixedRide !== first
-    ? lineInfo(labels[fixedRide.leg_id] || '').name || '接驳班次' : '';
+  const rideOnly = !stationAccess && Boolean(fixedRide || schoolShuttleType);
   const firstIndex = itinerary.steps.indexOf(first);
   const preSteps = firstIndex > 0 ? itinerary.steps.slice(0, firstIndex) : [];
   const firstWait = preSteps.find(step => step.type === 'wait');
   const boardingMargin = 120;
   const extraWait = rideOnly && firstWait && firstWait.duration_s > boardingMargin
     ? firstWait.duration_s - boardingMargin : 0;
-  const travelSeconds = Math.max(0, itinerary.duration_s - extraWait);
   const preWalkSeconds = preSteps.filter(step => step.type === 'walk')
     .reduce((total, step) => total + (step.duration_s || 0), 0);
   const leaveMs = extraWait && first?.start_at
     ? Date.parse(first.start_at) - (boardingMargin + preWalkSeconds) * 1000 : NaN;
+  // 建议出门只显示到分钟。两处显示均从这个整分钟起算，保留服务端的原始耗时用于排序。
+  const secondsAfterLeaving = Math.max(0, itinerary.duration_s - extraWait);
+  const travelSeconds = Number.isFinite(leaveMs) ? Math.ceil(secondsAfterLeaving / 60) * 60 : secondsAfterLeaving;
+  return { rides, first, schoolShuttleType, fixedRide, rideOnly, travelSeconds, leaveMs };
+}
+
+function cardDetails(plan, candidate, response, day) {
+  const display = planDisplay(response, candidate);
+  const itinerary = candidate.itinerary;
+  const stationAccess = plan.access?.stationAccess;
+  const excludesRental = response.rental_excluded_ids?.includes(plan.id);
+  const { rides, first, schoolShuttleType, fixedRide, rideOnly, travelSeconds, leaveMs } =
+    planTiming(candidate, display, stationAccess);
+  const labels = display.line_names || {};
+  const lines = rides.map(step => ({ ...lineInfo(labels[step.leg_id] || ''), step: step.sequence }));
+  const boardingName = display.place_names?.[first?.from] || '';
+  const rideSeconds = rides.length && rides.every(step => Number.isFinite(step.duration_s) && step.duration_s >= 0)
+    ? rides.reduce((total, step) => total + step.duration_s, 0) : null;
+  const departure = shortTime(first?.start_at, day);
+  const boardAt = fixedRide ? shortTime(fixedRide.start_at, day) : departure;
+  const departureLine = fixedRide && fixedRide !== first
+    ? lineInfo(labels[fixedRide.leg_id] || '').name || '接驳班次' : '';
   const leaveAtTime = Number.isFinite(leaveMs)
     ? shortTime(new Date(leaveMs + 8 * 3600000).toISOString().slice(0, 19) + '+08:00', day) : '';
   return {
     ...plan,
+    fare: excludesRental && plan.fare !== '总费用未知' ? '票价 ' + plan.fare : plan.fare,
+    approach: stationAccess ? {
+      mode: plan.access.mode,
+      text: plan.access.modeLabel + ' ' + Math.ceil(plan.access.durationS / 60) + ' 分钟',
+    } : null,
     durationParts: timeParts(travelSeconds),
     rideOnly,
     rideDurationText: rideOnly && Number.isFinite(rideSeconds) ? durationLabel(rideSeconds, true) : '',
@@ -121,9 +140,10 @@ function cardDetails(plan, candidate, response, day) {
     lines: lines.every(line => line.name) ? lines : [],
     boardingName,
     departure,
-    departureText: boardAt ? [departureLine, boardAt, rideOnly ? '发车' : '预计上车'].filter(Boolean).join(' ') : '',
+    departureText: stationAccess ? departure + ' 预计上车' :
+      boardAt ? [departureLine, boardAt, rideOnly ? '发车' : '预计上车'].filter(Boolean).join(' ') : '',
     deadlineTight: Date.parse(itinerary.arrive_at) === Date.parse(response.conditions.latest_arrival_at),
-    fareDetails: fareBreakdown(itinerary, labels),
+    fareDetails: excludesRental ? '租车费另计' : fareBreakdown(itinerary, labels),
     walkText: plan.walk.replace('千米', '公里'),
   };
 }
@@ -149,7 +169,8 @@ function advantage(cards, itineraries, preferences, secondary) {
   const sameStop = Boolean(cards[0].boardingName) && cards[0].boardingName === alternative.boardingName;
   const uniqueTime = alternative.departure &&
     cards.filter(card => card.departure === alternative.departure).length === 1;
-  const reference = otherLine && !sameStop ? line.name : uniqueTime ? ' ' + alternative.departure + ' 班次' :
+  const reference = alternative.approach ? (alternative.approach.mode === 'cycle' ? '骑行' : '步行') + '去昌吉东路' :
+    otherLine && !sameStop ? line.name : uniqueTime ? ' ' + alternative.departure + ' 班次' :
     otherLine ? line.name : '第 2 个方案';
   let change;
   if (key === 'duration_s') {
@@ -167,21 +188,25 @@ function advantage(cards, itineraries, preferences, secondary) {
 const LATER_GAP_MS = 3600 * 1000;
 const firstRideStart = candidate => candidate.itinerary.steps.find(step => step.type === 'ride')?.start_at;
 
-function comparisonView(context, view) {
-  const response = context?.response;
-  const conditions = response?.conditions || context?.request?.conditions;
-  if (!conditions) return view;
+function comparisonHeader(conditions, view) {
   const departure = conditions.departure_at;
   const day = departure?.slice(0, 10);
   const shortName = name => name.replace(/^同济大学(?=嘉定校区|四平路校区)|^上海(?=虹桥火车站)/, '');
-  const header = {
-    originName: shortName(conditions.origin.name),
+  return {
+    originName: view.locatedAccess ? '我的位置' : shortName(conditions.origin.name),
     destinationName: shortName(conditions.destination.name),
     departureText: departure ? shortTime(departure) + (conditions.departure_mode === 'earliest' ? ' 后出发' : ' 出发') : view.intent,
     limitText: shortTime(conditions.latest_arrival_at, day),
   };
+}
+
+function comparisonView(context, view) {
+  const response = context?.response;
+  const conditions = response?.conditions || context?.request?.conditions;
+  if (!conditions) return view;
+  const header = comparisonHeader(conditions, view);
   if (view.status !== 'results') return { ...view, ...header };
-  const preferences = response.ranking.preferences_used;
+  const day = conditions.departure_at?.slice(0, 10);
   const candidates = view.plans.map(plan => response.candidate_outcomes.find(item =>
     item.state === 'applicable' && item.itinerary?.itinerary_id === plan.id));
   const allPlans = view.plans.map((plan, index) => cardDetails(plan, candidates[index], response, day));
@@ -190,34 +215,43 @@ function comparisonView(context, view) {
   const later = allPlans.map((card, index) => index > 0 && !conditions.latest_arrival_at && !card.schoolShuttleType &&
     Date.parse(firstRideStart(candidates[index])) - firstStart > LATER_GAP_MS);
   const plans = allPlans.map((card, index) => later[index] ? { ...card, later: true } : card);
+  const firstStop = candidates.map(item => item.itinerary.steps.find(step => step.type === 'ride')?.from);
+  const commonStop = plans.length > 1 && firstStop[0] && firstStop.every(stop => stop === firstStop[0]) &&
+    plans.every(card => card.boardingName === plans[0].boardingName) ? plans[0].boardingName : '';
+  return {
+    ...view, ...header, plans, commonStop, laterCount: later.filter(Boolean).length,
+    ...rankingDetails(plans, candidates.map(({ itinerary }) =>
+      response.rental_excluded_ids?.includes(itinerary.itinerary_id) ? { ...itinerary, fare_complete: false } : itinerary), response, context.sortKey),
+  };
+}
+
+function rankingDetails(plans, trips, response, sortKey) {
+  const activeSort = sortKey || response.ranking.preferences_used[0];
+  const variant = response.sort_views?.[activeSort];
+  const { preferences_used: preferences, tie_breaker: secondary } = variant?.ranking || response.ranking;
   // 按完整排序判断并列。即使第二项折叠，也不能把显示顺序当成推荐依据。
-  const firstItinerary = candidates[0].itinerary;
+  const firstItinerary = trips[0];
   const peers = plans.filter((plan, index) => !plan.unranked && preferences.length > 0 &&
     preferences.every(key => Number.isFinite(firstItinerary[key]) &&
-      firstItinerary[key] === candidates[index].itinerary[key]));
-  const secondary = response.ranking.tie_breaker;
-  const byId = new Map(candidates.map(c => [c.itinerary.itinerary_id, c.itinerary]));
+      firstItinerary[key] === trips[index][key]));
+  const byId = new Map(plans.map((p, i) => [p.id, trips[i]]));
   const applySecondary = secondary && peers.length > 1 && peers.every(plan => {
     const trip = byId.get(plan.id);
     return Number.isFinite(trip[secondary]) && (secondary !== 'total_fare_fen' || trip.fare_complete);
   });
   const tiedPlans = applySecondary ? peers.filter(plan => byId.get(plan.id)[secondary] === firstItinerary[secondary]) : peers;
   const tied = tiedPlans.length > 1;
-  const laterCount = later.filter(Boolean).length;
-  const warning = preferences[0] === 'walk_distance_m' ? response.walk_time_warning : null;
+  const warning = preferences[0] === 'walk_distance_m' ? (variant || response).walk_time_warning : null;
   const earlier = warning && plans.find((p, i) => i > 0 && !p.unranked && p.id === warning.alternative_id);
   const walkWarning = earlier ? warning.text : '';
-  const advantageText = tied || walkWarning ? '' : advantage(plans, candidates.map(item => item.itinerary),
+  const advantageText = tied || walkWarning ? '' : advantage(plans, trips,
     applySecondary ? [...preferences, secondary] : preferences, secondary);
-  const firstStop = candidates.map(item => item.itinerary.steps.find(step => step.type === 'ride')?.from);
-  const commonStop = plans.length > 1 && firstStop[0] && firstStop.every(stop => stop === firstStop[0]) &&
-    plans.every(card => card.boardingName === plans[0].boardingName) ? plans[0].boardingName : '';
   return {
-    ...view, ...header, plans, commonStop, advantageText, activeSort: preferences[0] || '',
+    advantageText, activeSort: preferences[0] || '', canSort: Boolean(variant), summary: variant?.summary || '',
     walkWarning, earlierLine: earlier?.lines[0]?.name || '',
-    laterCount, tied, tiedCount: tiedPlans.length, hasLaterTie: tiedPlans.some(plan => plan.later),
+    tied, tiedCount: tiedPlans.length, hasLaterTie: tiedPlans.some(plan => plan.later),
     showPreferenceOrder: preferences.length > 1,
   };
 }
 
-module.exports = { sortOptions, sortRequest, comparisonView, isCampusPair, durationLabel, timeParts, lineInfo };
+module.exports = { sortOptions, sortRequest, comparisonView, comparisonHeader, rankingDetails, isCampusPair, durationLabel, timeParts, lineInfo, planTiming };

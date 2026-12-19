@@ -173,7 +173,11 @@ def calculate(query, plan, *, diagnose=True):
 
     for i, (dep, arr, trip) in enumerate(selected):
         walk = plan['walks'][i]
-        append_step('walk', current + timedelta(seconds=walk['duration_s']), distance_m=walk['distance_m'])
+        parking = walk.get('parking_s', 0)
+        append_step(walk.get('access_mode', 'walk'), current + timedelta(seconds=walk['duration_s'] - parking),
+                    distance_m=walk['distance_m'])
+        if parking:
+            append_step('park', current + timedelta(seconds=parking))
         append_step('wait', dep)
         append_step('ride', arr, leg_id=plan['legs'][i]['leg_id'],
                     trip_id=trip['trip_id'], service_date=trip['service_date'])
@@ -211,7 +215,7 @@ def calculate(query, plan, *, diagnose=True):
         query_id=query['query_id'], plan_id=plan['plan_id'], version_id=plan['version_id'],
         steps=steps, selected_trips=[trip['trip_id'] for _, _, trip in selected],
         arrive_at=current.isoformat(), duration_s=int((current-start).total_seconds()),
-        walk_distance_m=sum(w['distance_m'] for w in plan['walks']),
+        walk_distance_m=sum(step['distance_m'] for step in steps if step['type'] == 'walk'),
         transfer_count=len(selected)-1, fare_components=fare_components,
         known_fare_subtotal_fen=known_fare, total_fare_fen=known_fare if complete else None,
         fare_complete=complete, reservation_missing_fields=[] if identity in exemptions else plan['reservation_missing_fields']))

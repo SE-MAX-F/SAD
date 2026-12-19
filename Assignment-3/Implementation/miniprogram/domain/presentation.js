@@ -11,12 +11,12 @@ const states = {
   service_failed: ['查询服务失败', '本次条件已保留，请重试查询。'],
 };
 const stages = { data: '资料读取', calculation: '行程计算', walking: '步行计算', walk: '步行计算' };
-const stepTypes = { walk: '步行', cycle: '骑行', wait: '候车', ride: '乘车' };
+const stepTypes = { walk: '步行', cycle: '骑行', park: '停车进站', wait: '候车', ride: '乘车' };
 
 // 只使用这次查询、这个资料版本返回的名称。页面跳转、反馈和版本核对仍用原编号。
 function planDisplay(response, item) {
   const display = response.plan_display?.[item.plan_id];
-  return display && display.version_id === item.version_id ? display : {};
+  return display && display.version_id === item.version_id ? { ...display, ...item.access_display } : {};
 }
 
 function journeyTime(value, date) {
@@ -107,6 +107,8 @@ function showConditions(context) {
   const conditions = actual || context.request.conditions;
   const preferenceNotes = (context.preferenceNotes || []).map((item) => preferenceLabels[item]).join('、');
   const precision = context.request.interaction_context?.place_precision;
+  const located = conditions.origin.selection_source === 'authorized_location';
+  const routed = actual && context.response.candidate_outcomes?.some(c => c.itinerary?.steps?.[0]?.access_basis === 'amap');
   return {
     route: conditions.origin.name + ' → ' + conditions.destination.name,
     departure: displayTime(conditions.departure_at),
@@ -115,7 +117,8 @@ function showConditions(context) {
     arrivalLimit: conditions.latest_arrival_at ? displayTime(conditions.latest_arrival_at) : '',
     inputSource: context.inputSource || '',
     originSource: conditions.origin.selection_source === 'authorized_location' ? 'authorized_location' : 'manual',
-    originSourceLabel: conditions.origin.selection_source === 'authorized_location' ? '已提交当前位置，当前班次按参考点估算接驳' : '收录地点参考点',
+    originSourceLabel: located ? (routed ? '按当前位置规划接驳' : '当前班次按参考点估算接驳') : '收录地点参考点',
+    accessNotice: context.response?.access_notice || '', locatedAccess: Boolean(located && routed),
     sourceLabel: context.inputSource?.includes('合成') ? '测试样例' :
       context.inputSource?.startsWith('课次') ? '来自已选课程' : '',
     identity: conditions.identity_category ? identities.find((item) => item.value === conditions.identity_category)?.label : '',
@@ -155,7 +158,7 @@ function resultsView(context) {
     };
   }
 
-  const ranking = response.ranking;
+  const ranking = response.sort_views?.[context.sortKey]?.ranking || response.ranking;
   const plans = ranking.ranked.concat(ranking.unranked).map((id, index) => {
     const candidate = candidates.find((item) =>
       item.state === 'applicable' && item.itinerary?.itinerary_id === id);
@@ -242,4 +245,4 @@ function guideView(context) {
   };
 }
 
-module.exports = { resultsView, guideView, diagnosesView };
+module.exports = { resultsView, guideView, diagnosesView, planDisplay, showConditions };

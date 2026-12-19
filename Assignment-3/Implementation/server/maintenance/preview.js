@@ -12,6 +12,7 @@ import { createPreviewSamples, feedbackDemoScenario } from './preview-samples.js
 import { createPublisher } from './publication.js';
 import { todayInShanghai } from './review.js';
 import { createTripRouter } from './trips.js';
+import { createNoticeRouter } from './notices.js';
 import { createReleaseRouter } from './releases.js';
 import { createMaintenanceWebRouter } from './web-router.js';
 
@@ -71,6 +72,7 @@ app.use('/api/v1/admin/feedback', createFeedbackReviewRouter({
   reviewerFor: () => '本机维护员',
 }));
 app.use('/api/v1/admin/trips', createTripRouter({ database, authorizeMaintenance: authorizePreview }));
+app.use('/api/v1/admin/notices', createNoticeRouter({ database, authorizeMaintenance: authorizePreview }));
 app.use('/api/v1/admin/release', createReleaseRouter({
   database, authorizeMaintenance: authorizePreview, extractionModel: sampleModel, runPublish,
 }));

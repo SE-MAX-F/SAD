@@ -1,12 +1,22 @@
 {
+  "subpackages": [
+    { "root": "access-preview", "pages": ["results", "guide"] },
+    { "root": "pages/boarding-walk", "pages": ["index"] },
+    { "root": "pages/feedback", "pages": ["index"] }
+  ],
   "pages": [
     "pages/query/index",
     "pages/results/index",
     "pages/guide/index",
     "pages/journey-guide/index",
-    "pages/feedback/index",
     "pages/shuttle-timetable/index"
   ],
+  "requiredPrivateInfos": ["getLocation", "startLocationUpdate", "onLocationChange"],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于匹配出发地、规划接驳路线和步行时更新导航位置"
+    }
+  },
   "window": {
     "navigationBarTitleText": "济时出发",
     "navigationBarBackgroundColor": "#f6f8fc",

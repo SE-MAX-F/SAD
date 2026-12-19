@@ -19,6 +19,68 @@ const request = (origin, destination, time) => ({
   identity_category: 'student',
 });
 
+const custom = request({ ...jd, place_id: 'CAMPUS-JD' }, asPoint('合成目的地', 121.25, 31.33), '09:40');
+const noTrips = () => ({ trips: [], rules: {} });
+const metro = { id: 'amap-0', title: '地铁11号线', duration_s: 1800, fare_yuan: 5, walk_distance_m: 2600,
+  legs: [{ kind: '步行', distance_m: 2400 }, { kind: '乘车', from: '昌吉东路', title: '地铁11号线', to: '嘉定新城' },
+    { kind: '步行', distance_m: 200 }] };
+
+test('自选终点保留原路线，按骑行两段及停车后的时刻查地铁，保留进出站步行和票价', async () => {
+  const now = Date.parse(custom.departure_at);
+  const rides = [];
+  const origin = { ...custom.origin, selection_source: 'authorized_location', longitude: 121.215 };
+  const amap = {
+    async cycling(from, to) { rides.push([from, to]); return { seconds: 300, meters: 1000 }; },
+    async transit(from, to, at) {
+      if (from === origin) return [metro];
+      assert.equal(at, now + 840000);
+      assert.equal(to, custom.destination);
+      assert.match(from.name, /昌吉东路站1号/);
+      return [{ ...metro, duration_s: 800, walk_distance_m: 297,
+        legs: [{ kind: '步行', distance_m: 97 }, ...metro.legs.slice(1)] }];
+    },
+  };
+  const run = async deadline => (await compareJourneys({
+    ...custom, departure_mode: 'now', origin, latest_arrival_at: deadline && date + 'T' + deadline + ':00+08:00',
+  }, { amap, now: () => now, timetable: noTrips })).groups[0].plans;
+  const [bike, walk] = await run();
+  assert.equal(rides[0][0], origin);
+  assert.equal(rides[0][1], rides[1][0]);
+  assert.equal(rides[0][1].name, '嘉定校区北门');
+  assert.equal(walk, metro);
+  assert.notEqual(bike.id, walk.id);
+  assert.deepEqual(bike.legs.map(l => l.kind), ['骑行', '停车', '步行', '乘车', '步行']);
+  assert.equal(bike.legs[0].distance_m, 2000);
+  assert.equal(bike.legs[1].duration_s, 240);
+  assert.equal(bike.duration_s, 1640);
+  assert.equal(bike.arrive_at, date + 'T10:07');
+  assert.equal(bike.walk_distance_m, 297);
+  assert.equal(bike.fare_yuan, 5);
+  assert.equal((await run('10:08')).length, 1);
+  assert.equal((await run('10:07')).length, 0);
+});
+
+test('骑行分段失败、后续地铁无数据或首站不符时保留原方案，其他起点和收录方向不补查', async () => {
+  for (const mode of ['missing', 'failed', 'other', 'empty', 'known', 'far', 'reverse']) {
+    let count = 0;
+    const amap = {
+      async cycling() { count++; return mode === 'missing' ? null : { seconds: 240, meters: 900 }; },
+      async transit(from) {
+        if (!from.name.includes('出入口')) return [metro];
+        if (mode === 'failed') throw new Error('unavailable');
+        if (mode === 'empty') return [];
+        return [{ ...metro, legs: [{ kind: '乘车', title: '地铁11号线', from: '上海汽车城' }] }];
+      },
+    };
+    const input = mode === 'reverse' ? request(sp, jd, '09:40')
+      : mode === 'far' ? { ...custom, origin: { ...sp, place_id: 'CAMPUS-JD', selection_source: 'authorized_location' } }
+      : mode === 'known' ? { ...custom, destination: { ...sp, place_id: 'CAMPUS-SP' } } : custom;
+    const { groups } = await compareJourneys(input, { amap, timetable: noTrips });
+    assert.deepEqual(groups[0].plans, [metro]);
+    assert.equal(count, ['known', 'far', 'reverse'].includes(mode) ? 0 : 2);
+  }
+});
+
 test('嘉定与四平路往返都返回公交组和校车组，校车匹配实际站点', async () => {
   for (const [a, b, boarding] of [[jd, sp, /复楼/], [sp, jd, /赤峰路200号/]]) {
     const { groups } = await compareJourneys(request(a, b, '07:30'), {

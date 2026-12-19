@@ -1,0 +1,43 @@
+<import src="../templates/plan-card.wxml" />
+<view class="preview results" wx:if="{{cards}}">
+  <view class="panel summary">
+    <view class="places"><view class="dot start"/>{{origin}}<view class="icon arrow"/><view class="dot finish"/>{{destination}}<text class="sample">模拟</text></view>
+    <view class="conditions">
+      <view class="inline"><view class="icon calendar"/>{{departure}}</view>
+      <view class="inline"><view class="icon student"/>{{identity}}</view>
+      <button class="link edit" bindtap="editTime"><view class="icon pencil"/>修改条件</button>
+    </view>
+  </view>
+
+  <view class="panel tabs">
+    <button wx:for="{{sortOptions}}" wx:key="key" class="tab {{activeSort === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}" bindtap="sort">{{item.label}}</button>
+  </view>
+  <view class="advice">
+    <view class="inline advice-title"><view class="ai-spark"/>AI 建议</view>
+    <text>{{advice}}</text>
+  </view>
+
+  <navigator wx:for="{{cards}}" wx:key="id" wx:for-item="card" hover-class="pressed"
+    class="panel plan-card option {{card.recommended ? 'recommended' : ''}} route-{{card.id}}"
+    url="/access-preview/guide?id={{card.id}}&time={{time}}">
+    <view wx:if="{{card.recommended}}" class="reason"><text class="ribbon">推荐方案</text></view>
+    <view class="times">
+      <view class="duration"><view wx:for="{{card.parts}}" wx:key="unit" class="unit-group"><text class="number">{{item.value}}</text>{{item.unit}}</view></view>
+      <view class="eta">预计 <text class="arrival">{{card.arrival}}</text> 到达</view>
+    </view>
+    <view class="lines">
+      <view class="chip {{card.first}}"><view class="icon {{card.first === 'bus' ? 'vehicle' : card.first}}"/>{{card.access}}</view>
+      <view wx:for="{{card.lines}}" wx:key="step" class="leg">
+        <view class="leg-arrow"/><view class="chip {{item.color}}">{{item.name}}</view>
+      </view>
+    </view>
+    <view class="departure">
+      <view class="with-icon"><view class="icon clock"/>{{card.departure}} 发车</view>
+      <view wx:if="{{card.reservation}}" class="note">{{card.reservation}}</view>
+    </view>
+    <view class="boarding with-icon"><view class="icon pin"/>{{card.boarding}}</view>
+    <template is="plan-footer" data="{{card: card, preview: true}}" />
+  </navigator>
+  <view class="note">模拟行程 · 骑行按自有车计算</view>
+</view>

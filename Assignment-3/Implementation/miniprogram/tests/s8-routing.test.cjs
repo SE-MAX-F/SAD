@@ -191,12 +191,16 @@ test('S8 真实 HTTP 接受合成授权定位并保持两方向的主线静态�
   const state = createQueryState();
   state.edit({ ...form, locationFix: fix() });
   const { request } = state.start();
+  assert.equal(request.include_access_routes, true);
   const located = await send(request);
   assert.deepEqual(located.conditions.origin, request.conditions.origin);
   assert.ok(['results', 'no_match'].includes(located.overall_state));
   for (const [destinationIndex, count, planId] of [[3, 4, 'P-JD-SP-CJDL-METRO'], [4, 3, 'P-JD-HQ-CJDL-METRO']]) {
     state.edit({ ...form, destinationIndex, departureIntent: 'scheduled', date: '2026-12-18', time: '09:40' });
-    const response = await send(state.start().request);
+    // 这里核对原始静态线路。动态接驳启用时，同一线路会多出独立的骑行候选。
+    const { include_access_routes, ...staticRequest } = state.start().request;
+    assert.equal(include_access_routes, true);
+    const response = await send(staticRequest);
     assert.equal(response.overall_state, 'results');
     assert.equal(response.candidate_outcomes.length, count);
     const candidate = response.candidate_outcomes.find(item => item.plan_id === planId);

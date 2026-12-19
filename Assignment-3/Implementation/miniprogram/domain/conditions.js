@@ -16,7 +16,7 @@ const identities = [
   { label: '教职工', value: 'staff' },
 ];
 
-// 一次定位仅供当前查询使用。与现有结果有效期一致，15 分钟后使用收录参考点。
+// 定位仅保留在内存中。新建查询沿用原定位时间，15 分钟后失效。
 function activeLocation(form, now = Date.now()) {
   const fix = form.locationFix;
   return fix && form.departureIntent === 'now' && !form.departureCleared &&

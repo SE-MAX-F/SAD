@@ -3,7 +3,9 @@ import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { defaultFeedbackDatabase } from './feedback/store.js';
 import { amapRouting, clockLabel } from './amap-routing.js';
+import { cycleToChangji } from './campus-access.js';
 import { readShuttleTimetable } from './maintenance/trips.js';
+import { saveJourneyComparison } from './result-access.js';
 
 const dayOffset = 8 * 3600000;
 const cityCenter = { longitude: 121.47, latitude: 31.23 };
@@ -176,8 +178,10 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
       const travelSeconds = first.seconds + boardingMarginSeconds + rideSeconds + last.seconds;
       const leaveAt = start - (boardingMarginSeconds + first.seconds) * 1000;
       const expectedAtStop = start - boardingMarginSeconds * 1000;
+      const boardingPoint = { coordinate_system: 'GCJ-02', ...a };
       return {
         id: trip.id, vehicle_type: trip.type, title: labels[trip.type], arrive_at: clockLabel(arrive), duration_s: Math.ceil(travelSeconds),
+        elapsed_s: Math.ceil((arrive - departure) / 1000),
         leave_at: clockLabel(leaveAt), shuttle_at: trip.departure_start, board_by: clockLabel(expectedAtStop),
         shuttle_timing: {
           access: { mode: first.transit ? 'transit' : 'walk', duration_s: first.seconds },
@@ -191,9 +195,9 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
         ...shuttleReservation(trip.booking ?? rule.booking, identity, rule.reservation),
         boarding_note: rule.boarding_note,
         legs: [
-          ...(first.transit?.legs ?? [{ kind: '步行到上车点', to: trip.boarding_stop, distance_m: first.meters, point: a }]),
-          { kind: '候车', title: '预计 ' + clockLabel(expectedAtStop).slice(11) + ' 到上车点', point: a },
-          { kind: '乘车', title: labels[trip.type], from: trip.boarding_stop, to: trip.alighting_stop, time: trip.departure_start, point: a },
+          ...(first.transit?.legs ?? [{ kind: '步行到上车点', to: trip.boarding_stop, distance_m: first.meters, point: boardingPoint }]),
+          { kind: '候车', title: '预计 ' + clockLabel(expectedAtStop).slice(11) + ' 到上车点', point: boardingPoint },
+          { kind: '乘车', title: labels[trip.type], from: trip.boarding_stop, to: trip.alighting_stop, time: trip.departure_start, point: boardingPoint },
           ...(last.transit?.legs ?? [{ kind: '下车后步行', to: destination.name, distance_m: last.meters, point: destination }]),
         ],
       };
@@ -209,6 +213,50 @@ async function shuttleRoutes(amap, input, departure, deadline, timetable) {
       '暂无符合时刻或到达限制的班次。坐满发车的班次可在时刻表查看。';
   }
   return finished('shuttle', feasible.slice(0, 5), message, feasible.length ? 'results' : failed ? 'unavailable' : 'no_match');
+}
+
+function boardsAtChangji(plan) {
+  const ride = plan.legs?.find(leg => leg.kind === '乘车');
+  return /^昌吉东路(?:站)?$/.test(ride?.from) && /^(?:地铁)?11号线/.test(ride.title);
+}
+
+async function cycleJourney(maps, origin, destination, departure, deadline, preferences) {
+  // 收录方向由校园查询计算。自选终点从停车后的时刻重新查换乘，保留进站、换乘和出站步行。
+  if (destination.place_id) return [];
+  const access = await cycleToChangji(origin, maps);
+  if (!access) return [];
+  const seconds = access.seconds + access.parking_s;
+  const stationTime = departure + seconds * 1000;
+  if (stationTime >= deadline) return [];
+  const routes = await maps.transit(access.point, destination, stationTime);
+  const options = routes.filter(plan => boardsAtChangji(plan) &&
+    Number.isFinite(plan.duration_s) && plan.duration_s > 0 && stationTime + plan.duration_s * 1000 <= deadline);
+  const best = sortPlans(options, preferences)[0];
+  if (!best) return [];
+  return [{
+    ...best, id: 'cycle-changji-' + best.id, title: '骑行 → ' + best.title,
+    duration_s: seconds + best.duration_s, arrive_at: clockLabel(stationTime + best.duration_s * 1000),
+    legs: [
+      { kind: '骑行', via: access.via, to: access.point.name, point: access.point,
+        distance_m: access.meters, duration_s: access.seconds },
+      { kind: '停车', duration_s: access.parking_s },
+      ...best.legs,
+    ],
+  }];
+}
+
+async function publicJourneys(maps, origin, destination, departure, deadline, preferences) {
+  const [regular, cycle] = await Promise.allSettled([
+    maps.transit(origin, destination, departure),
+    cycleJourney(maps, origin, destination, departure, deadline, preferences),
+  ]);
+  const routes = regular.status === 'fulfilled' ? regular.value : [];
+  const plans = routes.filter(route => departure + route.duration_s * 1000 <= deadline);
+  if (cycle.status === 'fulfilled') plans.push(...cycle.value);
+  if (!plans.length && regular.status === 'rejected') {
+    return finished('public', [], '高德公交和地铁查询暂不可用，请检查地图配置后重试。', 'unavailable');
+  }
+  return finished('public', sortPlans(plans, preferences), plans.length ? '' : '高德暂无符合条件的公交或地铁方案。');
 }
 
 export async function compareJourneys(input, { now = Date.now, amap, timetable = savedTimetable } = {}) {
@@ -238,19 +286,67 @@ export async function compareJourneys(input, { now = Date.now, amap, timetable =
   const school = Promise.resolve().then(() => shuttleRoutes(maps, input, departure, deadline, timetable()))
     .catch(() => finished('shuttle', [], '校车资料暂不可用，请稍后重试。', 'unavailable'));
   const groups = shuttle_only ? [await school] : await Promise.all([
-    maps.transit(origin, destination, departure).then((routes) => {
-      const plans = routes.filter(route => departure + route.duration_s * 1000 <= deadline);
-      return finished('public', sortPlans(plans, preferences), plans.length ? '' : '高德暂无符合条件的公交或地铁方案。');
-    }).catch(() => finished('public', [], '高德公交和地铁查询暂不可用，请检查地图配置后重试。', 'unavailable')),
+    publicJourneys(maps, origin, destination, departure, deadline, preferences),
     school,
   ]);
   return { departure_at: clockLabel(departure), groups };
 }
 
+// 一次合并校车和公共交通。模型只接收线路名和已计算的对比，不接收用户的起终点。
+export function journeyComparison({ groups, departure_at }, input) {
+  const routes = new Map();
+  for (const group of groups) {
+    for (const plan of group.plans) {
+      const rides = plan.legs.filter(leg => leg.kind === '乘车');
+      const cycle = plan.legs.some(leg => leg.kind === '骑行');
+      const approach = cycle ? '骑行' : boardsAtChangji(plan) && plan.legs[0]?.kind === '步行' ? '步行' : '';
+      const lines = rides.map(r => r.title?.replace(/[（(].*$/, '').replace(/^(上海)?地铁/, '')).filter(Boolean);
+      const shuttle = group.kind === 'shuttle';
+      const start = shuttle && plan.shuttle_at ? departure_at.slice(0, 11) + plan.shuttle_at : '';
+      const ride = { type: 'ride', start_at: start };
+      const name = shuttle ? [plan.shuttle_at, plan.title].filter(Boolean).join(' ') :
+        (approach ? approach + '至昌吉东路转' : '') + (lines.join('转') || '公共交通');
+      const trip = {
+        itinerary_id: plan.id, plan_id: plan.id, arrive_at: plan.arrive_at,
+        duration_s: plan.elapsed_s ?? plan.duration_s, walk_distance_m: plan.walk_distance_m,
+        total_fare_fen: planMetrics.total_fare_fen(plan), fare_complete: !cycle && Number.isFinite(plan.fare_yuan),
+        transfer_count: planMetrics.transfer_count(plan), rental_excluded: cycle, steps: [ride],
+      };
+      routes.set(plan.id, { name, trip, ride, approach, scheduled: Boolean(start),
+        reservation: plan.reservation_state, standbyNote: '' });
+    }
+  }
+  return saveJourneyComparison(routes, { departure_at, latest_arrival_at: input.latest_arrival_at,
+    preferences: [...new Set(input.preferences || [])] });
+}
+
+export async function boardingWalk(input, maps = amapRouting()) {
+  const { origin, destination } = input ?? {};
+  if (![origin, destination].every(point => pointValid(point) && metersBetween(point, cityCenter) <= 100000)) {
+    throw new RangeError('请在上海市内选择有效的出发地和上车点。');
+  }
+  if (metersBetween(origin, destination) < 1) return { duration_s: 0, distance_m: 0, steps: [] };
+  const route = await maps.walkingGuide(origin, destination);
+  if (!route) throw new RangeError('未找到完整步行路线，请核对位置或打开微信地图。');
+  return route;
+}
+
+export async function handleBoardingWalk(request, response) {
+  response.set('Cache-Control', 'no-store');
+  try {
+    return response.json(await boardingWalk(request.body));
+  } catch (error) {
+    if (error instanceof RangeError) return response.status(422).json({ message: error.message });
+    return response.status(503).json({ message: '步行路线暂时不可用，请稍后重试。' });
+  }
+}
+
 export async function handleJourneyComparison(request, response) {
   response.set('Cache-Control', 'no-store');
   try {
-    return response.json(await compareJourneys(request.body));
+    const journey = await compareJourneys(request.body);
+    if (!request.body.shuttle_only) journey.comparison = journeyComparison(journey, request.body);
+    return response.json(journey);
   } catch (error) {
     if (error instanceof RangeError) return response.status(422).json({ message: error.message });
     return response.status(503).json({ message: '出行查询暂不可用，请稍后重试。' });

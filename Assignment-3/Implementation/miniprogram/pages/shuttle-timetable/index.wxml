@@ -1,7 +1,7 @@
 <view class="screen shuttle-screen">
-  <view wx:if="{{loading}}" class="card muted" aria-role="status">正在读取班次…</view>
-  <view wx:elif="{{error}}" class="card">
-    <view class="error">{{error}}</view>
+  <view wx:if="{{shuttleLoading && !shuttleRefreshing}}" class="card muted" aria-role="status">正在读取班次…</view>
+  <view wx:elif="{{shuttleError}}" class="card">
+    <view class="error">{{shuttleError}}</view>
     <button class="secondary stack" bindtap="loadTimetable">重新读取</button>
   </view>
   <block wx:else>
@@ -14,11 +14,11 @@
       </picker>
     </view>
 
-    <view wx:if="{{trips.length}}" class="published-summary">
+    <view class="published-summary">
       <text>共 {{trips.length}} 个班次</text>
       <button class="refresh-timetable" hover-class="trip-pressed" bindtap="loadTimetable">刷新时刻表</button>
     </view>
-    <view wx:else class="card muted">当前方向和车型下没有已收录的班次。</view>
+    <view wx:if="{{!trips.length}}" class="card muted">当前方向和车型下没有已收录的班次。</view>
     <view wx:for="{{trips}}" wx:key="id" class="shuttle-row">
       <button class="trip-line" data-id="{{item.id}}" bindtap="toggleTrip" aria-expanded="{{openId === item.id}}" hover-class="trip-pressed">
         <view class="trip-line-top">
@@ -37,12 +37,24 @@
         <view wx:if="{{item.stopLabel}}"><text class="trip-label">经停</text>{{item.stopLabel}}</view>
         <view wx:if="{{item.duration}}"><text class="trip-label">预计车程</text>{{item.duration}}</view>
         <view wx:if="{{item.validity}}"><text class="trip-label">适用期</text>{{item.validity}}</view>
-        <view wx:if="{{item.holidayLabel}}"><text class="trip-label">节假日</text>{{item.holidayLabel}}</view>
-        <view wx:if="{{item.calendar_note}}" class="wrap">{{item.calendar_note}}</view>
-        <view wx:if="{{item.exceptionLabels.length}}" class="trip-exceptions">
-          <view class="trip-label">例外日期</view>
-          <view wx:for="{{item.exceptionLabels}}" wx:for-item="exception" wx:key="*this">{{exception}}</view>
+        <view wx:if="{{item.holidayLabel || (item.calendar_note && item.exceptions.length)}}" class="trip-calendar">
+          <view wx:if="{{item.holidayLabel}}"><text class="trip-label">节假日</text>{{item.holidayLabel}}</view>
+          <button wx:if="{{item.calendar_note && item.exceptions.length}}" class="calendar-link"
+            hover-class="trip-pressed" bindtap="showCalendarNote">运行说明<view aria-hidden="true" class="special-arrow"></view></button>
         </view>
+        <view wx:if="{{arrangements.hasPast || arrangements.rows.length}}" class="trip-special">
+          <button wx:if="{{arrangements.hasPast}}" class="special-toggle" hover-class="trip-pressed"
+            bindtap="togglePastArrangements" aria-expanded="{{arrangements.showPast}}">
+            <text class="trip-label">特殊安排</text>
+            <view class="special-action">{{arrangements.showPast ? '收起往期' : '查看往期'}}<view aria-hidden="true" class="special-arrow {{arrangements.showPast ? 'up' : ''}}"></view></view>
+          </button>
+          <view wx:else class="trip-label">特殊安排</view>
+          <view wx:for="{{arrangements.rows}}" wx:for-item="row" wx:key="action" class="special-row">
+            <text>{{row.dates}}</text>
+            <text class="special-state {{row.action}}">{{row.label}}</text>
+          </view>
+        </view>
+        <view wx:if="{{item.calendar_note && !item.exceptions.length}}" class="wrap trip-calendar-note">{{item.calendar_note}}</view>
         <view wx:if="{{item.route_note}}" class="wrap">{{item.route_note}}</view>
         <view wx:if="{{rules[item.type]}}" class="trip-rules">
           <view wx:if="{{rules[item.type].eligibility}}"><text class="trip-label">乘车资格</text>{{rules[item.type].eligibility}}</view>

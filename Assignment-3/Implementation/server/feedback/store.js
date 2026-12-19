@@ -58,6 +58,12 @@ export function createFeedbackStore(database) {
     ) STRICT;
     CREATE INDEX IF NOT EXISTS feedback_review_queue ON feedback_submissions (review_state, submitted_at DESC)
       WHERE state = 'saved';
+    CREATE TABLE IF NOT EXISTS feedback_photos (
+      feedback_id TEXT NOT NULL REFERENCES feedback_submissions(feedback_id) ON DELETE CASCADE,
+      position INTEGER NOT NULL CHECK (position BETWEEN 0 AND 2),
+      content BLOB NOT NULL,
+      PRIMARY KEY (feedback_id, position)
+    ) STRICT;
   `);
 
   const register = database.prepare(`
@@ -74,6 +80,14 @@ export function createFeedbackStore(database) {
     UPDATE feedback_submissions SET state = 'failed', payload_hash = ?, error_code = ?
     WHERE submission_key = ? AND state = 'pending' RETURNING *
   `);
+  const insertPhoto = database.prepare('INSERT INTO feedback_photos VALUES (?, ?, ?)');
+  const readPhoto = database.prepare('SELECT content FROM feedback_photos WHERE feedback_id = ? AND position = ?');
+  const countPhotos = database.prepare('SELECT count(*) AS total FROM feedback_photos WHERE feedback_id = ?');
+  function withPhotos(row) {
+    const feedback = readRecord(row);
+    if (feedback) feedback.photo_count = countPhotos.get(row.feedback_id).total;
+    return feedback;
+  }
   const reviewFields = `feedback_id, plan_id, viewed_version_id, snapshot_json, issue_type, description, submitted_at,
     review_state, review_revision, review_evidence, review_conclusion, reviewer, reviewed_at, resolution_version_id`;
   const list = database.prepare(`
@@ -99,19 +113,28 @@ export function createFeedbackStore(database) {
       const row = readSubmission.get(key);
       return row && timingSafeEqual(digest(token), row.token_hash) ? row : null;
     },
-    submit(key, body, errorCode) {
+    submit(key, body, errorCode, photos = []) {
       const hash = digest(JSON.stringify(body)).toString('hex');
-      // 同一个 UPDATE 同时保存正文和提交结果。并发请求只有一条能写入 pending 记录。
-      const updated = errorCode
-        ? fail.get(hash, errorCode, key)
-        : save.get(hash, `F-${randomUUID()}`, body.issue_type, body.description, new Date().toISOString(), key);
-      const row = updated ?? readSubmission.get(key);
-      return row?.payload_hash === hash ? row : null;
+      // 只有首次从 pending 转为 saved 的请求能写入照片。图片失败时正文与回执一并回滚。
+      database.exec('BEGIN IMMEDIATE');
+      try {
+        const updated = errorCode
+          ? fail.get(hash, errorCode, key)
+          : save.get(hash, `F-${randomUUID()}`, body.issue_type, body.description, new Date().toISOString(), key);
+        if (updated && !errorCode) photos.forEach((photo, index) => insertPhoto.run(updated.feedback_id, index, photo));
+        const row = updated ?? readSubmission.get(key);
+        database.exec('COMMIT');
+        return row?.payload_hash === hash ? row : null;
+      } catch (error) {
+        database.exec('ROLLBACK');
+        throw error;
+      }
     },
-    list: () => list.all().map(readRecord),
-    read: (id) => readRecord(readFeedback.get(id)),
+    list: () => list.all().map(withPhotos),
+    read: (id) => withPhotos(readFeedback.get(id)),
+    photo: (id, index) => readPhoto.get(id, index)?.content,
     review(feedback, change, reviewer) {
-      return readRecord(updateReview.get(change.state, change.evidence, change.conclusion, reviewer,
+      return withPhotos(updateReview.get(change.state, change.evidence, change.conclusion, reviewer,
         new Date().toISOString(), change.version, feedback.feedback_id, feedback.review_revision));
     },
   };

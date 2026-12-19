@@ -1,14 +1,22 @@
+// 骑行方案保留公交地铁票价，租车费缺项时不拿票价代替全程费用。
+export function comparisonTrip(trip) {
+  return trip.steps?.[0]?.type === 'cycle' ? { ...trip, rental_excluded: true, fare_complete: false } : trip;
+}
+
 // 比较对象和数值全部来自同一份查询结果。模型仅选择要展示的事实。
 function describe(result, id) {
+  if (result.journeyRoutes) return result.journeyRoutes.get(id);
   const row = result.candidate_outcomes.find(c => c.state === 'applicable' && c.itinerary?.itinerary_id === id);
   if (!row) return;
   const info = result.plan_display?.[row.plan_id];
-  const trip = row.itinerary;
+  const trip = comparisonTrip(row.itinerary);
   const ride = trip.steps?.find(step => step.type === 'ride');
-  const name = info?.line_names?.[ride?.leg_id]?.replace(/（.*$/, '');
+  const line = info?.line_names?.[ride?.leg_id]?.replace(/（.*$/, '');
+  const approach = ride?.from === 'METRO-CHANGJIDONGLU' ? (trip.steps[0].type === 'cycle' ? '骑行' : '步行') : '';
+  const name = line && approach ? approach + '至昌吉东路转' + line.replace(/^上海地铁/, '') : line;
   if (!name || !ride || info.version_id !== row.version_id || row.version_id !== trip.version_id ||
       row.plan_id !== trip.plan_id || trip.query_id !== result.query_id) return;
-  return { trip, ride, name, reservation: info.reservation?.status, standbyNote: info.reservation?.standby_note || '' };
+  return { trip, ride, name, approach, reservation: info.reservation?.status, standbyNote: info.reservation?.standby_note || '' };
 }
 
 function span(seconds) {
@@ -63,7 +71,7 @@ function deltaText(key, a, b) {
 }
 
 // 在同一对方案内陈述收益与代价，避免把不同备选的最低费用、最少步行拼成一条路线。
-function comparePair(first, other, preferences, common) {
+function comparePair(first, other, preferences, common, compact = false) {
   const a = first.trip, b = other.trip;
   const positives = [], negatives = [];
   for (const key of new Set([...preferences, duration, fare, walk, transfers])) {
@@ -72,9 +80,14 @@ function comparePair(first, other, preferences, common) {
   }
   const equal = preferences[0];
   const intro = !common && known(a, equal) && a[equal] === b[equal] ? '两者' + equalText(equal, a) + '。' : '';
-  const gains = positives.join('，');
-  const losses = negatives.join('，');
+  const gains = compact ? positives[0] : positives.join('，');
+  const losses = compact ? negatives[0] : negatives.join('，');
   const changes = gains && losses ? gains + '，但' + losses : gains || losses;
+  if (first.approach && other.approach && a.plan_id === b.plan_id) {
+    const both = '到昌吉东路站，' + first.approach + '和' + other.approach;
+    return changes ? intro + '前往昌吉东路站，' + first.approach + '比' + other.approach + changes + '。'
+      : both + '的已知指标相同。';
+  }
   if (!changes) return first.name + '与' + other.name + '的已知指标相同。';
   return intro + first.name + '比' + other.name + changes + '。';
 }
@@ -86,7 +99,9 @@ function tripStamp(at, departure) {
 function singleSummary(trip, line, conditions) {
   const ride = trip.steps.find(step => step.type === 'ride');
   const stamp = at => tripStamp(at, conditions.departure_at);
-  const start = ride ? (line?.name || '首段') + ' ' + stamp(ride.start_at) + ' 发车，' : '';
+  const start = line?.scheduled ? line.name + '发车，' :
+    ride?.start_at ? (line?.name || '首段') + ' ' + stamp(ride.start_at) + ' 发车，' :
+    line ? line.name + '，' : '';
   const wait = trip.steps.find(step => step.type === 'wait');
   const buffer = wait && trip.steps.indexOf(wait) < trip.steps.indexOf(ride) && wait.duration_s <= 180 ?
     (wait.duration_s ? '预计仅提前 ' + span(wait.duration_s) + ' 到站，请留意步行时间。' : '到站后没有候车余量。') : '';
@@ -99,7 +114,7 @@ function singleSummary(trip, line, conditions) {
 function walkingAdvice(first, earlier, warning, departure) {
   const walkMore = '多走 ' + warning.extra_walk_m + ' 米';
   const arriveSooner = '早到 ' + span(warning.earlier_by_s);
-  const ride = tripStamp(earlier.ride.start_at, departure) + ' 的' + earlier.name;
+  const ride = earlier.ride.start_at && !earlier.scheduled ? tripStamp(earlier.ride.start_at, departure) + ' 的' + earlier.name : earlier.name;
   const arrival = '预计 ' + tripStamp(earlier.trip.arrive_at, departure) + ' 到达';
   const action = earlier.reservation === 'required' ? '如已预约，建议优先乘 ' : '建议优先乘 ';
   return [
@@ -109,17 +124,22 @@ function walkingAdvice(first, earlier, warning, departure) {
 }
 
 // 整页建议覆盖排序中的所有路线，包含小程序收起的晚班。只让模型选择首屏要解释的对比。
-export function overviewFacts(result) {
+export function overviewFacts(result, focusFirstPair = false) {
   const { ranked, unranked, preferences_used: prefs, tie_breaker: secondary } = result.ranking;
   const ids = ranked.concat(unranked);
-  const trips = ids.map(id => result.candidate_outcomes.find(c =>
-    c.state === 'applicable' && c.itinerary?.itinerary_id === id)?.itinerary);
   const routes = ids.map(id => describe(result, id));
+  const trips = ids.map((id, index) => routes[index]?.trip || result.candidate_outcomes.find(c =>
+    c.state === 'applicable' && c.itinerary?.itinerary_id === id)?.itinerary);
   const notes = [], details = [];
   const overview = { intro: '', choices: [], notes, details };
   const first = routes[0];
   if (trips.some(t => !t)) throw new Error('INVALID_RANKING');
-  if (trips.some(t => !t.fare_complete)) notes.push(trips.length === 1 ? '总票价未知。' : '部分路线票价未知。');
+  if (trips.some(t => t.rental_excluded)) {
+    const showRental = !focusFirstPair || prefs.includes(fare) || trips.slice(0, 2).some(t => t.rental_excluded);
+    (showRental ? notes : details).push(prefs.includes(fare)
+      ? '租车费未知，骑行方案未参与比价。' : '骑行方案另计租车费。');
+  }
+  if (trips.some(t => !t.fare_complete && !t.rental_excluded)) notes.push(trips.length === 1 ? '总票价未知。' : '部分路线票价未知。');
   if (trips.length === 1) {
     overview.choices.push(singleSummary(trips[0], first, result.conditions));
     if (first?.reservation === 'required') notes.push('乘车需提前预约。' + first.standbyNote);
@@ -133,7 +153,9 @@ export function overviewFacts(result) {
     overview.choices.push('已查到 ' + ids.length + ' 个方案，请查看各方案的发车和到达时间。');
     return overview;
   }
-  if (unranked.length) notes.push(unranked.length + ' 个方案未纳入排序。');
+  if (unranked.length && !(prefs.includes(fare) && trips.slice(ranked.length).every(t => t.rental_excluded))) {
+    notes.push(unranked.length + ' 个方案未纳入排序。');
+  }
   if (ranked.length === 1) {
     overview.choices.push(singleSummary(first.trip, first, result.conditions));
   } else {
@@ -151,14 +173,29 @@ export function overviewFacts(result) {
       if (otherMetrics.length) notes.push(earlier.name + '比' + first.name + otherMetrics.join('，') + '。');
     }
     for (const other of group.slice(1)) {
-      if (other !== earlier) (earlier ? details : overview.choices).push(comparePair(first, other, keys, same));
+      if (other === earlier) continue;
+      const comparison = comparePair(first, other, keys, same);
+      if (earlier || (focusFirstPair && other !== group[1])) details.push(comparison);
+      else {
+        overview.choices.push(comparison);
+        if (focusFirstPair) {
+          const brief = comparePair(first, other, keys, same, true);
+          if (brief !== comparison) overview.choices.push(brief);
+        }
+      }
     }
-    const backup = sameStopBackup(result, first, group[1]);
+    const backup = !result.journeyRoutes && sameStopBackup(result, first, group[1]);
     if (backup) details.push(backup);
   }
   for (const route of routes) {
     if (route.reservation !== 'required') continue;
-    (route === first || route === earlier ? notes : details).push(route.name + '需提前预约。' + route.standbyNote);
+    const featured = route === first || route === earlier;
+    if (focusFirstPair && featured) {
+      if (route === first) notes.push('乘车需提前预约。');
+      if (route.standbyNote) details.push(route.name + '需提前预约。' + route.standbyNote);
+    } else {
+      (featured ? notes : details).push(route.name + '需提前预约。' + route.standbyNote);
+    }
   }
   return overview;
 }
@@ -188,6 +225,7 @@ function sameTravelDay(result, primary, other) {
 }
 
 function sameStopBackup(result, primary, other) {
+  if (primary.approach && primary.trip.plan_id === other.trip.plan_id) return;
   const time = at => at.slice(11, 16);
   const a = primary.ride;
   const b = other.ride;

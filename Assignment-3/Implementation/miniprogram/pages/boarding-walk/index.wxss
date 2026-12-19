@@ -1,0 +1,32 @@
+.walk { min-height: 100vh; box-sizing: border-box; background: linear-gradient(#e5f2ff, #f3f7fd 70%); color: #102344; padding: 18rpx 28rpx calc(116px + env(safe-area-inset-bottom)); }
+.panel, .map-wrap { margin-bottom: 16rpx; background: #fff; border-radius: 28rpx; box-shadow: 0 4rpx 14rpx rgba(33,77,133,.05); overflow: hidden; }
+.panel { padding: 22rpx 26rpx; }
+.target, .from, .metrics, .heading-row, .step { display: flex; align-items: center; gap: 9px; }
+.from { font-size: 14px; color: #52647d; margin-bottom: 5px; }
+.target, .heading-row { font-weight: 650; font-size: 17px; }
+.point { width: 11px; height: 11px; border-radius: 50%; background: #ee594f; flex: none; }
+.origin { background: #04a67b; }
+.metrics { border-top: 1px solid #e9eff7; padding-top: 7px; margin-top: 9px; color: #425572; font-size: 14px; }
+.total { font-size: 19px; font-weight: 650; color: #1554e8; }
+.near { color: #086445; }
+.source { margin-left: auto; font-size: 12px; white-space: nowrap; }
+.hint { color: #52647d; font-size: 14px; margin: 6px 0; }
+.reason { background: #fff4dd; color: #694415; padding: 9px; border-radius: 8px; }
+.map { width: 100%; height: 32vh; }
+.map.short-map { height: 25vh; }
+.directions { padding-top: 2px; }
+.heading-row { justify-content: space-between; }
+.steps { max-height: 34vh; }
+.step, .action, .text-button { border: 0; padding: 8px; line-height: 1.45; min-height: 44px; display: flex; justify-content: center; align-items: center; font-size: 15px; }
+.step { justify-content: flex-start; text-align: left; background: white; color: #233956; font-weight: 400; border-radius: 10px; }
+.number { border-radius: 50%; text-align: center; line-height: 23px; width: 23px; flex: none; font-size: 13px; background: #edf2fb; color: #52647d; }
+.selected { background: #eaf2ff; color: #124ac5; font-weight: 600; }
+.selected .number, .action.primary { color: white; background: #1554e8; }
+.walk-actions { position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 28rpx env(safe-area-inset-bottom); box-shadow: 0 -2px 14px rgba(25,48,80,.07); background: white; }
+.walk-actions .row { display: flex; justify-content: space-around; }
+.action { font-weight: 600; font-size: 16px; border-radius: 10px; }
+.panel .action { margin-top: 10px; }
+.pale { background: #e9f1ff; color: #1554e8; }
+.text-button { background: transparent; color: #1554e8; font-size: 14px; padding: 0; }
+.row .text-button { flex: 1; white-space: nowrap; }
+button:active { opacity: .8; }

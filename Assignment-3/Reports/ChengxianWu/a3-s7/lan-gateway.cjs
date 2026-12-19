@@ -19,7 +19,8 @@ const routes = {
     /^\/api\/v1\/feedback-submissions\/[A-Za-z0-9_-]+$/,
   ],
   POST: [
-    /^\/api\/v1\/(queries|journey-comparison|ai\/parse|timetables\/imports|timetables\/ocr|feedback|feedback-submissions)$/,
+    /^\/api\/v1\/(queries|journey-comparison|boarding-walk|timetables\/imports|timetables\/ocr|feedback|feedback-submissions)$/,
+    /^\/api\/v1\/ai\/(parse|transcribe)$/,
     /^\/api\/v1\/timetables\/[A-Za-z0-9_-]+\/conditions$/,
     /^\/api\/v1\/results\/[A-Za-z0-9_-]+\/(explanations|guide-answers)$/,
   ],
@@ -49,6 +50,7 @@ const listener = http.createServer((request, response) => {
     hostname: '127.0.0.1', port: 3000, method: request.method, path: request.url, headers,
     timeout: path === '/api/v1/timetables/ocr' ? 65_000 : 20_000,
   }, upstream => {
+    if (upstream.headers['cache-control'] === 'no-store') response.setHeader('Cache-Control', 'no-store');
     response.writeHead(upstream.statusCode, { 'Content-Type': upstream.headers['content-type'] ?? 'application/json' });
     upstream.on('error', () => response.destroy());
     upstream.pipe(response);

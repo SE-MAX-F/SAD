@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { saveResult } from './result-access.js';
 import { planSource } from './plan-source.js';
+import { campusAccess } from './campus-access.js';
 
 const queryScript = fileURLToPath(new URL('../query-design/run_query.py', import.meta.url));
 const demoPlanData = fileURLToPath(new URL('../query-design/data/demo-route.json', import.meta.url));
@@ -41,10 +42,11 @@ export function runCalculation(mode, payload, resultId) {
   return runPythonJson(args, payload);
 }
 
-export function runPythonJson(args, payload, timeout = 10_000, python = 'python') {
+export function runPythonJson(args, payload, timeout = 10_000, python = 'python', maxBuffer = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     const child = execFile(python, args, {
       encoding: 'utf8',
+      maxBuffer,
       timeout,
       windowsHide: true,
     }, (error, stdout) => {
@@ -87,6 +89,7 @@ async function confirmAdjustment(selection, request, now, resultId, response) {
     confirmed_at: now,
     suggested_departure_at: adjustment.suggested_departure_at,
     target_plan_id: candidate.plan_id,
+    target_access_mode: candidate.access_mode,
     expected_version_id: candidate.version_id,
     new_query_id: request.query_id,
     new_request_revision: request.request_revision,
@@ -127,6 +130,9 @@ export async function handleQuery(request, response) {
   try {
     if (adjustment_selection !== undefined) {
       return await confirmAdjustment(adjustment_selection, query, now, resultId, response);
+    }
+    if (request.body.include_access_routes === true) {
+      query._access = await campusAccess(actualConditions);
     }
     if (actualConditions.latest_arrival_at == null) {
       return response.json(saveResult(await runCalculation('query', query, resultId)));

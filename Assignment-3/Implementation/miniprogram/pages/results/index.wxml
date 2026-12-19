@@ -1,6 +1,5 @@
 <import src="./journey.wxml" />
-<block wx:if="{{journeyMode}}"><template is="journey-results" data="{{journey, openJourneyId}}" /></block>
-<view wx:else class="comparison">
+<view class="comparison">
   <view wx:if="{{view.route}}" class="summary">
     <view class="route">
       <view class="place"><view class="dot"></view>{{view.originName}}</view>
@@ -15,6 +14,7 @@
       <button class="link edit" hover-class="pressed" bindtap="edit"><view class="icon compose"></view>修改条件</button>
     </view>
     <view wx:if="{{view.limitText}}" class="limit">最晚 {{view.limitText}} 到达</view>
+    <view wx:if="{{view.accessNotice}}" class="note">{{view.accessNotice}}</view>
     <view wx:if="{{view.campusScope}}" class="note">{{view.campusScope}}按校区范围计算</view>
     <view wx:if="{{view.luggage}}" class="note">行李 · {{view.luggage}}</view>
     <view wx:if="{{mode === 'MOCK' || view.sourceLabel}}" class="note">{{mode === 'MOCK' ? '离线样例' : view.sourceLabel}}</view>
@@ -39,15 +39,17 @@
   </view>
 
   <block wx:if="{{view.status === 'results'}}">
-    <view wx:if="{{mode === 'API' && view.plans.length > 1}}" class="tabs">
+    <view wx:if="{{mode === 'API' && view.canSort && view.plans.length > 1}}" class="tabs">
       <button wx:for="{{sortOptions}}" wx:key="key" data-key="{{item.key}}" data-result-id="{{view.resultId}}"
         class="sort {{view.activeSort === item.key ? 'active' : ''}}" hover-class="pressed" bindtap="changeSort"
-        aria-label="{{item.label + (view.activeSort === item.key ? '，当前排序' : '，重新查询')}}">{{item.label}}</button>
+        aria-label="{{item.label + (view.activeSort === item.key ? '，当前排序' : '，切换排序')}}">{{item.label}}</button>
     </view>
-    <view wx:if="{{explanation || explanationAction || view.walkWarning}}" class="advice {{view.walkWarning ? 'time-caution' : ''}}">
+    <view wx:if="{{explanation || explanationAction || view.walkWarning || view.summary}}" class="advice {{view.walkWarning ? 'time-caution' : ''}}">
       <view class="advice-top">
         <view wx:if="{{view.walkWarning && !advice.length}}" class="caution-label">到达时间提醒</view>
+        <view wx:elif="{{view.summary && !advice.length}}" class="ai-label">方案对比</view>
         <view wx:else class="ai-label"><view class="ai-spark"></view>AI 出行建议</view>
+        <text wx:if="{{explanationLoading && view.summary}}" class="note">AI 分析中…</text>
         <button wx:if="{{advice.length > 1 || longAdvice}}" class="link advice-toggle" bindtap="toggleAdvice"
           hover-class="pressed" aria-expanded="{{adviceExpanded}}">{{adviceExpanded ? '收起' : '展开全部'}}<view class="chevron {{adviceExpanded ? 'up' : ''}}"></view></button>
       </view>
@@ -58,8 +60,8 @@
           </view>
         </block>
       </block>
-      <view wx:elif="{{view.walkWarning && explanationAction !== 'requery'}}">{{view.walkWarning}}</view>
-      <view wx:if="{{!advice.length && (explanation || explanationAction)}}" class="advice-status">
+      <view wx:elif="{{view.summary || view.walkWarning}}">{{view.summary || view.walkWarning}}</view>
+      <view wx:if="{{!advice.length && (explanation || explanationAction) && !(explanationLoading && view.summary)}}" class="advice-status">
         <text>{{explanation}}</text>
         <button wx:if="{{!explanationLoading && (explanationAction === 'request' || explanationAction === 'retry')}}" class="link" hover-class="pressed" bindtap="loadExplanation">{{explanationAction === 'retry' ? '重新获取建议' : '获取 AI 建议'}}</button>
         <button wx:elif="{{explanationAction === 'requery'}}" class="link" hover-class="pressed" bindtap="retry">重新查询</button>
@@ -75,41 +77,30 @@
     </view>
     <view wx:if="{{view.commonStop}}" class="shared with-icon"><view class="icon pin"></view>均在{{view.commonStop}}上车</view>
 
-    <view wx:for="{{view.plans}}" wx:key="id" wx:if="{{!item.later || showLater}}" class="panel plan {{index === 0 && view.advantageText ? 'preferred' : ''}}"
-      bindtap="openGuide" data-id="{{item.id}}" hover-class="plan-pressed">
-      <view wx:if="{{item.unranked}}" class="warning">比较指标缺项，未纳入排序</view>
-      <view wx:elif="{{index === 0 && view.advantageText}}" class="reason">
-        <text class="ribbon">推荐方案</text>
-        <text class="advantage">{{view.advantageText}}</text>
-      </view>
-      <template is="plan-timing"
-        data="{{arrivalTime: item.arrival, arrivalDay: item.arrivalDay, durationParts: item.durationParts}}" />
-      <view wx:if="{{item.deadlineTight}}" class="warning">预计恰好在最晚时刻到达，没有预留时间。</view>
-      <template is="plan-lines" data="{{lines: item.lines, title: item.name || item.title}}" />
-      <view wx:if="{{item.departureText || item.rideOnly || item.reservation}}" class="departure">
-        <view wx:if="{{item.departureText || item.rideOnly}}" class="with-icon"><view class="icon clock"></view>{{item.departureText || '发车时间待核对'}}</view>
-        <text wx:if="{{item.leaveAtTime}}" class="note">建议 {{item.leaveAtTime}} 出门</text>
-        <text wx:if="{{item.rideDurationText}}" class="note">乘车约 {{item.rideDurationText}}</text>
-        <view wx:if="{{item.reservation}}" class="{{item.reservation === '需提前预约' ? 'required' : 'note'}}">{{item.reservation}}</view>
-      </view>
-      <view wx:if="{{item.reservationStandby}}" class="note">{{item.reservationStandby}}</view>
-      <view wx:if="{{item.boardingName && !view.commonStop}}" class="boarding with-icon"><view class="icon pin"></view>{{item.boardingName}}上车</view>
-      <view class="metrics">
-        <text>{{item.fare}}</text><text class="sep"></text><text>步行 {{item.walkText}}</text><text class="sep"></text>
-        <text>{{item.transfers === '0 次' ? '无需换乘' : '换乘 ' + item.transfers}}</text>
-      </view>
-      <view wx:if="{{item.fareSubtotal || item.fareDetails}}" class="note fare">{{item.fareSubtotal}}{{item.fareSubtotal && item.fareDetails ? ' · ' : ''}}{{item.fareDetails}}</view>
-      <view class="card-actions">
-        <button class="link guide" hover-class="pressed" data-id="{{item.id}}" catchtap="openGuide">{{item.selected ? '已选 · ' : ''}}查看攻略<view class="chevron"></view></button>
-      </view>
-    </view>
+    <block wx:for="{{view.plans}}" wx:key="id">
+      <template wx:if="{{!item.later || showLater}}" is="comparison-card"
+        data="{{item, commonStop: view.commonStop, reason: index === 0 ? view.advantageText : ''}}" />
+    </block>
     <button wx:if="{{view.laterCount}}" class="later-toggle" hover-class="pressed" bindtap="toggleLater" aria-expanded="{{showLater}}">
       {{showLater ? '收起更晚的班次' : '另有 ' + view.laterCount + ' 个更晚的班次'}}<view class="chevron {{showLater ? 'up' : ''}}"></view>
     </button>
   </block>
-  <template wx:if="{{campusShuttles}}" is="journey-section"
-    data="{{section: campusShuttles, loading: campusShuttles.loading, shuttle: true,
-      compact: !campusShuttles.loading && !campusShuttles.plans.length, openJourneyId}}" />
+  <view wx:if="{{view.mapSource}}" class="note indent">路线来源 · {{view.mapSource}}</view>
+  <view wx:for="{{view.notices}}" wx:key="kind" class="group-feedback note">
+    <text>{{item.title}} · {{item.message}}</text>
+    <button wx:if="{{item.retry}}" class="link group-action" bindtap="retry">重试查询</button>
+  </view>
+  <view wx:if="{{campusShuttles}}" class="route-group">
+    <view wx:if="{{campusShuttles.cards.length}}" class="row group-heading">
+      <view class="heading">补充校车班次</view><text class="note">学校班次 · 高德接驳</text>
+    </view>
+    <view wx:if="{{campusShuttles.loading}}" class="note" aria-live="polite">正在补查校车…</view>
+    <view wx:elif="{{campusShuttles.message}}" class="group-feedback note" aria-live="polite">
+      <text>{{campusShuttles.message}}</text>
+      <button wx:if="{{campusShuttles.state === 'unavailable' || campusShuttles.state === 'results'}}" class="link group-action" bindtap="retry">重试查询</button>
+    </view>
+    <template wx:for="{{campusShuttles.cards}}" wx:key="id" is="comparison-card" data="{{item}}" />
+  </view>
   <view wx:if="{{diagnoses.length}}" class="panel diagnosis-panel">
     <button class="diagnosis-toggle" bindtap="toggleDiagnoses" aria-expanded="{{diagnosesExpanded}}" hover-class="pressed">
       <text>{{diagnosisSummary}}</text>
