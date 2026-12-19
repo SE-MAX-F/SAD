@@ -182,7 +182,8 @@ test('两校区旧查询无匹配时补查校车并保留原方案页', async t 
   const card = results.data.campusShuttles.plans[0];
   assert.equal(card.arrivalTime, '10:56');
   assert.equal(card.boardingDeadline, '09:53');
-  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 26, unit: '分钟' }, { value: 29, unit: '秒' }]);
+  assert.equal(card.duration_s, 5189);
+  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 26, unit: '分钟' }]);
   assert.equal(card.shuttleRideDuration, '55 分钟');
   assert.deepEqual(card.phases.map(phase => phase.duration), ['5 分钟 45 秒', '19 分钟 15 秒', '55 分钟', '6 分钟 29 秒']);
   results.toggleJourney(event({ id: 'school-trip' }));

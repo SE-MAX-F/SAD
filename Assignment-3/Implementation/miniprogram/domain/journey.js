@@ -28,7 +28,7 @@ function tabsFor(context) {
     const shared = plans.some(other => other.id !== p.id && other.planId === p.planId);
     const prefix = p.access && (shared || p.access.stationAccess || p.access.mode !== 'walk') ? p.access.modeLabel + '＋' : '';
     return { id: p.id, active: p.selected, key: 'plan-' + i,
-      text: duration(travelSeconds) + ' · ' + prefix + (name ? tabName(name) : p.title) };
+      text: duration(Math.ceil(travelSeconds / 60) * 60) + ' · ' + prefix + (name ? tabName(name) : p.title) };
   });
 }
 
@@ -79,7 +79,10 @@ function journey(context) {
   const { candidate } = context.selection;
   const { steps } = candidate.itinerary;
   const display = planDisplay(context.response, candidate);
-  const { origin, destination, departure_at: departure, latest_arrival_at: deadline } = context.response.conditions;
+  const { origin, destination, departure_at: requested, latest_arrival_at: deadline } = context.response.conditions;
+  const departure = candidate.itinerary.leave_at || requested;
+  const shifted = Math.max(0, (Date.parse(departure) - Date.parse(requested)) / 1000);
+  const firstWait = steps.findIndex(s => s.type === 'wait');
   const rows = [];
   let first;
   guide.steps.forEach((row, index) => {
@@ -124,7 +127,8 @@ function journey(context) {
         display.place_details?.[step.to]?.address?.match(/近([\d/、]+号口)/);
       const label = row.wait ? '预计候车 ' : row.sameStation ? '站内换乘 ' :
         row.type === 'cycle' ? '骑行 ' : row.type === 'park' ? '停车进站 ' : '步行 ';
-      rows.push({ index, id: row.id, wait: row.wait, access: row.access, type: row.type, label: label + row.measure +
+      const measure = index === firstWait && shifted ? duration(steps[index].duration_s - shifted).replace(/分$/, '分钟') : row.measure;
+      rows.push({ index, id: row.id, wait: row.wait, access: row.access, type: row.type, label: label + measure +
         (entry ? ' · 近' + entry[1] : '') });
     }
   });

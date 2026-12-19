@@ -156,8 +156,8 @@ function initialTrips(database, publicPlans) {
           ...rules,
           trip_note: '预计车程为原查询库中的演示估算。',
           source, ...run.timetable, ...plan.shuttle_rules,
-          student_fen: fare.amount_fen,
-          staff_fen: fare.amount_fen_by_identity?.staff ?? fare.amount_fen,
+          student_fen: fare.state === 'known' ? fare.amount_fen_by_identity?.student ?? fare.amount_fen : null,
+          staff_fen: fare.state === 'known' ? fare.amount_fen_by_identity?.staff ?? fare.amount_fen : null,
           access: plan.eligibility_state !== 'restricted' ? 'public' :
             plan.allowed_identity_categories.length > 1 ? 'campus' : plan.allowed_identity_categories[0],
           booking: bookingFromPlan(plan),
@@ -318,6 +318,8 @@ export function readShuttleTimetable(database, plans, { includeReverse = false }
     rules: Object.fromEntries(Object.entries(rules).map(([type, rule]) => [
       type, {
         ...Object.fromEntries(Object.keys(ruleLabels).map(key => [key, rule[key]])),
+        student_fen: Number.isSafeInteger(rule.student_fen) ? rule.student_fen : null,
+        staff_fen: Number.isSafeInteger(rule.staff_fen) ? rule.staff_fen : null,
         access: rule.access ?? 'campus',
         booking: rule.booking ?? '',
       },

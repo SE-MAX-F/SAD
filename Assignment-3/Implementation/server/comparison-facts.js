@@ -1,6 +1,6 @@
-// 骑行方案保留公交地铁票价，租车费缺项时不拿票价代替全程费用。
+// 按自有车比较交通支出。共享单车收费不在报价内，缺失的乘车票价仍然缺失。
 export function comparisonTrip(trip) {
-  return trip.steps?.[0]?.type === 'cycle' ? { ...trip, rental_excluded: true, fare_complete: false } : trip;
+  return { ...trip, travel_s: trip.travel_s ?? trip.duration_s, own_bike: trip.steps?.[0]?.type === 'cycle' };
 }
 
 // 比较对象和数值全部来自同一份查询结果。模型仅选择要展示的事实。
@@ -56,7 +56,7 @@ function equalText(key, trip) {
   if (key === fare) return '票价均为 ' + trip[fare] / 100 + ' 元';
   if (key === transfers) return trip[transfers] ? '均换乘 ' + trip[transfers] + ' 次' : '均可直达';
   if (key === walk) return '均需步行 ' + trip[walk] + ' 米';
-  return '耗时相同';
+  return key === duration ? '到达时间相同' : '出门后耗时相同';
 }
 
 function deltaText(key, a, b) {
@@ -65,8 +65,8 @@ function deltaText(key, a, b) {
   if (key === fare) return (diff < 0 ? '省 ' : '多花 ') + amount / 100 + ' 元';
   if (key === walk) return (diff < 0 ? '少走 ' : '多走 ') + amount + ' 米';
   if (key === transfers) return (diff < 0 ? '少换乘 ' : '多换乘 ') + amount + ' 次';
-  const comparableArrival = Date.parse(a.arrive_at) - Date.parse(b.arrive_at) === diff * 1000;
-  const verb = comparableArrival ? (diff < 0 ? '早到 ' : '晚到 ') : (diff < 0 ? '少用 ' : '多用 ');
+  const comparableArrival = key === duration;
+  const verb = comparableArrival ? (diff < 0 ? '早到 ' : '晚到 ') : (diff < 0 ? '出门后少用 ' : '出门后多用 ');
   return verb + span(amount);
 }
 
@@ -76,6 +76,7 @@ function comparePair(first, other, preferences, common, compact = false) {
   const positives = [], negatives = [];
   for (const key of new Set([...preferences, duration, fare, walk, transfers])) {
     if (!known(a, key) || !known(b, key) || a[key] === b[key]) continue;
+    if (key === duration && preferences[0] === 'travel_s' && a.travel_s - b.travel_s === a[key] - b[key]) continue;
     (a[key] < b[key] ? positives : negatives).push(deltaText(key, a, b));
   }
   const equal = preferences[0];
@@ -134,12 +135,15 @@ export function overviewFacts(result, focusFirstPair = false) {
   const overview = { intro: '', choices: [], notes, details };
   const first = routes[0];
   if (trips.some(t => !t)) throw new Error('INVALID_RANKING');
-  if (trips.some(t => t.rental_excluded)) {
-    const showRental = !focusFirstPair || prefs.includes(fare) || trips.slice(0, 2).some(t => t.rental_excluded);
-    (showRental ? notes : details).push(prefs.includes(fare)
-      ? '租车费未知，骑行方案未参与比价。' : '骑行方案另计租车费。');
+  if (trips.some(t => t.own_bike) && (prefs.includes(fare) || trips[0].own_bike)) {
+    notes.push('骑行按自有车计算，共享单车租车费另计。');
   }
-  if (trips.some(t => !t.fare_complete && !t.rental_excluded)) notes.push(trips.length === 1 ? '总票价未知。' : '部分路线票价未知。');
+  if (trips.some(t => !t.fare_complete)) {
+    const note = !ranked.length ? '票价不全，暂不能比较总价。' : '票价不全的方案单列在后。';
+    if (trips.length === 1) notes.push('总票价未知。');
+    else if (prefs.includes(fare)) notes.push(note);
+    else (focusFirstPair ? details : notes).push('部分路线票价未知。');
+  }
   if (trips.length === 1) {
     overview.choices.push(singleSummary(trips[0], first, result.conditions));
     if (first?.reservation === 'required') notes.push('乘车需提前预约。' + first.standbyNote);
@@ -152,9 +156,6 @@ export function overviewFacts(result, focusFirstPair = false) {
     if (earlier) notes.push(warning.text);
     overview.choices.push('已查到 ' + ids.length + ' 个方案，请查看各方案的发车和到达时间。');
     return overview;
-  }
-  if (unranked.length && !(prefs.includes(fare) && trips.slice(ranked.length).every(t => t.rental_excluded))) {
-    notes.push(unranked.length + ' 个方案未纳入排序。');
   }
   if (ranked.length === 1) {
     overview.choices.push(singleSummary(first.trip, first, result.conditions));
@@ -202,7 +203,9 @@ export function overviewFacts(result, focusFirstPair = false) {
 
 function difference(a, b, preference) {
   const pieces = [];
-  if (preference === 'walk_distance_m' && Number.isInteger(a.walk_distance_m) && Number.isInteger(b.walk_distance_m)) {
+  if (preference === 'travel_s' && Number.isFinite(a.travel_s) && Number.isFinite(b.travel_s)) {
+    pieces.push(a.travel_s === b.travel_s ? '出门后用时相同' : deltaText('travel_s', a, b));
+  } else if (preference === 'walk_distance_m' && Number.isInteger(a.walk_distance_m) && Number.isInteger(b.walk_distance_m)) {
     const meters = a.walk_distance_m - b.walk_distance_m;
     pieces.push(meters ? (meters < 0 ? '少走 ' : '多走 ') + Math.abs(meters) + ' 米' : '步行距离相同');
   } else if (preference === 'transfer_count' && Number.isInteger(a.transfer_count) && Number.isInteger(b.transfer_count)) {

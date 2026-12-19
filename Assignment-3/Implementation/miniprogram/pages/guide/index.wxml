@@ -32,7 +32,7 @@
             <view wx:if="{{trip.first.approachText}}" class="access"><view class="access-icon access-{{trip.first.mode}}"></view>{{trip.first.approachText}}
               <text wx:if="{{trip.first.via}}" class="station-via">经{{trip.first.via}}</text>
             </view>
-            <view wx:if="{{trip.first.parkingMinutes}}" class="access"><view class="ico wait"></view>另留 {{trip.first.parkingMinutes}} 分钟停车进站{{isJourney ? '' : ' · 按自有车计算'}}</view>
+            <view wx:if="{{trip.first.parkingMinutes}}" class="access"><view class="ico wait"></view>另留 {{trip.first.parkingMinutes}} 分钟停车进站</view>
           </block>
           <view wx:elif="{{trip.first.access}}" class="access"><view class="ico walk"></view>{{trip.first.access}}</view>
         </view>
@@ -58,8 +58,8 @@
       </view>
       <block wx:if="{{!risk.missed && !versionChanged}}">
         <block wx:if="{{(isJourney || liveGuide) && trip.first.coords}}">
-          <button wx:if="{{trip.first.mode !== 'cycle' && !risk.history}}" class="act main maplink" disabled="{{openingMap}}" data-step="{{trip.first.index}}" data-walk="{{true}}" bindtap="openBoardingMap"><view class="ico locate"></view>{{trip.first.station ? '步行导航到地铁站' : '步行导航到上车点'}}</button>
-          <button class="act {{trip.first.mode === 'cycle' ? 'main maplink' : 'ghost map-secondary'}}" disabled="{{openingMap}}" data-step="{{trip.first.index}}" bindtap="openBoardingMap"><view wx:if="{{trip.first.mode === 'cycle'}}" class="ico locate"></view>{{trip.first.station ? '查看地铁站地图' : '查看上车点地图'}}</button>
+          <button wx:if="{{!risk.history}}" class="act main maplink" disabled="{{openingMap}}" data-step="{{trip.first.index}}" data-nav="{{trip.first.mode === 'cycle' ? 'cycle' : 'walk'}}" bindtap="openBoardingMap"><view class="ico locate"></view>{{trip.first.mode === 'cycle' ? '骑行导航到地铁站' : trip.first.station ? '步行导航到地铁站' : '步行导航到上车点'}}</button>
+          <button class="act ghost map-secondary" disabled="{{openingMap}}" data-step="{{trip.first.index}}" bindtap="openBoardingMap">{{trip.first.station ? '查看地铁站地图' : '查看上车点地图'}}</button>
         </block>
         <view wx:if="{{mapError}}" class="error">{{mapError}} {{trip.first.address}}</view>
       </block>
@@ -158,7 +158,7 @@
             <view class="sub stack">示意图用于辨认地标，实际候车请以站牌为准。</view>
             <view wx:if="{{trip.first.fromId === 'STOP-JD-F-SOUTH'}}" class="sub">地图定位到复楼，请前往楼南侧路边候车。</view>
             <block wx:if="{{isJourney || liveGuide}}">
-              <button wx:if="{{!risk.history && !risk.missed}}" class="act main stack" disabled="{{openingMap}}" data-step="{{trip.first.index}}" data-walk="{{true}}" bindtap="openBoardingMap"><view class="ico locate"></view>步行导航到上车点</button>
+              <button wx:if="{{!risk.history && !risk.missed}}" class="act main stack" disabled="{{openingMap}}" data-step="{{trip.first.index}}" data-nav="walk" bindtap="openBoardingMap"><view class="ico locate"></view>步行导航到上车点</button>
               <button class="act ghost" disabled="{{openingMap}}" data-step="{{trip.first.index}}" bindtap="openBoardingMap">查看上车点地图</button>
             </block>
             <view wx:if="{{mapError}}" class="error">{{mapError}}</view>

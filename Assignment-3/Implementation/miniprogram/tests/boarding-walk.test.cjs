@@ -27,13 +27,13 @@ function pageAt(path) {
   return page;
 }
 
-function navigation(t, wx, start = origin) {
+function navigation(t, wx, start = origin, mode) {
   global.wx = wx;
   const page = pageAt('../pages/boarding-walk/index');
   t.after(() => { page.onUnload(); delete global.wx; });
   page.getOpenerEventChannel = () => ({ once: (key, ready) => {
     assert.equal(key, 'boarding');
-    ready({ origin: start, point });
+    ready({ origin: start, point, mode });
   } });
   page.onLoad();
   return page;
@@ -133,6 +133,38 @@ test('当前位置算路、偏航与到站跟随只发一次请求，离开未�
   calls[1].success({ statusCode: 200, data: { ...route, distance_m: 999 } });
   await tick();
   assert.equal(page.data.route.distance, '412 米');
+});
+
+test('骑行沿模拟轨迹更新指引，偏航后手动重算不折返，低精度不报到达', async t => {
+  let listener;
+  const calls = [];
+  const page = navigation(t, {
+    getLocation({ success }) { success(origin); },
+    request(req) { calls.push(req.data); req.success({ statusCode: 200, data: { ...route, via_step_count: 1 } }); },
+    startLocationUpdate({ success }) { success(); }, onLocationChange(cb) { listener = cb; },
+    offLocationChange() { listener = null; }, stopLocationUpdate() {},
+  }, origin, 'cycle');
+  await tick();
+  assert.equal(page.data.modeLabel, '骑行');
+  assert.equal(calls[0].mode, 'cycle');
+  assert.equal(calls[0].passed_gate, false);
+  page.toggleFollow();
+  listener({ ...turn, latitude: 31.281, accuracy: 10 });
+  assert.equal(page.data.active, 1);
+  assert.match(page.data.notice, /骑行/);
+  listener({ ...turn, longitude: 121.206 });
+  assert.equal(page.data.offRoute, true);
+  assert.equal(calls.length, 1);
+  page.locate();
+  await tick();
+  assert.equal(calls[1].passed_gate, true);
+  page.toggleFollow();
+  listener({ ...destination, accuracy: 90 });
+  assert.equal(page.data.arrived, false);
+  listener({ ...destination, accuracy: 8 });
+  assert.equal(page.data.arrived, true);
+  assert.equal(listener, null);
+  assert.equal(calls.length, 2);
 });
 
 test('跟随中离开页面会取消监听，定位精度不足不报到站，缺少路线不绘制直线', async t => {

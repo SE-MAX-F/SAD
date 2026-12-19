@@ -40,6 +40,29 @@ test('高德骑行使用路径规划 2.0 的距离及 cost.duration，缺耗时�
   assert.equal(await routing.walking(base.origin, base.destination), null);
 });
 
+test('地铁首班车倒推出门时间，骑行保留停车与上车余量，切换排序不改到达限制', async t => {
+  useDemo(t);
+  const conditions = { ...base, departure_at: '2026-12-21T01:59:00+08:00',
+    destination: places.find(p => p.place_id === 'CAMPUS-SP'), preferences: ['travel_s'] };
+  const request = { query_id: 'first-train', request_revision: 1, conditions, _access: await campusAccess(conditions, maps) };
+  const response = await runCalculation('query', request, 'early');
+  const bike = response.candidate_outcomes.find(c => c.itinerary?.steps[0].type === 'cycle');
+  const { steps, leave_at, arrive_at, travel_s, duration_s } = bike.itinerary;
+  assert.equal(steps[0].duration_s, 14 * 60);
+  assert.equal(steps[1].type, 'park');
+  assert.equal(steps[1].duration_s, 4 * 60);
+  assert.equal(steps.find(s => s.type === 'ride').start_at.slice(11, 16), '05:40');
+  assert.equal(leave_at.slice(11, 16), '05:20');
+  assert.equal(arrive_at.slice(11, 16), '07:11');
+  assert.equal(duration_s, 312 * 60);
+  assert.equal(travel_s, 111 * 60);
+  const limited = await runCalculation('query', { ...request,
+    conditions: { ...conditions, preferences: ['duration_s'], latest_arrival_at: '2026-12-21T07:10:00+08:00' },
+  }, 'limit');
+  assert.equal(limited.overall_state, 'no_match');
+  assert.ok(!limited.candidate_outcomes.some(c => c.itinerary));
+});
+
 for (const id of ['CAMPUS-SP', 'HUB-HQ-RAIL']) {
   test(id + ' 步行和骑行共用公开版本，分别算班次、停车时间、地图入口及攻略余量', async t => {
     useDemo(t);

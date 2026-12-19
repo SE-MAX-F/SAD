@@ -1,4 +1,4 @@
-const { planDisplay } = require('./presentation');
+const { displayTravelSeconds, planDisplay } = require('./presentation');
 
 const schoolShuttleTypes = {
   'P-JD-SP-SHUTTLE': 'fixed_shuttle',
@@ -12,7 +12,8 @@ function isCampusPair(conditions) {
 }
 
 const sortOptions = [
-  { key: 'duration_s', label: '耗时最短' },
+  { key: 'duration_s', label: '最早到达' },
+  { key: 'travel_s', label: '耗时最短' },
   { key: 'walk_distance_m', label: '少步行' },
   { key: 'transfer_count', label: '少换乘' },
   { key: 'total_fare_fen', label: '费用最低' },
@@ -83,7 +84,7 @@ function fareBreakdown(itinerary, labels) {
   }).filter(Boolean).join(' · ');
 }
 
-// 比较页和攻略切换栏共用建议出门时间。地铁接驳按原出发时间计算，含停车及候车。
+// 比较页与攻略优先使用本次服务端算出的建议出门和在途耗时。旧快照沿用原有定班车规则。
 function planTiming(candidate, display, stationAccess) {
   const { itinerary } = candidate;
   const rides = itinerary.steps.filter(step => step.type === 'ride');
@@ -91,6 +92,10 @@ function planTiming(candidate, display, stationAccess) {
   const schoolShuttleType = schoolShuttleTypes[candidate.plan_id] || '';
   const fixedRide = rides.find(step => display.leg_details?.[step.leg_id]?.fixed_departure === true);
   const rideOnly = !stationAccess && Boolean(fixedRide || schoolShuttleType);
+  if (Number.isFinite(itinerary.travel_s)) {
+    const leaveMs = itinerary.travel_s < itinerary.duration_s ? Date.parse(itinerary.leave_at) : NaN;
+    return { rides, first, schoolShuttleType, fixedRide, rideOnly, travelSeconds: displayTravelSeconds(itinerary.travel_s, itinerary.leave_at, itinerary.arrive_at), leaveMs };
+  }
   const firstIndex = itinerary.steps.indexOf(first);
   const preSteps = firstIndex > 0 ? itinerary.steps.slice(0, firstIndex) : [];
   const firstWait = preSteps.find(step => step.type === 'wait');
@@ -111,7 +116,7 @@ function cardDetails(plan, candidate, response, day) {
   const display = planDisplay(response, candidate);
   const itinerary = candidate.itinerary;
   const stationAccess = plan.access?.stationAccess;
-  const excludesRental = response.rental_excluded_ids?.includes(plan.id);
+  const cycling = itinerary.steps[0]?.type === 'cycle';
   const { rides, first, schoolShuttleType, fixedRide, rideOnly, travelSeconds, leaveMs } =
     planTiming(candidate, display, stationAccess);
   const labels = display.line_names || {};
@@ -127,12 +132,12 @@ function cardDetails(plan, candidate, response, day) {
     ? shortTime(new Date(leaveMs + 8 * 3600000).toISOString().slice(0, 19) + '+08:00', day) : '';
   return {
     ...plan,
-    fare: excludesRental && plan.fare !== '总费用未知' ? '票价 ' + plan.fare : plan.fare,
+    fare: cycling && plan.fare !== '总费用未知' ? '票价 ' + plan.fare : plan.fare,
     approach: stationAccess ? {
       mode: plan.access.mode,
       text: plan.access.modeLabel + ' ' + Math.ceil(plan.access.durationS / 60) + ' 分钟',
     } : null,
-    durationParts: timeParts(travelSeconds),
+    durationParts: timeParts(travelSeconds, true),
     rideOnly,
     rideDurationText: rideOnly && Number.isFinite(rideSeconds) ? durationLabel(rideSeconds, true) : '',
     leaveAtTime,
@@ -143,7 +148,7 @@ function cardDetails(plan, candidate, response, day) {
     departureText: stationAccess ? departure + ' 预计上车' :
       boardAt ? [departureLine, boardAt, rideOnly ? '发车' : '预计上车'].filter(Boolean).join(' ') : '',
     deadlineTight: Date.parse(itinerary.arrive_at) === Date.parse(response.conditions.latest_arrival_at),
-    fareDetails: excludesRental ? '租车费另计' : fareBreakdown(itinerary, labels),
+    fareDetails: cycling ? bikeFareNote : fareBreakdown(itinerary, labels),
     walkText: plan.walk.replace('千米', '公里'),
   };
 }
@@ -157,10 +162,11 @@ function advantage(cards, itineraries, preferences, secondary) {
   const delta = next[key] - first[key];
   if (delta <= 0) return '';
   if (key === secondary) {
-    if (key === 'total_fare_fen') return '同等耗时下票价最低';
-    if (preferences[0] === 'total_fare_fen') return '同价方案中耗时最短';
-    if (preferences[0] === 'walk_distance_m') return '步行距离相同，耗时更短';
-    return first.transfer_count === 0 ? '直达方案中耗时最短' : '换乘次数相同，耗时更短';
+    if (key === 'total_fare_fen') return '同时到达，票价更低';
+    if (preferences[0] === 'travel_s') return '出门后用时相同，到达更早';
+    if (preferences[0] === 'total_fare_fen') return '同价方案中最早到达';
+    if (preferences[0] === 'walk_distance_m') return '步行距离相同，到达更早';
+    return first.transfer_count === 0 ? '直达方案中最早到达' : '换乘次数相同，到达更早';
   }
   const alternative = cards[1];
   const line = alternative.lines[0];
@@ -173,8 +179,8 @@ function advantage(cards, itineraries, preferences, secondary) {
     otherLine && !sameStop ? line.name : uniqueTime ? ' ' + alternative.departure + ' 班次' :
     otherLine ? line.name : '第 2 个方案';
   let change;
-  if (key === 'duration_s') {
-    change = Date.parse(next.arrive_at) - Date.parse(first.arrive_at) === delta * 1000 ?
+  if (key === 'duration_s' || key === 'travel_s') {
+    change = key === 'duration_s' && (Date.parse(next.arrive_at) - Date.parse(first.arrive_at) === delta * 1000 || cards[0].journey) ?
       '早到' : '少用';
     change += ' ' + timeParts(delta).map(item => item.value + ' ' + item.unit).join(' ');
   } else if (key === 'transfer_count') change = '少换乘 ' + delta + ' 次';
@@ -220,9 +226,18 @@ function comparisonView(context, view) {
     plans.every(card => card.boardingName === plans[0].boardingName) ? plans[0].boardingName : '';
   return {
     ...view, ...header, plans, commonStop, laterCount: later.filter(Boolean).length,
-    ...rankingDetails(plans, candidates.map(({ itinerary }) =>
-      response.rental_excluded_ids?.includes(itinerary.itinerary_id) ? { ...itinerary, fare_complete: false } : itinerary), response, context.sortKey),
+    ...rankingDetails(plans, candidates.map(({ itinerary }) => itinerary), response, context.sortKey),
   };
+}
+
+const bikeFareNote = '自有车 0 元，共享单车另计';
+function missingMetric(trip, keys) {
+  if (keys.includes('total_fare_fen') && (!trip.fare_complete || !Number.isFinite(trip.total_fare_fen))) {
+    return (trip.fare_missing?.join('、') || '部分路段') + '票价待核对，暂不比价';
+  }
+  if (keys.includes('walk_distance_m') && !Number.isFinite(trip.walk_distance_m)) return '步行距离未知，暂不比较步行距离';
+  if (keys.includes('transfer_count') && !Number.isFinite(trip.transfer_count)) return '换乘次数未知，暂不比较换乘次数';
+  return '行程时间不完整，暂不比较用时';
 }
 
 function rankingDetails(plans, trips, response, sortKey) {
@@ -230,6 +245,9 @@ function rankingDetails(plans, trips, response, sortKey) {
   const variant = response.sort_views?.[activeSort];
   const { preferences_used: preferences, tie_breaker: secondary } = variant?.ranking || response.ranking;
   // 按完整排序判断并列。即使第二项折叠，也不能把显示顺序当成推荐依据。
+  plans.forEach((plan, index) => {
+    if (plan.unranked) plan.missingReason = missingMetric(trips[index], preferences);
+  });
   const firstItinerary = trips[0];
   const peers = plans.filter((plan, index) => !plan.unranked && preferences.length > 0 &&
     preferences.every(key => Number.isFinite(firstItinerary[key]) &&
@@ -254,4 +272,4 @@ function rankingDetails(plans, trips, response, sortKey) {
   };
 }
 
-module.exports = { sortOptions, sortRequest, comparisonView, comparisonHeader, rankingDetails, isCampusPair, durationLabel, timeParts, lineInfo, planTiming };
+module.exports = { bikeFareNote, sortOptions, sortRequest, comparisonView, comparisonHeader, rankingDetails, isCampusPair, durationLabel, timeParts, lineInfo, planTiming };

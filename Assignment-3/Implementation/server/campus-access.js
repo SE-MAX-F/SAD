@@ -41,6 +41,14 @@ async function toStation(maps, start, mode) {
   };
 }
 
+// 只为本校接驳到指定入口加途经点。已过北门或从校外重新定位时直接去入口。
+export function cycleWaypoint(origin, destination) {
+  if (destination.latitude !== entrance.latitude || destination.longitude !== entrance.longitude) return;
+  if (origin.latitude >= gate.latitude || Math.abs(origin.latitude - campus.latitude) > 0.012 ||
+      Math.abs(origin.longitude - campus.longitude) > 0.012) return;
+  return gate;
+}
+
 export async function cycleToChangji(origin, maps) {
   const start = campusStart(origin);
   if (!start || !maps.cycling || maps.configured === false) return;

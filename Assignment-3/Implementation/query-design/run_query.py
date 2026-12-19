@@ -50,7 +50,7 @@ DEFAULT_TIMETABLE_FIXTURE = TIMETABLE_DIR / 'fixtures.json'
 DATA_PATH_ENV = 'JISHICHUFA_PLAN_DATA'
 
 SUPPORTED_MODES = ('query', 'trial', 'timetable', 'version')
-SUPPORTED_METRICS = ('duration_s', 'total_fare_fen', 'walk_distance_m', 'transfer_count')
+SUPPORTED_METRICS = ('duration_s', 'travel_s', 'total_fare_fen', 'walk_distance_m', 'transfer_count')
 SUPPORTED_SELECTION_SOURCES = ('manual', 'authorized_location')
 SUPPORTED_DEPARTURE_MODES = ('fixed', 'earliest')
 ALLOWED_CONDITION_KEYS = {
@@ -438,7 +438,7 @@ def _access_variants(plans, access):
             yield variant
 
 
-def run_query(request, plan_data, *, result_id=None):
+def run_query(request, plan_data, *, result_id=None, with_timing=False):
     """多方案查询入口：校验输入与覆盖范围，展开运行日历，逐方案计算，汇总状态与排序。"""
     if not isinstance(request, dict):
         raise CliError(2, 'INVALID_REQUEST', 'query 请求须为 JSON 对象')
@@ -465,6 +465,8 @@ def run_query(request, plan_data, *, result_id=None):
 
     available_source_ids = {s['evidence_id'] for s in plan_data.get('sources', [])}
     calc_query = _build_calc_query(request)
+    if with_timing:
+        calc_query['with_timing'] = True
     outcomes = []
     applicable_itineraries = []
     needs_identity = False
@@ -583,7 +585,7 @@ def _resolve_earliest_bound(payload, conditions):
     return None
 
 
-def run_trial(payload, plan_data, *, result_id=None):
+def run_trial(payload, plan_data, *, result_id=None, with_timing=False):
     """诊断筛选与调整试算确认入口：按确认时刻、最早离开下界与资料版本校验并重算。"""
     if not isinstance(payload, dict):
         raise CliError(2, 'INVALID_REQUEST', 'trial 请求须为 JSON 对象')
@@ -606,7 +608,7 @@ def run_trial(payload, plan_data, *, result_id=None):
     earliest_dt = datetime.fromisoformat(earliest_bound) if earliest_bound else None
 
     if action == 'evaluate':
-        query_response = run_query(request, plan_data, result_id=result_id)
+        query_response = run_query(request, plan_data, result_id=result_id, with_timing=with_timing)
         adjustment_options = []
         adjustment_issues = []
         for outcome in query_response['candidate_outcomes']:
@@ -1144,11 +1146,11 @@ def main(argv=None):
         if mode == 'query':
             data_path = args.data or os.environ.get(DATA_PATH_ENV) or DEFAULT_DATA_PATH
             plan_data = load_plan_data(data_path)
-            result = run_query(payload, plan_data, result_id=result_id)
+            result = run_query(payload, plan_data, result_id=result_id, with_timing=args.with_guide)
         elif mode == 'trial':
             data_path = args.data or os.environ.get(DATA_PATH_ENV) or DEFAULT_DATA_PATH
             plan_data = load_plan_data(data_path)
-            result = run_trial(payload, plan_data, result_id=result_id)
+            result = run_trial(payload, plan_data, result_id=result_id, with_timing=args.with_guide)
         elif mode == 'timetable':
             result = run_timetable(payload)
         elif mode == 'version':

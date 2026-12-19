@@ -5,14 +5,18 @@ const { coordinate, valid, walkView, progressAt } = require('../../domain/boardi
 
 Page({
   data: {
-    name: '', address: '', status: '请从出行攻略选择上车点。', busy: false,
+    cycling: false, modeLabel: '步行', name: '', address: '', status: '请从出行攻略选择上车点。', busy: false,
     previewName: '', preview: false, following: false, notice: '', route: null,
     active: 0, arrived: false, mapFailed: false, denied: false,
   },
 
   onLoad() {
-    this.getOpenerEventChannel?.()?.once('boarding', ({ point, origin }) => {
+    this.getOpenerEventChannel?.()?.once('boarding', ({ point, origin, mode }) => {
       if (!valid(point?.coordinates) || !point.name) return;
+      const cycling = mode === 'cycle';
+      const modeLabel = cycling ? '骑行' : '步行';
+      this.setData({ cycling, modeLabel });
+      wx.setNavigationBarTitle?.({ title: modeLabel + '导航' });
       this.destination = coordinate(point.coordinates, point.name);
       this.reference = valid(origin) && origin.selection_source !== 'authorized_location'
         ? coordinate(origin, origin.name) : null;
@@ -42,8 +46,8 @@ Page({
           const distance = nearestPlace(origin, [this.destination]).meters;
           if (distance > 5000) {
             this.farOrigin = origin;
-            this.setData({ busy: false, far: true, status: '当前位置距上车点直线约 ' +
-              (distance / 1000).toFixed(1) + ' 公里，请选择步行起点。' });
+            this.setData({ busy: false, far: true, status: '当前位置距目标直线约 ' +
+              (distance / 1000).toFixed(1) + ' 公里，请选择' + this.data.modeLabel + '起点。' });
             return;
           }
           this.plan(origin, false);
@@ -65,11 +69,13 @@ Page({
     const id = this.requestId = {};
     const destination = this.destination;
     this.farOrigin = null;
-    this.setData({ busy: true, far: false, status: '正在规划步行路线…', notice: '' });
+    this.setData({ busy: true, far: false, status: '正在规划' + this.data.modeLabel + '路线…', notice: '' });
     try {
-      const route = await requestJson(wx, config, '/api/v1/boarding-walk', 'POST', { origin, destination });
+      const options = this.data.cycling ? { mode: 'cycle', passed_gate: !preview && Boolean(this.passedGate) } : {};
+      const route = await requestJson(wx, config, '/api/v1/boarding-walk', 'POST', { origin, destination, ...options });
       if (id !== this.requestId) return;
-      const view = walkView(route, origin, destination);
+      const view = walkView(route, origin, destination, options.mode);
+      this.viaSteps = route.via_step_count;
       this.steps = route.steps;
       this.fitMap = true;
       this.setData({ busy: false, route: view, origin, preview, status: '', active: 0, mapFailed: false,
@@ -100,7 +106,8 @@ Page({
             if (!this.followId) wx.stopLocationUpdate({});
             return;
           }
-          this.setData({ notice: '正按当前位置更新步行指引' });
+          const following = '正按当前位置更新' + this.data.modeLabel + '指引';
+          this.setData({ notice: following });
           this.listener = fix => {
             if (id !== this.followId) return;
             const { uncertain, offRoute, arrived, active } = progressAt(fix, this.destination, this.steps);
@@ -109,12 +116,13 @@ Page({
               this.setData({ arrived: true });
               return;
             }
+            if (this.viaSteps && active >= this.viaSteps) this.passedGate = true;
             const notice = uncertain ? '定位精度较低，请核对当前位置。' :
-              offRoute ? '已偏离路线，请点「重新定位」重新规划。' : '正按当前位置更新步行指引';
+              offRoute ? '已偏离路线，请点「重新定位」重新规划。' : following;
             if (active != null && (active !== this.data.active || this.data.focusStep !== 'step-' + active)) {
               this.setData({ active, focusStep: 'step-' + active });
             }
-            if (notice !== this.data.notice) this.setData({ notice });
+            if (notice !== this.data.notice) this.setData({ notice, offRoute: Boolean(offRoute) });
           };
           wx.onLocationChange(this.listener);
         },
@@ -130,7 +138,7 @@ Page({
       wx.stopLocationUpdate({});
       this.listener = null;
     }
-    this.setData({ following: false, notice: '' });
+    this.setData({ following: false, notice: '', offRoute: false });
   },
 
   chooseStep(event) {
@@ -160,7 +168,7 @@ Page({
 
   openMap() {
     if (this.destination) wx.openLocation({ ...this.destination, address: this.data.address,
-      fail: () => this.setData({ status: '微信地图未打开，请返回查看上车点说明。' }) });
+      fail: () => this.setData({ status: '微信地图未打开，请返回查看地点说明。' }) });
   },
 
   onHide() {
@@ -174,5 +182,6 @@ Page({
     this.onHide();
     this.steps = null;
     this.reference = null;
+    this.destination = null;
   },
 });

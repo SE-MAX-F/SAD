@@ -86,6 +86,14 @@ function distance(meters) {
   return meters < 1000 ? meters + ' 米' : meters / 1000 + ' 千米';
 }
 
+// 两端都只显示到分钟，主耗时按同一对时刻换算。排序、到达限制和分段指引保留原秒数。
+function displayTravelSeconds(seconds, leaveAt, arriveAt) {
+  if (!Number.isFinite(seconds)) return seconds;
+  const minute = value => typeof value === 'string' ? Date.parse(value.slice(0, 16) + ':00+08:00') : NaN;
+  const gap = (minute(arriveAt) - minute(leaveAt)) / 1000;
+  return gap > 0 && Math.abs(gap - seconds) < 60 ? gap : Math.ceil(seconds / 60) * 60;
+}
+
 function metrics(itinerary) {
   const fareKnown = itinerary.fare_complete && Number.isFinite(itinerary.total_fare_fen);
   const knownSubtotal = itinerary.known_fare_subtotal_fen;
@@ -94,7 +102,9 @@ function metrics(itinerary) {
   return {
     arrival: itinerary.arrive_at.slice(11, 16),
     arrivalFull: displayTime(itinerary.arrive_at),
-    duration: minutes(itinerary.duration_s),
+    duration: Number.isFinite(itinerary.travel_s)
+      ? span(displayTravelSeconds(itinerary.travel_s, itinerary.leave_at, itinerary.arrive_at))
+      : minutes(itinerary.duration_s),
     walk: Number.isFinite(itinerary.walk_distance_m) && itinerary.walk_distance_m >= 0 ? distance(itinerary.walk_distance_m) : '步行距离未知',
     transfers: itinerary.transfer_count + ' 次',
     fare: fareKnown ? money(itinerary.total_fare_fen) : '总费用未知',
@@ -245,4 +255,4 @@ function guideView(context) {
   };
 }
 
-module.exports = { resultsView, guideView, diagnosesView, planDisplay, showConditions };
+module.exports = { displayTravelSeconds, resultsView, guideView, diagnosesView, planDisplay, showConditions };

@@ -3,6 +3,7 @@ const { queryState } = require('../../state/query');
 
 const preferences = [
   ['duration_s', '最早到达'],
+  ['travel_s', '耗时最短'],
   ['walk_distance_m', '少步行'],
   ['transfer_count', '少换乘'],
   ['total_fare_fen', '费用最低'],

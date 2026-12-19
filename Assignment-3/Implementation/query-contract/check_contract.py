@@ -10,7 +10,7 @@ REPO=ROOT.parents[2]
 SAMPLE=REPO/'Assignment-2/Interfaces/query-examples.json'
 INPUT_STATES={'needs_input','invalid_input','unsupported_condition','out_of_scope'}
 FINAL_STATES={'results','no_match','data_insufficient','service_failed'}
-METRICS={'duration_s','walk_distance_m','transfer_count','total_fare_fen'}
+METRICS={'duration_s', 'travel_s','walk_distance_m','transfer_count','total_fare_fen'}
 
 
 def require(value, message):

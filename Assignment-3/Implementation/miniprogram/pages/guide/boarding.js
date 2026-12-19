@@ -1,12 +1,12 @@
 const { validCoordinates } = require('../../domain/coordinates');
 
-function openPoint(point, origin, walking) {
+function openPoint(point, origin, navigation) {
   const coords = point?.coordinates;
   if (!point?.name || coords?.coordinate_system !== 'GCJ-02' || !validCoordinates(coords.latitude, coords.longitude)) {
     return Promise.reject(new Error('上车点坐标缺失'));
   }
   return new Promise((resolve, reject) => {
-    if (!walking) {
+    if (!navigation) {
       wx.openLocation({ latitude: coords.latitude, longitude: coords.longitude,
         name: point.name, address: point.address || '', success: resolve, fail: reject });
       return;
@@ -15,7 +15,7 @@ function openPoint(point, origin, walking) {
     wx.navigateTo({
       url: '/pages/boarding-walk/index',
       success: ({ eventChannel }) => {
-        eventChannel.emit('boarding', { point, origin });
+        eventChannel.emit('boarding', { point, origin, ...(navigation === 'cycle' ? { mode: 'cycle' } : {}) });
         resolve();
       },
       fail: reject,

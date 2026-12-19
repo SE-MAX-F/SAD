@@ -47,10 +47,14 @@ function mentionedRides(question, rides) {
 function itinerarySummary(trip, kinds, text) {
   const parts = [];
   if (kinds.has('transfers')) parts.push(trip.transfer_count === 0 ? '全程无需换乘。' : '全程换乘 ' + trip.transfer_count + ' 次。');
-  if (kinds.has('duration')) parts.push('预计全程用时 ' + Math.ceil(trip.duration_s / 60) + ' 分钟。');
+  if (kinds.has('duration')) {
+    const start = trip.travel_s < trip.duration_s && trip.leave_at ? '建议 ' + trip.leave_at.slice(11, 16) + ' 出门，' : '';
+    parts.push(start + '预计全程用时 ' + Math.ceil((trip.travel_s ?? trip.duration_s) / 60) + ' 分钟。');
+  }
   if (kinds.has('arrival')) parts.push('预计 ' + trip.arrive_at.slice(0,16).replace('T',' ') + ' 到达。');
   if (kinds.has('fare')) parts.push(trip.fare_complete && Number.isFinite(trip.total_fare_fen)
     ? '全程费用 ' + trip.total_fare_fen / 100 + ' 元。' : '部分票价未收录，无法确定总费用。');
+  if (kinds.has('fare') && trip.steps[0]?.type === 'cycle') parts.push('按自有车计算，共享单车租车费另计。');
   if (kinds.has('walk')) {
     const walks = trip.steps.filter(step => step.type === 'walk');
     const longest = /最远|最长/.test(text);

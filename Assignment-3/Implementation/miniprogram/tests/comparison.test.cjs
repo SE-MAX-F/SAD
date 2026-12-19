@@ -32,17 +32,24 @@ function contextWithAlternatives() {
 const present = context => comparisonView(context, resultsView(context));
 const secondCandidate = context => context.response.candidate_outcomes.at(-1);
 
-test('同一骑行行程的票价照常展示，服务端未计租车费时仅退出总价比较', async () => {
+test('骑行按自有车计入比价，共享单车另计，不把未知地铁票价当作免费', async () => {
   const { saveResult } = await import('../../server/result-access.js');
   const { sampleContext } = require('../access-preview/sample');
   const context = sampleContext('09:40', 'duration_s');
   context.response = saveResult(context.response);
   const ranked = present(context).plans.find(p => p.id === 'cycle');
   assert.equal(ranked.fare, '票价 10 元');
-  assert.equal(ranked.fareDetails, '租车费另计');
+  assert.equal(ranked.fareDetails, '自有车 0 元，共享单车另计');
   assert.equal(Boolean(ranked.unranked), false);
   const cards = present({ ...context, sortKey: 'total_fare_fen' }).plans;
-  assert.deepEqual(cards.filter(p => p.unranked).map(p => p.id), ['cycle']);
+  assert.deepEqual(cards.filter(p => p.unranked).map(p => p.id), []);
+  assert.ok(context.response.sort_views.total_fare_fen.ranking.ranked.includes('cycle'));
+  const bike = context.response.candidate_outcomes.find(c => c.itinerary?.itinerary_id === 'cycle');
+  Object.assign(bike.itinerary, { fare_complete: false, total_fare_fen: null, known_fare_subtotal_fen: 0 });
+  context.response = saveResult(context.response);
+  const missing = present({ ...context, sortKey: 'total_fare_fen' }).plans.at(-1);
+  assert.equal(missing.unranked, true);
+  assert.match(missing.missingReason, /票价待核对/);
   assert.equal(cards.find(p => p.id === 'walk').fare, '10 元');
 });
 
@@ -98,7 +105,7 @@ test('固定班次显示发车时刻，主时长保留全程用时并附乘车�
   assert.equal(card.boardingName, '测试车站');
 });
 
-test('同价、同换乘或同步行按服务端的耗时比较，保留旧响应与明确多项偏好', () => {
+test('同价、同换乘或同步行按服务端的到达时间比较，保留旧响应与明确多项偏好', () => {
   const context = contextWithAlternatives();
   const { conditions, ranking } = context.response;
   conditions.latest_arrival_at = null;
@@ -118,7 +125,7 @@ test('同价、同换乘或同步行按服务端的耗时比较，保留旧响�
     assert.equal(view.advantageText, '');
     ranking.tie_breaker = 'duration_s';
     assert.equal(present(context).tied, false);
-    assert.match(present(context).advantageText, /耗时更短|耗时最短/);
+    assert.match(present(context).advantageText, /到达更早|最早到达/);
   }
   delete ranking.tie_breaker;
   // 增加耗时作为第二偏好后，票价相同的两条路线有明确先后。
@@ -164,7 +171,7 @@ test('同耗时采用完整总价比较，票价缺项或同价保持并列', ()
   ranking.tie_breaker = 'total_fare_fen';
   assert.equal(present(context).tied, true);
   b.total_fare_fen = a.total_fare_fen + 100;
-  assert.match(present(context).advantageText, /票价最低/);
+  assert.match(present(context).advantageText, /同时到达，票价更低/);
   b.fare_complete = false;
   assert.equal(present(context).advantageText, '');
 });
@@ -224,7 +231,7 @@ test('切换排序保留课表时限、多项偏好顺序与来源，拒绝过�
   assert.deepEqual(context, previous);
 });
 
-test('四种排序切换不请求网络、不清空列表，按原结果和所选行程打开攻略', async t => {
+test('五种排序切换不请求网络、不清空列表，按原结果和所选行程打开攻略', async t => {
   const { saveResult } = await import('../../server/result-access.js');
   let page;
   const requests = [];
@@ -261,7 +268,7 @@ test('四种排序切换不请求网络、不清空列表，按原结果和所�
   page.onLoad();
   const initial = result.ranking.ranked.slice();
   const sort = (key, resultId = result.result_id) => page.changeSort({ currentTarget: { dataset: { resultId, key } } });
-  for (const key of ['walk_distance_m', 'transfer_count', 'total_fare_fen', 'duration_s', 'transfer_count']) {
+  for (const key of ['travel_s', 'walk_distance_m', 'transfer_count', 'total_fare_fen', 'duration_s', 'transfer_count']) {
     sort(key);
     sort(key);
     assert.equal(page.data.view.status, 'results');
@@ -338,7 +345,7 @@ test('整页建议不使用票价小计比价，资料或版本不完整时不�
   response.ranking.preferences_used = ['total_fare_fen'];
   response.ranking.unranked.push(response.ranking.ranked.pop());
   const partial = overviewFacts(response);
-  assert.deepEqual(partial.notes, ['部分路线票价未知。', '1 个方案未纳入排序。']);
+  assert.deepEqual(partial.notes, ['票价不全的方案单列在后。']);
   assert.doesNotMatch(partial.choices[0], /早到|省|多花|最低/);
   response.plan_display[other.plan_id].version_id = 'old';
   assert.match(overviewFacts(response).choices[0], /已查到 2 个方案/);
@@ -476,6 +483,44 @@ test('09:50 嘉定至虹桥同价同耗时保留并列，同换乘优先短驳�
       assert.match(facts.choices[1], /早到 6 小时 2 分钟/);
     }
   }
+});
+
+test('凌晨出发保留首班车时刻。最早到达与出门后耗时分开，攻略仍保留接驳和候车', {
+  skip: !process.env.JIGO_DEMO_API_TEST_URL,
+}, async t => {
+  const { journey } = require('../domain/journey');
+  t.after(() => queryState.reset());
+  queryState.edit({ ...initialForm, originIndex: 2, destinationIndex: 3, identityIndex: 1,
+    departureIntent: 'scheduled', departureOrigin: 'user', date: '2026-12-18', time: '01:59' });
+  const { request } = queryState.start();
+  const post = async payload => {
+    const reply = await fetch(new URL('/api/v1/queries', process.env.JIGO_DEMO_API_TEST_URL), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    assert.equal(reply.status, 200);
+    return reply.json();
+  };
+  const response = await post(request);
+  assert.equal(Object.keys(response.sort_views).length, 5);
+  const context = { request, response, status: 'complete' };
+  const early = present(context).plans[0];
+  assert.equal(early.departure, '05:40');
+  assert.equal(early.arrival, '07:11');
+  assert.equal(early.leaveAtTime, '05:04');
+  const candidate = response.candidate_outcomes.find(c => c.itinerary?.itinerary_id === early.id);
+  assert.equal(candidate.itinerary.duration_s, 312 * 60);
+  assert.equal(candidate.itinerary.travel_s, 127 * 60);
+  const trip = journey({ ...context, selection: { resultId: response.result_id, candidate } });
+  assert.equal(trip.start, '05:04');
+  assert.equal(trip.end, '07:11');
+  assert.match(trip.rows.find(row => row.wait).label, /2分钟/);
+  const short = present({ ...context, sortKey: 'travel_s' });
+  assert.equal(short.plans[0].arrival, '07:20');
+  assert.equal(short.plans[0].leaveAtTime, '06:13');
+  assert.match(short.advantageText, /少用/);
+  const next = await post({ ...request, query_id: 'Q-short',
+    conditions: { ...request.conditions, preferences: ['travel_s'] } });
+  assert.deepEqual(next.ranking, response.sort_views.travel_s.ranking);
 });
 
 test('嘉定至虹桥的比较页使用实际接口返回的发车、联程票价和地点', {

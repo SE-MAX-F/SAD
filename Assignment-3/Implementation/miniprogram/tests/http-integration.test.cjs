@@ -34,7 +34,8 @@ test('真实 Express HTTP 与小程序页面模块联调', { skip: !baseUrl }, a
   assert.deepEqual(normal.ranking, expected.ranking);
   assert.deepEqual(normal.sources, expected.sources);
   const itinerary = normal.candidate_outcomes[0].itinerary;
-  assert.deepEqual(itinerary, expected.candidate_outcomes[0].itinerary);
+  assert.deepEqual(itinerary, { ...expected.candidate_outcomes[0].itinerary,
+    travel_s: 89 * 60, leave_at: '2026-11-02T17:56:00+08:00' });
   assert.equal(normal.overall_state, 'results');
 
   assert.equal((await post('invalidEnvelope', {})).error_code, 'INVALID_REQUEST');
@@ -120,7 +121,12 @@ test('真实 Express HTTP 与小程序页面模块联调', { skip: !baseUrl }, a
     assert.equal(evidence.requests.pageQuery.status, 200);
     assert.notEqual(response.result_id, normal.result_id);
     assert.equal(results.data.view.plans[0].arrival, '19:25');
-    assert.equal(results.data.view.plans[0].duration, '95 分钟');
+    // 17:50 到 19:25 为 95 分钟，按步行 12 分钟、上车余量 2 分钟，18:10 发车可 17:56 出门。
+    const trip = response.candidate_outcomes.find(c => c.itinerary?.itinerary_id === 'I-DEMO-A1').itinerary;
+    assert.equal(trip.duration_s, 95 * 60);
+    assert.equal(trip.travel_s, 89 * 60);
+    assert.equal(trip.leave_at.slice(11, 16), '17:56');
+    assert.equal(results.data.view.plans[0].duration, '1 小时 29 分钟');
     assert.equal(results.data.view.plans[0].transfers, '1 次');
     const originalQuery = pageQuery;
     results.openGuide({ currentTarget: { dataset: { id: 'I-DEMO-A1' } } });
@@ -128,6 +134,7 @@ test('真实 Express HTTP 与小程序页面模块联调', { skip: !baseUrl }, a
     assert.equal(stack.length, 3);
     assert.equal(guide.data.guide.resultId, response.result_id);
     assert.equal(guide.data.guide.version, 'V-DEMO-A1');
+    assert.equal(guide.data.guide.duration, results.data.view.plans[0].duration);
     assert.equal(guide.data.guide.steps.length, 7);
     guide.back();
     assert.equal(stack.at(-1), results);

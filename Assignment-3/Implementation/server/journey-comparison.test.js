@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { compareJourneys } from './journey-comparison.js';
+import { compareJourneys, journeyComparison } from './journey-comparison.js';
 import { createTripRouter, readShuttleTimetable } from './maintenance/trips.js';
 
 const date = '2026-12-18';
@@ -212,6 +212,40 @@ test('嘉定到五角场比较两段接驳并按完整耗时检查到达期限',
   assert.match(plan.fare_text, /公交地铁接驳约 3 元/);
   const late = await compareJourneys({ ...input, latest_arrival_at: date + 'T21:49:00+08:00' }, options);
   assert.equal(late.groups[0].state, 'no_match');
+});
+
+test('公开身份票价与两端公交费相加，任意一端票价未知只列已知小计', async () => {
+  const timetable = readShuttleTimetable();
+  const trip = timetable.trips.find(t => t.id === 'JD-SP-JS-1630-WE');
+  const test = async (identity, before, after) => {
+    const input = { ...request(jd, sp, '15:01'), departure_at: '2026-12-19T15:01:00+08:00',
+      identity_category: identity, shuttle_only: true, preferences: ['total_fare_fen'] };
+    const amap = {
+      async walking(a) { return { seconds: a === jd ? 480 : 2400, meters: 900 }; },
+      async transit(a) {
+        if (a === jd && before === undefined) return [];
+        return [{ duration_s: a === jd ? 240 : 1440, walk_distance_m: 100,
+          fare_yuan: a === jd ? before : after, legs: [{ kind: '乘车', title: '接驳' }] }];
+      },
+    };
+    const result = await compareJourneys(input, { amap, timetable: () => ({ ...timetable, trips: [trip] }) });
+    const plan = result.groups[0].plans[0];
+    const order = journeyComparison(result, input).ranking;
+    assert.deepEqual(order.ranked, plan.fare_yuan === null ? [] : [plan.id]);
+    return plan;
+  };
+  const student = await test('student', undefined, 5);
+  assert.equal(student.fare_yuan, 10);
+  assert.equal(student.leave_at, '2026-12-19T16:20');
+  assert.equal(student.arrive_at, '2026-12-19T17:59');
+  assert.equal(student.duration_s, 99 * 60);
+  assert.equal(student.elapsed_s, 178 * 60);
+  assert.equal((await test('staff', undefined, 5)).fare_yuan, 7);
+  assert.equal((await test('staff', 1.5, 3.1)).fare_yuan, 6.6);
+  const missing = await test('student', 0, null);
+  assert.equal(missing.fare_yuan, null);
+  assert.equal(missing.known_fare_subtotal_fen, 500);
+  assert.deepEqual(missing.fare_missing, ['下车后公交地铁接驳']);
 });
 
 test('公交地铁按偏好排序，校车继续单独分组', async () => {

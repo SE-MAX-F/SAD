@@ -169,6 +169,8 @@ test('RF-PR31-02 查看攻略和连续切换排序共用在途解释，回包只
   sort('walk_distance_m');
   assert.equal(page.data.explanation, '少步行建议');
   sort('duration_s');
+  assert.equal(page.data.explanation, '最早到达建议');
+  sort('travel_s');
   assert.equal(page.data.explanation, '耗时最短建议');
   assert.equal(calls.length, 3);
   assert.equal(page.data.explanationAction, '');

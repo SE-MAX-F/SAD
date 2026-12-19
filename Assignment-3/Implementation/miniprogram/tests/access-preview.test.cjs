@@ -29,13 +29,13 @@ test('V5 同一份昌吉东路线路资料下分别展示骑行与步行，时�
   assert.notEqual(choices[0].itinerary.itinerary_id, choices[2].itinerary.itinerary_id);
 });
 
-test('V5 四种排序同指标按总耗时排序，步行总距离剔除骑行，建议随排序切换', () => {
+test('V5 五种排序同指标按最早到达排序，步行总距离剔除骑行，建议随排序切换', () => {
   const sort = key => comparison('09:40', key).cards.map(c => c.id);
   assert.deepEqual(sort('walk_distance_m'), ['cycle', 'dz', 'shuttle', 'walk']);
   assert.deepEqual(sort('transfer_count'), ['cycle', 'walk', 'dz', 'shuttle']);
   assert.deepEqual(sort('total_fare_fen'), sort('duration_s'));
   assert.match(comparison('09:40', 'walk_distance_m').advice, /800 米.*530 米/);
-  assert.equal(new Set(sortOptions.map(s => comparison('09:40', s.key).advice)).size, 4);
+  assert.equal(new Set(sortOptions.map(s => comparison('09:40', s.key).advice)).size, 5);
 });
 
 test('比较卡同时展示步行、换乘和费用，地铁联程不重复计价', () => {
@@ -49,7 +49,7 @@ test('比较卡同时展示步行、换乘和费用，地铁联程不重复计�
     assert.equal(route('shuttle').fareDetails, '短驳车免费 · 地铁 10 元');
     for (const id of ['cycle', 'walk']) {
       assert.equal(route(id).fare, '地铁 10 元');
-      assert.equal(route(id).fareDetails, '');
+      assert.equal(route(id).fareDetails, id === 'cycle' ? '自有车 0 元，共享单车另计' : '');
       assert.equal(route(id).reservation, '');
     }
   }

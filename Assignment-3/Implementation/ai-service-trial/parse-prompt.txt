@@ -11,7 +11,7 @@ departure_mode：fixed 表示固定出发，earliest 表示用户说“最早能
 latest_arrival_date、latest_arrival_time：用户明确提出“须在某时刻前到达”时分别为 YYYY-MM-DD 与 HH:MM；只说时刻没说日期时只输出 latest_arrival_time，不要自行补日期。最晚到达是附加约束，可与出发时间同时出现，也可单独出现；单独出现时只记录该约束，不要填写出发字段。
 identity_category：用户明确提供学生为 student、教职工为 staff；不凭学校地点推断身份。
 luggage：用户给出的简短行李描述；未提及不能推断无行李。
-preferences：按明确优先级列指标名，少走路用 walk_distance_m、耗时优先用 duration_s、费用优先用 total_fare_fen、少换乘用 transfer_count；不能自动增加其他偏好。
+preferences：按明确优先级列指标名，少走路用 walk_distance_m、最早到达用 duration_s、出门后耗时最短用 travel_s、费用优先用 total_fare_fen、少换乘用 transfer_count；不能自动增加其他偏好。
 ambiguities 每项为 {"field":"destination","candidates":["虹桥火车站","虹桥机场"],"question":"去虹桥火车站还是虹桥机场？"}，只列本次真实歧义，候选必须来自给定列表。歧义字段不能同时出现在 changes。
 unsupported_conditions 每项为 {"code":"ticket_purchase","text":"用户的原始要求"}，仅用于首版范围外的要求，如代购票、代预约；最晚到达限制是支持的条件，不得放入 unsupported_conditions。不要忽略额外要求或放宽条件。
 缺失项由程序合并 conditions 后检查，你不额外输出缺失列表，也不重复询问已知内容。日期时间未提供时不能补今天或现在。

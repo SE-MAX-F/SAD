@@ -6,7 +6,7 @@ function tab(plan, activeId, index) {
   const ride = plan.timeline.steps.find(step => step.isRide);
   const approach = plan.approach?.mode === 'cycle' ? '骑行＋' : plan.approach ? '步行＋' : '';
   return { id: plan.id, active: plan.id === activeId, key: 'plan-' + index,
-    text: duration(plan.duration_s) + ' · ' + approach + tabName(ride?.lineName || plan.title) };
+    text: duration(plan.displaySeconds ?? Math.ceil(plan.duration_s / 60) * 60) + ' · ' + approach + tabName(ride?.lineName || plan.title) };
 }
 
 function timelineRows(plan) {
@@ -82,7 +82,8 @@ function journeyGuide({ context, plan, plans }) {
     limit: deadline ? (deadline.slice(0, 10) === date ? deadline.slice(11, 16) : deadline.slice(0, 16).replace('T', ' ')) : '',
   };
   const guide = {
-    duration: durationLabel(plan.duration_s, false), fare: plan.card.fare, fareSubtotal: plan.card.fareDetails,
+    duration: durationLabel(plan.displaySeconds ?? plan.duration_s), fare: plan.card.fare,
+    fareSubtotal: [plan.card.fareSubtotal, plan.card.fareDetails].filter(Boolean).join(' · '),
     walk: plan.walkText || '距离未知', transfers: plan.card.transfers, boardingNote: plan.boarding_note || '',
     reservationNote: plan.reservation || '', reservationBadge: plan.reservationBadge,
     sourceLabel: plan.shuttle_at ? '学校班次 · 高德接驳' : '高德地图',

@@ -4,10 +4,11 @@
     <view wx:if="{{name}}" class="target"><view class="point"></view>{{name}}</view>
     <view wx:if="{{address && !route}}" class="hint">{{address}}</view>
     <view wx:if="{{route}}" class="metrics">
-      <view wx:if="{{arrived}}" class="near">{{preview ? '查询起点与上车点重合' : route.endHint ? '已到路线终点附近' : '已到上车点附近，请核对站牌'}}</view>
-      <block wx:else><text class="total">步行约 {{route.duration}}</text><text>{{route.distance}}</text></block>
+      <view wx:if="{{arrived}}" class="near">{{preview ? '查询起点与终点重合' : cycling ? '已到路线终点附近，请按标识停车' : route.endHint ? '已到路线终点附近' : '已到上车点附近，请核对站牌'}}</view>
+      <block wx:else><text class="total">{{modeLabel}}约 {{route.duration}}</text><text>{{route.distance}}</text></block>
       <text class="source">高德路线</text>
     </view>
+    <view wx:if="{{cycling && route && !arrived}}" class="hint">{{route.via ? '经' + route.via + ' · ' : ''}}预留 4 分钟停车进站</view>
     <view wx:if="{{route.endHint}}" class="hint reason">{{route.endHint}}</view>
     <view wx:if="{{status}}" class="hint {{busy ? '' : 'reason'}}">{{status}}</view>
     <block wx:if="{{!busy && name && (!route || far || denied)}}">
@@ -25,11 +26,11 @@
     </view>
     <view wx:if="{{!arrived}}" class="panel directions">
       <view class="heading-row">
-        <text>步行指引</text>
+        <text>{{modeLabel}}指引</text>
         <button wx:if="{{!mapFailed}}" class="text-button" bindtap="overview">查看全程</button>
       </view>
-      <view wx:if="{{mapFailed}}" class="hint">地图未加载，仍可按下方指引步行。</view>
-      <view wx:if="{{notice}}" class="hint">{{notice}}</view>
+      <view wx:if="{{mapFailed}}" class="hint">地图未加载，仍可查看下方文字指引。</view>
+      <view wx:if="{{notice}}" class="hint {{offRoute ? 'reason' : ''}}">{{notice}}</view>
       <scroll-view scroll-y enhanced class="steps" scroll-into-view="{{focusStep}}">
         <button wx:for="{{route.directions}}" wx:key="id" class="step {{active === item.id ? 'selected' : ''}}"
           id="step-{{item.id}}" data-index="{{item.id}}" bindtap="chooseStep">

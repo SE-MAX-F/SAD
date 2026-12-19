@@ -44,6 +44,7 @@
         class="sort {{view.activeSort === item.key ? 'active' : ''}}" hover-class="pressed" bindtap="changeSort"
         aria-label="{{item.label + (view.activeSort === item.key ? '，当前排序' : '，切换排序')}}">{{item.label}}</button>
     </view>
+    <view wx:if="{{view.canSort && view.activeSort === 'travel_s'}}" class="note indent">从建议出门算起，含途中候车和换乘。</view>
     <view wx:if="{{explanation || explanationAction || view.walkWarning || view.summary}}" class="advice {{view.walkWarning ? 'time-caution' : ''}}">
       <view class="advice-top">
         <view wx:if="{{view.walkWarning && !advice.length}}" class="caution-label">到达时间提醒</view>
@@ -68,7 +69,7 @@
       </view>
     </view>
     <view wx:elif="{{view.explanationNote}}" class="note indent">{{view.explanationNote}}</view>
-    <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按耗时排序</view>
+    <view wx:if="{{view.preferenceNotes}}" class="note indent">偏好为{{view.preferenceNotes}}，未指定先后，按最早到达排序</view>
     <view wx:elif="{{view.showPreferenceOrder}}" class="note indent">排序优先级 · {{view.sort}}</view>
     <view wx:if="{{view.tied}}" class="note indent">{{view.tiedCount}} 个方案按当前偏好并列{{view.hasLaterTie && !showLater ? '，可展开更晚的班次。' : '。'}}</view>
     <view wx:if="{{view.detail}}" class="callout">

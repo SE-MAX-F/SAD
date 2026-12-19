@@ -9,8 +9,8 @@ export function saveResult(output) {
   const { _guide_snapshot: guides, ...result } = output;
   // 首次渲染和随后请求的 AI 建议共用本次查询的提醒，解释服务异常也不误标推荐。
   const trips = result.candidate_outcomes.filter(c => c.state === 'applicable' && c.itinerary).map(c => comparisonTrip(c.itinerary));
-  const excluded = trips.filter(t => t.rental_excluded).map(t => t.itinerary_id);
-  if (excluded.length) result.rental_excluded_ids = excluded;
+  const cycling = trips.filter(t => t.own_bike).map(t => t.itinerary_id);
+  if (cycling.length) result.own_bike_ids = cycling;
   const views = comparisonViews(result, trips);
   if (views) result.ranking = views[result.ranking.preferences_used[0] || 'duration_s'].ranking;
   if (views && trips.length > 1) result.sort_views = views;
