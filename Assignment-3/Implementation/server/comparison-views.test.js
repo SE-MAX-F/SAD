@@ -39,6 +39,8 @@ test('高德和校车只排一个首位，少步行保留一小时晚到提醒�
   const { request, response, comparison } = example();
   const { sort_views: views } = comparison;
   assert.deepEqual(views.duration_s.ranking.ranked, ['metro', 'bus', 'shuttle']);
+  assert.deepEqual(views.travel_s.ranking.ranked, ['shuttle', 'metro', 'bus']);
+  assert.match(views.travel_s.summary, /出门后少用 10 分钟.*晚到 1 小时/);
   assert.deepEqual(views.total_fare_fen.ranking.unranked, ['shuttle']);
   assert.deepEqual(views.walk_distance_m.ranking.ranked, ['shuttle', 'bus', 'metro']);
   assert.equal(views.walk_distance_m.walk_time_warning.earlier_by_s, 3600);
@@ -54,6 +56,8 @@ test('高德和校车只排一个首位，少步行保留一小时晚到提醒�
   assert.equal(calls[0].task, 'sorted_overviews');
   assert.doesNotMatch(JSON.stringify(calls[0]), /合成起点|合成终点|latitude|longitude/);
   const { by_sort } = resultText.explanation;
+  assert.equal(Object.keys(by_sort).length, 5);
+  assert.match(by_sort.travel_s, /出门后少用 10 分钟.*晚到 1 小时/);
   assert.deepEqual(Object.keys(by_sort), Object.keys(views));
   assert.match(by_sort.duration_s.split('\n')[0], /11号线比测试公交早到 30 分钟/);
   assert.match(by_sort.walk_distance_m, /晚到 1 小时/);

@@ -33,6 +33,42 @@ test('步行导航按高德分段还原经纬度、次序与指令，普通算�
   assert.ok(!JSON.stringify(route).includes('test-only'));
 });
 
+test('骑行使用高德 bicycling 的分段指令与折线，非法模式不会变成步行', async () => {
+  const calls = [];
+  const maps = provider({ paths: [{ duration: '90', distance: '220', steps: [
+    { instruction: '向东骑行', step_distance: 220, polyline: '121.2,31.28;121.205,31.28' },
+  ] }] }, calls);
+  const route = await boardingWalk({ ...input, mode: 'cycle' }, maps);
+  assert.equal(route.duration_s, 90);
+  assert.equal(calls[0].pathname, '/v5/direction/bicycling');
+  assert.equal(calls[0].searchParams.get('show_fields'), 'cost,polyline,navi');
+  assert.equal(route.steps[0].instruction, '向东骑行');
+  await assert.rejects(boardingWalk({ ...input, mode: 'drive' }, maps), RangeError);
+  assert.equal(calls.length, 1);
+});
+
+test('骑行预览经北门，偏航后已出校则不折返，缺任一段保留重新规划入口', async () => {
+  const { cycleToChangji } = await import('./campus-access.js');
+  const campus = { ...origin, place_id: 'CAMPUS-JD', latitude: 31.286012, longitude: 121.21416 };
+  const access = await cycleToChangji(campus, { cycling: async () => ({ meters: 90, seconds: 25 }) });
+  const ride = { mode: 'cycle', origin: campus, destination: access.point };
+  const maps = { async cyclingGuide(a, b) {
+    return { distance_m: 90, duration_s: 25, steps: [{ instruction: '沿路骑行到达目的地', points: [a, b] }] };
+  } };
+  const both = await boardingWalk(ride, maps);
+  assert.equal(both.via, '嘉定校区北门');
+  assert.equal(both.distance_m, 180);
+  assert.equal(both.duration_s, 50);
+  assert.equal(both.via_step_count, 1);
+  assert.match(both.steps[0].instruction, /经嘉定校区北门/);
+  assert.doesNotMatch(both.steps[0].instruction, /目的地/);
+  assert.equal((await boardingWalk({ ...ride, passed_gate: true }, maps)).steps.length, 1);
+  assert.equal((await boardingWalk({ ...ride, origin: { ...campus, latitude: 31.293 } }, maps)).steps.length, 1);
+  await assert.rejects(boardingWalk(ride, {
+    cyclingGuide: (a, b) => a === campus ? maps.cyclingGuide(a, b) : null,
+  }), /完整骑行路线/);
+});
+
 test('上车点缺失、坐标系不明或越界时阻止外呼，起终点相同返回零步行', async () => {
   const maps = { walkingGuide: () => assert.fail('无须调用高德') };
   for (const point of [null, { ...origin, coordinate_system: 'WGS-84' }, { ...origin, longitude: 0 },

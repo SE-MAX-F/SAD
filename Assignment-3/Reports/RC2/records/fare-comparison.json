@@ -1,0 +1,72 @@
+[
+  {
+    "date": "2026-12-20T15:01",
+    "origin": "同济大学嘉定校区",
+    "destination": "五角场(地铁站)",
+    "identity": "student",
+    "keys": [
+      "duration_s",
+      "travel_s",
+      "walk_distance_m",
+      "transfer_count",
+      "total_fare_fen"
+    ],
+    "shuttles": [
+      {
+        "title": "同济教师班车",
+        "leave_at": "2026-12-20T16:24",
+        "shuttle_at": "16:30",
+        "arrive_at": "2026-12-20T17:59",
+        "elapsed_s": 10700,
+        "duration_s": 5720,
+        "fare_yuan": 10,
+        "fare_text": "校车 5 元 · 公交地铁接驳约 5 元",
+        "fare_missing": []
+      }
+    ],
+    "bike": [
+      {
+        "fare": 10,
+        "ride_m": 3161,
+        "parking_s": 240
+      }
+    ],
+    "fare_ranking": 5,
+    "fare_missing": 0
+  },
+  {
+    "date": "2026-12-20T15:01",
+    "origin": "同济大学嘉定校区",
+    "destination": "五角场(地铁站)",
+    "identity": "staff",
+    "keys": [
+      "duration_s",
+      "travel_s",
+      "walk_distance_m",
+      "transfer_count",
+      "total_fare_fen"
+    ],
+    "shuttles": [
+      {
+        "title": "同济教师班车",
+        "leave_at": "2026-12-20T16:24",
+        "shuttle_at": "16:30",
+        "arrive_at": "2026-12-20T17:59",
+        "elapsed_s": 10700,
+        "duration_s": 5720,
+        "fare_yuan": 7,
+        "fare_text": "校车 2 元 · 公交地铁接驳约 5 元",
+        "fare_missing": []
+      }
+    ],
+    "bike": [
+      {
+        "fare": 10,
+        "ride_m": 3161,
+        "parking_s": 240
+      }
+    ],
+    "fare_ranking": 5,
+    "fare_missing": 0
+  }
+]

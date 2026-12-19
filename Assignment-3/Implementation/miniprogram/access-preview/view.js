@@ -14,10 +14,11 @@ function sampleAdvice(key, candidates) {
   for (const { itinerary } of candidates) trips[itinerary.itinerary_id] = itinerary;
   const earlier = other => (other.duration_s - trips.cycle.duration_s) / 60;
   const faster = '比嘉定 DZ1 线早到 ' + earlier(trips.dz) + ' 分钟。';
+  if (key === 'travel_s') return '从出门到抵达，骑行接驳比嘉定 DZ1 线少用 ' + earlier(trips.dz) + ' 分钟。';
   if (key === 'walk_distance_m') return '骑行到昌吉东路，全程步行 ' + trips.cycle.walk_distance_m +
     ' 米，比嘉定 DZ1 线少走 ' + (trips.dz.walk_distance_m - trips.cycle.walk_distance_m) + ' 米。';
   if (key === 'transfer_count') return '经昌吉东路只需换乘 1 次，比乘公交或短驳车少换乘 1 次。';
-  if (key === 'total_fare_fen') return '各方案票价均为 10 元。骑行按自有车计算，同价时优先展示用时短的方案。';
+  if (key === 'total_fare_fen') return '各方案票价均为 10 元。骑行按自有车计算，共享单车另计，同价时优先展示到达更早的方案。';
   if (!trips.walk) return '步行赶不上 10:15 的地铁。骑行到昌吉东路，' + faster;
   return '骑行到昌吉东路，比步行早到 ' + earlier(trips.walk) + ' 分钟，' + faster;
 }
@@ -37,7 +38,7 @@ function comparison(time, key) {
         first: direct ? plan.access.mode : 'bus',
         access: direct ? plan.access.modeLabel + ' ' + plan.access.durationText : plan.lines[0].name,
         lines: direct ? plan.lines : plan.lines.slice(1),
-        fare: (direct ? '地铁 ' : '') + plan.fare, fareDetails: plan.fareDetails,
+        fare: direct ? '地铁 ' + plan.fare.replace(/^票价 /, '') : plan.fare, fareDetails: plan.fareDetails,
         walkText: plan.walkText, reservation: plan.reservation,
         boarding: plan.boardingName, departure: plan.departure,
       };

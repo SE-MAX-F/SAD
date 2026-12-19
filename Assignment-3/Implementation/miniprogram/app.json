@@ -14,7 +14,7 @@
   "requiredPrivateInfos": ["getLocation", "startLocationUpdate", "onLocationChange"],
   "permission": {
     "scope.userLocation": {
-      "desc": "用于匹配出发地、规划接驳路线和步行时更新导航位置"
+      "desc": "用于匹配出发地、规划接驳路线和步行或骑行时更新导航位置"
     }
   },
   "window": {

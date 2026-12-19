@@ -1,6 +1,6 @@
 import { overviewFacts, walkTimeWarning } from './comparison-facts.js';
 
-const metrics = ['duration_s', 'walk_distance_m', 'transfer_count', 'total_fare_fen'];
+const metrics = ['duration_s', 'travel_s', 'walk_distance_m', 'transfer_count', 'total_fare_fen'];
 const known = (trip, key) => Number.isFinite(trip[key]) && (key !== 'total_fare_fen' || trip.fare_complete);
 
 // 与 calculator.rank 一致。同一组的次指标只要有一个缺项，就不按次指标拆开这组。
@@ -31,14 +31,14 @@ export function rankTrips(trips, preferences) {
   return order;
 }
 
-// 四个标签只交换行程标识。保留原始首选顺序、候选、到达时刻和发布版本。
+// 五个标签只交换行程标识。保留原始首选顺序、候选、到达时刻和发布版本。
 export function comparisonViews(result, trips) {
   if (result.overall_state !== 'results' || !trips.length) return;
   const initial = result.ranking.preferences_used;
   const views = {};
   for (const key of metrics) {
     const prefs = initial.length > 1 ? [key, ...initial.filter(k => k !== key)] : [key];
-    const ranking = key === initial[0] && !trips.some(t => t.rental_excluded) ? result.ranking : rankTrips(trips, prefs);
+    const ranking = key === initial[0] ? result.ranking : rankTrips(trips, prefs);
     const snapshot = { ...result, ranking };
     const warning = walkTimeWarning(snapshot);
     snapshot.walk_time_warning = warning;

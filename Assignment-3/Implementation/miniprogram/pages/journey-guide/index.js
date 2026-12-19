@@ -45,15 +45,16 @@ Page({
   async openBoardingMap(event) {
     const selection = queryState.readJourneySelection();
     if (!selection || selection !== this.selection || this.data.openingMap) return;
-    const { walk, step } = event.currentTarget.dataset;
+    const { walk, nav, step } = event.currentTarget.dataset;
+    const navigation = nav || (walk && 'walk');
     const { first, rows } = this.data.trip;
     const row = rows.find(item => item.index === step && item.ride);
-    if (!row || (walk && (step !== first.index || first.mode === 'cycle' || this.data.risk?.missed || this.data.risk?.history))) return;
+    if (!row || (navigation && (!first || step !== first.index || (first.mode === 'cycle') !== (navigation === 'cycle') || this.data.risk?.missed || this.data.risk?.history))) return;
     const point = step === first.index ? { name: first.stop, address: first.address, coordinates: first.coords }
       : { name: row.point?.name, coordinates: row.point };
     this.setData({ openingMap: true, mapError: '' });
     try {
-      await openPoint(point, selection.context.request.conditions.origin, walk);
+      await openPoint(point, selection.context.request.conditions.origin, navigation);
     } catch {
       if (selection === this.selection) this.setData({ mapError: '未能打开，请重试或查看文字攻略。' });
     } finally {

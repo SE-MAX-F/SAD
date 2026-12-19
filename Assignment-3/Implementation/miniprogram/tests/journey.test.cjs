@@ -42,6 +42,13 @@ test('地铁接驳到站时刻向上取整，赶车余量保留实际秒数', ()
   assert.match(walk.title, /仅提前 1 分钟/);
 });
 
+test('建议出门和到达的整分钟差用于主耗时，跨日正确，不用查询时刻替换建议出门', () => {
+  const { displayTravelSeconds } = require('../domain/presentation');
+  assert.equal(displayTravelSeconds(5720, '2026-12-20T16:24', '2026-12-20T17:59'), 5700);
+  assert.equal(displayTravelSeconds(8087, instant('21:51:00'), '2026-12-16T00:05:47+08:00'), 8040);
+  assert.equal(displayTravelSeconds(34, instant('15:01:00'), instant('15:01:34')), 60);
+});
+
 test('旧版方案比较直接展示可乘校车，即使班次晚于第一条路线', () => {
   const day = '2026-12-15';
   const make = (plan_id, id, time, duration_s) => ({
@@ -62,7 +69,7 @@ test('旧版方案比较直接展示可乘校车，即使班次晚于第一条�
   assert.equal(view.plans[1].schoolShuttleType, 'fixed_shuttle');
   assert.equal(view.plans[1].departure, '12:15');
   assert.deepEqual(view.plans[0].durationParts, [{ value: 2, unit: '小时' }]);
-  assert.deepEqual(view.plans[1].durationParts, [{ value: 3, unit: '小时' }, { value: 36, unit: '分钟' }, { value: 40, unit: '秒' }]);
+  assert.deepEqual(view.plans[1].durationParts, [{ value: 3, unit: '小时' }, { value: 37, unit: '分钟' }]);
   assert.equal(view.plans[1].rideDurationText, '55 分钟');
   assert.equal(Boolean(view.plans[1].later), false);
   assert.equal(view.laterCount, 0);
@@ -138,9 +145,15 @@ test('自选目的地的步行和骑行分卡，骑行攻略展示北门、停�
   assert.match(view.advantageText, /步行去昌吉东路.*10 分钟 53 秒/);
   assert.equal(view.plans[0].fare, '票价 5 元');
   const cheap = journeyComparisonView({ ...context, sortKey: 'total_fare_fen' });
-  assert.deepEqual(cheap.plans.map(plan => plan.id), ['walk', 'bike']);
-  assert.equal(cheap.plans[1].unranked, true);
-  assert.equal(cheap.advantageText, '');
+  assert.deepEqual(cheap.plans.map(plan => plan.id), ['bike', 'walk']);
+  assert.equal(cheap.plans[0].unranked, false);
+  assert.equal(cheap.advantageText, '同价方案中最早到达');
+  assert.equal(b.duration_s, 3053);
+  assert.deepEqual(b.durationParts, [{ value: 50, unit: '分钟' }]);
+  const { journeyGuide } = require('../domain/journey-guide');
+  const selected = journeyGuide({ context, plan: b, plans: [a, b] });
+  assert.equal(selected.guide.duration, '50 分钟');
+  assert.match(selected.trip.tabs[1].text, /^50分 · 步行/);
   assert.equal(a.walkText, '566 米');
   assert.equal(a.transferText, '无需换乘');
   assert.equal(a.timeline.originName, '我的位置');

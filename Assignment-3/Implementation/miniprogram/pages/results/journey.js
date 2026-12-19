@@ -1,8 +1,8 @@
 const config = require('../../config/runtime');
 const { requestJson } = require('../../services/http');
-const { durationLabel, timeParts, lineInfo, comparisonHeader, rankingDetails } = require('../../domain/comparison');
+const { bikeFareNote, durationLabel, timeParts, lineInfo, comparisonHeader, rankingDetails } = require('../../domain/comparison');
 const { preferenceLabels } = require('../../domain/conditions');
-const { showConditions } = require('../../domain/presentation');
+const { displayTravelSeconds, showConditions } = require('../../domain/presentation');
 const { queryState } = require('../../state/query');
 
 const sections = [
@@ -132,6 +132,7 @@ async function compare(request, { shuttleTypes } = {}) {
           const transferHint = transferStops.length ? `在 ${transferStops.join('、')} 换乘` : '';
           const boardingStop = rideLegs[0]?.from || '';
           const alightingStop = rideLegs.at(-1)?.to || '';
+          const displaySeconds = displayTravelSeconds(plan.duration_s, plan.leave_at || result.departure_at, plan.arrive_at);
           const timing = shuttle ? shuttleTiming(plan, result.departure_at) : {};
           return {
             ...plan,
@@ -147,7 +148,7 @@ async function compare(request, { shuttleTypes } = {}) {
             boardingStop,
             alightingStop,
             lines,
-            durationParts: timeParts(plan.duration_s),
+            displaySeconds, durationParts: timeParts(displaySeconds),
             ...timing,
             timeline: buildTimeline(plan, request, result.departure_at),
             arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
@@ -159,10 +160,12 @@ async function compare(request, { shuttleTypes } = {}) {
               departure: plan.shuttle_at || '', reservation: reservationBadge,
               boardingName: shuttle ? plan.boarding : boardingStop,
               alightingName: !shuttle && alightingStop !== boardingStop ? alightingStop : '',
-              rideDurationText: timing.shuttleRideDuration ? '乘车约 ' + timing.shuttleRideDuration : '',
+              rideDurationText: timing.shuttleRideDuration || '',
               walkText: walkText || '步行距离未知', transfers: transferCount + ' 次',
               fare: Number.isFinite(plan.fare_yuan) ? (cycle ? '票价 ' : '') + plan.fare_yuan + ' 元' : '总费用未知',
-              fareDetails: cycle ? '租车费另计' : plan.fare_text || '',
+              fareDetails: cycle ? bikeFareNote : plan.fare_text || '',
+              fareSubtotal: plan.fare_yuan == null && Number.isFinite(plan.known_fare_subtotal_fen)
+                ? '已知小计 ' + plan.known_fare_subtotal_fen / 100 + ' 元' : '',
               access: parking ? { parkingS: parking.duration_s } : null,
               deadlineTight: plan.arrive_at === request.conditions.latest_arrival_at?.slice(0, 16),
             },
@@ -197,10 +200,11 @@ function journeyComparisonView(context) {
   const ordered = ranking ? ranking.ranked.concat(ranking.unranked).map(id => byId.get(id)) : all;
   const plans = ordered.map(plan => ({ ...journeyCard(plan), unranked: Boolean(ranking?.unranked.includes(plan.id)) }));
   const trips = ordered.map(plan => ({
-    duration_s: plan.elapsed_s ?? plan.duration_s, arrive_at: plan.arrive_at,
+    duration_s: plan.elapsed_s ?? plan.duration_s, travel_s: plan.duration_s, arrive_at: plan.arrive_at,
+    fare_missing: plan.fare_missing,
     walk_distance_m: plan.walk_distance_m, transfer_count: Math.max(0, plan.lines.length - 1),
     total_fare_fen: Number.isFinite(plan.fare_yuan) ? Math.round(plan.fare_yuan * 100) : null,
-    fare_complete: !plan.cycleHint && Number.isFinite(plan.fare_yuan),
+    fare_complete: Number.isFinite(plan.fare_yuan),
   }));
   return {
     ...view, resultId, chooseIdentity, notices, status: 'results', plans,

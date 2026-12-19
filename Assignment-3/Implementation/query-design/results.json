@@ -1,13 +1,13 @@
 {
-  "executed_at_utc": "2026-12-12T16:29:07.069275+00:00",
+  "executed_at_utc": "2026-12-19T10:04:59.409166+00:00",
   "scope": "离线合成算例；不含 API、持久存储、并发、微信或性能验收",
   "source_sha256": {
     "fixtures.json": "7cd858cef93219a23133e8ee064de1c63caa5ef4413eca025b87de97a6d6ccc4",
-    "calculator.py": "55e2a6f9e29873843e14a5a8a99ec5a099131aca91c9037e91fa8df50839fa50",
-    "check_examples.py": "a2e85e1fdfe52002e3155e55a6395a6187e6459b759134ce91b9e34789d43b13"
+    "calculator.py": "d6013bcbeb6c562088db694332ba532797c60ad570e1a3655f2d127331248c05",
+    "check_examples.py": "6afa97307045ba81e6db503c6442a6abac8476d22b6e74e87bbd7ff2d1e68f16"
   },
-  "passed": 47,
-  "total": 47,
+  "passed": 57,
+  "total": 57,
   "checks": [
     {
       "name": "正常行程选择",
@@ -248,6 +248,54 @@
       "expected": "ineligible"
     },
     {
+      "name": "错过末班不在换乘点等待次日班次",
+      "passed": true,
+      "actual": [
+        "ineligible",
+        [
+          "收录班次中没有当日开始且完整可衔接的班次组"
+        ],
+        null
+      ],
+      "expected": [
+        "ineligible",
+        [
+          "收录班次中没有当日开始且完整可衔接的班次组"
+        ],
+        null
+      ]
+    },
+    {
+      "name": "次日班次不进入截止时间诊断",
+      "passed": true,
+      "actual": [
+        "ineligible",
+        false
+      ],
+      "expected": [
+        "ineligible",
+        false
+      ]
+    },
+    {
+      "name": "同一服务日期的午夜后班次仍可接续",
+      "passed": true,
+      "actual": [
+        [
+          "N2200",
+          "B0015"
+        ],
+        "2026-11-03T00:45:00+08:00"
+      ],
+      "expected": [
+        [
+          "N2200",
+          "B0015"
+        ],
+        "2026-11-03T00:45:00+08:00"
+      ]
+    },
+    {
       "name": "前班无法完成时回退到后班",
       "passed": true,
       "actual": [
@@ -304,6 +352,54 @@
         "P-DEMO-A",
         "P-DEMO-B"
       ]
+    },
+    {
+      "name": "同耗时按完整票价比较",
+      "passed": true,
+      "actual": "P-DEMO-B",
+      "expected": "P-DEMO-B"
+    },
+    {
+      "name": "单项相同再比较耗时 total_fare_fen",
+      "passed": true,
+      "actual": "P-FAST",
+      "expected": "P-FAST"
+    },
+    {
+      "name": "单项相同再比较耗时 transfer_count",
+      "passed": true,
+      "actual": "P-FAST",
+      "expected": "P-FAST"
+    },
+    {
+      "name": "单项相同再比较耗时 walk_distance_m",
+      "passed": true,
+      "actual": "P-FAST",
+      "expected": "P-FAST"
+    },
+    {
+      "name": "同耗时有未知票价时保留并列",
+      "passed": true,
+      "actual": false,
+      "expected": false
+    },
+    {
+      "name": "完全相同按编号稳定展示",
+      "passed": true,
+      "actual": [
+        "P-DEMO-A",
+        "Z"
+      ],
+      "expected": [
+        "P-DEMO-A",
+        "Z"
+      ]
+    },
+    {
+      "name": "明确选择两项时不插入额外指标",
+      "passed": true,
+      "actual": "P-DEMO-A",
+      "expected": "P-DEMO-A"
     },
     {
       "name": "按明确优先级比较多个指标",

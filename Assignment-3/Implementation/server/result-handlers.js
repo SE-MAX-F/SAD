@@ -171,7 +171,7 @@ export async function explainResult(result, itineraryId, model = completeModel, 
     if (!itineraryId && result.overall_state === 'results') {
       const { result_id, sort_views } = result;
       if (allSorts) {
-        // 一次选择四个标签的首段。按各自的事实白名单回填，绝不采用模型生成的正文或数值。
+        // 一次选择五个标签的首段。按各自的事实白名单回填，绝不采用模型生成的正文或数值。
         const views = Object.entries(sort_views).map(([key, view]) =>
           [key, overviewInput({ ...result, ranking: view.ranking, walk_time_warning: view.walk_time_warning }, true)]);
         const { output } = await model('sorted_overviews', { result_id,

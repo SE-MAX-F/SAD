@@ -29,7 +29,7 @@
 <template name="comparison-card">
   <view class="panel plan plan-card {{reason ? 'preferred' : ''}}"
     bindtap="openGuide" data-id="{{item.id}}" data-journey="{{item.journey}}" hover-class="plan-pressed">
-    <view wx:if="{{item.unranked}}" class="warning">{{item.approach && item.approach.mode === 'cycle' ? '租车费未知，未参与比价' : '比较指标缺项，未纳入排序'}}</view>
+    <view wx:if="{{item.unranked}}" class="warning">{{item.missingReason}}</view>
     <view wx:elif="{{reason}}" class="reason">
       <text class="ribbon">推荐方案</text>
       <text class="advantage">{{reason}}</text>

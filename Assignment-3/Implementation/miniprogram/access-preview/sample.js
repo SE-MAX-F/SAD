@@ -90,7 +90,7 @@ function candidateFor(route, start) {
     plan_id: planId, version_id: display.version_id, state: 'applicable',
     itinerary: {
       itinerary_id: route.id, plan_id: planId, version_id: display.version_id, steps,
-      arrive_at: clock, duration_s: elapsed(start, clock), transfer_count: route.trains.length - 1,
+      arrive_at: clock, duration_s: elapsed(start, clock), travel_s: elapsed(start, clock), transfer_count: route.trains.length - 1,
       walk_distance_m: steps.reduce((n, step) => n + (step.type === 'walk' ? step.distance_m : 0), 0),
       total_fare_fen: 1000, fare_complete: true, fare_components: fares,
     },

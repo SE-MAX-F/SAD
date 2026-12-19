@@ -83,7 +83,7 @@ page { background: #f3f7fd; }
 .link { flex: none; padding: 0 4px; }
 .edit { padding: 0; }
 .tabs { margin: 10px 0; padding: 0 6rpx; }
-.sort { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; color: #415676; font-size: 15px; }
+.sort { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; color: #415676; font-size: 28rpx; white-space: nowrap; }
 .sort.active { color: #1554e8; font-weight: 600; }
 .sort.active::before {
   content: '';
@@ -213,7 +213,7 @@ page { background: #f3f7fd; }
   .summary, .panel { padding-left: 11px; padding-right: 11px; }
   .route { font-size: 16px; gap: 7px; }
   .place, .with-icon { gap: 3px; }
-  .sort, .conditions { font-size: 14px; }
+  .conditions { font-size: 14px; }
   .conditions { gap: 2px 6px; }
   .plan-arrival { font-size: 27px; }
   .duration-digit { font-size: 18px; }

@@ -211,7 +211,18 @@ def calculate(query, plan, *, diagnose=True):
     if sorted(covered) != sorted(leg['leg_id'] for leg in plan['legs']):
         return outcome('data_insufficient', '计费项未完整覆盖乘车段或重复覆盖')
     # 试验输入的每个乘车段均为独立乘车服务；同车拆段须在输入前合并。
+    # 出门前可自行安排的时间不计入在途耗时。只推迟到首个定点班次或官方首班车，
+    # 保留步行、骑行、停车、至少两分钟候车及全部换乘。原步骤和到达约束不变。
+    board, _, service = selected[0]
+    fixed = not service.get('window_id')
+    first_train = plan['legs'][0].get('official_first_train') == board.strftime('%H:%M')
+    leave = start
+    if fixed or first_train:
+        target = board - timedelta(seconds=plan['walks'][0]['duration_s'] + 120)
+        leave = max(start, target.replace(second=0, microsecond=0))
     return outcome('applicable', '适用', dict(
+        **(dict(travel_s=int((current-leave).total_seconds()), leave_at=leave.isoformat())
+           if query.get('with_timing') or 'travel_s' in (query.get('preferences') or []) else {}),
         query_id=query['query_id'], plan_id=plan['plan_id'], version_id=plan['version_id'],
         steps=steps, selected_trips=[trip['trip_id'] for _, _, trip in selected],
         arrive_at=current.isoformat(), duration_s=int((current-start).total_seconds()),
@@ -239,7 +250,7 @@ def summarize(outcomes):
 
 def rank(itineraries, preferences):
     keys = preferences or ['duration_s']
-    supported = {'duration_s', 'total_fare_fen', 'walk_distance_m', 'transfer_count'}
+    supported = {'duration_s', 'travel_s', 'total_fare_fen', 'walk_distance_m', 'transfer_count'}
     if any(key not in supported for key in keys) or len(set(keys)) != len(keys):
         raise ValueError('偏好须为不重复的已支持指标')
     def known(item, key):

@@ -18,7 +18,7 @@ SHANGHAI = timezone(timedelta(hours=8))
 FIELDS = {"origin", "destination", "departure_date", "departure_time", "departure_mode",
           "latest_arrival_date", "latest_arrival_time",
           "identity_category", "luggage", "preferences"}
-PREFERENCES = {"duration_s", "total_fare_fen", "walk_distance_m", "transfer_count"}
+PREFERENCES = {"duration_s", "travel_s", "total_fare_fen", "walk_distance_m", "transfer_count"}
 REQUIRED = ("origin", "destination", "departure_date", "departure_time")
 
 

@@ -88,8 +88,8 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
   }
 
   // 仅在点击导航时请求折线和逐段指引。排序、候车试算继续使用轻量的 walking。
-  async function walkingGuide(origin, destination) {
-    const route = await direction('walking', { show_fields: 'cost,polyline,navi' }, origin, destination);
+  async function routeGuide(mode, origin, destination) {
+    const route = await direction(mode, { show_fields: 'cost,polyline,navi' }, origin, destination);
     const path = route?.paths?.[0];
     const seconds = metric(path?.cost?.duration ?? path?.duration);
     const meters = metric(path?.distance);
@@ -156,7 +156,9 @@ export function createAmapRouting({ key = getKey(), fetcher = fetch } = {}) {
   }
 
   return {
-    configured: Boolean(key), transit, places, walkingGuide,
+    configured: Boolean(key), transit, places,
+    walkingGuide: (from, to) => routeGuide('walking', from, to),
+    cyclingGuide: (from, to) => routeGuide('bicycling', from, to),
     walking: (from, to) => activeRoute('walking', from, to),
     cycling: (from, to) => activeRoute('bicycling', from, to),
   };

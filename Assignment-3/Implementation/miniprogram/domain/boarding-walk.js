@@ -5,22 +5,25 @@ function coordinate(point, name) {
   return { name, latitude: point.latitude, longitude: point.longitude, coordinate_system: 'GCJ-02' };
 }
 
-function walkView(route, origin, destination) {
+function walkView(route, origin, destination, mode = 'walk') {
+  const cycling = mode === 'cycle';
+  const label = cycling ? '骑行' : '步行';
   const { steps, distance_m: meters, duration_s: seconds } = route;
   if (!Array.isArray(steps) || !Number.isFinite(meters) || meters < 0 || !Number.isFinite(seconds) || seconds < 0 ||
       (!steps.length && (meters || seconds)) || steps.some(step => !step?.instruction ||
         !Array.isArray(step.points) || step.points.length < 2 || step.points.some(p => !validCoordinates(p?.latitude, p?.longitude)))) {
-    throw new Error('步行路线不完整，请重新规划。');
+    throw new Error(label + '路线不完整，请重新规划。');
   }
   const path = steps.flatMap(step => step.points);
   // 路网终点会吸附到道路边缘，不能将它与楼体或站台标注点之间的直线当成可步行路线。
-  const end = path.length ? coordinate(path.at(-1), '步行路线终点') : destination;
+  const end = path.length ? coordinate(path.at(-1), label + '路线终点') : destination;
   const gap = nearestPlace(end, [destination]).meters;
-  const arrivalHint = destination.name === 'F楼南侧（复楼南侧）' ? '请在复楼南侧路边候车。' : '请按现场标识前往上车点。';
-  const endHint = gap > 15 ? '蓝线终点距红点直线约 ' + gap + ' 米。' + arrivalHint : '';
+  const arrivalHint = cycling ? '请按现场标识停车后步行进站。' : destination.name === 'F楼南侧（复楼南侧）' ? '请在复楼南侧路边候车。' : '请按现场标识前往上车点。';
+  const endHint = gap > 15 ? (cycling ? '绿线' : '蓝线') + '终点距红点直线约 ' + gap + ' 米。' + arrivalHint : '';
   const circle = (point, color) => ({ latitude: point.latitude, longitude: point.longitude,
     radius: 8, color: '#FFFFFF', strokeWidth: 3, fillColor: color });
   return {
+    via: route.via || '',
     distance: meters >= 1000 ? (meters / 1000).toFixed(2) + ' 公里' : meters + ' 米',
     duration: Math.ceil(seconds / 60) + ' 分钟',
     endHint,
@@ -28,7 +31,7 @@ function walkView(route, origin, destination) {
       ? step.instruction.replace(/到达目的地$/, '到达路线终点') : step.instruction })),
     circles: [circle(origin, '#04A67B'), circle(destination, '#EE594F')],
     bounds: [origin, ...path, destination],
-    lines: path.length ? [{ points: path, width: 6, color: '#1554E8', borderColor: '#FFFFFF', borderWidth: 2, arrowLine: true }] : [],
+    lines: path.length ? [{ points: path, width: 6, color: cycling ? '#008578' : '#1554E8', borderColor: '#FFFFFF', borderWidth: 2, arrowLine: true }] : [],
   };
 }
 
