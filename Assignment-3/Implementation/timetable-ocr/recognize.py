@@ -91,7 +91,7 @@ def read_context(payload):
 
 
 def read_image(payload):
-    from PIL import Image, UnidentifiedImageError
+    from PIL import Image, ImageOps, UnidentifiedImageError
 
     try:
         encoded = payload.get('image_base64')
@@ -103,7 +103,7 @@ def read_image(payload):
         with Image.open(BytesIO(raw)) as image:
             if image.format not in ('PNG', 'JPEG') or image.width * image.height > MAX_PIXELS:
                 raise InvalidInput('请上传不超过 1200 万像素的 PNG 或 JPEG 截图。')
-            return image.convert('RGB')
+            return ImageOps.exif_transpose(image).convert('RGB')
     except InvalidInput:
         raise
     except (ValueError, OSError, UnidentifiedImageError, Image.DecompressionBombError) as exc:

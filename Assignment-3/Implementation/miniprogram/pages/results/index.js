@@ -4,7 +4,9 @@ const { comparisonView, sortOptions, sortRequest, isCampusPair } = require('../.
 const { queryService } = require('../../services/query');
 const { queryState } = require('../../state/query');
 const { explain } = require('../../services/results');
-const { compare, journeyView, journeyActions } = require('./journey');
+const { compare, journeyView, journeyComparisonView, journeyCard, journeyActions } = require('./journey');
+
+const comparisonResult = context => context?.journey?.comparison || context?.response;
 
 const expiredExplanation = '查询结果已过期，请重新查询后再获取解释。';
 const explanationAccessErrors = {
@@ -39,7 +41,7 @@ Page({
   onShow() {
     this.openingGuide = false;
     const context = queryState.read();
-    const changed = context?.fromAssistant && this.resultShown !== context.response;
+    const changed = context?.fromAssistant && this.resultShown !== comparisonResult(context);
     this.refresh();
     if (changed) {
       this.setData({ adjustmentMessage: '', navigationError: '' });
@@ -52,26 +54,21 @@ Page({
     this.request = null;
     this.explanationTarget = null;
     this.explanationOperation = null;
+    this.adviceBySort = null;
   },
 
   refresh() {
     const context = queryState.read();
-    if (context?.journeyMode) {
-      if (!this.data.journeyMode) wx.setNavigationBarTitle?.({ title: '出行方案' });
-      this.setData({ journeyMode: true, journey: journeyView(context),
-        ...(context.status === 'loading' ? { openJourneyId: '' } : {}) });
-      return;
-    }
-    const view = comparisonView(context, resultsView(context));
-    const diagnoses = diagnosesView(context, queryState.readForm());
+    const journeyMode = Boolean(context?.journeyMode);
+    const view = journeyMode ? journeyComparisonView(context) : comparisonView(context, resultsView(context));
+    const diagnoses = journeyMode ? [] : diagnosesView(context, queryState.readForm());
     const deadline = diagnoses[0]?.deadline;
     const allLate = deadline && diagnoses.every(item => item.delay && item.earliest);
     const hasPlans = view.plans.length > 0;
-    const changed = this.resultShown !== context?.response;
-    this.resultShown = context?.response;
-    if (this.data.journeyMode) wx.setNavigationBarTitle?.({ title: '方案比较' });
+    const changed = this.resultShown !== comparisonResult(context);
+    this.resultShown = comparisonResult(context);
     this.setData({
-      journeyMode: false, view, diagnoses,
+      journeyMode, view, diagnoses, journey: journeyMode ? journeyView(context) : null,
       diagnosesExpanded: changed ? !hasPlans : this.data.diagnosesExpanded,
       showLater: changed ? false : this.data.showLater,
       diagnosisSummary: hasPlans && allLate
@@ -94,13 +91,14 @@ Page({
   },
 
   refreshExplanation(context) {
-    const response = context?.response;
+    const response = comparisonResult(context);
     // 整页建议只与本次查询绑定。查看任一攻略不会改变解释对象和在途请求。
     const target = response?.result_access?.token && this.data.view.status === 'results' ? response : null;
     if (this.explanationTarget !== target) {
       this.explanationTarget = target;
       this.explanationAccessFailure = '';
       this.explanationOperation = null;
+      this.adviceBySort = null;
       this.setData({ explanation: '', explanationLoading: false, advice: [], adviceExpanded: false,
         longAdvice: false, explanationAction: target ? 'request' : '' });
     }
@@ -132,7 +130,10 @@ Page({
         if (queryState.useJourneyFallback(request)) {
           this.refresh();
           const journey = await compare(request);
-          if (queryState.completeJourney(request, journey)) this.refresh();
+          if (queryState.completeJourney(request, journey)) {
+            this.refresh();
+            if (config.MODE === 'API' && this.explanationTarget) this.loadExplanation();
+          }
           return;
         }
         if (request.adjustment_selection && queryState.read()?.status === 'failed') {
@@ -162,7 +163,7 @@ Page({
     const shownTypes = this.data.view.plans.map(plan => plan.schoolShuttleType).filter(Boolean);
     const missingTypes = ['fixed_shuttle', 'teacher_shuttle'].filter(type => !shownTypes.includes(type));
     if (!missingTypes.length) return;
-    const current = () => this.request === request && queryState.read()?.request === request;
+    const current = () => this.request === request && queryState.read()?.response === response;
     const campusRequest = response.conditions?.departure_at ? {
       ...request, conditions: { ...request.conditions, departure_at: response.conditions.departure_at },
       interaction_context: { ...request.interaction_context, departure_intent: 'scheduled' },
@@ -171,6 +172,7 @@ Page({
     try {
       const { sections: [school] } = await compare(campusRequest, { shuttleTypes: missingTypes });
       if (!current()) return;
+      school.cards = school.plans.map(journeyCard);
       this.setData({
         campusShuttles: school.plans.length || !shownTypes.length || school.state === 'unavailable' ? school : null,
       });
@@ -184,12 +186,17 @@ Page({
     const previous = queryState.read();
     const { key, resultId } = event.currentTarget.dataset;
     const payload = sortRequest(previous, key, resultId);
-    if (!payload) return;
-    queryState.edit({ preferences: payload.conditions.preferences, preferenceNotes: [] });
-    const { request } = queryState.start(previous.inputSource, payload, previous.allowJourneyFallback);
-    this.setData({ adjustmentMessage: '', navigationError: '' });
-    this.refresh();
-    return this.run(request);
+    if (!queryState.applySort(key, payload)) return;
+    const context = queryState.read();
+    const view = context.journeyMode ? journeyComparisonView(context) : comparisonView(context, resultsView(context));
+    // 切换时只更新排序、推荐和对应建议，不重建结果或取消在途的整批解释。
+    const text = this.adviceBySort?.[key];
+    this.setData({
+      view, navigationError: '', showLater: false,
+      ...(text && !this.explanationAccessFailure ? this.advicePatch(text, view) : {}),
+      ...(this.explanationAccessFailure ? { explanation: this.explanationAccessFailure } : {}),
+    }, () => this.measureAdvice(view));
+    this.refreshExplanation(context);
   },
 
   chooseIdentity(event) {
@@ -223,6 +230,21 @@ Page({
     });
   },
 
+  advicePatch(text, view) {
+    return { explanation: text, explanationAction: '', advice: adviceParagraphs(text, view),
+      adviceExpanded: false, longAdvice: false };
+  },
+
+  measureAdvice(view) {
+    if (!this.createSelectorQuery || !this.data.advice.length) return;
+    const target = this.explanationTarget;
+    this.createSelectorQuery().select('.advice-lead').boundingClientRect(rect => {
+      if (target === this.explanationTarget && view.activeSort === this.data.view.activeSort && rect?.height > 97) {
+        this.setData({ longAdvice: true });
+      }
+    }).exec();
+  },
+
   async loadExplanation() {
     this.refreshExplanation(queryState.read());
     const target = this.explanationTarget;
@@ -230,7 +252,7 @@ Page({
     const response = target;
     const operation = 'explain-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
     this.explanationOperation = operation;
-    const current = () => this.explanationOperation === operation && queryState.read()?.response === response;
+    const current = () => this.explanationOperation === operation && comparisonResult(queryState.read()) === response;
     this.setData({ explanation: '正在比较本次方案…', explanationLoading: true });
     try {
       const answer = await explain(response, operation);
@@ -240,14 +262,16 @@ Page({
           answer.explanation.state !== 'ready' || typeof answer.explanation.text !== 'string' || !answer.explanation.text.trim()) {
         throw new Error('解释未返回。');
       }
-      const text = answer.explanation.text;
-      this.setData({ explanation: text, explanationAction: '', advice: adviceParagraphs(text, this.data.view),
-        adviceExpanded: false, longAdvice: false }, () => {
-        if (!this.createSelectorQuery || this.explanationTarget !== response) return;
-        this.createSelectorQuery().select('.advice-lead').boundingClientRect(rect => {
-          if (this.explanationTarget === response && rect && rect.height > 97) this.setData({ longAdvice: true });
-        }).exec();
-      });
+      const view = this.data.view;
+      if (response.sort_views) {
+        const batch = answer.explanation.by_sort;
+        if (!sortOptions.every(({ key }) => typeof batch?.[key] === 'string' && batch[key].trim())) {
+          throw new Error('各排序建议不完整。');
+        }
+        this.adviceBySort = batch;
+      }
+      const text = this.adviceBySort?.[view.activeSort] || answer.explanation.text;
+      this.setData(this.advicePatch(text, view), () => this.measureAdvice(view));
     } catch (error) {
       if (!current()) return;
       const code = error.body?.error_code;
@@ -292,6 +316,7 @@ Page({
   },
 
   openGuide(event) {
+    if (this.data.journeyMode || event.currentTarget.dataset.journey) return this.toggleJourney(event);
     if (this.openingGuide || !queryState.select(event.currentTarget.dataset.id)) return;
     this.openingGuide = true;
     this.refresh();

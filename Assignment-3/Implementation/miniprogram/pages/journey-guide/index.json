@@ -1,3 +1,5 @@
 {
-  "navigationBarTitleText": "出行攻略"
+  "navigationBarTitleText": "出行攻略",
+  "navigationBarBackgroundColor": "#e5f2ff",
+  "backgroundColor": "#f3f7fd"
 }

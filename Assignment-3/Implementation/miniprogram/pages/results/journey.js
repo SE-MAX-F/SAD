@@ -1,6 +1,8 @@
 const config = require('../../config/runtime');
 const { requestJson } = require('../../services/http');
-const { durationLabel, timeParts, lineInfo } = require('../../domain/comparison');
+const { durationLabel, timeParts, lineInfo, comparisonHeader, rankingDetails } = require('../../domain/comparison');
+const { preferenceLabels } = require('../../domain/conditions');
+const { showConditions } = require('../../domain/presentation');
 const { queryState } = require('../../state/query');
 
 const sections = [
@@ -9,6 +11,9 @@ const sections = [
 ];
 
 const displayTime = value => value?.slice(0, 16).replace('T', ' ');
+const distanceText = meters => !Number.isFinite(meters) ? '' :
+  meters >= 1000 ? (meters / 1000).toFixed(1) + ' 公里' : meters + ' 米';
+const originLabel = point => point?.selection_source === 'authorized_location' ? '我的位置' : point?.name;
 
 const metroHexColors = {
   'metro-1': '#e4002b', 'metro-2': '#4d8400', 'metro-3': '#d4a800', 'metro-4': '#5f259f',
@@ -19,7 +24,7 @@ const metroHexColors = {
 };
 
 function buildTimeline(plan, request, departureAt) {
-  const originName = request?.conditions?.origin?.name || '出发地';
+  const originName = originLabel(request?.conditions?.origin) || '出发地';
   const destinationName = request?.conditions?.destination?.name || '目的地';
   const startClock = plan.leave_at ? plan.leave_at.slice(11, 16) : (departureAt?.slice(11, 16) || '');
   const steps = (plan.legs || []).map((leg, idx) => {
@@ -41,8 +46,14 @@ function buildTimeline(plan, request, departureAt) {
     if (leg.kind === '候车') {
       return { key: `leg-${idx}`, isWait: true, label: leg.title || '候车', point: leg.point || null };
     }
-    const dist = leg.distance_m != null
-      ? (leg.distance_m >= 1000 ? `${(leg.distance_m / 1000).toFixed(1)} 公里` : `${leg.distance_m} 米`) : '';
+    const dist = distanceText(leg.distance_m);
+    if (leg.kind === '骑行') {
+      return { key: 'leg-' + idx, isCycle: true, point: leg.point,
+        label: '经' + leg.via + '骑行至' + leg.to + ' · ' + dist + ' · 约 ' + durationLabel(leg.duration_s) };
+    }
+    if (leg.kind === '停车') {
+      return { key: 'leg-' + idx, isWait: true, label: '停车预留 ' + durationLabel(leg.duration_s) };
+    }
     return {
       key: `leg-${idx}`,
       isWalk: true,
@@ -82,16 +93,6 @@ function shuttleTiming(plan, departure) {
   };
 }
 
-function sectionAdvantage(plans, shuttle) {
-  if (!plans.length) return '';
-  if (plans.length === 1) return shuttle ? '优先推荐校车方案' : '当前最优方案';
-  const [first, next] = plans;
-  const saved = Number.isFinite(next.duration_s) && Number.isFinite(first.duration_s) ? next.duration_s - first.duration_s : 0;
-  if (saved >= 60) return `比下一方案少用 ${durationLabel(saved)}`;
-  if (first.fare_yuan != null && next.fare_yuan != null && first.fare_yuan < next.fare_yuan) return '票价更低';
-  return '综合排序最优';
-}
-
 async function compare(request, { shuttleTypes } = {}) {
   const result = await requestJson(wx, config, '/api/v1/journey-comparison', 'POST', {
     ...journeyInput(request), ...(shuttleTypes ? { shuttle_only: true, shuttle_types: shuttleTypes } : {}),
@@ -100,21 +101,26 @@ async function compare(request, { shuttleTypes } = {}) {
     throw new Error('服务返回的方案格式有误，请重试。');
   }
   return {
+    comparison: result.comparison,
+    resultId: result.comparison?.result_id || request.query_id,
+    departureAt: result.departure_at,
     departure: displayTime(result.departure_at),
     sections: sections.filter(section => !shuttleTypes || section.kind === 'shuttle').map(section => {
       const group = result.groups.find(item => item.kind === section.kind);
       if (!Array.isArray(group?.plans)) throw new Error('服务返回的方案格式有误，请重试。');
       const shuttle = section.kind === 'shuttle';
-      const advantageText = sectionAdvantage(group.plans, shuttle);
       return {
-        ...section, ...group, plans: group.plans.map((plan, index) => {
+        ...section, ...group, plans: group.plans.map(plan => {
           const legs = plan.legs.map((leg, stepIndex) => ({ ...leg, index: stepIndex }));
           const rideLegs = legs.filter(leg => leg.kind === '乘车' && leg.title);
           const lines = rideLegs.map(leg => ({ ...lineInfo(leg.title), step: leg.index }));
           const reservationBadge = plan.reservation_state === 'required' ? '需提前预约'
             : plan.reservation_state === 'not_required' ? '免预约' : '';
-          const walkText = plan.walk_distance_m == null ? ''
-            : plan.walk_distance_m >= 1000 ? `${(plan.walk_distance_m / 1000).toFixed(1)} 公里` : `${plan.walk_distance_m} 米`;
+          const walkText = distanceText(plan.walk_distance_m);
+          const cycle = legs.find(leg => leg.kind === '骑行');
+          const parking = legs.find(leg => leg.kind === '停车');
+          const walkingToStation = !shuttle && !cycle && legs[0]?.kind === '步行' &&
+            /^昌吉东路(?:站)?$/.test(rideLegs[0]?.from) && lines[0]?.kind === 'metro';
           const transferCount = Math.max(0, lines.length - 1);
           const allMetro = lines.length > 0 && lines.every(l => l.kind === 'metro');
           const hasMetro = lines.some(l => l.kind === 'metro');
@@ -129,8 +135,10 @@ async function compare(request, { shuttleTypes } = {}) {
           const timing = shuttle ? shuttleTiming(plan, result.departure_at) : {};
           return {
             ...plan,
-            recommended: index === 0,
-            advantageText: index === 0 ? advantageText : '',
+            approach: cycle ? { mode: 'cycle', text: '骑行 ' + distanceText(cycle.distance_m) }
+              : walkingToStation ? { mode: 'walk', text: '步行 ' + distanceText(legs[0].distance_m) } : null,
+            cycleHint: cycle ? '骑行约 ' + durationLabel(cycle.duration_s) +
+              (parking ? ' · 停车 ' + durationLabel(parking.duration_s) : '') : '',
             reservationBadge,
             walkText,
             transferText: lines.length ? (transferCount === 0 ? '无需换乘' : `换乘 ${transferCount} 次`) : '',
@@ -145,6 +153,19 @@ async function compare(request, { shuttleTypes } = {}) {
             arrivalDay: plan.arrive_at.slice(0, 10) === result.departure_at.slice(0, 10) ? '' : plan.arrive_at.slice(0, 10),
             arrivalTime: plan.arrive_at.slice(11, 16),
             legs,
+            card: {
+              id: plan.id, journey: true, title: plan.title, arrival: plan.arrive_at.slice(11, 16),
+              departureText: shuttle && plan.shuttle_at ? plan.shuttle_at + ' 发车' : '',
+              departure: plan.shuttle_at || '', reservation: reservationBadge,
+              boardingName: shuttle ? plan.boarding : boardingStop,
+              alightingName: !shuttle && alightingStop !== boardingStop ? alightingStop : '',
+              rideDurationText: timing.shuttleRideDuration ? '乘车约 ' + timing.shuttleRideDuration : '',
+              walkText: walkText || '步行距离未知', transfers: transferCount + ' 次',
+              fare: Number.isFinite(plan.fare_yuan) ? (cycle ? '票价 ' : '') + plan.fare_yuan + ' 元' : '总费用未知',
+              fareDetails: cycle ? '租车费另计' : plan.fare_text || '',
+              access: parking ? { parkingS: parking.duration_s } : null,
+              deadlineTight: plan.arrive_at === request.conditions.latest_arrival_at?.slice(0, 16),
+            },
           };
         }),
       };
@@ -152,11 +173,48 @@ async function compare(request, { shuttleTypes } = {}) {
   };
 }
 
+function journeyCard(plan) {
+  const { arrivalDay, durationParts, lines, approach, leaveAtTime, transferHint } = plan;
+  return { ...plan.card, arrivalDay, durationParts, lines, approach, leaveAtTime: leaveAtTime || '', transferHint };
+}
+
+function journeyComparisonView(context) {
+  const { journey, request, status } = context;
+  const conditions = { ...request.conditions, departure_at: journey?.departureAt || request.conditions.departure_at };
+  const base = { ...showConditions(context), locatedAccess: conditions.origin.selection_source === 'authorized_location' };
+  const view = { ...base, ...comparisonHeader(conditions, base), plans: [], issues: [] };
+  if (status === 'loading') return { ...view, status, title: '正在查询…' };
+  if (!journey) return { ...view, status: 'failed', title: '查询请求失败', detail: context.error, canRetry: true };
+  const { comparison, sections, resultId } = journey;
+  const all = sections.flatMap(section => section.plans);
+  const chooseIdentity = sections.some(section => section.state === 'needs_identity');
+  const notices = sections.filter(s => s.state !== 'needs_identity' && s.message)
+    .map(s => ({ kind: s.kind, title: s.title, message: s.message, retry: ['unavailable', 'results'].includes(s.state) }));
+  if (!all.length) return { ...view, resultId, chooseIdentity, notices, status: 'no_match',
+    title: '暂无符合条件的方案', detail: chooseIdentity ? '选择乘车身份，再查询校园班车。' : '' };
+  const ranking = comparison?.sort_views?.[context.sortKey]?.ranking || comparison?.ranking;
+  const byId = new Map(all.map(plan => [plan.id, plan]));
+  const ordered = ranking ? ranking.ranked.concat(ranking.unranked).map(id => byId.get(id)) : all;
+  const plans = ordered.map(plan => ({ ...journeyCard(plan), unranked: Boolean(ranking?.unranked.includes(plan.id)) }));
+  const trips = ordered.map(plan => ({
+    duration_s: plan.elapsed_s ?? plan.duration_s, arrive_at: plan.arrive_at,
+    walk_distance_m: plan.walk_distance_m, transfer_count: Math.max(0, plan.lines.length - 1),
+    total_fare_fen: Number.isFinite(plan.fare_yuan) ? Math.round(plan.fare_yuan * 100) : null,
+    fare_complete: !plan.cycleHint && Number.isFinite(plan.fare_yuan),
+  }));
+  return {
+    ...view, resultId, chooseIdentity, notices, status: 'results', plans,
+    sort: ranking?.preferences_used.map(key => preferenceLabels[key]).join('、') || '',
+    ...(ranking ? rankingDetails(plans, trips, comparison, context.sortKey) : {}),
+    mapSource: sections.filter(s => s.plans.length).map(s => s.source).join(' · '),
+  };
+}
+
 function journeyView(context) {
   const { conditions } = context.request;
   const { departure, sections: groups } = context.journey || {};
   return {
-    origin: conditions.origin.name, destination: conditions.destination.name,
+    origin: originLabel(conditions.origin), destination: conditions.destination.name,
     departure: departure || displayTime(conditions.departure_at) || '',
     deadline: displayTime(conditions.latest_arrival_at) || '',
     earliest: conditions.departure_mode === 'earliest',
@@ -174,10 +232,15 @@ const journeyActions = {
       ...(this.data.campusShuttles?.plans || []),
     ];
     const plan = allPlans.find(item => item.id === id) || null;
-    if (plan) queryState.selectJourney(plan);
+    if (plan) {
+      const cards = this.data.journeyMode ? this.data.view.plans : this.data.campusShuttles?.cards;
+      const ordered = (cards || allPlans).map(card => allPlans.find(p => p.id === card.id)).filter(Boolean);
+      queryState.selectJourney(plan, ordered);
+    }
     this.setData({ openJourneyId: id });
     if (plan) {
-      wx.navigateTo?.({ url: '/pages/journey-guide/index' });
+      wx.navigateTo?.({ url: '/pages/journey-guide/index',
+        fail: () => this.setData({ navigationError: '无法打开攻略，请重试。' }) });
     }
   },
 
@@ -190,4 +253,4 @@ const journeyActions = {
   },
 };
 
-module.exports = { compare, journeyView, journeyActions };
+module.exports = { compare, journeyView, journeyComparisonView, journeyCard, journeyActions };

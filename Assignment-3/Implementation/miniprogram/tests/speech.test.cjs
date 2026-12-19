@@ -190,3 +190,48 @@ test('查询页：点麦克风录音，再点结束，识别文字填入输入�
   assert.equal(page.data.voiceState, 'idle');
   assert.equal(client.stops, 2);
 });
+
+test('同一麦克风先说行程再补时间，第二轮带回原起终点并且只跳转一次', async t => {
+  const { queryState } = require('../state/query');
+  const { resolveParse } = await import('../../server/parse.js');
+  const phrases = ['明天从嘉定校区去四平路校区。', '上午九点四十出发。'];
+  const parsed = [];
+  const navigations = [];
+  let definition;
+  global.Page = page => { definition = page; };
+  global.wx = fakeClient({ reply: ({ url, data }) => {
+    if (url.endsWith('/transcribe')) return ok({
+      transcribe_operation_id: data.transcribe_operation_id, state: 'transcribed', text: phrases[parsed.length],
+    });
+    parsed.push(data);
+    const { query_id, request_revision, parse_operation_id } = data;
+    const changes = parsed.length === 1 ? { origin: '嘉定校区', destination: '四平路校区', departure_date: '2026-12-19' }
+      : { departure_time: '09:40' };
+    return ok({ query_id, request_revision, parse_operation_id, ...resolveParse(data, {
+      intent: 'route_query', changes, clear_fields: [], ambiguities: [], unsupported_conditions: [],
+    }, '2026-12-18T15:50:00+08:00') });
+  } });
+  wx.navigateTo = ({ url }) => navigations.push(url);
+  queryState.reset();
+  t.after(() => { queryState.reset(); delete global.Page; delete global.wx; });
+  const path = '../pages/query/index';
+  delete require.cache[require.resolve(path)];
+  require(path);
+  const page = { ...definition, data: structuredClone(definition.data), setData(patch) { Object.assign(this.data, patch); } };
+  page.onLoad();
+  for (let i = 0; i < 2; i++) {
+    page.toggleVoice();
+    await tick();
+    assert.equal(page.data.voiceState, 'recording');
+    page.toggleVoice();
+    await wx.finish({ tempFilePath: 'wxfile://test.mp3', duration: 2400 });
+    await tick();
+    if (!i) assert.equal(page.data.replyTime, true);
+  }
+  assert.equal(page.data.naturalText, phrases[0]);
+  assert.equal(parsed[1].text, phrases[1]);
+  assert.equal(parsed[1].pending_question.field, 'departure_time');
+  assert.equal(parsed[1].known_conditions.destination.place_id, 'CAMPUS-SP');
+  assert.equal(queryState.read().request.conditions.departure_at, '2026-12-19T09:40:00+08:00');
+  assert.deepEqual(navigations, ['/pages/results/index']);
+});

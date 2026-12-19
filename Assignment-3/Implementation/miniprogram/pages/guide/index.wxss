@@ -1,4 +1,5 @@
 @import "./assistant.wxss";
+@import "../../templates/access.wxss";
 
 .journey {
   color: #102344; font-size: 15px;
@@ -44,6 +45,9 @@
 .place { font-weight: 600; }
 .place, .access, .line-name { gap: 4px; }
 .access { margin-top: 3px; }
+.station-line { margin-left: auto; padding: 3px 9px; font-weight: 600; font-size: 15px; line-height: 1.4; color: #fff; border-radius: 6px; }
+.stop-info .access { flex-wrap: wrap; }
+.station-via { margin-left: 4px; font-size: 13px; }
 .mapbox { width: 36%; border-radius: 16rpx; overflow: hidden; position: relative; background: #eef5fd; }
 .thumbnail { width: 100%; height: 100%; position: absolute; }
 .act.picture { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; background: #f4f7fc; display: flex; flex-direction: column; }
@@ -58,6 +62,20 @@
 .risk-old, .count { font-size: 13px; }
 .risk .pair { flex-wrap: wrap; gap: 2px 4px; }
 .journey .maplink { margin-top: 8px; gap: 6px; font-size: 16px; }
+.journey .map-secondary { color: #425b81; font-size: 14px; }
+.journey .transfer-map { width: auto; justify-content: flex-start; padding-left: 0; }
+.journey .departure { flex-wrap: wrap; }
+.journey .overview .pair { align-items: baseline; }
+.journey .route { flex-wrap: wrap; min-width: 0; }
+.journey .route text:last-child { flex: 1; min-width: 4em; }
+.journey .overview .date { font-size: 13px; }
+.journey .route .dot { margin-top: 1px; }
+.journey.online { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+.online .head { min-height: 44px; }
+.online .boarding { padding-bottom: 12rpx; }
+.online .departure { margin-bottom: 6px; }
+.online .access { margin-top: 5px; }
+.sheet .main .ico { margin-right: 6px; }
 .journey .recalc.main, .replacement { margin: 10px 0; }
 .replacement { border-top: 1px solid #dbe3f0; padding-top: 10px; }
 .replacement .strong { color: #1554e8; }

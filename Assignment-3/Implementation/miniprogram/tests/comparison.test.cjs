@@ -32,6 +32,20 @@ function contextWithAlternatives() {
 const present = context => comparisonView(context, resultsView(context));
 const secondCandidate = context => context.response.candidate_outcomes.at(-1);
 
+test('同一骑行行程的票价照常展示，服务端未计租车费时仅退出总价比较', async () => {
+  const { saveResult } = await import('../../server/result-access.js');
+  const { sampleContext } = require('../access-preview/sample');
+  const context = sampleContext('09:40', 'duration_s');
+  context.response = saveResult(context.response);
+  const ranked = present(context).plans.find(p => p.id === 'cycle');
+  assert.equal(ranked.fare, '票价 10 元');
+  assert.equal(ranked.fareDetails, '租车费另计');
+  assert.equal(Boolean(ranked.unranked), false);
+  const cards = present({ ...context, sortKey: 'total_fare_fen' }).plans;
+  assert.deepEqual(cards.filter(p => p.unranked).map(p => p.id), ['cycle']);
+  assert.equal(cards.find(p => p.id === 'walk').fare, '10 元');
+});
+
 test('比较页按服务端顺序展示，推荐理由明确说明和哪趟车相比', () => {
   const context = contextWithAlternatives();
   const view = present(context);
@@ -47,6 +61,21 @@ test('比较页按服务端顺序展示，推荐理由明确说明和哪趟车�
   secondCandidate(context).itinerary.duration_s -= 21 * 60;
   assert.equal(present(context).advantageText, '');
   assert.equal(present(context).tied, true);
+});
+
+test('高德步行含秒时，固定班次的展示时长从建议出门的整分钟算起', () => {
+  const context = contextWithAlternatives();
+  const candidate = context.response.candidate_outcomes[0];
+  context.response.plan_display[candidate.plan_id].leg_details = { L1: { fixed_departure: true } };
+  const [walk, wait] = candidate.itinerary.steps;
+  walk.duration_s = 348;
+  wait.duration_s = 852;
+  walk.end_at = wait.start_at = '2026-11-02T17:55:48+08:00';
+  const [card] = present(context).plans;
+  assert.equal(card.leaveAtTime, '18:02');
+  assert.equal(card.arrival, '19:25');
+  assert.deepEqual(card.durationParts, [{ value: 1, unit: '小时' }, { value: 23, unit: '分钟' }]);
+  assert.equal(candidate.itinerary.duration_s, 5700);
 });
 
 test('固定班次显示发车时刻，主时长保留全程用时并附乘车时长参考', () => {
@@ -195,7 +224,8 @@ test('切换排序保留课表时限、多项偏好顺序与来源，拒绝过�
   assert.deepEqual(context, previous);
 });
 
-test('切换排序只请求一次，等待服务端返回后按新结果打开攻略', async t => {
+test('四种排序切换不请求网络、不清空列表，按原结果和所选行程打开攻略', async t => {
+  const { saveResult } = await import('../../server/result-access.js');
   let page;
   const requests = [];
   const mount = require.resolve('../pages/results/index');
@@ -213,35 +243,45 @@ test('切换排序只请求一次，等待服务端返回后按新结果打开�
   require(mount);
   queryState.edit(normalForm());
   const { request } = queryState.start();
-  function respondTo(data, reverse) {
+  function respondTo(data) {
     const { response } = contextWithAlternatives();
     response.query_id = data.query_id;
     response.request_revision = data.request_revision;
     response.result_id = 'result-' + data.request_revision;
     response.conditions = data.conditions;
-    response.ranking.preferences_used = data.conditions.preferences;
-    if (reverse) response.ranking.ranked.reverse();
+    response.ranking.preferences_used = ['duration_s'];
+    secondCandidate({ response }).itinerary.transfer_count = 0;
     for (const item of response.candidate_outcomes) {
       if (item.itinerary) item.itinerary.query_id = data.query_id;
     }
-    return response;
+    return saveResult(response);
   }
-  queryState.complete(request, respondTo(request, false));
+  const result = respondTo(request);
+  queryState.complete(request, result);
   page.onLoad();
-  const event = { currentTarget: { dataset: { resultId: page.data.view.resultId, key: 'transfer_count' } } };
-  const pending = page.changeSort(event);
-  page.changeSort(event);
-  assert.equal(requests.length, 1);
-  assert.deepEqual(requests[0].data.conditions.preferences, ['transfer_count']);
-  assert.equal(page.data.view.status, 'loading');
-  const newResponse = respondTo(requests[0].data, true);
-  requests[0].success({ statusCode: 200, data: newResponse });
-  await pending;
+  const initial = result.ranking.ranked.slice();
+  const sort = (key, resultId = result.result_id) => page.changeSort({ currentTarget: { dataset: { resultId, key } } });
+  for (const key of ['walk_distance_m', 'transfer_count', 'total_fare_fen', 'duration_s', 'transfer_count']) {
+    sort(key);
+    sort(key);
+    assert.equal(page.data.view.status, 'results');
+    assert.equal(page.data.view.activeSort, key);
+    assert.deepEqual(page.data.view.plans.map(item => item.id), result.sort_views[key].ranking.ranked);
+    assert.strictEqual(queryState.read().response, result);
+    assert.deepEqual(queryState.readForm().preferences, [key]);
+  }
+  assert.equal(requests.length, 0);
+  assert.deepEqual(result.ranking.ranked, initial);
+  sort('duration_s', 'earlier-result');
   assert.equal(page.data.view.activeSort, 'transfer_count');
-  assert.deepEqual(page.data.view.plans.map(item => item.id), newResponse.ranking.ranked);
+  assert.equal(page.data.view.plans[0].id, initial[1]);
   page.openGuide({ currentTarget: { dataset: { id: page.data.view.plans[0].id } } });
-  assert.equal(queryState.read().selection.resultId, newResponse.result_id);
-  assert.equal(queryState.read().selection.candidate.itinerary.itinerary_id, newResponse.ranking.ranked[0]);
+  assert.equal(queryState.read().selection.resultId, result.result_id);
+  assert.equal(queryState.read().selection.candidate.itinerary.itinerary_id, initial[1]);
+  page.onShow();
+  assert.equal(page.data.view.activeSort, 'transfer_count');
+  assert.equal(page.data.view.plans[0].selected, true);
+  assert.equal(requests.length, 0);
 });
 
 test('整页建议比较三条路线，模型只能选择这次查询中的首段对比，保留预约提醒', async () => {
@@ -453,7 +493,8 @@ test('嘉定至虹桥的比较页使用实际接口返回的发车、联程票�
   assert.equal(view.commonStop, '');
   assert.deepEqual(view.plans.map(item => item.arrival), ['11:27', '11:33', '11:48']);
   assert.deepEqual(view.plans.map(item => item.boardingName),
-    ['友园7号楼旁（嘉三路）', '地铁昌吉东路站（11号线）', '友园7号楼旁（嘉三路）']);
+    ['友园7号楼旁（嘉三路）', '昌吉东路站（1号口）', '友园7号楼旁（嘉三路）']);
+  assert.deepEqual(view.plans[1].approach, { mode: 'walk', text: '步行 34 分钟' });
   assert.equal(view.plans[0].departure, '09:50');
   assert.deepEqual(view.plans[0].lines.map(line => line.name), ['嘉定DZ1线', '14号线', '2号线']);
   assert.equal(view.plans[0].fareDetails, '公交 2 元 · 地铁 8 元');

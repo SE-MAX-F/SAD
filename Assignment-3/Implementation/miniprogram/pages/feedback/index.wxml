@@ -25,12 +25,26 @@
       </view>
       <textarea class="control" maxlength="500" disabled="{{busy}}" value="{{description}}" cursor-spacing="80"
         placeholder="例如，攻略显示的发车时间与站牌不一致。" placeholder-class="hint" aria-label="问题描述" bindinput="describe" />
-      <view class="muted">请勿填写姓名、学号、手机号等个人信息。</view>
+      <view class="row photo-label">
+        <view class="section-title">补充图片 <text class="muted">选填</text></view>
+        <view class="muted">{{photos.length}} / 3</view>
+      </view>
+      <view class="photo-list">
+        <view wx:for="{{photos}}" wx:key="*this" class="photo-cell">
+          <image src="{{item}}" mode="aspectFill" bindtap="previewPhoto" data-index="{{index}}" aria-label="查看图片 {{index+1}}" />
+          <button class="remove-photo" disabled="{{busy || choosing}}" bindtap="removePhoto" data-index="{{index}}" aria-label="移除图片 {{index+1}}">×</button>
+        </view>
+        <button wx:if="{{photos.length < 3}}" class="add-photo" disabled="{{busy || choosing}}" bindtap="addPhotos">
+          <view class="add-symbol">＋</view>添加图片
+        </button>
+      </view>
+      <view class="muted">可拍摄站牌或上传公告截图，请遮挡人脸、学号和联系方式。</view>
       <view wx:if="{{message && !busy}}" class="callout stack">{{message}}</view>
     </view>
     <view wx:else class="card">
       <view class="section-title">{{types[typeIndex].label}}问题</view>
       <view class="description">{{description}}</view>
+      <view wx:if="{{photos.length}}" class="muted">已附 {{photos.length}} 张图片</view>
       <view wx:if="{{state === 'unknown' && !busy}}" class="callout stack">{{message}}</view>
     </view>
     <button wx:if="{{busy}}" class="primary" disabled loading>{{checking ? '正在核查' : '正在提交'}}</button>
@@ -39,7 +53,7 @@
       <button class="{{canResend ? 'secondary stack' : 'primary'}}" bindtap="check">核查提交状态</button>
     </block>
     <navigator wx:elif="{{state === 'saved'}}" class="primary" open-type="navigateBack">返回攻略</navigator>
-    <button wx:else class="primary" hover-class="primary-hover" bindtap="submit">{{state === 'failed' ? '重新提交' : '提交反馈'}}</button>
+    <button wx:else class="primary" disabled="{{choosing}}" hover-class="primary-hover" bindtap="submit">{{state === 'failed' ? '重新提交' : '提交反馈'}}</button>
   </block>
   <view wx:elif="{{unavailable}}" class="card">
     <view class="heading">未找到对应的攻略</view>

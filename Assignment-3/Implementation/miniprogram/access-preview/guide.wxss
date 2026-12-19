@@ -1,0 +1,96 @@
+@import "./shared.wxss";
+
+.guide { padding-bottom: calc(118rpx + env(safe-area-inset-bottom)); }
+.summary-info { margin-top: 8rpx; }
+.guide .places { gap: 12rpx; }
+.guide .places .arrow { margin: 0 9rpx; }
+.departure-card { padding: 18rpx; }
+.first-info { padding: 0 6rpx; position: relative; }
+.landmark { position: absolute; right: 0; top: 0; width: 210rpx; height: 202rpx; border-radius: 18rpx; }
+.headline, .approach, .station-name { position: relative; }
+.headline { justify-content: space-between; gap: 10rpx; flex-wrap: wrap; }
+.when, .station-name { font-size: 32rpx; font-weight: 700; gap: 12rpx; }
+.clock-time { font-size: 72rpx; color: #1054f5; font-weight: 750; line-height: 1.12; }
+.line {
+  display: inline-flex; border: 1px solid currentColor; border-radius: 12rpx; overflow: hidden;
+  font-size: 27rpx; font-weight: 600; line-height: 1.7; flex: none;
+}
+.line-name, .direction { padding: 0 16rpx; }
+.line-name { color: white; }
+.direction { background: #fdfefe; }
+.headline .line { font-size: 29rpx; }
+.bus-title { font-weight: 600; color: #1151e8; margin-right: auto; gap: 8rpx; }
+.landmark + .headline { width: 410rpx; }
+.station-name { margin: 12rpx 0; gap: 18rpx; }
+.station-name .icon { width: 43rpx; height: 43rpx; }
+.approach { font-size: 27rpx; gap: 14rpx; flex-wrap: wrap; }
+.approach .icon { width: 46rpx; height: 46rpx; }
+.via { padding-left: 22rpx; border-left: 1px solid #b8c4d7; margin-left: auto; }
+.readiness { display: flex; gap: 14rpx; margin: 20rpx 0 16rpx; padding: 16rpx 18rpx; border-radius: 18rpx; }
+.readiness.safe { background: #e6faef; color: #06763f; }
+.readiness.warn { background: #fff4da; color: #934900; }
+.status {
+  flex: none; background: #079658; color: white; width: 43rpx; height: 43rpx; border-radius: 50%;
+  font-size: 32rpx; line-height: 43rpx; font-weight: 700; text-align: center;
+}
+.warn .status { background: #d77800; }
+.timing { font-size: 30rpx; font-weight: 650; }
+.hint { margin-top: 4rpx; color: #1d3043; font-size: 26rpx; }
+.navigate { width: 100%; min-height: 80rpx; border-radius: 18rpx; font-size: 34rpx; gap: 19rpx; background: #0b60f5; color: white; font-weight: 650; }
+.navigate .icon { width: 39rpx; height: 39rpx; }
+.timeline { padding: 16rpx 24rpx 30rpx; }
+.timeline-title, .station-row, .direction-row { display: flex; align-items: center; justify-content: space-between; }
+.timeline-title { font-size: 34rpx; font-weight: 700; margin-bottom: 12rpx; }
+.sources { font-size: 26rpx; gap: 8rpx; }
+.track { position: relative; padding-left: 78rpx; padding-bottom: 26rpx; }
+.track::before {
+  content: ""; position: absolute; left: 30rpx; top: 24rpx; bottom: -24rpx;
+  transform: translateX(-50%); width: 12rpx; background: currentColor;
+}
+.transfer::before { background: none; width: 0; border-left: 5rpx dotted #bcc9d7; }
+.mark, .stop-dot {
+  position: absolute; left: 30rpx; top: 24rpx; transform: translate(-50%, -50%);
+  display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  height: 44rpx; width: 44rpx; background: white; z-index: 1;
+}
+.mark.vehicle { width: 50rpx; height: 50rpx; }
+.mark .icon { width: 32rpx; height: 32rpx; }
+.mark .bus, .mark .station { filter: grayscale(1) brightness(0) invert(1); }
+.origin { background: #00b58e; }
+.destination { background: #f54552; }
+.exit { border: 7rpx solid; width: 39rpx; height: 39rpx; }
+.station-row, .direction-row { font-size: 31rpx; font-weight: 650; min-height: 48rpx; gap: 8rpx; }
+.station-row { color: #0c1d3b; }
+.time { font-size: 30rpx; white-space: nowrap; color: #43526e; }
+.blue { color: #0f51ed; }
+.direction-row .line { font-size: 26rpx; }
+.direction-row.below { margin-top: 12rpx; }
+.detail { margin-top: 8rpx; gap: 12rpx; }
+.detail .icon { width: 33rpx; height: 33rpx; }
+.detail .clock { width: 29rpx; height: 29rpx; margin: 0 2rpx; }
+.stops, .ride-time { justify-content: flex-start; min-height: 68rpx; gap: 17rpx; font-size: 28rpx; font-weight: 600; }
+.ride-time { display: flex; align-items: center; }
+.stops .chevron { width: 16rpx; height: 16rpx; margin: 0 4rpx; border-width: 4rpx 4rpx 0 0; }
+.stops .down { transform: rotate(135deg); margin-bottom: 6rpx; }
+.stops .up { transform: rotate(-45deg); margin-top: 6rpx; }
+.intermediate { position: relative; color: #364760; line-height: 56rpx; }
+.stop-note { color: #764300; font-size: 26rpx; margin: 0 0 8rpx; }
+.stop-dot { left: -48rpx; top: 50%; width: 24rpx; height: 24rpx; border: 5rpx solid; }
+.final { padding-bottom: 0; }
+.final::before { display: none; }
+.footer {
+  position: fixed; z-index: 3; bottom: 0; left: 0; width: 100%; display: flex; gap: 16rpx;
+  padding: 15rpx 22rpx calc(16rpx + env(safe-area-inset-bottom)); background: #fafdff;
+  border-radius: 30rpx 30rpx 0 0; box-shadow: 0 -4rpx 16rpx rgba(20, 65, 124, .06);
+}
+.footer button { flex: 1; border-radius: 18rpx; min-height: 76rpx; font-weight: 600; font-size: 30rpx; gap: 15rpx; }
+.feedback { border: 1px solid #bccfea; }
+.feedback .icon { width: 38rpx; height: 38rpx; }
+.ask { color: #1554e8; background: #deecff; }
+@media (max-width: 355px) {
+  .clock-time { font-size: 64rpx; }
+  .line-name, .direction { padding: 0 11rpx; }
+  .direction-row .line, .via { font-size: 25rpx; }
+  .station-row, .time { font-size: 29rpx; }
+  .timing { font-size: 29rpx; }
+}

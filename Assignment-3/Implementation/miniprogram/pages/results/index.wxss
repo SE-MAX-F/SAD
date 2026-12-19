@@ -1,5 +1,8 @@
 @import "../query/icons.wxss";
 @import "./journey.wxss";
+@import "../../templates/access.wxss";
+
+@import "../../templates/plan-card.wxss";
 
 page { background: #f3f7fd; }
 .comparison {
@@ -30,7 +33,11 @@ page { background: #f3f7fd; }
   align-items: center;
 }
 .route { font-size: 18px; font-weight: 650; gap: 20rpx; }
-.place { gap: 7px; min-width: 0; }
+.place { gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+.place:first-child { flex-shrink: 0; max-width: 42%; }
+.plan-card .transfer-hint { flex-basis: 100%; }
+.plan-card > .leave-timing { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 0 12px; }
+.plan-card .boarding { flex-wrap: wrap; min-width: 0; }
 .dot { border-radius: 50%; background: #09ae89; width: 9px; height: 9px; flex: none; }
 .destination { background: #ffb72c; }
 .route-arrow, .leg-arrow {
@@ -120,6 +127,9 @@ page { background: #f3f7fd; }
   font-size: 14px;
 }
 .bus { color: #1554e8; background: #edf3ff; }
+.chip.approach-cycle { color: #007671; background: #e1f7f3; }
+.chip.approach-walk { color: #1554e8; background: #edf3ff; }
+.chip .access-icon { width: 16px; height: 16px; }
 .vehicle { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231554E8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%222.5%22%20width%3D%2216%22%20height%3D%2217%22%20rx%3D%224%22%2F%3E%3Cpath%20d%3D%22M4%2012h16M7%2019v2.5m10-2.5v2.5M8%2016h.2m7.6%200h.2M10%206h4%22%2F%3E%3C%2Fsvg%3E"); }
 .metro-1 { background: #e4002b; }
 .metro-2 { background: #4d8400; }
@@ -146,7 +156,6 @@ page { background: #f3f7fd; }
 .boarding { font-size: 14px; color: #415676; margin-top: 5px; }
 .metrics { gap: 3px 14rpx; margin-top: 8px; color: #334c70; font-size: 14px; }
 .sep { width: 3px; height: 3px; background: #8d9eb5; border-radius: 50%; }
-.fare { margin-top: 3px; }
 .advice {
   background: linear-gradient(112deg,#e5efff,#eef5ff);
   border: 1px solid #d3e3fc;
@@ -216,11 +225,3 @@ page { background: #f3f7fd; }
 .later-toggle::after { border: none; }
 .later-toggle .chevron { transform: rotate(135deg); margin-top: -4px; }
 .later-toggle .up { transform: rotate(-45deg); margin-top: 4px; }
-
-.shuttle-phases { padding: 6rpx 16rpx; margin-bottom: 6rpx; border-radius: 10px; background: #f3f7fd; }
-.shuttle-phases .row { gap: 16rpx; padding: 4rpx 0; font-size: 14px; color: #415676; }
-.journey-plan .icon { width: 17px; height: 17px; }
-.journey-plan .details { border-top: 1rpx solid #e3e9f3; padding: 12rpx 0 4rpx; }
-.journey-plan .trip-step { border-bottom: 1rpx solid #e3e9f3; padding: 12rpx 0; }
-.journey-plan .step-title { font-weight: 650; color: #102344; }
-.journey-map { display: inline-flex; margin-top: 2px; font-size: 13px; }

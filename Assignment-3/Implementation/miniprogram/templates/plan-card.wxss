@@ -1,0 +1,74 @@
+/* 查询页和步行、骑行预览页共用。其他方案列表不套用卡片排版。 */
+.panel.plan-card {
+  display: flex; flex-wrap: wrap; align-items: center;
+  padding: 14px 26rpx 0; color: #102344; line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.plan-card .reason, .plan-card .times, .plan-card .lines, .plan-card .plan-name,
+.plan-card .warning, .plan-card .card-actions { width: 100%; box-sizing: border-box; }
+.plan-card .times, .plan-card .duration, .plan-card .unit-group,
+.plan-card .lines, .plan-card .leg, .plan-card .chip, .plan-card .with-icon,
+.plan-card .metrics, .plan-card .card-actions, .plan-card .guide { display: flex; align-items: center; }
+.plan-card .times { flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+.plan-card .duration { gap: 3px; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.plan-card .unit-group { align-items: baseline; gap: 2px; }
+.plan-card .number { font-size: 30px; font-weight: 700; letter-spacing: -.5px; }
+.plan-card .eta { margin-left: auto; color: #415676; font-size: 14px; }
+.plan-card .arrival { color: #102344; font-weight: 650; font-size: 17px; }
+.plan-card .lines { flex-wrap: wrap; margin: 12px 0 10px; gap: 6px 18rpx; }
+.plan-card .leg { gap: 18rpx; }
+.plan-card .leg-arrow { width: 11px; height: 1.5px; background: #102344; position: relative; flex: none; }
+.plan-card .leg-arrow::after {
+  content: ''; position: absolute; right: 0; top: -2.5px; width: 5px; height: 5px;
+  border: solid #102344; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+}
+.plan-card .chip { min-height: 25px; gap: 5px; padding: 2px 17rpx; box-sizing: border-box; border-radius: 7px; font-size: 14px; font-weight: 650; }
+.plan-card .chip.bus, .plan-card .chip.walk, .plan-card .chip.cycle { color: #10203b; background: #e4f0ff; }
+.plan-card .chip.cycle { background: #def7f1; }
+.plan-card .chip .icon { width: 20px; height: 20px; }
+.plan-card .chip .icon.cycle { width: 23px; }
+.plan-card .icon.vehicle { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231554e8%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%221%22%20y%3D%223%22%20width%3D%2222%22%20height%3D%2215%22%20rx%3D%223%22%20fill%3D%22%231554e8%22%20stroke%3D%22none%22%2F%3E%3Cpath%20stroke%3D%22white%22%20stroke-width%3D%225%22%20d%3D%22M5%209h4m6%200h4%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%222.4%22%20fill%3D%22%231554e8%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2218%22%20r%3D%222.4%22%20fill%3D%22%231554e8%22%20stroke%3D%22white%22%20stroke-width%3D%221.2%22%2F%3E%3C%2Fsvg%3E"); }
+.plan-card .icon.clock { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2342516b%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.4%22%2F%3E%3Cpath%20d%3D%22M12%206v6h5%22%2F%3E%3C%2Fsvg%3E"); }
+
+/* 时刻和站点同行，预约提示跟在步行及换乘信息后。 */
+.plan-card .departure { display: contents; color: #26446c; font-weight: 400; font-size: 14px; }
+.plan-card .with-icon { gap: 5px; font-size: 14px; color: #26446c; }
+.plan-card .icon.clock { width: 16px; height: 16px; }
+.plan-card .boarding { margin-top: 0; }
+.plan-card .boarding .icon.pin, .plan-card .sep {
+  background: #627999; border-radius: 50%; width: 3px; height: 3px; flex: none;
+}
+.plan-card .boarding .icon.pin { margin-left: 6px; }
+.plan-card .facts-start { flex-basis: 100%; height: 0; }
+.plan-card .metrics, .plan-card .departure view.note, .plan-card .required {
+  margin-top: 6px; color: #52647d; font-size: 14px;
+}
+.plan-card .metrics { order: 1; flex-wrap: wrap; gap: 3px 19rpx; }
+.plan-card .departure view.note, .plan-card .required { order: 2; margin-left: 19rpx; }
+.plan-card .departure view.note { padding: 0; }
+.plan-card .departure view.note::before { content: '·'; margin-right: 19rpx; }
+.plan-card .required { color: #8c4608; background: #fff3dc; border-radius: 6px; padding: 2px 7px; }
+.plan-card .departure text.note, .plan-card > .note { order: 3; margin: 4px 12px 0 0; }
+.plan-card .card-actions {
+  order: 4; border-top: 1px solid #e0e7f2; margin-top: 11px; min-height: 46px;
+  gap: 10px; flex-wrap: nowrap;
+}
+.plan-card .fare { min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 1px 10px; padding: 6px 0; }
+.plan-card .price { font-weight: 650; font-size: 17px; color: #12315b; white-space: nowrap; }
+.plan-card .breakdown { font-size: 13px; color: #52647d; }
+.plan-card .partial-fare { order: 5; width: 100%; padding-bottom: 10px; }
+.plan-card .guide {
+  margin-left: auto; padding: 0; min-height: 44px; flex: none; gap: 5px;
+  font-size: 15px; color: #1151e8; font-weight: 600;
+}
+@media (max-width: 360px) {
+  .panel.plan-card { padding: 12px 10px 0; }
+  .plan-card .number { font-size: 26px; }
+  .plan-card .duration, .plan-card .guide { font-size: 14px; }
+  .plan-card .eta, .plan-card .with-icon, .plan-card .metrics,
+  .plan-card .departure view.note, .plan-card .required { font-size: 13px; }
+  .plan-card .arrival { font-size: 15px; }
+  .plan-card .lines, .plan-card .leg, .plan-card .card-actions { gap: 6px; }
+  .plan-card .chip { padding: 2px 6px; }
+  .plan-card .fare { column-gap: 6px; }
+}

@@ -1,5 +1,6 @@
 @import "./icons.wxss";
 @import "./schedule.wxss";
+@import "../shuttle-timetable/index.wxss";
 
 .home-page {
   --caption: 13px;
@@ -60,10 +61,17 @@
 .sentence-box { box-sizing: border-box; width: 100%; min-height: 158rpx; margin-top: 12rpx; border-radius: 20rpx; padding: 22rpx 24rpx; border: 2rpx solid #ceddf2; background: #f6f9ff; }
 .sentence-box.is-typing { border-color: #1554e8; background: white; box-shadow: 0 0 0 5rpx #e8f0ff; }
 .sentence-box.has-voice { position: relative; padding-right: 108rpx; }
-.voice-btn { position: absolute; right: 16rpx; bottom: 16rpx; width: 44px; height: 44px; margin: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e8f0ff; }
+.voice-btn { width: 44px; height: 44px; margin: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #e8f0ff; }
+.sentence-box .voice-btn { position: absolute; right: 16rpx; bottom: 16rpx; }
 .voice-btn.recording { background: #c62f3c; box-shadow: 0 0 0 6rpx #fbe3e5; }
 .voice-btn[disabled] { opacity: .55; }
 .voice-btn .icon { width: 22px; height: 22px; }
+/* 将微信按钮的绝对定位伪元素限制在麦克风内，避免覆盖地点和补问选项。 */
+.voice-btn.reply-voice { position: relative; flex: none; }
+.answer-options .answer-option.reply-locate { color: #1554e8; border-color: #bdd1fb; background: #eef4ff; }
+.place-review-actions { display: flex; gap: 4px; align-items: center; margin-top: 8px; }
+.place-review-actions .reply-voice { margin-left: auto; }
+.ai-place-review .user-message { margin-bottom: 14px; }
 .voice-status { margin-top: 10rpx; font-size: 25rpx; color: #36507a; }
 .voice-status.recording { color: #a2242f; font-weight: 600; }
 .sentence, .sentence-box .wrap { width: 100%; font-size: var(--label); line-height: 1.6; height: 110rpx; min-height: 54px; }
@@ -286,7 +294,9 @@
 /* 选择面板 */
 .sheet .sheet-list { padding: 24rpx 0 16rpx; }
 .sheet-list .heading { margin: 12rpx 0 20rpx; }
-.import-help { padding: 16rpx 20rpx; background: #f0f6ff; border-radius: 18rpx; margin-bottom: 12rpx; }
+.locate-block, .import-help { padding: 16rpx 20rpx; background: #f0f6ff; border-radius: 18rpx; margin-bottom: 12rpx; }
+.locate-block .locate-action { justify-content: flex-start; flex: 1; gap: 10rpx; font-size: var(--body); }
+.locate-again { margin-left: 16rpx; font-size: var(--hint); font-weight: 400; }
 .warning-copy { color: #984c00; }
 .btn.sheet-item, .btn.import-item { width: 100%; padding: 20rpx 8rpx; min-height: 48px; font-size: var(--body); text-align: left; line-height: 1.45; color: inherit; background: transparent; border-radius: 0; }
 .btn.sheet-item + .sheet-item, .btn.import-item + .import-item { border-top: 1px solid #e7edf6; }
@@ -303,22 +313,9 @@
   .window-card .field-title, .manual-clock .field-title { font-size: var(--body); }
 }
 
-.shuttle-entry {
-  display: flex;
-  align-items: center;
-  gap: 18rpx;
-  padding: 20rpx 22rpx;
-  margin: 20rpx 0 0;
-  background: #fff;
-  border: 1rpx solid #e3e9f3;
-  border-radius: 20rpx;
-  color: #172746;
-}
-.shuttle-entry-icon { display: grid; place-items: center; flex: none; width: 58rpx; height: 58rpx; border-radius: 15rpx; background: #eaf0ff; color: #3157d5; }
-.shuttle-entry-text { flex: 1; min-width: 0; }
-.shuttle-entry-title { font-weight: 700; }
-.shuttle-entry-note { color: #526078; font-size: 23rpx; }
-.shuttle-entry-arrow { flex: none; color: #3157d5; font-size: 40rpx; line-height: 1; }
+.shuttle-page { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.shuttle-scroll { flex: 1; min-height: 0; height: 0; }
+.shuttle-scroll .shuttle-screen { padding: 18rpx 0 0; }
 
 .ai-place-review { margin-top: 20rpx; padding: 8rpx 0 22rpx; border-top: 1px solid #e3e9f3; }
 .place-review-head, .place-field-head, .place-search-input { display: flex; align-items: center; gap: 10px; }

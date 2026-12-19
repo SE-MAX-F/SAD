@@ -1,14 +1,14 @@
-<view class="journey">
+<view class="journey {{isJourney ? 'online' : ''}}">
   <block wx:if="{{guide}}">
     <view class="surface overview">
       <view class="pair">
-        <view class="route"><text class="dot"></text>{{trip.from}}<text class="arrow">→</text><text class="dot gold"></text>{{trip.to}}</view>
+        <view class="route"><text class="dot"></text><text>{{trip.from}}</text><text class="arrow">→</text><text class="dot gold"></text><text>{{trip.to}}</text></view>
         <text class="date">{{trip.dateLabel}}</text>
       </view>
       <view class="summary">{{risk.history ? '历史行程 · ' : ''}}按 {{trip.start}} 出发估算 · {{trip.end}} 到达 · {{guide.fare}}</view>
       <view wx:if="{{guide.fareSubtotal}}" class="sub">{{guide.fareSubtotal}}</view>
       <view wx:if="{{trip.deadlineTight}}" class="error">预计恰好在最晚时刻到达，没有预留时间。</view>
-      <view wx:if="{{mode === 'MOCK' || guide.sourceLabel || trip.limit}}" class="sub">{{mode === 'MOCK' ? '离线样例' : guide.sourceLabel}} {{trip.limit ? '最晚 ' + trip.limit + ' 到达' : ''}}</view>
+      <view wx:if="{{mode === 'MOCK' || (!isJourney && guide.sourceLabel) || trip.limit}}" class="sub">{{mode === 'MOCK' ? '离线样例' : isJourney ? '' : guide.sourceLabel}} {{trip.limit ? '最晚 ' + trip.limit + ' 到达' : ''}}</view>
     </view>
     <view wx:if="{{trip.tabs.length > 2}}" class="sub tab-hint">共 {{trip.tabs.length}} 条方案 · 左右滑动后点选</view>
     <scroll-view wx:if="{{trip.tabs.length > 1}}" class="tabs" scroll-x enhanced show-scrollbar="{{false}}" scroll-into-view="{{trip.selectedKey}}">
@@ -23,12 +23,20 @@
     <view wx:if="{{trip.first}}" class="surface boarding {{risk.missed ? 'missed' : ''}}">
       <view wx:if="{{!risk.missed}}" class="details">
         <view class="stop-info">
-          <view class="departure"><text class="hour">{{trip.first.start}}</text> 发车</view>
-          <view class="line-name"><view class="ico bus"></view>{{trip.first.line}}</view>
+          <view class="departure"><text wx:if="{{trip.first.start}}" class="hour">{{trip.first.start}}</text> {{trip.first.timeLabel || (trip.first.station ? '预计上车' : '发车')}}
+            <text wx:if="{{trip.first.station}}" class="station-line" style="background:{{trip.first.color}}">{{trip.first.line}}</text>
+          </view>
+          <view wx:if="{{!trip.first.station}}" class="line-name"><view class="ico bus"></view>{{trip.first.line}}</view>
           <view class="place"><view class="ico pin"></view>{{trip.first.stop}}</view>
-          <view wx:if="{{trip.first.access}}" class="access"><view class="ico walk"></view>{{trip.first.access}}</view>
+          <block wx:if="{{trip.first.station}}">
+            <view wx:if="{{trip.first.approachText}}" class="access"><view class="access-icon access-{{trip.first.mode}}"></view>{{trip.first.approachText}}
+              <text wx:if="{{trip.first.via}}" class="station-via">经{{trip.first.via}}</text>
+            </view>
+            <view wx:if="{{trip.first.parkingMinutes}}" class="access"><view class="ico wait"></view>另留 {{trip.first.parkingMinutes}} 分钟停车进站{{isJourney ? '' : ' · 按自有车计算'}}</view>
+          </block>
+          <view wx:elif="{{trip.first.access}}" class="access"><view class="ico walk"></view>{{trip.first.access}}</view>
         </view>
-        <view wx:if="{{trip.first.coords && !hideMap && !versionChanged}}" class="mapbox">
+        <view wx:if="{{!trip.first.station && trip.first.coords && (!isJourney || trip.first.picture) && !hideMap && !versionChanged}}" class="mapbox">
           <button wx:if="{{trip.first.picture}}" class="act picture" data-panel="picture" bindtap="showSheet" aria-label="放大上车点位置示意图">
             <image src="{{trip.first.picture}}" mode="aspectFit" class="thumbnail" binderror="mapFailed" />
             <text class="caption">放大示意图</text>
@@ -49,7 +57,10 @@
         <view class="risk-note">{{risk.hint}}</view>
       </view>
       <block wx:if="{{!risk.missed && !versionChanged}}">
-        <button wx:if="{{liveGuide && trip.first.coords}}" class="act {{risk.history ? 'soft' : 'main'}} maplink" disabled="{{openingMap}}" data-step="{{trip.first.index}}" bindtap="openBoardingMap"><view wx:if="{{!risk.history}}" class="ico locate"></view>{{openingMap ? '正在打开地图…' : '查看上车点地图'}}</button>
+        <block wx:if="{{(isJourney || liveGuide) && trip.first.coords}}">
+          <button wx:if="{{trip.first.mode !== 'cycle' && !risk.history}}" class="act main maplink" disabled="{{openingMap}}" data-step="{{trip.first.index}}" data-walk="{{true}}" bindtap="openBoardingMap"><view class="ico locate"></view>{{trip.first.station ? '步行导航到地铁站' : '步行导航到上车点'}}</button>
+          <button class="act {{trip.first.mode === 'cycle' ? 'main maplink' : 'ghost map-secondary'}}" disabled="{{openingMap}}" data-step="{{trip.first.index}}" bindtap="openBoardingMap"><view wx:if="{{trip.first.mode === 'cycle'}}" class="ico locate"></view>{{trip.first.station ? '查看地铁站地图' : '查看上车点地图'}}</button>
+        </block>
         <view wx:if="{{mapError}}" class="error">{{mapError}} {{trip.first.address}}</view>
       </block>
       <view wx:if="{{detailError}}" class="sub">{{detailError}}
@@ -73,18 +84,23 @@
       <button wx:elif="{{mode === 'API'}}" class="act {{risk.history || risk.missed || versionChanged ? 'main' : 'ghost'}} recalc" disabled="{{calculating}}" bindtap="calculateNow">{{calculating ? '正在重新查询…' : '按现在出发重新计算'}}</button>
       <button wx:if="{{changeMessage && !change}}" class="act ghost" bindtap="requery">修改查询条件</button>
     </view>
-    <view wx:if="{{trip.reservation.status === 'required' || liveGuide.reservation.status === 'required'}}" class="callout stack">
+    <view wx:if="{{isJourney && (guide.reservationBadge || guide.reservationNote)}}" class="callout stack">
+      <view class="strong">{{guide.reservationBadge || '乘车提示'}}</view>
+      <view wx:if="{{guide.reservationNote}}">{{guide.reservationNote}}</view>
+    </view>
+    <view wx:elif="{{trip.reservation.status === 'required' || liveGuide.reservation.status === 'required'}}" class="callout stack">
       <view class="strong">需提前预约 · {{trip.reservation.channel || liveGuide.reservation.channel || '请核对原公告'}}</view>
       <view>{{trip.reservation.deadline_rule || liveGuide.reservation.deadline_rule}}</view>
     </view>
     <view class="surface timeline">
       <view class="pair head"><view class="heading">{{risk.later ? '原计划路线' : '全程路线'}}</view>
-        <button class="act link" data-panel="refs" bindtap="showSheet">资料来源 〉</button></view>
+        <text wx:if="{{isJourney}}" class="sub">{{guide.sourceLabel}}</text>
+        <button wx:else class="act link" data-panel="refs" bindtap="showSheet">资料来源 〉</button></view>
       <view wx:if="{{guide.boardingNote}}" class="sub">{{guide.boardingNote}}</view>
       <view class="track">
         <view class="station node-start"><view class="node"><view class="ico point"></view></view><text>{{trip.origin}}</text><text class="time">{{trip.start}}</text></view>
         <block wx:for="{{trip.rows}}" wx:key="id">
-          <view wx:if="{{!item.ride}}" class="connection"><view class="ico {{item.wait ? 'wait' : 'walk'}}"></view>{{item.label}}</view>
+          <view wx:if="{{!item.ride}}" class="connection"><view class="{{item.type === 'cycle' ? 'access-icon access-cycle' : item.wait || item.type === 'park' ? 'ico wait' : 'ico walk'}}"></view>{{item.label}}</view>
           <block wx:else>
             <view class="ride" style="color:{{item.color}}">
               <view class="rail"></view>
@@ -100,7 +116,8 @@
               <button wx:if="{{item.stops.length}}" class="act expand" data-index="{{item.index}}" bindtap="toggleStops">
                 <view class="chevron {{expanded[item.index] ? 'up' : ''}}"></view>{{item.stopLabel}}
               </button>
-              <view wx:else class="ride-info">{{item.stopLabel}}</view>
+              <view wx:elif="{{item.stopLabel}}" class="ride-info">{{item.stopLabel}}</view>
+              <button wx:if="{{isJourney && item.index !== trip.first.index && item.point}}" class="act link transfer-map" data-step="{{item.index}}" bindtap="openBoardingMap">查看换乘点地图 〉</button>
               <block wx:if="{{expanded[item.index]}}">
                 <view wx:if="{{item.times}}" class="sub">上车站 · {{item.times}}</view>
                 <view class="intermediate" wx:for="{{item.stops}}" wx:for-item="stop" wx:key="*this">{{stop}}</view>
@@ -113,10 +130,12 @@
         <view class="station node-end blue"><view class="node"><view class="ico point"></view></view><text>{{trip.destination}}</text><text class="time blue">{{trip.end}}</text></view>
       </view>
       <view class="sub footnote">全程 {{guide.duration}} · 步行 {{guide.walk}} · 换乘 {{guide.transfers}}
-        <view class="foot-line" wx:if="{{guide.campusScope}}">{{guide.campusScope}}按校区范围计算</view>
+        <view class="foot-line" wx:if="{{isJourney}}">公交和地铁时间按查询时的路线估算。</view>
+        <view class="foot-line" wx:elif="{{guide.campusScope}}">{{guide.campusScope}}按校区范围计算</view>
+        <view class="foot-line" wx:elif="{{trip.access.basis === 'amap'}}">首段{{trip.access.modeLabel}}按{{guide.locatedAccess ? '我的位置' : '校区参考点'}}规划。</view>
         <view class="foot-line" wx:else>步行时间按选定地点估算。</view>
         <view class="foot-line" wx:if="{{guide.identity}}">{{guide.identity}} · {{guide.reservationNote}}</view>
-        <view class="foot-line" wx:else>{{guide.reservationNote}}</view>
+        <view class="foot-line" wx:elif="{{!isJourney && guide.reservationNote}}">{{guide.reservationNote}}</view>
         <view class="foot-line" wx:if="{{trip.credential}}">{{trip.credential}}</view>
       </view>
     </view>
@@ -138,7 +157,10 @@
             <view class="sub">{{trip.first.address}}</view>
             <view class="sub stack">示意图用于辨认地标，实际候车请以站牌为准。</view>
             <view wx:if="{{trip.first.fromId === 'STOP-JD-F-SOUTH'}}" class="sub">地图定位到复楼，请前往楼南侧路边候车。</view>
-            <button wx:if="{{liveGuide}}" class="act main stack" disabled="{{openingMap}}" data-step="{{trip.first.index}}" bindtap="openBoardingMap">查看上车点地图</button>
+            <block wx:if="{{isJourney || liveGuide}}">
+              <button wx:if="{{!risk.history && !risk.missed}}" class="act main stack" disabled="{{openingMap}}" data-step="{{trip.first.index}}" data-walk="{{true}}" bindtap="openBoardingMap"><view class="ico locate"></view>步行导航到上车点</button>
+              <button class="act ghost" disabled="{{openingMap}}" data-step="{{trip.first.index}}" bindtap="openBoardingMap">查看上车点地图</button>
+            </block>
             <view wx:if="{{mapError}}" class="error">{{mapError}}</view>
           </block>
           <block wx:elif="{{panel === 'refs'}}">

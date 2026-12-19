@@ -13,6 +13,7 @@ const timetableService = require('../../services/timetables');
 const { destinations, navigationMetrics, formLabels, homeActions } = require('./home');
 const { leads, importClock, calendar, windowLabel, hasRepair, courseActions } = require('./course');
 const { initialSchedule, scheduleActions } = require('./schedule');
+const { initialShuttle, shuttleActions } = require('../shuttle-timetable/timetable');
 const { clockActions } = require('./clock');
 const { initialPlaceSearch, placeSearchActions } = require('./places');
 const hasCredential = (text) => /\b(?:sk-[a-z0-9_-]{20,}|bearer\s+[a-z0-9._-]{24,})\b/i.test(text);
@@ -80,6 +81,7 @@ Page({
   ...homeActions,
   ...courseActions,
   ...scheduleActions,
+  ...shuttleActions,
   ...clockActions,
   ...placeSearchActions,
   data: {
@@ -87,8 +89,12 @@ Page({
     reviewPlaceFields: [],
     reviewPlaces: {},
     reviewPlacesPending: false,
+    reviewField: '',
+    canLocateReply: false,
     clock: null,
     ...initialSchedule,
+    ...initialShuttle,
+    shuttleRefreshing: false,
     homeView: config.MODE === 'MOCK' ? 'manual' : 'home',
     sheet: '',
     typing: false,
@@ -185,6 +191,7 @@ Page({
   },
 
   onShow() {
+    if (this.data.homeView === 'shuttle') this.updateShuttleDay();
     const editing = queryState.consumeEditor();
     const returned = this.data.opening && queryState.read()?.status === 'complete';
     if (editing || returned) this.reviseNatural();
@@ -198,6 +205,14 @@ Page({
 
   onHide() {
     this.voice?.cancel();
+    this.locationCheck = null;
+    if (this.data.reviewPlacesPending) {
+      this.placeReviewOperations = {};
+      const field = this.data.reviewField;
+      const review = this.data.reviewPlaces[field];
+      if (review?.searching) this.updatePlaceReview(field, { ...review, searching: false, editing: true });
+    }
+    if (this.data.parsing) this.reviseNatural();
     if (this.locationRequest) {
       this.locationRequest = null;
       this.setData({ locating: false, locationStatus: '', locationMessage: '' });
@@ -205,6 +220,8 @@ Page({
   },
 
   onUnload() {
+    this.locationCheck = null;
+    this.locationRequest = null;
     this.placeReviewOperations = {};
     this.placeSearchOperation = null;
     this.voice?.cancel();
@@ -221,7 +238,7 @@ Page({
     const revision = queryState.readRevision();
     wx.showModal({
       title: '新建查询？',
-      content: '清空本次路线、时间、偏好和课表限制。保留已导入的课表，乘车身份恢复为本机默认值。',
+      content: '清空路线、时间、偏好和课表限制。保留已导入的课表和有效的「我的位置」，乘车身份恢复为本机默认值。',
       confirmText: '新建查询',
       success: ({ confirm }) => {
         if (confirm && revision === queryState.readRevision()) this.newQuery();
@@ -265,7 +282,7 @@ Page({
     if (this.data.importStatus === 'loading') {
       this.setData({ importStatus: 'idle', importMessage: '' });
     }
-    queryState.reset();
+    queryState.reset({ keepLocation: true });
     if (config.MODE === 'API') this.natural = createNaturalFlow(queryState, parseJourneyNatural);
     // 保留已导入课表，取消正在使用的课次和时间限制。
     this.syncForm({
@@ -353,14 +370,35 @@ Page({
     this.setData({ locationStatus: '', locationMessage: '' });
   },
 
-  locateOrigin() {
+  tryAuthorizedOrigin() {
+    if (this.skipAutoLocation || !this.data.canLocateReply || !wx.getSetting || !wx.getLocation) return;
+    const check = {};
+    this.locationCheck = check;
+    try {
+      wx.getSetting({ success: ({ authSetting }) => {
+        if (check !== this.locationCheck || !authSetting?.['scope.userLocation'] || this.data.answer ||
+          this.data.sheet || this.data.voiceState !== 'idle' || !this.data.canLocateReply) return;
+        this.locateReply();
+      } });
+    } catch {
+      this.locationCheck = null;
+    }
+  },
+
+  locateReply() {
+    if (this.data.question && this.data.canLocateReply && !this.data.reviewPlacesPending) this.locateOrigin(true);
+  },
+
+  locateOrigin(asReply = false) {
     if (this.locationRequest || this.data.opening || this.data.parsing || this.data.courseChoice || this.data.timeChoice) return;
+    this.locationCheck = null;
+    const reply = asReply === true;
     const form = queryState.readForm();
     if (form.courseSources.origin) {
       this.setData({ locationStatus: 'blocked', locationMessage: '出发地来自上一门课。请先解除课表限制，再使用我的位置。' });
       return;
     }
-    const operation = {};
+    const operation = { reply };
     const revision = queryState.readRevision();
     this.locationRequest = operation;
     this.setData({ locating: true, locationStatus: 'loading', locationMessage: '' });
@@ -389,8 +427,10 @@ Page({
         return;
       }
       const distance = nearest.meters < 1000 ? nearest.meters + ' 米' : (nearest.meters / 1000).toFixed(1) + ' 公里';
-      this.edit({ originIndex: index, locationFix: { index, distance,
-        latitude: point.latitude, longitude: point.longitude, receivedAt: Date.now() } });
+      const patch = { originIndex: index, locationFix: { index, distance,
+        latitude: point.latitude, longitude: point.longitude, receivedAt: Date.now() } };
+      this.skipAutoLocation = false;
+      this.edit(patch);
       const usingLocation = Boolean(activeLocation(queryState.readForm()));
       const showDemo = this.data.allowDemo && !this.data.naturalEnabled && !this.data.naturalText &&
         canShowDemo(queryState.readForm(), usingLocation);
@@ -398,6 +438,7 @@ Page({
         locationMessage: nearest.name + '附近，距参考点直线约 ' + distance + '。' +
           (usingLocation ? '' : '指定时间行程使用收录地点参考点。'),
         demoText: showDemo ? demoSentence : '' });
+      if (reply) this.openResults(apiNaturalSource);
     };
     try {
       wx.getLocation({
@@ -582,10 +623,19 @@ Page({
 
   cancelNatural() {
     this.voice?.cancel();
+    this.cancelReplyLocation();
     this.intentOperation = null;
     this.natural?.cancel();
-    this.setData({ parsing: false, question: '', answer: '', followups: [], replyGroups: [], replyTime: false, replyDate: '',
+    this.setData({ parsing: false, question: '', answer: '', followups: [], replyGroups: [], replyTime: false, replyDate: '', canLocateReply: false,
       naturalError: '', timeChoice: null, courseChoice: null });
+  },
+
+  cancelReplyLocation() {
+    this.locationCheck = null;
+    if (this.locationRequest?.reply) {
+      this.locationRequest = null;
+      this.setData({ locating: false, locationMessage: '', locationStatus: '' });
+    }
   },
 
   reviseNatural() {
@@ -600,22 +650,32 @@ Page({
     this.openResults(apiNaturalSource);
   },
 
-  // 点一次开始录音，再点一次结束并识别。识别出的文字填入输入框后按一句话查询处理。
+  // 补问和地名确认共用同一个录音器，识别完成后只更新当前待答项。
   toggleVoice() {
     if (!this.voice) return;
     const state = this.voice.state();
     if (state === 'recording') return this.voice.stop();
-    const { parsing, opening, question, sheet, clock, courseChoice, timeChoice } = this.data;
-    if (state !== 'idle' || parsing || opening || question || sheet || clock || courseChoice || timeChoice) return;
+    const { parsing, opening, sheet, clock, courseChoice, timeChoice, reviewField, reviewPlaces } = this.data;
+    if (state !== 'idle' || parsing || opening || sheet || clock || courseChoice || timeChoice ||
+        reviewPlaces[reviewField]?.searching) return;
+    this.cancelReplyLocation();
     this.setData({ naturalError: '' });
     this.voice.start();
   },
 
   applyVoiceText(text) {
-    this.updateSentence(text);
-    if (hasCredential(text)) return;
     const { parsing, opening, question, sheet, clock, courseChoice, timeChoice } = this.data;
-    if (parsing || opening || question || sheet || clock || courseChoice || timeChoice) return;
+    if (parsing || opening || sheet || clock || courseChoice || timeChoice) return;
+    if (hasCredential(text)) {
+      this.setData({ naturalError: '识别内容包含访问凭据，已清除。请重新说一次。' });
+      return;
+    }
+    if (this.data.reviewPlacesPending) return this.answerReviewByVoice(text);
+    if (question && this.data.canLocateReply && /^(?:从)?(?:我的位置|当前位置|我这里|这里)(?:出发)?[。！.]?$/.test(text.trim())) {
+      return this.locateReply();
+    }
+    if (question) this.changeAnswer({ detail: { value: text } });
+    else this.updateSentence(text);
     return this.sendNatural();
   },
 
@@ -665,6 +725,7 @@ Page({
   },
 
   changeAnswer(event) {
+    this.cancelReplyLocation();
     this.natural?.reviseAnswer();
     if (this.data.replyGroups.some(group => group.value)) {
       this.setData({ replyGroups: this.data.replyGroups.map(group => ({ ...group, value: '' })) });
@@ -677,7 +738,8 @@ Page({
   },
 
   chooseReply(event) {
-    if (this.data.parsing || this.data.opening || !this.data.question || this.data.courseChoice || this.data.timeChoice) return;
+    if (this.data.parsing || this.data.opening || !this.data.question || this.data.courseChoice || this.data.timeChoice ||
+        this.data.reviewPlacesPending || this.data.voiceState !== 'idle') return;
     const value = event.currentTarget.dataset.option || event.detail?.value;
     if (!value) return;
     if (this.data.replyGroups.length > 1) {
@@ -697,7 +759,8 @@ Page({
 
   async sendNatural() {
     if (!this.natural || this.data.parsing || this.data.opening || this.data.timeChoice || this.data.courseChoice ||
-        this.data.reviewPlacesPending) return;
+        this.data.reviewPlacesPending || this.data.voiceState !== 'idle') return;
+    this.cancelReplyLocation();
     if (this.data.reviewPlaceFields.length && !this.data.question) return;
     if (this.data.courseActive && this.expireCourseIfDue()) return;
     const { question, answer, naturalText, demoText } = this.data;
@@ -773,10 +836,20 @@ Page({
       id: 'turn-' + followups.length, input: followups.length ? answer.trim() : naturalText.trim(), question,
     }] : [];
     const form = queryState.readForm();
+    const canLocateReply = source === apiNaturalSource && replyGroups.length === 1 &&
+      replyGroups[0].field === 'origin' && form.departureIntent === 'now' &&
+      !selectedPlace(form, 'origin') && !form.courseSources.origin && !form.courseLowerBound;
     const replyDate = question && form.departureIntent === 'scheduled' ? form.date : '';
-    this.syncForm({ question, answer: '', followups: next, replyGroups, replyDate, error: '',
+    this.syncForm({ question, answer: '', followups: next, replyGroups, replyDate, canLocateReply, error: '',
       replyTime: replyGroups.length === 1 && replyGroups[0].time });
-    if (result.ready && !this.data.reviewPlaceFields.length) this.openResults(source, result.request);
+    if (result.ready) this.openResults(source, result.request);
+    else this.advanceNatural();
+  },
+
+  advanceNatural() {
+    if (this.data.reviewPlacesPending) return this.searchReviewPlaces();
+    if (this.data.question) return this.tryAuthorizedOrigin();
+    this.submitPlaceReview();
   },
 
   loadCourses(event) {

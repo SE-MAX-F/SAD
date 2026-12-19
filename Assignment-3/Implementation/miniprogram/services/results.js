@@ -8,6 +8,7 @@ function explain(result, operationId) {
   return call(resultPath(result) + '/explanations', 'POST', {
     query_id: result.query_id, request_revision: result.request_revision,
     explanation_operation_id: operationId,
+    ...(result.sort_views ? { all_sorts: true } : {}),
   }, result.result_access.token);
 }
 

@@ -84,6 +84,7 @@
             <h2 id="report-heading"><span class="r4-step" aria-hidden="true">02</span>用户反馈</h2>
             <p id="report-type" class="badge blue"></p>
             <blockquote id="report-description" class="feedback-quote"></blockquote>
+            <div id="report-photos" class="report-photos" hidden></div>
             <p id="report-id" class="feedback-muted breakout"></p>
             <p id="report-date" class="feedback-muted"></p>
             <section id="review-history" class="feedback-review-result" hidden>
@@ -123,6 +124,20 @@
       </section>
     </main>
   </div>
+  <dialog id="photo-viewer" aria-label="查看反馈图片">
+    <form method="dialog">
+      <span id="photo-title"></span>
+      <button type="button" id="read-evidence" class="btn outline">提取核验依据</button>
+      <a class="btn" id="use-photo" target="_blank" rel="noopener noreferrer">用此图核对公告 ↗</a>
+      <button class="text-link">关闭</button>
+    </form>
+    <section id="photo-evidence" hidden>
+      <label for="evidence-text" role="status" id="evidence-status"></label>
+      <textarea id="evidence-text" rows="4" hidden></textarea>
+      <button type="button" class="text-link" id="append-evidence" hidden>加入核验依据</button>
+    </section>
+    <img alt="反馈图片">
+  </dialog>
   <script type="module" src="./maintenance-ui.js"></script>
   <script type="module" src="./feedback-admin.js"></script>
 </body>

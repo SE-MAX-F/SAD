@@ -1,8 +1,10 @@
 const { validCoordinates } = require('./coordinates');
-const { guideView, resultsView } = require('./presentation');
+const { guideView, resultsView, planDisplay } = require('./presentation');
+const { planTiming } = require('./comparison');
 
 const shanghai = ms => new Date(ms + 8 * 3600000).toISOString();
-const clock = ms => shanghai(ms).slice(11, 16);
+// 到站提示与卡片上的接驳分钟数一致，赶车判断仍按原始时间计算。
+const arrivalClock = ms => shanghai(Math.ceil(ms / 60000) * 60000).slice(11, 16);
 const day = ms => shanghai(ms).slice(0, 10);
 const duration = seconds => {
   const m = Math.floor(seconds / 60);
@@ -12,23 +14,21 @@ const duration = seconds => {
 const shortPlace = s => (s || '').replace(/^同济大学|^上海(?=虹桥)/, '');
 const lineName = title => title.replace(/^上海地铁/, '').replace(/（.*$/, '');
 const tabName = title => lineName(title).replace('嘉定—四平', '').replace('11号线短驳车', '短驳车').replace('嘉定DZ1', 'DZ1');
-const color = title => ({ '14号线': '#777700', '2号线': '#4D8400', '11号线': '#922034' }[title] || '#1554E8');
-
-function displayFor(response, candidate) {
-  const display = response.plan_display?.[candidate.plan_id];
-  return display && display.version_id === candidate.version_id ? display : {};
-}
+const color = title => ({
+  '2号线': '#4D8400', '10号线': '#9b6bb3', '11号线': '#922034', '14号线': '#777700',
+}[title] || '#1554E8');
 
 function tabsFor(context) {
   const plans = resultsView(context).plans;
   return plans.map((p, i) => {
     const candidate = context.response.candidate_outcomes.find(c => c.itinerary?.itinerary_id === p.id);
-    const ride = candidate.itinerary.steps.find(s => s.type === 'ride');
-    const name = displayFor(context.response, candidate).line_names?.[ride?.leg_id];
+    const display = planDisplay(context.response, candidate);
+    const { first, travelSeconds } = planTiming(candidate, display, p.access?.stationAccess);
+    const name = display.line_names?.[first?.leg_id];
     const shared = plans.some(other => other.id !== p.id && other.planId === p.planId);
-    const prefix = p.access && (shared || p.access.mode !== 'walk') ? p.access.modeLabel + '＋' : '';
+    const prefix = p.access && (shared || p.access.stationAccess || p.access.mode !== 'walk') ? p.access.modeLabel + '＋' : '';
     return { id: p.id, active: p.selected, key: 'plan-' + i,
-      text: duration(candidate.itinerary.duration_s) + ' · ' + prefix + (name ? tabName(name) : p.title) };
+      text: duration(travelSeconds) + ' · ' + prefix + (name ? tabName(name) : p.title) };
   });
 }
 
@@ -45,7 +45,7 @@ const landmarks = {
 };
 
 function boardingPicture(point) {
-  const ref = landmarks[point.place_id];
+  const ref = point.place_id ? landmarks[point.place_id] : Object.values(landmarks).find(item => item[1] === point.name);
   if (!ref || ref[1] !== point.name || ref[2] !== point.coordinates.longitude || ref[3] !== point.coordinates.latitude) return '';
   return '/assets/stops/' + ref[0] + '.jpg';
 }
@@ -78,7 +78,7 @@ function journey(context) {
   if (!guide) return null;
   const { candidate } = context.selection;
   const { steps } = candidate.itinerary;
-  const display = displayFor(context.response, candidate);
+  const display = planDisplay(context.response, candidate);
   const { origin, destination, departure_at: departure, latest_arrival_at: deadline } = context.response.conditions;
   const rows = [];
   let first;
@@ -98,8 +98,16 @@ function journey(context) {
         const seconds = access.every(s => Number.isFinite(s.duration_s)) ? access.reduce((sum, s) => sum + s.duration_s, 0) : null;
         const accessTime = seconds === null ? '耗时未知' : duration(seconds).replace(/分$/, '分钟');
         const modeLabel = guide.access?.modeLabel || '接驳';
+        const approach = guide.access;
+        const station = approach?.stationAccess;
+        const distance = approach?.distanceM;
+        const distanceLabel = distance >= 1000 ? (distance / 1000).toFixed(2) + ' 公里' : distance + ' 米';
         first = {
           index, line: ride.line, stop: row.from, fromId: step.from, at: ride.at, start: row.start,
+          station, color: ride.color, mode: approach?.mode, via: approach?.via,
+          parkingMinutes: (approach?.parkingS || 0) / 60,
+          approachText: station && Number.isFinite(distance) && Number.isFinite(approach.durationS)
+            ? modeLabel + ' ' + distanceLabel + ' · 约 ' + Math.ceil(approach.durationS / 60) + ' 分钟' : '',
           address: point?.address || '', coords: mapped ? coord : null,
           picture: mapped ? boardingPicture(point) : '',
           // 就绪用时包含计算结果中首段乘车前的所有必要步骤，只去掉候车。
@@ -114,7 +122,8 @@ function journey(context) {
     } else if (!row.skipWait) {
       const entry = !row.wait && !row.sameStation && index > 0 && steps[index + 1] &&
         display.place_details?.[step.to]?.address?.match(/近([\d/、]+号口)/);
-      const label = row.wait ? '预计候车 ' : row.sameStation ? '站内换乘 ' : row.type === 'cycle' ? '骑行 ' : '步行 ';
+      const label = row.wait ? '预计候车 ' : row.sameStation ? '站内换乘 ' :
+        row.type === 'cycle' ? '骑行 ' : row.type === 'park' ? '停车进站 ' : '步行 ';
       rows.push({ index, id: row.id, wait: row.wait, access: row.access, type: row.type, label: label + row.measure +
         (entry ? ' · 近' + entry[1] : '') });
     }
@@ -128,8 +137,8 @@ function journey(context) {
     end: candidate.itinerary.arrive_at.slice(0, 10) === date ? guide.arrival : guide.arrivalFull,
     limit: deadline?.slice(0, 10) === date ? deadline?.slice(11, 16) : guide.arrivalLimit,
     deadlineTight: Date.parse(candidate.itinerary.arrive_at) === Date.parse(deadline),
-    origin: origin.name, destination: destination.name,
-    from: shortPlace(origin.name), to: shortPlace(destination.name),
+    origin: guide.locatedAccess ? '我的位置' : origin.name, destination: destination.name,
+    from: guide.locatedAccess ? '我的位置' : shortPlace(origin.name), to: shortPlace(destination.name),
     reservation: display.reservation || null, credential: display.credential_note || '',
   };
 }
@@ -140,9 +149,10 @@ function readiness(trip, now) {
   const { first, startAt, date } = trip;
   if (![startAt, first.at, first.accessMs, now].every(Number.isFinite)) return null;
   const history = day(now) > date;
+  const readyPoint = first.parkingMinutes ? ' 到站台' : first.station ? ' 到地铁口' : ' 到上车点';
   if (history) return {
     history, tone: 'history', later: false, missed: false,
-    title: '本次班次已结束', hint: '原计划 ' + clock(startAt + first.accessMs) + ' 到上车点',
+    title: '本次班次已结束', hint: '原计划 ' + arrivalClock(startAt + first.accessMs) + readyPoint,
   };
   const later = now > startAt;
   const ready = (later ? now : startAt) + first.accessMs;
@@ -159,8 +169,8 @@ function readiness(trip, now) {
     countdown: first.at > now && first.at - now <= 3600000 ?
       '距发车 ' + Math.ceil((first.at - now) / 60000) + ' 分钟' : '',
     hint: passed ? '若还未出发，请重新查询可用班次。' :
-      when + '，预计 ' + clock(ready) + ' 到上车点' + (ms < 0 ? '，晚到' + gap : ms === 0 ? '，时间紧张' : ''),
+      when + '，预计 ' + arrivalClock(ready) + readyPoint + (ms < 0 ? '，晚到' + gap : ms === 0 ? '，时间紧张' : ''),
   };
 }
 
-module.exports = { journey, readiness, duration };
+module.exports = { journey, readiness, duration, boardingPicture, shortPlace, tabName };

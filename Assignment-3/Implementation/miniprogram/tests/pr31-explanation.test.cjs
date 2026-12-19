@@ -4,7 +4,7 @@ const { queryState } = require('../state/query');
 const { initialForm, normalForm } = require('../domain/conditions');
 const fixture = require('../fixtures/normal');
 
-function mountResults(t, source = '', expiresAt = Date.now() + 900_000) {
+function mountResults(t, source = '', expiresAt = Date.now() + 900_000, batch = false) {
   queryState.edit(normalForm());
   const { request } = queryState.start(source);
   const calls = [];
@@ -31,6 +31,10 @@ function mountResults(t, source = '', expiresAt = Date.now() + 900_000) {
   second.itinerary.itinerary_id = 'I-PR31-ALTERNATIVE';
   result.candidate_outcomes.push(second);
   result.ranking.ranked.push(second.itinerary.itinerary_id);
+  if (batch) {
+    result.sort_views = Object.fromEntries(page.data.sortOptions.map(({ key }) =>
+      [key, { ranking: { ...result.ranking, preferences_used: [key] }, summary: '对比 ' + key }]));
+  }
   calls[0].success({ statusCode: 200, data: result });
   return { page, calls, result, alternative: second.itinerary.itinerary_id };
 }
@@ -137,8 +141,8 @@ test('RF-PR31-02 在途 HTTP 410 转为重查，换方案后仍禁止使用原�
   assert.equal(page.data.view.plans.length, result.ranking.ranked.length);
 });
 
-test('RF-PR31-02 查看攻略保留在途解释，切换排序后忽略旧解释成功与失败', async t => {
-  const { page, calls, result, alternative } = mountResults(t, '自然语言 · 正式解析');
+test('RF-PR31-02 查看攻略和连续切换排序共用在途解释，回包只显示当前标签建议', async t => {
+  const { page, calls, result, alternative } = mountResults(t, '自然语言 · 正式解析', undefined, true);
   await settle();
   calls[1].success({ statusCode: 504, data: { explanation: { state: 'failed' } } });
   await settle();
@@ -149,13 +153,38 @@ test('RF-PR31-02 查看攻略保留在途解释，切换排序后忽略旧解释
   await page.loadExplanation();
   assert.equal(calls.length, 3);
   assert.equal(page.data.explanationLoading, true);
-  page.changeSort({ currentTarget: { dataset: { key: 'total_fare_fen', resultId: result.result_id } } });
-  answer(calls[2], result, '上次查询的建议');
+  const sort = key => page.changeSort({ currentTarget: { dataset: { key, resultId: result.result_id } } });
+  sort('walk_distance_m');
+  sort('total_fare_fen');
+  assert.equal(page.data.view.summary, '对比 total_fare_fen');
+  assert.equal(page.data.explanationLoading, true);
+  assert.equal(calls[2].data.all_sorts, true);
+  const by_sort = Object.fromEntries(page.data.sortOptions.map(({ key, label }) => [key, label + '建议']));
+  calls[2].success({ statusCode: 200, data: { ...calls[2].data,
+    explanation: { result_id: result.result_id, state: 'ready', text: '默认建议', by_sort } } });
   await current;
-  assert.equal(page.data.explanation, '');
+  assert.equal(page.data.explanation, '费用最低建议');
+  sort('transfer_count');
+  assert.equal(page.data.explanation, '少换乘建议');
+  sort('walk_distance_m');
+  assert.equal(page.data.explanation, '少步行建议');
+  sort('duration_s');
+  assert.equal(page.data.explanation, '耗时最短建议');
+  assert.equal(calls.length, 3);
   assert.equal(page.data.explanationAction, '');
   assert.equal(page.data.explanationLoading, false);
+  assert.equal(page.data.view.status, 'results');
+});
+
+test('重查后旧批次建议和失败都不能覆盖新页面', async t => {
+  const { page, calls, result } = mountResults(t, '手动填写', undefined, true);
+  await settle();
+  page.retry();
+  answer(calls[1], result, '上次查询的建议');
+  await settle();
   assert.equal(page.data.view.status, 'loading');
+  assert.equal(page.data.explanation, '');
+  assert.equal(page.data.explanationAction, '');
 });
 
 for (const [status, code, message] of [

@@ -1,0 +1,50 @@
+<view class="walk">
+  <view class="panel">
+    <view wx:if="{{route}}" class="from"><view class="point origin"></view>{{preview ? '路线预览 · ' + origin.name : '我的位置'}}</view>
+    <view wx:if="{{name}}" class="target"><view class="point"></view>{{name}}</view>
+    <view wx:if="{{address && !route}}" class="hint">{{address}}</view>
+    <view wx:if="{{route}}" class="metrics">
+      <view wx:if="{{arrived}}" class="near">{{preview ? '查询起点与上车点重合' : route.endHint ? '已到路线终点附近' : '已到上车点附近，请核对站牌'}}</view>
+      <block wx:else><text class="total">步行约 {{route.duration}}</text><text>{{route.distance}}</text></block>
+      <text class="source">高德路线</text>
+    </view>
+    <view wx:if="{{route.endHint}}" class="hint reason">{{route.endHint}}</view>
+    <view wx:if="{{status}}" class="hint {{busy ? '' : 'reason'}}">{{status}}</view>
+    <block wx:if="{{!busy && name && (!route || far || denied)}}">
+      <button wx:if="{{!route && previewName}}" class="action primary" bindtap="previewRoute">从{{previewName}}预览</button>
+      <button wx:if="{{far}}" class="action pale" bindtap="useFarOrigin">仍从当前位置规划</button>
+      <button wx:if="{{denied}}" class="action pale" bindtap="settings">打开定位设置</button>
+    </block>
+  </view>
+
+  <block wx:if="{{route}}">
+    <view wx:if="{{!mapFailed && route.lines.length}}" class="map-wrap">
+      <map id="walk-map" class="map {{route.endHint ? 'short-map' : ''}}" latitude="{{origin.latitude}}" longitude="{{origin.longitude}}"
+        include-points="{{route.bounds}}" polyline="{{route.lines}}" circles="{{route.circles}}"
+        show-location="{{!preview}}" enable-zoom="{{true}}" binderror="onMapError" bindupdated="onMapUpdated"/>
+    </view>
+    <view wx:if="{{!arrived}}" class="panel directions">
+      <view class="heading-row">
+        <text>步行指引</text>
+        <button wx:if="{{!mapFailed}}" class="text-button" bindtap="overview">查看全程</button>
+      </view>
+      <view wx:if="{{mapFailed}}" class="hint">地图未加载，仍可按下方指引步行。</view>
+      <view wx:if="{{notice}}" class="hint">{{notice}}</view>
+      <scroll-view scroll-y enhanced class="steps" scroll-into-view="{{focusStep}}">
+        <button wx:for="{{route.directions}}" wx:key="id" class="step {{active === item.id ? 'selected' : ''}}"
+          id="step-{{item.id}}" data-index="{{item.id}}" bindtap="chooseStep">
+          <text class="number">{{item.id + 1}}</text><text>{{item.instruction}}</text>
+        </button>
+      </scroll-view>
+    </view>
+  </block>
+  <view wx:if="{{name}}" class="walk-actions">
+    <button wx:if="{{route && !arrived && !preview}}" class="action primary" disabled="{{busy}}" bindtap="toggleFollow">{{following ? '停止位置跟随' : '开始跟随位置'}}</button>
+    <button wx:elif="{{route && preview}}" class="action primary" disabled="{{busy}}" bindtap="locate">从我的位置出发</button>
+    <view class="row">
+      <button wx:if="{{!route || !preview}}" class="text-button" disabled="{{busy}}" bindtap="locate">重新定位</button>
+      <button wx:if="{{route && !preview && previewName}}" class="text-button" disabled="{{busy}}" bindtap="previewRoute">预览原路线</button>
+      <button class="text-button" disabled="{{busy}}" bindtap="openMap">打开微信地图</button>
+    </view>
+  </view>
+</view>

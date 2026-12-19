@@ -147,28 +147,48 @@ function buildFacts(result, itineraryId, overview) {
   return facts;
 }
 
-export async function explainResult(result, itineraryId, model = completeModel) {
+function overviewInput(result, focusFirstPair = false) {
+  const overview = overviewFacts(result, focusFirstPair);
+  const facts = buildFacts(result, null, overview);
+  const required = facts.filter(f => f.required).map(f => f.text);
+  const choices = facts.filter(f => f.kind === 'comparison' && f.subject_ref === result.result_id)
+    .map(({ fact_id, text }) => ({ fact_id, text }));
+  const input = { preferences: result.ranking.preferences_used, tie_breaker: result.ranking.tie_breaker,
+    context: overview.intro, choices, walk_warning: overview.walkWarning, reminders: required.concat(overview.details) };
+  function format(factId) {
+    const lead = choices.find(f => f.fact_id === factId);
+    if (!lead) throw new Error('INVALID_COMPARISON');
+    const more = overview.walkWarning || focusFirstPair ? overview.details :
+      choices.filter(f => f !== lead).map(f => f.text).concat(overview.details);
+    return [overview.intro + lead.text + required.join(''), ...more].join('\n');
+  }
+  return { input, required, format };
+}
+
+export async function explainResult(result, itineraryId, model = completeModel, allSorts = false) {
   let required = [];
   try {
-    const overview = !itineraryId && result.overall_state === 'results' ? overviewFacts(result) : null;
-    const facts = buildFacts(result, itineraryId, overview);
-    required = facts.filter(fact => fact.required).map(fact => fact.text);
-    if (overview) {
-      const choices = facts.filter(f => f.kind === 'comparison' && f.subject_ref === result.result_id)
-        .map(({ fact_id, text }) => ({ fact_id, text }));
-      const { output } = await model('overview', {
-        result_id: result.result_id, preferences: result.ranking.preferences_used,
-        tie_breaker: result.ranking.tie_breaker, context: overview.intro, choices,
-        walk_warning: overview.walkWarning,
-        reminders: required.concat(overview.details),
-      });
-      const lead = choices.find(f => f.fact_id === output.fact_id);
-      if (!lead || output.result_id !== result.result_id) throw new Error('INVALID_COMPARISON');
-      const more = overview.walkWarning ? overview.details :
-        choices.filter(f => f !== lead).map(f => f.text).concat(overview.details);
-      const text = [overview.intro + lead.text + required.join(''), ...more].join('\n');
-      return { status: 200, explanation: { state: 'ready', result_id: result.result_id, text } };
+    if (!itineraryId && result.overall_state === 'results') {
+      const { result_id, sort_views } = result;
+      if (allSorts) {
+        // 一次选择四个标签的首段。按各自的事实白名单回填，绝不采用模型生成的正文或数值。
+        const views = Object.entries(sort_views).map(([key, view]) =>
+          [key, overviewInput({ ...result, ranking: view.ranking, walk_time_warning: view.walk_time_warning }, true)]);
+        const { output } = await model('sorted_overviews', { result_id,
+          views: Object.fromEntries(views.map(([key, item]) => [key, item.input])) });
+        if (output.result_id !== result_id) throw new Error('INVALID_COMPARISON');
+        const by_sort = Object.fromEntries(views.map(([key, item]) => [key, item.format(output.by_sort?.[key])]));
+        return { status: 200, explanation: { state: 'ready', result_id, by_sort,
+          text: by_sort[result.ranking.preferences_used[0]] } };
+      }
+      const overview = overviewInput(result);
+      required = overview.required;
+      const { output } = await model('overview', { result_id, ...overview.input });
+      if (output.result_id !== result_id) throw new Error('INVALID_COMPARISON');
+      return { status: 200, explanation: { state: 'ready', result_id, text: overview.format(output.fact_id) } };
     }
+    const facts = buildFacts(result, itineraryId);
+    required = facts.filter(fact => fact.required).map(fact => fact.text);
     const { output } = await model('explain', {
       result_id: result.result_id, preferences: result.ranking?.preferences_used, facts,
     });
@@ -191,18 +211,21 @@ export async function explainResult(result, itineraryId, model = completeModel) 
 }
 
 export async function handleExplanation(request, response) {
-  const context = getResult(request, response);
+  const context = getResult(request, response, request.params.result_id, true);
   if (!context) return;
   const body = request.body ?? {};
   const operation = body.explanation_operation_id;
   const result = context.result;
+  const allSorts = body.all_sorts === true;
   if (!linked(body, result) || typeof operation !== 'string' || !operation.trim() || operation.length > 150
-      || (body.itinerary_id != null && !result.candidate_outcomes.some(candidate =>
+      || (body.all_sorts !== undefined && typeof body.all_sorts !== 'boolean')
+      || (allSorts && (!result.sort_views || body.itinerary_id != null))
+      || (body.itinerary_id != null && !result.candidate_outcomes?.some(candidate =>
         candidate.itinerary?.itinerary_id === body.itinerary_id))) {
     return response.status(400).json({ error_code: 'INVALID_EXPLANATION_REQUEST' });
   }
   const current = context.operations.get(operation);
-  if ((current && current.itinerary !== body.itinerary_id) || (!current && context.inFlight)) {
+  if ((current && (current.itinerary !== body.itinerary_id || current.allSorts !== allSorts)) || (!current && context.inFlight)) {
     return response.status(409).json({ error_code: 'EXPLANATION_OPERATION_CONFLICT' });
   }
   if (!current && context.operations.size >= 8) {
@@ -211,8 +234,8 @@ export async function handleExplanation(request, response) {
   const meta = { query_id: result.query_id, request_revision: result.request_revision, explanation_operation_id: operation };
   if (!current) {
     context.inFlight = true;
-    const promise = explainResult(result, body.itinerary_id).finally(() => { context.inFlight = false; });
-    context.operations.set(operation, { itinerary: body.itinerary_id, promise });
+    const promise = explainResult(result, body.itinerary_id, completeModel, allSorts).finally(() => { context.inFlight = false; });
+    context.operations.set(operation, { itinerary: body.itinerary_id, allSorts, promise });
   }
   const { status, ...payload } = await context.operations.get(operation).promise;
   return response.status(status).json({ ...meta, ...payload });

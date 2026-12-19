@@ -301,7 +301,7 @@ def _project_steps(raw_steps, plan):
     for step in raw_steps:
         item = deepcopy(step)
         kind = item['type']
-        if kind == 'walk':
+        if kind in ('walk', 'cycle'):
             walk = plan['walks'][walk_index]
             walk_index += 1
             item['from'] = walk.get('from')
@@ -310,7 +310,10 @@ def _project_steps(raw_steps, plan):
             item['trip_id'] = None
             item['service_date'] = None
             item['walk_estimate_id'] = walk.get('walk_estimate_id')
-        elif kind == 'wait':
+            if walk.get('access_mode'):
+                item['access_basis'] = walk['walk_basis']
+                item['via'] = walk.get('via_name')
+        elif kind in ('wait', 'park'):
             stop_id = plan['legs'][leg_index].get('from')
             item['from'] = stop_id
             item['to'] = stop_id
@@ -408,6 +411,33 @@ def load_plan_data(data_path):
     return _validate_plan_data_structure(data, str(path))
 
 
+def _access_variants(plans, access):
+    """同一公开版本共用班次与票价，首段接驳分别参与班次搜索。"""
+    routes = access.get('routes', {})
+    for plan in plans:
+        walks = plan.get('walks')
+        options = routes.get(walks[0].get('to')) if walks else None
+        if not options:
+            yield plan
+            continue
+        for mode, route in options.items():
+            first = walks[0].copy()
+            variant = dict(plan, walks=[first, *walks[1:]], access_mode=mode)
+            if mode == 'cycle':
+                if not route:
+                    continue
+                variant['candidate_id'] = (plan.get('candidate_id') or 'C-' + plan['plan_id']) + '-cycle'
+                variant['itinerary_id'] = (plan.get('itinerary_id') or 'I-' + plan['version_id']) + '-cycle'
+            if route:
+                parking = route.get('parking_s', 0)
+                first.update(state='success', access_mode=mode, distance_m=route['meters'],
+                             duration_s=route['seconds'] + parking, parking_s=parking,
+                             walk_basis='amap', via_name=route.get('via'), walk_estimate_id=None)
+            elif access.get('located'):
+                first['state'] = 'failed'
+            yield variant
+
+
 def run_query(request, plan_data, *, result_id=None):
     """多方案查询入口：校验输入与覆盖范围，展开运行日历，逐方案计算，汇总状态与排序。"""
     if not isinstance(request, dict):
@@ -440,7 +470,8 @@ def run_query(request, plan_data, *, result_id=None):
     needs_identity = False
 
     departure_date = datetime.fromisoformat(conditions['departure_at']).date()
-    for plan in matched_plans:
+    access = request.get('_access') or {}
+    for plan in _access_variants(matched_plans, access):
         plan_source_refs = list(plan.get('source_refs') or [])
         valid_source_refs = [ref for ref in plan_source_refs if ref in available_source_ids]
 
@@ -463,6 +494,8 @@ def run_query(request, plan_data, *, result_id=None):
             needs_identity = True
             continue
         outcome['candidate_id'] = plan.get('candidate_id') or f"C-{plan['plan_id']}"
+        if plan.get('access_mode'):
+            outcome['access_mode'] = plan['access_mode']
 
         diagnosis = outcome.get('diagnosis')
         if diagnosis and diagnosis.get('trial_adjustment'):
@@ -500,7 +533,8 @@ def run_query(request, plan_data, *, result_id=None):
         recovery = dict(action='edit_conditions', stage='eligibility')
     preferences_used = list(conditions.get('preferences') or ['duration_s'])
     ranked = rank(applicable_itineraries, preferences_used)
-    version_refs = [dict(plan_id=item['plan_id'], version_id=item['version_id']) for item in outcomes]
+    version_refs = [dict(plan_id=pid, version_id=vid) for pid, vid in
+                    dict.fromkeys((item['plan_id'], item['version_id']) for item in outcomes)]
     included = {item['plan_id'] for item in outcomes}
     used_source_ids = {ref for plan in matched_plans if plan['plan_id'] in included
                        for ref in plan.get('source_refs') or []}
@@ -528,6 +562,8 @@ def run_query(request, plan_data, *, result_id=None):
     )
     if needs_identity:
         result['can_add_identity'] = True
+    if access.get('notice'):
+        result['access_notice'] = access['notice']
     return result
 
 
@@ -702,12 +738,15 @@ def run_trial(payload, plan_data, *, result_id=None):
         query_id=new_query_id,
         request_revision=new_revision,
         conditions=adjusted_conditions,
+        _access=request.get('_access'),
     )
     recalculated = run_query(adjusted_request, plan_data, result_id=result_id)
 
     matched_outcome = None
     for outcome in recalculated['candidate_outcomes']:
         if target_plan_id is not None and outcome['plan_id'] != target_plan_id:
+            continue
+        if payload.get('target_access_mode') and outcome.get('access_mode') != payload['target_access_mode']:
             continue
         if outcome['state'] == 'applicable':
             matched_outcome = outcome
@@ -1212,9 +1251,23 @@ def _leg_detail(leg, selected_trip=None):
     )
 
 
+def _boarding_places(plan_data, result):
+    places = {p['place_id']: p for p in plan_data.get('places', []) if p.get('place_id')}
+    # 未请求接驳的原接口继续使用车站公布坐标。接驳方案与地图使用同一进站口。
+    if not result.get('access_notice') and not any(c.get('access_mode') for c in result['candidate_outcomes']):
+        return places
+    station = places.get('METRO-CHANGJIDONGLU', {})
+    entry = next((e for e in station.get('entrances', []) if e.get('recommended_from') == 'STOP-JD-NORTH-GATE'), None)
+    if entry:
+        places[station['place_id']] = dict(station, name='昌吉东路站（' + entry['entrance_id'] + '号口）',
+            address=entry['street'], longitude=entry['longitude'], latitude=entry['latitude'],
+            coordinate_system=entry['coordinate_system'])
+    return places
+
+
 def _plan_display(result, plan_data):
     """展示文字与行程取自同一次公开版本读取，不返回整份班次表。"""
-    places_by_id = {p['place_id']: p for p in plan_data.get('places', []) if p.get('place_id')}
+    places_by_id = _boarding_places(plan_data, result)
     plans = {p['plan_id']: p for p in plan_data['plans']}
     display = {}
     for item in result['candidate_outcomes']:
@@ -1256,7 +1309,7 @@ def _plan_display(result, plan_data):
             name = legs[0]['line_name']
         reservation = (_reservation_for(plan, result['conditions'].get('identity_category'))
                        if item.get('itinerary') else None)
-        display[item['plan_id']] = dict(
+        current = dict(
             version_id=item['version_id'], name=name,
             place_names={key: places_by_id[key]['name'] for key in sorted(point_ids - {None})
                          if key in places_by_id and places_by_id[key].get('name')},
@@ -1269,11 +1322,22 @@ def _plan_display(result, plan_data):
             credential_note=plan.get('credential_note'),
             earliest_rides=evidence,
         )
+        if item.get('access_mode'):
+            access_display = {key: current[key] for key in ('name', 'leg_details', 'earliest_rides')}
+            if item['access_mode'] == 'cycle':
+                # 只更新骑行候选的首段说明，保留共享线路的原文和后续换乘指引。
+                access_display['name'] = (name or '').replace('步行至', '骑行至', 1)
+                if current['credential_note']:
+                    access_display['credential_note'] = current['credential_note'].replace(
+                        '步行至昌吉东路站', '骑行至昌吉东路站', 1)
+            item['access_display'] = access_display
+        if item['plan_id'] not in display or (reservation and not display[item['plan_id']]['reservation']):
+            display[item['plan_id']] = current
     return display
 
 
 def _guide_snapshot(result, plan_data):
-    places = {place['place_id']: place for place in plan_data.get('places', [])}
+    places = _boarding_places(plan_data, result)
     plans = {plan['plan_id']: plan for plan in plan_data['plans']}
     guides = {}
     for outcome in result['candidate_outcomes']:

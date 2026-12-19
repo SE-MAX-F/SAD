@@ -1,9 +1,12 @@
 import { Router, json } from 'express';
-import { isObject, nowInShanghai, runCalculation } from '../query.js';
+import { fileURLToPath } from 'node:url';
+import { isObject, nowInShanghai, runCalculation, runPythonJson } from '../query.js';
 import { getResult } from '../result-access.js';
 
 const issueLabels = { schedule: '班次', fare: '费用', reservation: '预约', boarding_point: '乘车点', other: '其他' };
 const submitErrors = {
+  INVALID_PHOTOS: '请上传最多 3 张 JPEG 或 PNG 静态图片，每张不超过 2 MB、2000 万像素。',
+  PHOTO_UNAVAILABLE: '图片处理暂不可用。请重试，或移除图片后提交文字。',
   INVALID_FEEDBACK_CONTEXT: '反馈对应的方案或查看版本有误。',
   INVALID_FEEDBACK_FIELDS: '请选择问题类型，并填写 1 至 500 字的描述。',
 };
@@ -86,6 +89,7 @@ function snapshotFromResult(context, input) {
 
 export function createFeedbackRouter(store) {
   const router = Router();
+  let processing = 0;
   router.use(['/feedback', '/feedback-submissions'], (_request, response, next) => {
     response.set('Cache-Control', 'no-store');
     next();
@@ -114,7 +118,7 @@ export function createFeedbackRouter(store) {
     return response.status(201).json(store.register(snapshot));
   });
 
-  router.post('/feedback', json({ limit: '8kb' }), (request, response) => {
+  router.post('/feedback', json({ limit: '8200kb' }), async (request, response) => {
     const { body } = request;
     if (!isObject(body) || !boundedText(body.submission_key, 72)) {
       return reject(response, 400, 'INVALID_REQUEST', '请求缺少有效的反馈提交键。');
@@ -133,7 +137,29 @@ export function createFeedbackRouter(store) {
     } else if (!Object.hasOwn(issueLabels, contents.issue_type) || !boundedText(contents.description, 500)) {
       errorCode = 'INVALID_FEEDBACK_FIELDS';
     }
-    const row = store.submit(body.submission_key, contents, errorCode);
+    let photos = [];
+    if (body.images !== undefined) {
+      // 原始内容参与同次提交比对，但只持久化重新编码后的图像。
+      contents.images = body.images;
+      if (!Array.isArray(body.images) || body.images.length > 3 || body.images.some(image =>
+        typeof image !== 'string' || !image.length || image.length > 2796204 || image.length % 4 !== 0)) {
+        errorCode = 'INVALID_PHOTOS';
+      } else if (!errorCode && access.state === 'pending' && body.images.length) {
+        if (processing >= 2) return reject(response, 503, 'PHOTO_BUSY', '图片处理中，请稍后核查并重试。');
+        processing++;
+        try {
+          const result = await runPythonJson(['-B', fileURLToPath(new URL('./photos.py', import.meta.url))],
+            body.images, 12000, process.env.JIGO_OCR_PYTHON || 'python', 17 * 1024 * 1024);
+          if (result.invalid || result.images?.length !== body.images.length) errorCode = 'INVALID_PHOTOS';
+          else photos = result.images.map(image => Buffer.from(image, 'base64'));
+        } catch {
+          errorCode = 'PHOTO_UNAVAILABLE';
+        } finally {
+          processing--;
+        }
+      }
+    }
+    const row = store.submit(body.submission_key, contents, errorCode, photos);
     if (!row) return reject(response, 409, 'SUBMISSION_CONTENT_CHANGED', '此提交键已用于其他内容，请核查原提交。');
     if (row.state === 'failed') return response.status(row.error_code === 'INVALID_FEEDBACK_CONTEXT' ? 409 : 400).json(receipt(row));
     return response.json(receipt(row));
@@ -171,6 +197,13 @@ export function createFeedbackReviewRouter({ store, authorizeMaintenance, review
     next();
   });
   router.get('/', (_request, response) => response.json({ feedback: store.list().map(withIssueLabel) }));
+  router.get('/:feedbackId/photos/:position', (request, response) => {
+    const { feedbackId, position } = request.params;
+    const photo = /^[0-2]$/.test(position) && store.photo(feedbackId, Number(position));
+    if (!photo) return reject(response, 404, 'PHOTO_NOT_FOUND', '未找到该反馈图片。');
+    response.set({ 'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' });
+    return response.type('image/jpeg').send(Buffer.from(photo));
+  });
 
   router.get('/:feedbackId', async (request, response) => {
     const feedback = store.read(request.params.feedbackId);

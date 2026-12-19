@@ -16,7 +16,8 @@ function compare(previous, next) {
   const guide = guideView(next);
   const risk = readiness(trip, trip.startAt);
   return {
-    line: trip.rows.filter(r => r.ride).map(r => r.line).join(' → '),
+    line: (after?.station ? after.accessDetails.modeLabel + '至昌吉东路 → ' : '') +
+      trip.rows.filter(r => r.ride).map(r => r.line).join(' → '),
     departure: after ? after.start + ' 发车' : trip.start + ' 出发',
     place: before?.fromId && before.fromId === after?.fromId ? '上车点不变 · ' + after.stop : after?.stop || '',
     arrival: sameDay ? guide.arrival : guide.arrivalFull,
@@ -43,10 +44,14 @@ module.exports = {
       if (risk && JSON.stringify(risk) !== JSON.stringify(this.data.risk)) this.setData({ risk });
     };
     refresh();
-    if (this.data.trip?.first) {
+    if (this.data.trip?.first && Number.isFinite(this.data.trip.first.at)) {
       this.timer = setInterval(refresh, 15000);
       this.timer?.unref?.();
     }
+  },
+
+  stopClock() {
+    stopClock(this);
   },
 
   onHide() {

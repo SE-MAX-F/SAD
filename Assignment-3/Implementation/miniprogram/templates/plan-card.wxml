@@ -1,0 +1,30 @@
+<wxs module="fees">
+  function details(value) {
+    return value ? value.split(' · ').join(' + ') : '';
+  }
+  module.exports = { details: details };
+</wxs>
+
+<template name="plan-footer">
+  <view class="facts-start"></view>
+  <view class="metrics">
+    <text>{{card.walkText === '步行距离未知' ? card.walkText : '步行 ' + card.walkText}}</text>
+    <view class="sep"></view>
+    <text>{{card.transfers === '0 次' ? '无需换乘' : '换乘 ' + card.transfers}}</text>
+    <block wx:if="{{card.approach && card.access.parkingS}}">
+      <view class="sep"></view>
+      <text>停车进站 {{card.access.parkingS / 60}} 分钟</text>
+    </block>
+  </view>
+  <view class="card-actions">
+    <view class="fare">
+      <text class="price">{{card.fare}}</text>
+      <text wx:if="{{card.fareDetails && card.fare !== '总费用未知'}}" class="breakdown">{{fees.details(card.fareDetails)}}</text>
+    </view>
+    <view wx:if="{{preview}}" class="guide">查看攻略<view class="chevron"/></view>
+    <button wx:else class="link guide" hover-class="pressed" data-id="{{card.id}}" data-journey="{{card.journey}}" catchtap="openGuide">{{card.selected ? '已选 · ' : ''}}查看攻略<view class="chevron"/></button>
+  </view>
+  <view wx:if="{{card.fare === '总费用未知' && (card.fareSubtotal || card.fareDetails)}}" class="partial-fare breakdown">
+    {{card.fareSubtotal}}{{card.fareSubtotal && card.fareDetails ? ' · ' : ''}}{{card.fareDetails}}
+  </view>
+</template>

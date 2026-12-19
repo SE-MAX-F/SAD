@@ -1,6 +1,6 @@
 const { validCoordinates } = require('./coordinates');
 
-// 首段接驳展示使用行程步骤。cycle 是前端替身检查使用的类型，正式骑行字段交接后在这里对齐。
+// 接驳移动、停车进站和候车分别统计，三者只计入全程一次。
 const accessModes = { walk: '步行', cycle: '骑行' };
 const quantity = value => Number.isFinite(value) && value >= 0;
 
@@ -38,16 +38,18 @@ function accessView(itinerary, display) {
   const distanceM = total(steps, 'distanceM');
   const durationS = total(steps, 'durationS');
   const waitingS = total(before.filter(step => step.type === 'wait'), 'duration_s');
+  const parkingS = total(before.filter(step => step.type === 'park'), 'duration_s');
+  const routed = steps.every(step => before[step.index].access_basis === 'amap');
+  const basis = routed ? 'amap' : modes.every(mode => mode === 'walk') ? 'reference_estimate' : 'unreported';
   const boarding = itinerary.steps[firstRide];
   return { mode: modes.length === 1 ? modes[0] : 'mixed', modeLabel, steps, distanceM, durationS, waitingS,
+    parkingS, via: before[0]?.via || '', stationAccess: boarding.from === 'METRO-CHANGJIDONGLU',
     distanceText: distanceText(distanceM), durationText: durationText(durationS), waitingText: durationText(waitingS),
     boardingId: boarding.from, boardingName: display.place_names?.[boarding.from] || '',
     boardingArrivalAt: itinerary.steps[steps[steps.length - 1].index].end_at || '', departureAt: boarding.start_at || '',
-    state: distanceM === null || durationS === null || waitingS === null ||
-      before.some(step => step.type !== 'wait' && !accessModes[step.type]) ? 'incomplete' : 'available',
-    // 当前正式接口未返回动态路径来源，旧步行资料为参考点估计，替身骑行不宣称真实路径。
-    basis: modes.every(mode => mode === 'walk') ? 'reference_estimate' : 'unreported',
-    basisLabel: modes.every(mode => mode === 'walk') ? '参考点估算' : '路径来源未提供' };
+    state: distanceM === null || durationS === null || waitingS === null || parkingS === null ||
+      before.some(step => !['wait', 'park'].includes(step.type) && !accessModes[step.type]) ? 'incomplete' : 'available',
+    basis, basisLabel: routed ? '高德路径规划' : basis === 'reference_estimate' ? '参考点估算' : '路径来源未提供' };
 }
 
 module.exports = { accessView, accessModes, distanceText, durationText };

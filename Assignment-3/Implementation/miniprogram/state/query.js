@@ -1,8 +1,15 @@
-const { identities, canChooseIdentity, initialForm, prepareConditions, editForm, nowPatch, withQueryLocation } = require('../domain/conditions');
+const { identities, canChooseIdentity, initialForm, prepareConditions, editForm, nowPatch, withQueryLocation, activeLocation } = require('../domain/conditions');
 const { nowPayload, nowError } = require('../domain/replan');
 
 // 只保存用户主动选择的身份值，不随表单、课表或一句话查询自动写入。
 const identityKey = 'jigo.defaultRideIdentity.v1';
+
+// 接驳请求属于本次行程，不带入 AI 解析、课表或反馈的出行条件。
+function accessOptions({ conditions }) {
+  return conditions?.origin?.place_id === 'CAMPUS-JD' &&
+    ['CAMPUS-SP', 'HUB-HQ-RAIL'].includes(conditions.destination?.place_id)
+    ? { include_access_routes: true } : {};
+}
 
 function readDefaultIdentity() {
   try {
@@ -64,9 +71,11 @@ function createQueryState() {
     current = null;
   }
 
-  function reset() {
+  function reset({ keepLocation = false } = {}) {
     pendingNow = null;
+    const fix = keepLocation && activeLocation(form);
     form = newForm();
+    if (fix) form = editForm(form, { originIndex: fix.index, locationFix: fix });
     revision += 1;
     current = null;
   }
@@ -89,7 +98,8 @@ function createQueryState() {
     if (payload.error) return payload;
     pendingNow = null;
     revision += 1;
-    const request = { query_id: 'Q-' + session + '-' + revision, request_revision: revision, ...payload };
+    const request = { query_id: 'Q-' + session + '-' + revision, request_revision: revision, ...payload,
+      ...accessOptions(payload) };
     current = {
       request, inputSource, allowJourneyFallback, journeyMode: false, preferenceNotes: form.preferenceNotes.slice(),
       status: 'loading', response: null, selection: null, dispatched: false,
@@ -100,8 +110,11 @@ function createQueryState() {
   function startWithIdentity(identity, resultId) {
     const previous = current;
     const index = identities.findIndex(item => item.value === identity);
-    if (index < 1 || previous?.status !== 'complete' || previous.response.result_id !== resultId ||
-        !canChooseIdentity(previous.response)) return {};
+    if (index < 1 || previous?.status !== 'complete') return {};
+    if (previous.journeyMode) {
+      if (previous.journey?.resultId !== resultId ||
+          !previous.journey.sections.some(section => section.state === 'needs_identity')) return {};
+    } else if (previous.response?.result_id !== resultId || !canChooseIdentity(previous.response)) return {};
     const { conditions, interaction_context: context, request_revision } = previous.request;
     // 复用原始时间意图、课表约束及偏好。重新查询时使用新的请求编号。
     revision = Math.max(revision, request_revision);
@@ -164,6 +177,17 @@ function createQueryState() {
     return true;
   }
 
+  function applySort(key, payload) {
+    const source = current?.journey?.comparison || current?.response;
+    const ranking = source?.sort_views?.[key]?.ranking;
+    if (!payload || !ranking || ranking.preferences_used[0] !== key) return false;
+    const ids = new Set(source.ranking.ranked.concat(source.ranking.unranked));
+    if (!ranking.ranked.concat(ranking.unranked).every(id => ids.delete(id)) || ids.size) return false;
+    form = editForm(form, { preferences: ranking.preferences_used, preferenceNotes: [] });
+    current = { ...current, sortKey: key, preferenceNotes: [], request: { ...current.request, ...payload } };
+    return true;
+  }
+
   function complete(request, response) {
     if (current?.request !== request || current.status !== 'loading') return false;
     if (response.query_id !== request.query_id || response.request_revision !== request.request_revision ||
@@ -203,7 +227,7 @@ function createQueryState() {
     const { earliestDeparture, ...payload } = nowPayload(current, form);
     nowRevision = Math.max(nowRevision, revision, current.request.request_revision) + 1;
     const request = { query_id: 'Q-now-' + session + '-' + nowRevision, request_revision: nowRevision,
-      ...withQueryLocation(payload, form) };
+      ...withQueryLocation(payload, form), ...accessOptions(payload) };
     pendingNow = { base: current, request, earliestDeparture };
     return { request };
   }
@@ -228,7 +252,7 @@ function createQueryState() {
       return { error: '重算结果不符合出行时间要求，请重新查询。' };
     }
     const context = {
-      ...base, request, response, earliestDeparture,
+      ...base, request, response, earliestDeparture, sortKey: '',
       selection: { resultId: response.result_id, candidate },
     };
     pendingNow = { base, context };
@@ -281,16 +305,18 @@ function createQueryState() {
     if (current?.status === 'loading' && current.request === request) current = null;
   }
 
-  let selectedJourneyPlan = null;
-  function selectJourney(plan) {
-    selectedJourneyPlan = plan || null;
+  const journeySelections = new WeakMap();
+  function selectJourney(plan, plans = [plan]) {
+    if (!current) return;
+    if (plan) journeySelections.set(current, { context: current, plan, plans });
+    else journeySelections.delete(current);
   }
-  function readJourneyPlan() {
-    return selectedJourneyPlan;
+  function readJourneySelection() {
+    return journeySelections.get(current) || null;
   }
 
   return { read, readForm, readRevision, edit, reset, requestEditor, consumeEditor, readDefaultIdentity, rememberIdentity, start, startWithIdentity,
-    startAdjustment, restoreAdjustment, claim, complete, useJourneyFallback, completeJourney, fail, select, selectJourney, readJourneyPlan, cancel, prepareNow, previewNow, adoptNow,
+    startAdjustment, restoreAdjustment, claim, complete, useJourneyFallback, completeJourney, applySort, fail, select, selectJourney, readJourneySelection, cancel, prepareNow, previewNow, adoptNow,
     checkChange, applyChange };
 }
 

@@ -1,4 +1,5 @@
 * text=auto
+Assignment-3/Implementation/*.bat text eol=crlf
 *.md text eol=lf
 *.mmd text eol=lf
 *.puml text eol=lf

@@ -1,3 +1,4 @@
+import { initNotices } from './notices.js';
 const el = id => document.getElementById(id);
 const labels = {
   direction: '乘车方向', boarding_point: '上车点', alighting_point: '下车点', effective_from: '开始日期',
@@ -222,7 +223,9 @@ export function releaseDesk({ request, openTrip, openRules, loadTrips, types, de
   const publish = el('confirm-release');
   const error = message => status('release-message', message, true);
   const reset = initImport({ post, openTrip, selectedTrip: () => trips.find(x => x.id === pick.value) });
+  const clearImage = initNotices({ request, types, loadTrips, reset });
   const feedback = new URLSearchParams(location.search).get('feedback');
+  let feedbackTrip = feedback && location.hash === '#import' && new URLSearchParams(location.search).get('trip');
   if (feedback) {
     el('back-feedback').hidden = false;
     el('back-feedback').href = './feedback.html?feedback=' + encodeURIComponent(feedback);
@@ -233,10 +236,12 @@ export function releaseDesk({ request, openTrip, openRules, loadTrips, types, de
     ticket = null;
     check.disabled = !verify.checked;
     el('impact').hidden = true;
-    status('check-info', '');
+    status('check-info', verify.disabled ? '已保留此方向的维护草稿。公开查询暂不支持该方向，无法试算或发布。' : '');
   }
   function showItem(item) {
     selected = item;
+    const ref = item?.kind === 'trip' && data.current.trips.find(t => t.type === item.type);
+    verify.disabled = !!ref && (ref.origin !== item.draft.origin || ref.destination !== item.draft.destination);
     verify.checked = false;
     invalidate();
     el('nothing-pending').hidden = !!item;
@@ -280,6 +285,7 @@ export function releaseDesk({ request, openTrip, openRules, loadTrips, types, de
   render();
   el('notice-example').onclick = () => {
     if (!data) return;
+    clearImage();
     reset();
     const sample = trips.find(t => t.id === 'JD-SP-DB-1630' || t.id === 'JD-SP-DB-1640')
       ?? trips.find(t => t.type === 'fixed_shuttle' && t.departure_start === '16:30');
@@ -361,7 +367,9 @@ export function releaseDesk({ request, openTrip, openRules, loadTrips, types, de
       const prev = pick.value;
       pick.replaceChildren(new Option('新增班次', ''), ...trips.slice().sort((a,b) => a.departure_start.localeCompare(b.departure_start))
         .map(t => new Option(departure(t) + ' ' + types[t.type] + ' · ' + t.boarding_stop + (t.route_note ? ' · ' + t.route_note : ''), t.id)));
-      if (prev && trips.some(t => t.id === prev)) pick.value = prev;
+      if (feedbackTrip && trips.some(t => t.id === feedbackTrip)) pick.value = feedbackTrip;
+      else if (prev && trips.some(t => t.id === prev)) pick.value = prev;
+      feedbackTrip = null;
       el('model-mode').textContent = data.mode === 'live' ? '使用 AI 提取，人工核对后保存' : '演示样例模式';
       pickDraft.replaceChildren(...pending.map(x => new Option(x.summary, key(x))));
       const list = el('history-list');

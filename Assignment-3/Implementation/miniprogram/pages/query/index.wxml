@@ -1,4 +1,4 @@
-<view class="home-page {{homeView === 'home' || homeView === 'me' || homeView === 'schedule' ? 'has-tabs' : ''}}">
+<view class="home-page {{homeView === 'home' || homeView === 'me' || homeView === 'schedule' || homeView === 'shuttle' ? 'has-tabs' : ''}} {{homeView === 'shuttle' ? 'shuttle-page' : ''}}">
   <block wx:if="{{homeView === 'home'}}">
     <view class="campus-hero {{replyGroups.length > 1 ? 'compact-banner' : ''}}">
       <image class="campus-art" src="/assets/home/campus.jpg" mode="aspectFill" />
@@ -19,7 +19,7 @@
         <view class="ai-heading"><view class="ai-spark"></view>AI 一句话查询</view>
         <button class="btn new-query" hover-class="pressed" bindtap="confirmNewQuery">＋ 新建查询</button>
       </view>
-      <view wx:if="{{currentTrip && !question && !naturalEnabled}}" class="active-trip">
+      <view wx:if="{{currentTrip && !question && !reviewPlacesPending && !naturalEnabled && (!usingLocation || destinationName || form.arrivalDate || courseActive)}}" class="active-trip">
         <view class="row">
           <text class="active-tag">{{courseActive ? '已应用课表' : '当前条件'}}</text>
           <button wx:if="{{!reviewPlaceFields.length}}" class="btn trip-edit" bindtap="openManual">修改条件</button>
@@ -42,7 +42,7 @@
         </view>
         <button class="btn secondary stack" bindtap="enableApiNatural">切回正式解析</button>
       </block>
-      <view wx:if="{{!question || reviewPlacesPending}}" class="sentence-box {{typing ? 'is-typing' : ''}} {{voiceAvailable ? 'has-voice' : ''}}">
+      <view wx:if="{{!question && !reviewPlacesPending}}" class="sentence-box {{typing ? 'is-typing' : ''}} {{voiceAvailable ? 'has-voice' : ''}}">
         <view wx:if="{{courseChoice || timeChoice || sheet || clock || parsing || opening || reviewPlaceFields.length}}" class="wrap {{naturalText ? '' : 'query-placeholder'}}">{{naturalText || demoText || sentenceHint}}</view>
         <textarea wx:else class="sentence" maxlength="500" value="{{naturalText}}" cursor-spacing="70"
           confirm-type="search" bindconfirm="confirmNatural"
@@ -55,9 +55,7 @@
           <view wx:if="{{voiceState !== 'transcribing'}}" class="icon {{voiceState === 'recording' ? 'stop' : 'mic'}}"></view>
         </button>
       </view>
-      <view wx:if="{{!question && voiceState === 'recording'}}" class="voice-status recording" aria-live="polite">正在录音，说完后再点一次结束（最长 60 秒）</view>
-      <view wx:elif="{{!question && voiceState === 'transcribing'}}" class="voice-status" aria-live="polite">正在识别语音…</view>
-      <view wx:elif="{{question && !reviewPlacesPending}}" class="followup">
+      <view wx:if="{{question && !reviewPlacesPending}}" class="followup">
         <scroll-view scroll-y class="followup-log" scroll-into-view="{{'reply-' + followups.length}}">
           <view wx:for="{{followups}}" wx:key="id" class="exchange">
             <view class="user-message"><text user-select>{{item.input}}</text></view>
@@ -65,59 +63,70 @@
           </view>
         </scroll-view>
         <view class="clarify-head">
-          <text>{{replyDate ? '出发日期 · ' + replyDate : ''}}</text>
+          <text>{{replyDate ? '出发日期 · ' + replyDate : destinationName ? '去 ' + destinationName : ''}}</text>
           <button class="btn revise" disabled="{{parsing || opening}}" bindtap="reviseNatural">修改原话</button>
         </view>
         <view wx:for="{{replyGroups}}" wx:for-item="group" wx:key="field" class="answer-options {{group.time ? 'clock-options' : ''}}">
           <view class="clarify-label" wx:if="{{replyGroups.length > 1}}">{{group.label}}</view>
+          <button wx:if="{{canLocateReply}}" class="btn answer-option reply-locate" loading="{{locating}}"
+            disabled="{{locating || parsing || opening || voiceState !== 'idle'}}" bindtap="locateReply">{{locating ? '定位中' : '我的位置'}}</button>
           <button wx:for="{{group.options}}" wx:key="value" class="btn answer-option {{group.value === item.value ? 'answered' : ''}}"
-            data-field="{{group.field}}" data-option="{{item.value}}" disabled="{{parsing || opening}}" bindtap="chooseReply">{{item.title}}</button>
+            data-field="{{group.field}}" data-option="{{item.value}}" disabled="{{parsing || opening || voiceState !== 'idle'}}" bindtap="chooseReply">{{item.title}}</button>
           <view wx:if="{{group.time}}" aria-role="button" data-field="{{group.field}}" data-value="{{group.value}}" data-target="reply"
             bindtap="openClock" class="answer-option {{group.value ? 'answered' : ''}}"><view class="icon calendar"></view>{{group.value || '选择时间'}}</view>
         </view>
+        <view wx:if="{{canLocateReply && locationMessage && !locating}}" class="place-message" aria-live="polite">{{locationMessage}}</view>
         <view class="reply-input {{typing ? 'is-typing' : ''}}">
           <view wx:if="{{courseChoice || timeChoice || sheet || clock}}" class="wrap">{{answer || '补充出行条件'}}</view>
-          <input wx:else class="query-input" confirm-type="send" maxlength="500" value="{{answer}}" cursor-spacing="60"
+          <input wx:else class="query-input" confirm-type="send" maxlength="500" value="{{answer}}" cursor-spacing="60" disabled="{{voiceState !== 'idle'}}"
             placeholder="{{replyTime ? '输入时间，如上午 9:40' : '补充出行条件'}}" placeholder-class="query-placeholder"
             bindfocus="setTyping" bindblur="setTyping" bindinput="changeAnswer" bindconfirm="sendNatural" />
-          <button class="btn reply-send" loading="{{parsing || opening}}" disabled="{{parsing || opening || !answer || timeChoice || courseChoice}}"
+          <template wx:if="{{voiceAvailable}}" is="reply-voice" data="{{voiceState, parsing, opening, sheet, clock, courseChoice, timeChoice}}" />
+          <button wx:if="{{answer || !voiceAvailable || parsing || opening}}" class="btn reply-send" loading="{{parsing || opening}}" disabled="{{parsing || opening || !answer || timeChoice || courseChoice || voiceState !== 'idle'}}"
             aria-label="发送并继续查询" bindtap="sendNatural"><view wx:if="{{!parsing && !opening}}" class="icon arrow"></view></button>
         </view>
       </view>
-      <view wx:if="{{reviewPlaceFields.length}}" class="ai-place-review">
+      <view wx:if="{{reviewPlacesPending}}" class="ai-place-review">
+        <view class="user-message">{{naturalText}}</view>
         <view class="place-review-head">
-          <text class="place-review-title">确认出行地点</text>
-          <button wx:if="{{!question || reviewPlacesPending}}" class="btn place-revise" hover-class="pressed"
+          <text class="place-review-title">{{reviewPlaces[reviewField].searching ? '正在查找' : '请确认'}}{{reviewField === 'origin' ? '出发地' : '目的地'}}</text>
+          <button class="btn place-revise" hover-class="pressed"
             disabled="{{parsing || opening}}" bindtap="reviseNatural"><view class="icon compose"></view>修改原话</button>
         </view>
-        <view wx:if="{{reviewPlacesPending}}" class="place-review-hint">未匹配到常用地点。核对地名后再搜索。</view>
-        <view wx:for="{{reviewPlaceFields}}" wx:for-item="placeField" wx:key="*this" class="ai-place-field">
-          <view class="place-field-head">
-            <text>{{placeField === 'origin' ? '出发地' : '目的地'}}</text>
-            <text wx:if="{{reviewPlaces[placeField].selected}}" class="place-selected" aria-live="polite">已选</text>
-          </view>
-          <view class="place-search-input">
+        <block wx:for="{{reviewPlaceFields}}" wx:for-item="placeField" wx:key="*this">
+        <view wx:if="{{placeField === reviewField}}" class="ai-place-field">
+          <view wx:if="{{reviewPlaces[placeField].editing}}" class="place-search-input">
             <input class="place-keyword" aria-label="{{placeField === 'origin' ? '编辑出发地' : '编辑目的地'}}"
               data-field="{{placeField}}" value="{{reviewPlaces[placeField].keyword}}" maxlength="40"
-              placeholder="{{reviewPlaces[placeField].label}}" disabled="{{parsing || opening}}"
+              placeholder="{{reviewPlaces[placeField].label}}" disabled="{{parsing || opening || voiceState !== 'idle'}}"
               confirm-type="search" cursor-spacing="72" bindfocus="setTyping" bindblur="setTyping"
               bindinput="changeReviewKeyword" bindconfirm="searchReviewPlaces" />
             <button class="btn place-search-action" hover-class="pressed" data-field="{{placeField}}" bindtap="searchReviewPlaces"
-              loading="{{reviewPlaces[placeField].searching}}" disabled="{{reviewPlaces[placeField].searching || parsing || opening}}">
-              {{reviewPlaces[placeField].searching ? '搜索中' : '高德搜索'}}
+              loading="{{reviewPlaces[placeField].searching}}" disabled="{{reviewPlaces[placeField].searching || parsing || opening || voiceState !== 'idle'}}">
+              {{reviewPlaces[placeField].searching ? '搜索中' : '重新搜索'}}
             </button>
           </view>
           <view wx:if="{{reviewPlaces[placeField].message}}" class="place-message" aria-live="polite">{{reviewPlaces[placeField].message}}</view>
           <view wx:if="{{reviewPlaces[placeField].matches.length}}" class="place-matches">
             <button wx:for="{{reviewPlaces[placeField].matches}}" wx:for-item="match" wx:for-index="matchIndex" wx:key="id"
+              wx:if="{{reviewPlaces[placeField].expanded || matchIndex < reviewPlaces[placeField].limit}}" disabled="{{voiceState !== 'idle'}}"
               class="btn place-match" hover-class="pressed" data-field="{{placeField}}" data-index="{{matchIndex}}" bindtap="chooseReviewPlace">
               <template is="place-match-content" data="{{match}}" />
             </button>
           </view>
+          <view wx:if="{{!reviewPlaces[placeField].searching}}" class="place-review-actions">
+            <button wx:if="{{reviewPlaces[placeField].matches.length > reviewPlaces[placeField].limit}}" class="btn place-revise"
+              bindtap="toggleReviewList">{{reviewPlaces[placeField].expanded ? '收起' : '更多地点'}}</button>
+            <button wx:if="{{!reviewPlaces[placeField].editing}}" class="btn place-revise" data-edit="true" bindtap="toggleReviewList">改地名</button>
+            <template wx:if="{{voiceAvailable}}" is="reply-voice" data="{{voiceState, parsing, opening, sheet, clock, courseChoice, timeChoice}}" />
+          </view>
         </view>
-        <button wx:if="{{!reviewPlacesPending && !question}}" class="btn primary place-review-submit" hover-class="primary-hover"
-          loading="{{opening}}" disabled="{{opening}}" bindtap="submitPlaceReview">查询方案</button>
+        </block>
       </view>
+      <button wx:if="{{reviewPlaceFields.length && !reviewPlacesPending && !question}}" class="btn primary place-review-submit" hover-class="primary-hover"
+        loading="{{opening}}" disabled="{{opening}}" bindtap="submitPlaceReview">{{opening ? '查询中' : '查询方案'}}</button>
+      <view wx:if="{{voiceState === 'recording'}}" class="voice-status recording" aria-live="polite">正在录音，说完后再点一次结束（最长 60 秒）</view>
+      <view wx:elif="{{voiceState === 'transcribing'}}" class="voice-status" aria-live="polite">正在识别语音…</view>
       <view wx:if="{{naturalError}}" class="callout error stack">{{naturalError}}</view>
       <view wx:if="{{homeView === 'home' && reviewPlaceFields.length && error}}" class="callout error stack">{{error}}</view>
       <view class="controls" wx:if="{{!question && !reviewPlaceFields.length}}">
@@ -137,15 +146,6 @@
       </view>
     </view>
 
-    <navigator url="/pages/shuttle-timetable/index" class="shuttle-entry" hover-class="pressed">
-      <view class="shuttle-entry-icon"><view class="icon calendar"></view></view>
-      <view class="shuttle-entry-text">
-        <view class="shuttle-entry-title">班车时刻表</view>
-        <view class="shuttle-entry-note">查看发车时间、上车点与乘车规则</view>
-      </view>
-      <text class="shuttle-entry-arrow" aria-hidden="true">›</text>
-    </navigator>
-
     <view class="destinations">
       <view class="section-title">常用目的地</view>
       <view class="shortcuts">
@@ -161,12 +161,16 @@
       <button wx:if="{{homeView === 'review'}}" class="btn back" disabled="{{courseBusy}}" bindtap="cancelReview" aria-label="取消导入"><view class="back-chevron"></view></button>
       <button wx:elif="{{homeView === 'course' && officialCourseMissing.length}}" class="btn back" hover-class="pressed" disabled="{{courseBusy}}" bindtap="finishReview" aria-label="返回课表"><view class="back-chevron"></view></button>
       <button wx:elif="{{(homeView === 'course' || homeView === 'manual') && fromSchedule}}" class="btn back" disabled="{{courseBusy}}" bindtap="backToSchedule" aria-label="返回我的课表"><view class="back-chevron"></view></button>
-      <button wx:elif="{{homeView !== 'me' && homeView !== 'schedule' && mode === 'API'}}" class="btn back" hover-class="pressed" disabled="{{courseBusy}}" data-view="home" bindtap="openView" aria-label="返回首页"><view class="back-chevron"></view></button>
-      {{homeView === 'me' ? '我的' : homeView === 'schedule' ? '我的课表' : homeView === 'review' ? '核对识别结果' : homeView === 'course' ? '从课表查询' : '手动填写'}}
+      <button wx:elif="{{homeView !== 'me' && homeView !== 'schedule' && homeView !== 'shuttle' && mode === 'API'}}" class="btn back" hover-class="pressed" disabled="{{courseBusy}}" data-view="home" bindtap="openView" aria-label="返回首页"><view class="back-chevron"></view></button>
+      {{homeView === 'shuttle' ? '班车时刻表' : homeView === 'me' ? '我的' : homeView === 'schedule' ? '我的课表' : homeView === 'review' ? '核对识别结果' : homeView === 'course' ? '从课表查询' : '手动填写'}}
     </view>
     <view wx:if="{{mode === 'MOCK'}}" class="row callout stack">离线样例<button class="btn new-query" bindtap="newQuery">＋ 新建查询</button></view>
   </view>
 
+  <scroll-view wx:if="{{homeView === 'shuttle'}}" class="shuttle-scroll" scroll-y refresher-enabled
+    refresher-triggered="{{shuttleRefreshing}}" bindrefresherrefresh="refreshShuttle">
+    <include src="../shuttle-timetable/index.wxml" />
+  </scroll-view>
   <include src="./schedule.wxml" />
   <block wx:if="{{(homeView === 'course' || (homeView === 'schedule' && !board)) && mode === 'API'}}">
     <view wx:if="{{importMessage}}" class="callout stack wrap">
@@ -305,7 +309,7 @@
           <view class="point-body row">
             <view class="flex-copy">
               <view class="point-label">{{form.courseSources.origin ? '出发地 · 上一门课' : '出发地'}}</view>
-              <view class="{{originName ? 'point-name' : 'point-placeholder'}} wrap">{{originName || '选择出发地'}}</view>
+              <view class="{{originName ? 'point-name' : 'point-placeholder'}} wrap">{{usingLocation ? '我的位置 · ' + originName : originName || '选择出发地'}}</view>
             </view>
             <view class="chevron"></view>
           </view>
@@ -410,10 +414,21 @@
   <view wx:if="{{sheet || homeView === 'me'}}" class="{{sheet ? 'sheet' : 'settings'}}">
     <view wx:if="{{sheet === 'origin'}}" class="card sheet-list">
       <view class="heading">选择出发地</view>
-      <button wx:for="{{placeOptions}}" wx:key="index" class="btn row sheet-item {{!form.originPoint && form.originIndex === item.index ? 'selected' : ''}}"
+      <view wx:if="{{mode === 'API'}}" class="locate-block">
+        <view class="row">
+          <button class="btn text-action locate-action" hover-class="pressed" loading="{{locating}}" disabled="{{locating}}" bindtap="locateOrigin">
+            <view wx:if="{{!locating}}" class="icon locate"></view>
+            {{locating ? '正在定位' : usingLocation ? '我的位置' : locationStatus ? '重新定位' : '获取当前位置'}}
+            <text wx:if="{{usingLocation && !locating}}" class="locate-again">重新定位</text>
+          </button>
+          <view wx:if="{{usingLocation}}" class="check-mark"></view>
+        </view>
+        <view wx:if="{{!locating}}" class="muted {{locationStatus && !usingLocation ? 'warning-copy' : ''}}">{{locationMessage || (form.departureIntent === 'now' ? '现在出发时，查询会通过高德规划从当前位置到上车点的路线。' : '指定时间仅匹配附近地点，按参考点规划。')}}</view>
+      </view>
+      <button wx:for="{{placeOptions}}" wx:key="index" class="btn row sheet-item {{!usingLocation && !form.originPoint && form.originIndex === item.index ? 'selected' : ''}}"
         data-index="{{item.index}}" hover-class="pressed" bindtap="pickOrigin">
         <text>{{item.index === -1 ? '暂不选择' : item.name}}</text>
-        <view wx:if="{{!form.originPoint && form.originIndex === item.index}}" class="check-mark"></view>
+        <view wx:if="{{!usingLocation && !form.originPoint && form.originIndex === item.index}}" class="check-mark"></view>
       </button>
       <button wx:if="{{mode === 'API'}}" class="btn row sheet-item" data-field="origin" bindtap="openPlaceSearch">
         <text>搜索其他出发地</text><view class="chevron"></view>
@@ -519,8 +534,11 @@
     <view wx:if="{{sheet === 'privacy'}}" class="card sheet-list">
       <view class="heading">隐私说明</view>
       <view>记住身份后，默认选项保存在本机。查询时会将所选身份发送给服务端，用于匹配班车和票价。</view>
-      <view class="stack">新版查询使用你选定的起终点。搜索地点时，关键词发送给地图服务以查找地点。</view>
+      <view class="stack">授权后，现在出发且未指定起点时，可自动定位匹配附近出发地。点「暂不选择」可关闭本次自动定位。定位仅在内存保留 15 分钟，指定时间使用收录地点参考点。现在从「我的位置」出发时，坐标经服务端发给高德规划路线。未收录的地名会自动提交高德查找。</view>
+      <view class="stack">点步行导航或重新定位时，当前位置和上车点坐标经服务端发给高德规划步行路线。开启跟随后，在本机按位置更新路段，离开导航页即停止。预览使用查询起点。</view>
+      <view class="stack">使用语音时，点麦克风开始录音，结束后录音经服务端发送给豆包转成文字。服务端不保存音频。</view>
       <view class="stack">导入课表时，课程信息会发送给服务端处理。请勿在查询或反馈里填写学号、密码等个人信息。</view>
+      <view class="stack">反馈图片仅在提交时上传，随行程反馈保存，供维护人员查看和提取文字核对班次。请先遮挡人脸、学号和联系方式。</view>
     </view>
     <view wx:if="{{sheet === 'about'}}" class="card sheet-list">
       <view class="heading">济时出发 JiGo</view>
@@ -549,6 +567,7 @@
     <button class="btn tools-toggle stack" bindtap="toggleTools">{{showTools ? '收起开发测试' : '展开开发测试'}}</button>
     <view wx:if="{{showTools}}" class="card">
       <view class="heading">开发测试</view>
+      <navigator wx:if="{{allowDemo || devtools || mode === 'MOCK'}}" class="btn secondary stack" style="text-align:center" hover-class="secondary-hover" url="/access-preview/results">步行与骑行方案预览（模拟数据）</navigator>
       <view class="actions">
         <button class="btn secondary" hover-class="secondary-hover" bindtap="loadNormal">载入 normal 样例</button>
         <button wx:if="{{mode === 'API'}}" class="btn secondary" hover-class="secondary-hover" loading="{{checkingHealth}}" disabled="{{checkingHealth}}" bindtap="checkHealth">检查服务连接</button>
@@ -570,8 +589,9 @@
       </block>
     </view>
   </block>
-  <view wx:if="{{(homeView === 'home' || homeView === 'me' || homeView === 'schedule') && !typing && !sheet && !courseChoice && !timeChoice}}" class="tabs">
+  <view wx:if="{{(homeView === 'home' || homeView === 'shuttle' || homeView === 'schedule' || homeView === 'me') && !typing && !sheet && !courseChoice && !timeChoice}}" class="tabs">
     <button class="btn tab {{homeView === 'home' ? 'active' : ''}}" data-view="home" bindtap="openView"><view class="icon house"></view>首页</button>
+    <button wx:if="{{mode === 'API'}}" class="btn tab {{homeView === 'shuttle' ? 'active' : ''}}" data-view="shuttle" bindtap="openView"><view class="icon shuttle"></view>班车</button>
     <button wx:if="{{mode === 'API'}}" class="btn tab {{homeView === 'schedule' ? 'active' : ''}}" data-view="schedule" bindtap="openView"><view class="icon calendar"></view>课表</button>
     <button class="btn tab {{homeView === 'me' ? 'active' : ''}}" data-view="me" bindtap="openView"><view class="icon person"></view>我的</button>
   </view>
@@ -658,6 +678,15 @@
     </view>
   </block>
 </view>
+
+<template name="reply-voice">
+  <button class="btn voice-btn reply-voice {{voiceState}}" hover-class="pressed"
+    loading="{{voiceState === 'transcribing'}}"
+    disabled="{{parsing || opening || voiceState === 'starting' || voiceState === 'transcribing' || (voiceState === 'idle' && (courseChoice || timeChoice || sheet || clock))}}"
+    aria-label="{{voiceState === 'recording' ? '结束录音并识别' : '语音补充条件'}}" bindtap="toggleVoice">
+    <view wx:if="{{voiceState !== 'transcribing'}}" class="icon {{voiceState === 'recording' ? 'stop' : 'mic'}}"></view>
+  </button>
+</template>
 
 <template name="place-match-content">
   <view class="icon pin"></view>

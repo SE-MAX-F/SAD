@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { writeFileSync } = require('node:fs');
+const { readFileSync, writeFileSync } = require('node:fs');
 const test = require('node:test');
 const { initialForm, normalForm, prepareConditions, places } = require('../domain/conditions');
 const { courseInput } = require('../services/inputs');
@@ -455,6 +455,146 @@ test('课表冲突、关闭面板的迟到回包和失败响应不覆盖当前�
   assert.equal(queryState.read(), original);
 });
 
+test('底部导航第二项为班车，首页不再单独显示时刻表卡片', () => {
+  const markup = readFileSync(require.resolve('../pages/query/index.wxml'), 'utf8');
+  const tabs = markup.split('class="tabs">')[1].split('\n  </view>')[0];
+  assert.deepEqual(Array.from(tabs.matchAll(/data-view="(\w+)"[^>]*>.*?<\/view>([^<]+)<\/button>/g),
+    match => match.slice(1)), [['home', '首页'], ['shuttle', '班车'], ['schedule', '课表'], ['me', '我的']]);
+  assert.doesNotMatch(markup, /shuttle-entry|url="\/pages\/shuttle-timetable\/index"/);
+  assert.match(markup, /班车时刻表/);
+});
+
+test('进入班车才读取公开时刻表，切换四个栏目保留查询草稿、筛选和展开项', async t => {
+  const { home, requests, stack } = mountPages(t);
+  const select = view => home.openView(event({ view }));
+  home.changeNaturalText(event({}, '从嘉定去虹桥'));
+  home.edit({ identityIndex: 1, preferences: ['walk_distance_m'] });
+  const before = queryState.readForm();
+  assert.equal(requests.length, 0);
+  const loading = select('shuttle');
+  assert.equal(home.data.homeView, 'shuttle');
+  assert.match(requests[0].url, /\/api\/v1\/shuttle-timetable$/);
+  select('shuttle');
+  assert.equal(requests.length, 1);
+  const trip = { id: 'a', origin: '嘉定校区', destination: '四平路校区', type: 'fixed_shuttle',
+    departure_start: '16:30', weekdays: [1, 2, 3, 4, 5], stops: [], exceptions: [] };
+  const data = { trips: [trip, { ...trip, id: 'b', type: 'teacher_shuttle' },
+    { ...trip, id: 'c', origin: trip.destination, destination: trip.origin }], rules: {} };
+  requests[0].success({ statusCode: 200, data });
+  await loading;
+  home.changeDirection(event({}, home.data.directions.indexOf('嘉定校区 → 四平路校区')));
+  home.changeType(event({}, 2));
+  assert.deepEqual(home.data.trips.map(item => item.id), ['a']);
+  home.toggleTrip(event({ id: 'a' }));
+  for (const view of ['schedule', 'me', 'home', 'shuttle']) {
+    select(view);
+    assert.equal(home.data.homeView, view);
+  }
+  assert.equal(stack.length, 1);
+  assert.equal(home.data.naturalText, '从嘉定去虹桥');
+  assert.deepEqual(queryState.readForm(), before);
+  assert.equal(requests.length, 1);
+  assert.equal(home.data.openId, 'a');
+  const refresh = home.refreshShuttle();
+  requests[1].success({ statusCode: 200, data: { ...data, trips: [{ ...trip, departure_start: '16:40' }] } });
+  await refresh;
+  assert.equal(home.data.trips[0].timeLabel, '16:40');
+  assert.equal(home.data.typeIndex, 2);
+  assert.equal(home.data.shuttleRefreshing, false);
+});
+
+test('特殊安排按上海日期隐藏往期，查看往期合并同类日期并保留原始日历', async t => {
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-18T01:00:00+08:00'));
+  const { home, requests } = mountPages(t);
+  const loading = home.openView(event({ view: 'shuttle' }));
+  const exceptions = ['10-10', '10-07', '10-06', '09-20', '10-05', '10-04', '10-03', '10-02', '10-01']
+    .map(d => ({ date: '2026-' + d, action: ['09-20', '10-10'].includes(d) ? 'run' : 'stop' }));
+  const original = structuredClone(exceptions);
+  const trip = { id: 'a', origin: '嘉定校区', destination: '四平路校区', type: 'teacher_shuttle',
+    departure_start: '06:20', weekdays: [1, 2, 3, 4, 5], stops: [], exceptions, calendar_note: '9月20日按工作日运行。' };
+  requests[0].success({ statusCode: 200, data: { trips: [trip, { ...trip, id: 'b', exceptions: [], calendar_note: '寒暑假另行通知。' }], rules: {} } });
+  await loading;
+  home.toggleTrip(event({ id: 'a' }));
+  assert.equal(home.data.arrangements.hasPast, true);
+  assert.deepEqual(home.data.arrangements.rows, []);
+  let note;
+  wx.showModal = options => { note = options.content; };
+  home.showCalendarNote();
+  assert.equal(note, trip.calendar_note);
+  assert.equal(home.data.arrangements.showPast, false);
+  home.togglePastArrangements();
+  assert.deepEqual(home.data.arrangements.rows, [
+    { action: 'run', dates: '9月20日、10月10日', label: '正常运行' },
+    { action: 'stop', dates: '10月1日至7日', label: '停运' },
+  ]);
+  home.togglePastArrangements();
+  assert.deepEqual(home.data.arrangements.rows, []);
+  home.togglePastArrangements();
+  home.toggleTrip(event({ id: 'b' }));
+  assert.equal(home.data.arrangements.hasPast, false);
+  assert.deepEqual(home.data.arrangements.rows, []);
+  home.toggleTrip(event({ id: 'a' }));
+  assert.equal(home.data.arrangements.showPast, false);
+  assert.deepEqual(exceptions, original);
+});
+
+test('特殊安排保留当天，跨月、闰日、跨年可合并，间断或运行状态不同的日期不合并', () => {
+  const { specialArrangements } = require('../pages/shuttle-timetable/timetable');
+  const stop = date => ({ date, action: 'stop' });
+  const trip = { exceptions: [
+    stop('2028-02-27'), stop('2028-02-28'), stop('2028-02-29'), stop('2028-03-01'),
+    { date: '2028-03-02', action: 'run' }, stop('2028-03-03'), stop('2028-03-05'),
+    stop('2028-12-31'), stop('2029-01-01'), stop('2029-01-03'),
+  ] };
+  const current = specialArrangements(trip, '2028-02-28');
+  assert.deepEqual(current.rows, [
+    { action: 'stop', dates: '2月28日至3月1日、3月3日、3月5日、2028年12月31日至2029年1月1日、2029年1月3日', label: '停运' },
+    { action: 'run', dates: '3月2日', label: '正常运行' },
+  ]);
+  assert.match(specialArrangements(trip, '2028-02-28', true).rows[0].dates, /^2月27日至3月1日/);
+  assert.equal(specialArrangements(trip, '2028-02-27').hasPast, false);
+});
+
+test('上海跨日后重新进入班车或回到前台会更新已展开的特殊安排', async t => {
+  let now = Date.parse('2026-12-18T15:59:59Z');
+  t.mock.method(Date, 'now', () => now);
+  const { home, requests } = mountPages(t);
+  const loading = home.openView(event({ view: 'shuttle' }));
+  const trip = { id: 'a', origin: '嘉定校区', destination: '四平路校区', type: 'teacher_shuttle',
+    departure_start: '06:20', weekdays: [1], stops: [],
+    exceptions: ['18', '19', '20'].map(day => ({ date: '2026-12-' + day, action: 'run' })) };
+  requests[0].success({ statusCode: 200, data: { trips: [trip], rules: {} } });
+  await loading;
+  home.toggleTrip(event({ id: 'a' }));
+  assert.equal(home.data.arrangements.rows[0].dates, '12月18日至20日');
+  home.openView(event({ view: 'home' }));
+  now += 1000;
+  home.openView(event({ view: 'shuttle' }));
+  assert.equal(home.data.arrangements.rows[0].dates, '12月19日至20日');
+  home.togglePastArrangements();
+  now += 86400000;
+  home.onShow();
+  assert.equal(home.data.arrangements.rows[0].dates, '12月20日');
+  assert.equal(home.data.openId, 'a');
+  assert.equal(requests.length, 1);
+});
+
+test('班车请求失败时不覆盖其他栏目，重新进入可重试', async t => {
+  const { home, requests } = mountPages(t);
+  const loading = home.openView(event({ view: 'shuttle' }));
+  home.openView(event({ view: 'home' }));
+  requests[0].fail({ errMsg: 'request:fail timeout' });
+  await loading;
+  assert.equal(home.data.homeView, 'home');
+  assert.equal(home.data.error, '');
+  assert.match(home.data.shuttleError, /超时/);
+  const retry = home.openView(event({ view: 'shuttle' }));
+  requests[1].success({ statusCode: 200, data: { trips: [], rules: {} } });
+  await retry;
+  assert.equal(home.data.shuttleError, '');
+  assert.deepEqual(home.data.trips, []);
+});
+
 test('首页空输入不发送示例，切换我的和表单时保留输入草稿', async t => {
   const { home, requests } = mountPages(t);
   assert.equal(home.data.homeView, 'home');
@@ -704,6 +844,18 @@ test('正式自然语言识别凭据样式后清空输入且不发送请求', as
   assert.equal(requests.length, 0);
 });
 
+test('真机出发地面板同时提供授权定位和地点搜索，声明定位用途', () => {
+  const manifest = require('../app.json');
+  assert.ok(manifest.requiredPrivateInfos?.includes('getLocation'));
+  const purpose = manifest.permission?.['scope.userLocation']?.desc;
+  assert.ok(purpose?.trim() && purpose.length <= 30);
+  const markup = readFileSync(require.resolve('../pages/query/index.wxml'), 'utf8');
+  const origin = markup.split("sheet === 'origin'")[1].split("sheet === 'place-search'")[0];
+  assert.match(origin, /bindtap="locateOrigin"/);
+  assert.match(origin, /获取当前位置/);
+  assert.match(origin, /bindtap="openPlaceSearch"/);
+});
+
 test('定位拒绝或失败后保留手选，旧回调和重复点击不会改写起点', t => {
   const { home, requests } = mountPages(t);
   home.loadNormal();
@@ -743,6 +895,8 @@ test('定位拒绝或失败后保留手选，旧回调和重复点击不会改�
   assert.equal(prepareConditions(queryState.readForm()).conditions.origin.place_id, places[2].place_id);
   assert.equal(requests.length, 0);
   home.newQuery();
+  assert.equal(home.data.usingLocation, true);
+  home.pickOrigin(event({ index: -1 }));
   assert.equal(home.locationFix, null);
   assert.equal(home.data.locationStatus, '');
   assert.equal(home.data.usingLocation, false);
@@ -956,7 +1110,7 @@ test('正式课表覆盖单课缺项、双课确认和当前攻略追问', {
   assert.equal(requests.filter(item => item.url.endsWith('/queries') || item.url.endsWith('/journey-comparison')).length, 0);
   home.applyCourse();
   await pending.at(-1);
-  assert.deepEqual(requests.at(-1).data, approved);
+  assert.deepEqual(requests.at(-1).data, { ...approved, include_access_routes: true });
   const results = stack.at(-1);
   assert.deepEqual(results.data.view.plans.map(item => item.arrival), ['11:00', '11:31', '11:42', '13:15']);
   results.openGuide(event({ id: results.data.view.plans[0].id }));
@@ -1591,10 +1745,10 @@ test('S3C-01 正式补问续轮沿用任务标识并只提交服务生成的查�
   await second;
   assert.equal(requests.length, 3);
   assert.match(requests[2].url, /\/api\/v1\/queries$/);
-  assert.deepEqual(requests[2].data, ready);
+  assert.deepEqual(requests[2].data, { ...ready, include_access_routes: true });
 });
 
-test('一句话陌生地点留在首页，改词后才搜索，选好地点和时间才手动查询', async t => {
+test('陌生地点自动搜索，改词重试，补齐时刻自动查询一次并保留身份和偏好', async t => {
   const { home, requests, stack } = mountPages(t);
   home.changeNaturalText(event({}, '我是学生，明天从嘉定校区去虹桥，尽量少走路'));
   const first = home.sendNatural();
@@ -1609,19 +1763,22 @@ test('一句话陌生地点留在首页，改词后才搜索，选好地点和�
   assert.equal(home.data.homeView, 'home');
   assert.equal(home.data.originName, '同济大学嘉定校区');
   assert.equal(home.data.reviewPlaces.destination.keyword, '虹桥');
-  assert.equal(requests.length, 1);
+  assert.equal(new URL(requests[1].url).searchParams.get('q'), '虹桥');
+  requests[1].fail({ errMsg: 'request:fail timeout' });
+  await new Promise(setImmediate);
+  assert.match(home.data.reviewPlaces.destination.message, /重试/);
 
   home.submitPlaceReview();
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 2);
   home.changeReviewKeyword(event({ field: 'destination' }, '虹桥机场'));
-  assert.equal(requests.length, 1);
+  assert.equal(requests.length, 2);
   const search = home.searchReviewPlaces(event({ field: 'destination' }));
-  assert.equal(new URL(requests[1].url).searchParams.get('q'), '虹桥机场');
+  assert.equal(new URL(requests[2].url).searchParams.get('q'), '虹桥机场');
   const terminals = [
     { id: 't1', place_id: null, name: '虹桥机场 T1', longitude: 121.346, latitude: 31.197, coordinate_system: 'GCJ-02' },
     { id: 't2', place_id: null, name: '虹桥机场 T2', longitude: 121.326, latitude: 31.195, coordinate_system: 'GCJ-02' },
   ];
-  requests[1].success({ statusCode: 200, data: { places: terminals } });
+  requests[2].success({ statusCode: 200, data: { places: terminals } });
   await search;
   assert.equal(home.data.reviewPlacesPending, true);
   assert.equal(home.data.destinationName, '');
@@ -1629,43 +1786,43 @@ test('一句话陌生地点留在首页，改词后才搜索，选好地点和�
   assert.equal(home.data.reviewPlacesPending, false);
   assert.equal(home.data.destinationName, '虹桥机场 T2');
   assert.equal(home.data.replyDate, '2026-12-14');
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, 3);
 
   const next = home.chooseReply(event({}, '09:40'));
-  assert.equal(requests[2].data.known_conditions.destination.name, '虹桥机场 T2');
-  requests[2].success({ statusCode: 502, data: { error_code: 'PARSE_UNAVAILABLE' } });
+  assert.equal(requests[3].data.known_conditions.destination.name, '虹桥机场 T2');
+  requests[3].success({ statusCode: 502, data: { error_code: 'PARSE_UNAVAILABLE' } });
   await next;
   assert.match(home.data.naturalError, /输入已保留/);
   assert.equal(home.data.reviewPlaces.destination.selected, '虹桥机场 T2');
   const again = home.sendNatural();
-  await replyWithChanges(requests[3], { departure_time: '09:40' });
+  await replyWithChanges(requests[4], { departure_time: '09:40' });
   await again;
-  assert.equal(requests.length, 4);
-  assert.equal(stack.length, 1);
+  assert.equal(requests.length, 6);
+  assert.equal(stack.length, 2);
   assert.equal(home.data.form.luggage, '一个行李箱');
   home.submitPlaceReview();
   home.submitPlaceReview();
-  assert.equal(requests.length, 5);
-  assert.match(requests[4].url, /queries$/);
-  replyWithEmptyQuery(requests[4], 'out_of_scope');
-  await new Promise(setImmediate);
   assert.equal(requests.length, 6);
-  assert.match(requests[5].url, /journey-comparison$/);
-  assert.equal(requests[5].data.departure_at, '2026-12-14T09:40:00+08:00');
-  assert.equal(requests[5].data.destination.name, '虹桥机场 T2');
-  assert.equal(requests[5].data.identity_category, 'student');
-  assert.deepEqual(requests[5].data.preferences, ['walk_distance_m']);
+  assert.match(requests[5].url, /queries$/);
+  replyWithEmptyQuery(requests[5], 'out_of_scope');
+  await new Promise(setImmediate);
+  assert.equal(requests.length, 7);
+  assert.match(requests[6].url, /journey-comparison$/);
+  assert.equal(requests[6].data.departure_at, '2026-12-14T09:40:00+08:00');
+  assert.equal(requests[6].data.destination.name, '虹桥机场 T2');
+  assert.equal(requests[6].data.identity_category, 'student');
+  assert.deepEqual(requests[6].data.preferences, ['walk_distance_m']);
   assert.deepEqual(stack[1].data.journey.sections.map(group => group.kind), ['shuttle', 'public']);
 });
 
-test('一句话确认地点时忽略已经修改关键词的回包，单个候选仍需点选', async t => {
+test('改词后忽略旧搜索回包，唯一精确匹配直接查询', async t => {
   const { home, requests } = mountPages(t);
   home.changeNaturalText(event({}, '现在从嘉定校区去五角场地铁站'));
   const parse = home.sendNatural();
   await replyWithChanges(requests[0], { origin: '嘉定校区', destination: '五角场地铁站' }, { departure_intent: 'now' });
   await parse;
   const searchEvent = event({ field: 'destination' });
-  const old = home.searchReviewPlaces(searchEvent);
+  assert.equal(new URL(requests[1].url).searchParams.get('q'), '五角场地铁站');
   home.changeReviewKeyword(event({ field: 'destination' }, '同济大学一二九礼堂'));
   const current = home.searchReviewPlaces(searchEvent);
   const place = { id: 'hall', place_id: null, name: '同济大学一二九礼堂',
@@ -1673,15 +1830,132 @@ test('一句话确认地点时忽略已经修改关键词的回包，单个候�
   requests[2].success({ statusCode: 200, data: { places: [place] } });
   await current;
   requests[1].success({ statusCode: 200, data: { places: [] } });
-  await old;
-  assert.deepEqual(home.data.reviewPlaces.destination.matches, [place]);
-  assert.equal(home.data.reviewPlacesPending, true);
-  assert.equal(requests.length, 3);
+  await new Promise(setImmediate);
+  assert.equal(home.data.reviewPlaces.destination.selected, place.name);
+  assert.equal(home.data.reviewPlacesPending, false);
+  assert.equal(requests.length, 4);
   home.chooseReviewPlace(event({ field: 'destination', index: 0 }));
-  assert.equal(requests.length, 3);
   home.submitPlaceReview();
+  assert.equal(requests.length, 4);
   assert.equal(requests[3].data.interaction_context.departure_intent, 'now');
   assert.equal(requests[3].data.conditions.destination.name, place.name);
+});
+
+const newCityTips = ['嘉定新城(地铁站)', '嘉定新城地铁站1号口', '嘉定新城',
+  '万达广场(上海中信泰富店)', '嘉定新城地铁站2号口', '嘉定新城地铁站3号口', '嘉定新城地铁站4号口',
+  '嘉定宝龙广场'].map((name, id) => ({
+  name, id, place_id: null, longitude: 121.25, latitude: 31.33 + id / 1000, coordinate_system: 'GCJ-02',
+}));
+
+async function queryNewCity(home, requests, destination = '嘉定新城') {
+  home.changeNaturalText(event({}, '我现在想去' + destination));
+  const sent = home.sendNatural();
+  await replyWithChanges(requests[0], { destination }, { departure_intent: 'now' });
+  await sent;
+  requests[1].success({ statusCode: 200, data: { places: newCityTips } });
+  await new Promise(setImmediate);
+}
+
+test('嘉定新城先区分地铁站、同名地点和商场，语音确认后仅在已有授权时补定位', async t => {
+  const { home, requests, stack } = mountPages(t);
+  wx.getSetting = ({ success }) => success({ authSetting: { 'scope.userLocation': true } });
+  wx.getLocation = ({ success }) => success({ latitude: 31.283, longitude: 121.215 });
+  await queryNewCity(home, requests);
+  const { matches, limit } = home.data.reviewPlaces.destination;
+  assert.equal(matches.length, 8);
+  assert.deepEqual(matches.slice(0, limit).map(p => p.name), ['嘉定新城(地铁站)', '嘉定新城', '万达广场(上海中信泰富店)']);
+  assert.equal(requests.length, 2);
+  home.applyVoiceText('地铁站。');
+  assert.equal(stack.length, 2);
+  assert.equal(requests[2].data.conditions.destination.name, '嘉定新城(地铁站)');
+  assert.equal(requests[2].data.conditions.origin.selection_source, 'authorized_location');
+  assert.equal(requests[2].data.conditions.origin.latitude, 31.283);
+});
+
+test('地铁站精确匹配免点选，未授权时语音补起点沿用原目的地和原话', async t => {
+  const { home, requests } = mountPages(t);
+  wx.getSetting = ({ success }) => success({ authSetting: {} });
+  let calls = 0;
+  wx.getLocation = () => { calls++; };
+  await queryNewCity(home, requests, '嘉定新城地铁站');
+  assert.equal(calls, 0);
+  assert.equal(home.data.question, '从哪里出发？');
+  assert.equal(home.data.reviewPlacesPending, false);
+  const answer = home.applyVoiceText('从嘉定校区出发。');
+  assert.equal(requests[2].data.pending_question.field, 'origin');
+  assert.equal(requests[2].data.known_conditions.destination.name, newCityTips[0].name);
+  await replyWithChanges(requests[2], { origin: '嘉定校区' });
+  await answer;
+  assert.equal(home.data.naturalText, '我现在想去嘉定新城地铁站');
+  assert.equal(requests[3].data.conditions.destination.name, newCityTips[0].name);
+  assert.equal(requests[3].data.conditions.origin.place_id, 'CAMPUS-JD');
+});
+
+test('新建查询沿用有效定位且不发送坐标给解析器，过期后清空', async t => {
+  const { home, requests } = mountPages(t);
+  wx.getLocation = ({ success }) => success({ latitude: 31.283, longitude: 121.215 });
+  home.locateOrigin();
+  const fix = queryState.readForm().locationFix;
+  home.newQuery();
+  assert.equal(home.data.usingLocation, true);
+  await queryNewCity(home, requests, '嘉定新城地铁站');
+  assert.equal(requests[0].data.known_conditions.origin.selection_source, 'manual');
+  assert.notEqual(requests[0].data.known_conditions.origin.latitude, fix.latitude);
+  assert.equal(requests[2].data.conditions.origin.latitude, fix.latitude);
+  queryState.edit({ locationFix: { ...fix, receivedAt: Date.now() - 900000 } });
+  home.newQuery();
+  assert.equal(home.data.usingLocation, false);
+  assert.equal(home.data.originName, '');
+});
+
+test('主动补充起点时丢弃自动定位迟到的结果，保留语音指定的地点', async t => {
+  const { home, requests } = mountPages(t);
+  let locate;
+  wx.getSetting = ({ success }) => success({ authSetting: { 'scope.userLocation': true } });
+  wx.getLocation = options => { locate = options; };
+  await queryNewCity(home, requests, '嘉定新城地铁站');
+  const answer = home.applyVoiceText('四平路校区');
+  locate.success({ latitude: 31.283, longitude: 121.215 });
+  await replyWithChanges(requests[2], { origin: '四平路校区' });
+  await answer;
+  assert.equal(requests.length, 4);
+  assert.equal(requests[3].data.conditions.origin.place_id, 'CAMPUS-SP');
+});
+
+test('用户选择暂不定位后，语音补问仍支持点选且不主动获取位置', async t => {
+  const { home, requests } = mountPages(t);
+  let checked = 0;
+  wx.getSetting = () => { checked++; };
+  wx.getLocation = () => { checked++; };
+  home.pickOrigin(event({ index: -1 }));
+  await queryNewCity(home, requests);
+  home.applyVoiceText('第一个。');
+  assert.equal(checked, 0);
+  assert.equal(home.data.canLocateReply, true);
+  assert.equal(home.data.question, '从哪里出发？');
+  assert.equal(requests.length, 2);
+});
+
+test('非精确的单一建议、同名异址均不自动跳转，新建查询取消之前的地点搜索', async t => {
+  const { home, requests } = mountPages(t);
+  const term = '嘉定商场';
+  home.changeNaturalText(event({}, '从嘉定校区去' + term));
+  const parsed = home.sendNatural();
+  await replyWithChanges(requests[0], { origin: '嘉定校区', destination: term });
+  await parsed;
+  requests[1].success({ statusCode: 200, data: { places: [newCityTips[3]] } });
+  await new Promise(setImmediate);
+  assert.equal(home.data.reviewPlacesPending, true);
+  const search = home.searchReviewPlaces();
+  requests[2].success({ statusCode: 200, data: { places: newCityTips.slice(0, 2).map(p => ({ ...p, name: term })) } });
+  await search;
+  assert.equal(home.data.reviewPlacesPending, true);
+  const pending = home.searchReviewPlaces();
+  home.newQuery();
+  requests[3].success({ statusCode: 200, data: { places: [{ ...newCityTips[0], name: term }] } });
+  await pending;
+  assert.equal(requests.length, 4);
+  assert.equal(home.data.destinationName, '');
 });
 
 test('明确选择地点和钟点时合并原条件，保留课表来源与冲突选择', {
