@@ -1,0 +1,22 @@
+[Unit]
+Description=JiGo query API
+After=network.target
+
+[Service]
+User=jigo
+Group=jigo
+WorkingDirectory=/opt/jigo/SAD/Assignment-3/Implementation/server
+EnvironmentFile=/etc/jigo/jigo.env
+Environment=PATH=/opt/jigo/node/bin:/opt/jigo/python/bin:/usr/bin:/bin
+Environment=PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1
+Environment=JIGO_MAINTENANCE_DB=/var/lib/jigo/maintenance.sqlite
+Environment=PORT=3000
+ExecStart=/opt/jigo/node/bin/node server.js
+StateDirectory=jigo
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

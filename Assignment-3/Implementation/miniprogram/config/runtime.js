@@ -1,3 +1,5 @@
+const cloudApiUrl = require('./cloud.js');
+
 // 手机开发版、体验版和模拟器可使用演示入口。正式版及无法识别的手机环境不代填。
 function previewEnvironment(client) {
   let version;
@@ -11,6 +13,8 @@ function previewEnvironment(client) {
 }
 
 function apiBaseUrl(client) {
+  if (cloudApiUrl) return cloudApiUrl;
+
   const { devtools, preview } = previewEnvironment(client);
   if (preview && !devtools) {
     try {
