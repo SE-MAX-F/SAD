@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-20",
+  "operator": "Codex",
+  "report_baseline": "eb5bc5b555760fcdebc19b3472ae5a807270e6a4",
+  "demo_baseline": "81a73af655f0ab3f0b3a0df97608a942aede4b65",
+  "baseline_diff": "报告和任务分工文件，运行文件一致",
+  "environment": {
+    "platform": "Windows，本机隔离彩排库",
+    "node": "22.23.5",
+    "python": "3.13.17",
+    "express": "5.3.0",
+    "rapidocr": "3.10.1",
+    "ocr_dependencies": "加载成功",
+    "deepseek": "已配置，真实解析成功",
+    "amap": "未配置",
+    "doubao_asr": "未配置"
+  },
+  "services": {
+    "query_health": {
+      "http_status": 200,
+      "status": "ok"
+    },
+    "maintenance_page": {
+      "http_status": 200,
+      "listener": "仅回环"
+    },
+    "public_fixed_shuttle": "16:30",
+    "database": "新建独立彩排数据库，重启后沿用",
+    "phone_gateway": {
+      "state": "自动识别唯一热点手机并监听",
+      "computer_access_http_status": 403,
+      "phone_config": "已写入 Git 忽略的私有配置",
+      "phone_browser_check": "未执行"
+    }
+  },
+  "check": {
+    "input_kind": "合成出行需求",
+    "input": "2026年12月21日上午9点40分从嘉定校区去四平路校区，我是学生，下午两点之前到。",
+    "expected": {
+      "parse_state": "query_ready",
+      "departure_at": "2026-12-21T09:40:00+08:00",
+      "latest_arrival_at": "2026-12-21T14:00:00+08:00",
+      "identity_category": "student",
+      "query_state": "results"
+    },
+    "actual": {
+      "parse_state": "query_ready",
+      "departure_at": "2026-12-21T09:40:00+08:00",
+      "latest_arrival_at": "2026-12-21T14:00:00+08:00",
+      "identity_category": "student",
+      "query_state": "results",
+      "ranked_count": 4
+    }
+  },
+  "scope": "真实本机 HTTP 与实际 DeepSeek 解析；查询使用已收录线路。微信开发者工具本轮编译、手机扫码、手机连接、真机定位及导航均未执行。"
+}
