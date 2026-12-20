@@ -18,6 +18,11 @@
 
 ## 逻辑架构
 
+![逻辑架构手绘图](逻辑架构-手绘版.png)
+
+<details>
+<summary>12 月 9 日版本</summary>
+
 ```mermaid
 flowchart LR
   U["小程序表单与自然语言"] --> P["条件解析与补问"]
@@ -32,7 +37,16 @@ flowchart LR
   V --> Q
 ```
 
+</details>
+
 ## 部署架构
+
+![部署架构手绘图](部署架构-手绘版.png)
+
+Windows 演示环境中，手机经局域网网关访问查询服务，开发者工具直连本机服务。阿里云 ECS 已启动验证查询与维护服务，两个服务共用服务器上的 SQLite。域名备案和微信体验版公网接入尚未完成。 [演示环境](../../Implementation/demo/README.md)
+
+<details>
+<summary>12 月 9 日版本</summary>
 
 ```mermaid
 flowchart LR
@@ -46,7 +60,14 @@ flowchart LR
 
 维护草稿预览独立监听本机 3001；共用查询默认监听本机 3000。维护端和查询端联调公开版本时指向同一个 SQLite 文件。真机使用可访问的后端地址。
 
+</details>
+
 ## 技术架构
+
+![技术架构手绘图](技术架构-手绘版.png)
+
+<details>
+<summary>12 月 9 日版本</summary>
 
 ```mermaid
 flowchart LR
@@ -58,6 +79,8 @@ flowchart LR
   N --> A["Python DeepSeek JSON 适配"]
   A --> API["HTTPS API"]
 ```
+
+</details>
 
 ## 关键设计变更
 
