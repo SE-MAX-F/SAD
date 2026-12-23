@@ -1,0 +1,5 @@
+<view style="padding: 20px">
+  <button type="primary" bindtap="run" disabled="{{running}}">开始 Q02 测量</button>
+  <view style="padding: 12px 0">{{status}}</view>
+</view>
+<query-probe wx:for="{{slots}}" wx:key="*this" id="probe-{{item}}" />
