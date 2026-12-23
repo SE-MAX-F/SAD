@@ -1,0 +1,913 @@
+{
+  "generated_on": "2026-12-23",
+  "repo_head": "b8ba6a3",
+  "implementation_baseline": "81a73af",
+  "data_source": "Assignment-3/Implementation/query-design/data/demo-route.json",
+  "engine": "Assignment-3/Implementation/query-design/run_query.py + calculator.py",
+  "groups": {
+    "sp_1210_teacher_egress_or_enroute_delay": {
+      "description": "场景 B（02-deadline-diagnosis-trial.json 采纳提前至 12:10 出发、13:45 截止）：教师班车发车后在途或末段延误",
+      "plan_id": "P-JD-SP-TEACHER",
+      "version_id": "V-JD-SP-TEACHER-1",
+      "base_request": {
+        "query_id": "Q-F002-SP-1210",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "CAMPUS-SP",
+            "name": "同济大学四平路校区",
+            "longitude": 121.50225,
+            "latitude": 31.282587,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-12-04T12:10:00+08:00",
+          "latest_arrival_at": "2026-12-04T13:45:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": null,
+          "preferences": [
+            "duration_s"
+          ]
+        }
+      },
+      "base_itinerary": {
+        "query_id": "Q-F002-SP-1210",
+        "plan_id": "P-JD-SP-TEACHER",
+        "version_id": "V-JD-SP-TEACHER-1",
+        "steps": [
+          {
+            "sequence": 1,
+            "type": "walk",
+            "start_at": "2026-12-04T12:10:00+08:00",
+            "end_at": "2026-12-04T12:15:00+08:00",
+            "duration_s": 300,
+            "distance_m": 380,
+            "from": "CAMPUS-JD",
+            "to": "STOP-JD-F-SOUTH",
+            "leg_id": null,
+            "trip_id": null,
+            "service_date": null,
+            "walk_estimate_id": "WE-JD-F-SOUTH"
+          },
+          {
+            "sequence": 2,
+            "type": "wait",
+            "start_at": "2026-12-04T12:15:00+08:00",
+            "end_at": "2026-12-04T12:15:00+08:00",
+            "duration_s": 0,
+            "from": "STOP-JD-F-SOUTH",
+            "to": "STOP-JD-F-SOUTH",
+            "leg_id": null,
+            "trip_id": null,
+            "service_date": null,
+            "walk_estimate_id": null
+          },
+          {
+            "sequence": 3,
+            "type": "ride",
+            "start_at": "2026-12-04T12:15:00+08:00",
+            "end_at": "2026-12-04T13:20:00+08:00",
+            "duration_s": 3900,
+            "leg_id": "LEG-JD-SP-TEACHER",
+            "trip_id": "JD-SP-JS-1215",
+            "service_date": "2026-12-04",
+            "from": "STOP-JD-F-SOUTH",
+            "to": "STOP-SP-CHIFENG200",
+            "walk_estimate_id": null
+          },
+          {
+            "sequence": 4,
+            "type": "walk",
+            "start_at": "2026-12-04T13:20:00+08:00",
+            "end_at": "2026-12-04T13:25:00+08:00",
+            "duration_s": 300,
+            "distance_m": 350,
+            "from": "STOP-SP-CHIFENG200",
+            "to": "CAMPUS-SP",
+            "leg_id": null,
+            "trip_id": null,
+            "service_date": null,
+            "walk_estimate_id": "WE-SP-CHIFENG200"
+          }
+        ],
+        "selected_trips": [
+          "JD-SP-JS-1215"
+        ],
+        "arrive_at": "2026-12-04T13:25:00+08:00",
+        "duration_s": 4500,
+        "walk_distance_m": 730,
+        "transfer_count": 0,
+        "fare_components": [
+          {
+            "fare_id": "FARE-JD-SP-TEACHER",
+            "covered_leg_ids": [
+              "LEG-JD-SP-TEACHER"
+            ],
+            "state": "known",
+            "amount_fen": 500,
+            "note": "在校学生单程 5 元，在职（含校聘）及退休教职工单程 2 元。乘车刷本人一卡通。"
+          }
+        ],
+        "known_fare_subtotal_fen": 500,
+        "total_fare_fen": 500,
+        "fare_complete": true,
+        "reservation_missing_fields": [],
+        "itinerary_id": "I-JD-SP-TEACHER-1",
+        "source_refs": [
+          "E-TJ-TEACHER-BUS-202609",
+          "E-TJ-HOLIDAY-202610-TEACHER"
+        ],
+        "feedback_context": {
+          "plan_id": "P-JD-SP-TEACHER",
+          "viewed_version_id": "V-JD-SP-TEACHER-1"
+        }
+      },
+      "open_base_itineraries": {
+        "P-JD-SP-SHUTTLE": {
+          "version_id": "V-JD-SP-SHUTTLE-1",
+          "selected_trips": [
+            "JD-SP-DB-1630"
+          ],
+          "arrive_at": "2026-12-04T17:30:00+08:00",
+          "duration_s": 19200
+        },
+        "P-JD-SP-TEACHER": {
+          "version_id": "V-JD-SP-TEACHER-1",
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:25:00+08:00",
+          "duration_s": 4500
+        },
+        "P-JD-SP-BEIAN": {
+          "version_id": "V-JD-SP-BEIAN-1",
+          "selected_trips": [
+            "BEIAN-JD-SP-1230"
+          ],
+          "arrive_at": "2026-12-04T13:51:00+08:00",
+          "duration_s": 6060
+        },
+        "P-JD-SP-CJDL-METRO": {
+          "version_id": "V-JD-SP-CJDL-METRO-1",
+          "selected_trips": [
+            "M11-CJDL-JTDX-1251",
+            "M10-JTDX-TJDX-1344"
+          ],
+          "arrive_at": "2026-12-04T14:18:00+08:00",
+          "duration_s": 7680
+        }
+      },
+      "cases": [
+        {
+          "delay_min": 0,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-SP-TEACHER-1"
+          ],
+          "open_ranked": [
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:25:00+08:00",
+          "arrive_hhmm": "13:25:00",
+          "margin_to_deadline_min": 20.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 10,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-SP-TEACHER-1"
+          ],
+          "open_ranked": [
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:35:00+08:00",
+          "arrive_hhmm": "13:35:00",
+          "margin_to_deadline_min": 10.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 20,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-SP-TEACHER-1"
+          ],
+          "open_ranked": [
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:45:00+08:00",
+          "arrive_hhmm": "13:45:00",
+          "margin_to_deadline_min": 0.0,
+          "verdict": "压线"
+        },
+        {
+          "delay_min": 25,
+          "limited_overall_state": "no_match",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [],
+          "open_ranked": [
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:50:00+08:00",
+          "arrive_hhmm": "13:50:00",
+          "margin_to_deadline_min": -5.0,
+          "verdict": "迟到 5 分钟"
+        },
+        {
+          "delay_min": 26,
+          "limited_overall_state": "no_match",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [],
+          "open_ranked": [
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:51:00+08:00",
+          "arrive_hhmm": "13:51:00",
+          "margin_to_deadline_min": -6.0,
+          "verdict": "迟到 6 分钟"
+        },
+        {
+          "delay_min": 30,
+          "limited_overall_state": "no_match",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [],
+          "open_ranked": [
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:55:00+08:00",
+          "arrive_hhmm": "13:55:00",
+          "margin_to_deadline_min": -10.0,
+          "verdict": "迟到 10 分钟"
+        }
+      ]
+    },
+    "sp_1210_teacher_pre_boarding_delay": {
+      "description": "场景 B 同基准：上车前首段延误（验证 0 分钟候车缓冲下 +1 分钟即错过 12:15 班次）",
+      "plan_id": "P-JD-SP-TEACHER",
+      "version_id": "V-JD-SP-TEACHER-1",
+      "cases": [
+        {
+          "delay_min": 0,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-SP-TEACHER-1"
+          ],
+          "open_ranked": [
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1215"
+          ],
+          "arrive_at": "2026-12-04T13:25:00+08:00",
+          "arrive_hhmm": "13:25:00",
+          "margin_to_deadline_min": 20.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 1,
+          "limited_overall_state": "no_match",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [],
+          "open_ranked": [
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1400"
+          ],
+          "arrive_at": "2026-12-04T15:00:00+08:00",
+          "arrive_hhmm": "15:00:00",
+          "margin_to_deadline_min": -75.0,
+          "verdict": "迟到 75 分钟"
+        },
+        {
+          "delay_min": 5,
+          "limited_overall_state": "no_match",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [],
+          "open_ranked": [
+            "I-JD-SP-BEIAN-1",
+            "I-JD-SP-CJDL-METRO-1",
+            "I-JD-SP-TEACHER-1",
+            "I-JD-SP-SHUTTLE-1"
+          ],
+          "selected_trips": [
+            "JD-SP-JS-1400"
+          ],
+          "arrive_at": "2026-12-04T15:00:00+08:00",
+          "arrive_hhmm": "15:00:00",
+          "margin_to_deadline_min": -75.0,
+          "verdict": "迟到 75 分钟"
+        }
+      ]
+    },
+    "hq_1555_l11_pre_boarding_delay": {
+      "description": "周五 15:55 嘉定→上海虹桥火车站（18:00 截止）：11 号线短驳车上车前首段延误（原缓冲 0 分钟，+1 分钟即错过 16:00 班次）",
+      "plan_id": "P-JD-HQ-L11-METRO",
+      "version_id": "V-JD-HQ-L11-METRO-1",
+      "base_request": {
+        "query_id": "Q-F002-HQ-1555",
+        "request_revision": 1,
+        "conditions": {
+          "origin": {
+            "place_id": "CAMPUS-JD",
+            "name": "同济大学嘉定校区",
+            "longitude": 121.21416,
+            "latitude": 31.286012,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "destination": {
+            "place_id": "HUB-HQ-RAIL",
+            "name": "上海虹桥火车站",
+            "longitude": 121.320081,
+            "latitude": 31.193964,
+            "coordinate_system": "GCJ-02",
+            "selection_source": "manual"
+          },
+          "departure_mode": "fixed",
+          "departure_at": "2026-12-04T15:55:00+08:00",
+          "latest_arrival_at": "2026-12-04T18:00:00+08:00",
+          "timezone": "Asia/Shanghai",
+          "identity_category": "student",
+          "luggage": "行李箱",
+          "preferences": [
+            "duration_s"
+          ]
+        }
+      },
+      "base_ranking": {
+        "preferences_used": [
+          "duration_s"
+        ],
+        "ranked": [
+          "I-JD-HQ-L11-METRO-1",
+          "I-JD-HQ-DZ1-METRO-1",
+          "I-JD-HQ-CJDL-METRO-1"
+        ],
+        "unranked": []
+      },
+      "base_itineraries": {
+        "P-JD-HQ-L11-METRO": {
+          "version_id": "V-JD-HQ-L11-METRO-1",
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:46:00+08:00",
+          "duration_s": 6660
+        },
+        "P-JD-HQ-DZ1-METRO": {
+          "version_id": "V-JD-HQ-DZ1-METRO-1",
+          "selected_trips": [
+            "JD-HQ-DZ1-1610",
+            "M14-FB-JAS-1640",
+            "M2-JAS-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:50:00+08:00",
+          "duration_s": 6900
+        },
+        "P-JD-HQ-CJDL-METRO": {
+          "version_id": "V-JD-HQ-CJDL-METRO-1",
+          "selected_trips": [
+            "M11-CJDL-JSL-1639",
+            "M2-JSL-HQ-173130"
+          ],
+          "arrive_at": "2026-12-04T17:59:30+08:00",
+          "duration_s": 7470
+        }
+      },
+      "cases": [
+        {
+          "delay_min": 0,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:46:00+08:00",
+          "arrive_hhmm": "17:46:00",
+          "margin_to_deadline_min": 14.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 1,
+          "limited_overall_state": "results",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1640",
+            "M11-AC-JSL-1700",
+            "M2-JSL-HQ-1754"
+          ],
+          "arrive_at": "2026-12-04T18:22:00+08:00",
+          "arrive_hhmm": "18:22:00",
+          "margin_to_deadline_min": -22.0,
+          "verdict": "迟到 22 分钟"
+        }
+      ]
+    },
+    "hq_1555_l11_first_transfer_delay": {
+      "description": "周五 15:55 嘉定→上海虹桥火车站（18:00 截止）：11 号线短驳车至上海汽车城站首次换乘前延误（原缓冲 11 分钟）",
+      "plan_id": "P-JD-HQ-L11-METRO",
+      "version_id": "V-JD-HQ-L11-METRO-1",
+      "cases": [
+        {
+          "delay_min": 0,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:46:00+08:00",
+          "arrive_hhmm": "17:46:00",
+          "margin_to_deadline_min": 14.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 5,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:46:00+08:00",
+          "arrive_hhmm": "17:46:00",
+          "margin_to_deadline_min": 14.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 11,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:46:00+08:00",
+          "arrive_hhmm": "17:46:00",
+          "margin_to_deadline_min": 14.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 12,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1636",
+            "M2-JSL-HQ-173130"
+          ],
+          "arrive_at": "2026-12-04T17:59:30+08:00",
+          "arrive_hhmm": "17:59:30",
+          "margin_to_deadline_min": 0.5,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 23,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1636",
+            "M2-JSL-HQ-173130"
+          ],
+          "arrive_at": "2026-12-04T17:59:30+08:00",
+          "arrive_hhmm": "17:59:30",
+          "margin_to_deadline_min": 0.5,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 24,
+          "limited_overall_state": "results",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1648",
+            "M2-JSL-HQ-1745"
+          ],
+          "arrive_at": "2026-12-04T18:13:00+08:00",
+          "arrive_hhmm": "18:13:00",
+          "margin_to_deadline_min": -13.0,
+          "verdict": "迟到 13 分钟"
+        }
+      ]
+    },
+    "hq_1555_l11_second_transfer_delay": {
+      "description": "周五 15:55 嘉定→上海虹桥火车站（18:00 截止）：江苏路站 11 号线换乘 2 号线前延误（原缓冲 1 分钟）",
+      "plan_id": "P-JD-HQ-L11-METRO",
+      "version_id": "V-JD-HQ-L11-METRO-1",
+      "cases": [
+        {
+          "delay_min": 0,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:46:00+08:00",
+          "arrive_hhmm": "17:46:00",
+          "margin_to_deadline_min": 14.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 1,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:46:00+08:00",
+          "arrive_hhmm": "17:46:00",
+          "margin_to_deadline_min": 14.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 2,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-172230"
+          ],
+          "arrive_at": "2026-12-04T17:50:30+08:00",
+          "arrive_hhmm": "17:50:30",
+          "margin_to_deadline_min": 9.5,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 10,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1727"
+          ],
+          "arrive_at": "2026-12-04T17:55:00+08:00",
+          "arrive_hhmm": "17:55:00",
+          "margin_to_deadline_min": 5.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 14,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-173130"
+          ],
+          "arrive_at": "2026-12-04T17:59:30+08:00",
+          "arrive_hhmm": "17:59:30",
+          "margin_to_deadline_min": 0.5,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 15,
+          "limited_overall_state": "results",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-L11-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-L11-1600",
+            "M11-AC-JSL-1624",
+            "M2-JSL-HQ-1736"
+          ],
+          "arrive_at": "2026-12-04T18:04:00+08:00",
+          "arrive_hhmm": "18:04:00",
+          "margin_to_deadline_min": -4.0,
+          "verdict": "迟到 4 分钟"
+        }
+      ]
+    },
+    "hq_1555_dz1_first_transfer_delay": {
+      "description": "周五 15:55 嘉定→上海虹桥火车站（18:00 截止）：次选嘉定 DZ1 线至封浜站首次换乘前延误（原缓冲 2 分钟，核验备选方案自身脆弱点）",
+      "plan_id": "P-JD-HQ-DZ1-METRO",
+      "version_id": "V-JD-HQ-DZ1-METRO-1",
+      "cases": [
+        {
+          "delay_min": 0,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-DZ1-1610",
+            "M14-FB-JAS-1640",
+            "M2-JAS-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:50:00+08:00",
+          "arrive_hhmm": "17:50:00",
+          "margin_to_deadline_min": 10.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 2,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-DZ1-1610",
+            "M14-FB-JAS-1640",
+            "M2-JAS-HQ-1718"
+          ],
+          "arrive_at": "2026-12-04T17:50:00+08:00",
+          "arrive_hhmm": "17:50:00",
+          "margin_to_deadline_min": 10.0,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 3,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-DZ1-1610",
+            "M14-FB-JAS-1648",
+            "M2-JAS-HQ-172230"
+          ],
+          "arrive_at": "2026-12-04T17:54:30+08:00",
+          "arrive_hhmm": "17:54:30",
+          "margin_to_deadline_min": 5.5,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 10,
+          "limited_overall_state": "results",
+          "limited_plan_state": "applicable",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-DZ1-1610",
+            "M14-FB-JAS-1648",
+            "M2-JAS-HQ-172230"
+          ],
+          "arrive_at": "2026-12-04T17:54:30+08:00",
+          "arrive_hhmm": "17:54:30",
+          "margin_to_deadline_min": 5.5,
+          "verdict": "按时"
+        },
+        {
+          "delay_min": 11,
+          "limited_overall_state": "results",
+          "limited_plan_state": "ineligible",
+          "limited_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1"
+          ],
+          "open_ranked": [
+            "I-JD-HQ-L11-METRO-1",
+            "I-JD-HQ-CJDL-METRO-1",
+            "I-JD-HQ-DZ1-METRO-1"
+          ],
+          "selected_trips": [
+            "JD-HQ-DZ1-1610",
+            "M14-FB-JAS-1656",
+            "M2-JAS-HQ-173130"
+          ],
+          "arrive_at": "2026-12-04T18:03:30+08:00",
+          "arrive_hhmm": "18:03:30",
+          "margin_to_deadline_min": -3.5,
+          "verdict": "迟到 3.5 分钟"
+        }
+      ]
+    }
+  }
+}
