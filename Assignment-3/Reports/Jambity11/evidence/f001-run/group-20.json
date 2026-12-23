@@ -1,0 +1,4682 @@
+{
+  "statistics": {
+    "concurrency": 20,
+    "rounds": 5,
+    "requests": 100,
+    "wall_ms": 5438.832,
+    "counts": {
+      "correct": 100,
+      "incorrect": 0,
+      "no_match": 0,
+      "failure": 0,
+      "timeout": 0
+    },
+    "mean_ms": 869.333,
+    "p95_ms": 1076.493,
+    "correct_percent": 100,
+    "correct_within_3000_ms_percent": 100,
+    "effective_requests_per_second": 18.386,
+    "cpu_peak_percent": 100,
+    "memory_peak_mib": 23195.066,
+    "resource_samples": 51
+  },
+  "records": [
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-1",
+      "started_at": "2026-12-23T09:05:26.728Z",
+      "ended_at": "2026-12-23T09:05:27.521Z",
+      "elapsed_ms": 793.321,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-1",
+      "response_revision": 1,
+      "result_id": "R-748925d3-67ae-4ae1-a423-975923fc4729",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-2",
+      "started_at": "2026-12-23T09:05:26.728Z",
+      "ended_at": "2026-12-23T09:05:27.522Z",
+      "elapsed_ms": 793.9,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-2",
+      "response_revision": 1,
+      "result_id": "R-518a3cec-4dfb-401c-93ce-85c68bfe2c11",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-3",
+      "started_at": "2026-12-23T09:05:26.728Z",
+      "ended_at": "2026-12-23T09:05:27.523Z",
+      "elapsed_ms": 794.621,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-3",
+      "response_revision": 1,
+      "result_id": "R-38cdc487-3a53-4ce2-a24f-2209221c0847",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-4",
+      "started_at": "2026-12-23T09:05:26.728Z",
+      "ended_at": "2026-12-23T09:05:27.531Z",
+      "elapsed_ms": 802.949,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-4",
+      "response_revision": 1,
+      "result_id": "R-705b8bcc-374e-44f7-83cc-7f5e267e3f50",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-5",
+      "started_at": "2026-12-23T09:05:26.729Z",
+      "ended_at": "2026-12-23T09:05:27.568Z",
+      "elapsed_ms": 839.394,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-5",
+      "response_revision": 1,
+      "result_id": "R-fc108ae4-ab08-45a7-a0de-ef1bba75341b",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-6",
+      "started_at": "2026-12-23T09:05:26.729Z",
+      "ended_at": "2026-12-23T09:05:27.594Z",
+      "elapsed_ms": 865.018,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-6",
+      "response_revision": 1,
+      "result_id": "R-282e3c42-5966-417e-8ec4-d50b2842d6eb",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-7",
+      "started_at": "2026-12-23T09:05:26.729Z",
+      "ended_at": "2026-12-23T09:05:27.635Z",
+      "elapsed_ms": 905.658,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-7",
+      "response_revision": 1,
+      "result_id": "R-086d2c28-889c-48ce-b6ce-b82050dcfa2e",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-8",
+      "started_at": "2026-12-23T09:05:26.729Z",
+      "ended_at": "2026-12-23T09:05:27.654Z",
+      "elapsed_ms": 924.366,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-8",
+      "response_revision": 1,
+      "result_id": "R-0a6f0566-4b7d-4af6-a15b-7acdb040f413",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-9",
+      "started_at": "2026-12-23T09:05:26.730Z",
+      "ended_at": "2026-12-23T09:05:27.680Z",
+      "elapsed_ms": 949.438,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-9",
+      "response_revision": 1,
+      "result_id": "R-c21e3226-2c16-4dcd-bd2f-af63050e0e71",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-10",
+      "started_at": "2026-12-23T09:05:26.730Z",
+      "ended_at": "2026-12-23T09:05:27.715Z",
+      "elapsed_ms": 984.398,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-10",
+      "response_revision": 1,
+      "result_id": "R-7d8b22f5-3a68-420d-a4a6-e42afd5a8c57",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-11",
+      "started_at": "2026-12-23T09:05:26.731Z",
+      "ended_at": "2026-12-23T09:05:27.737Z",
+      "elapsed_ms": 1006.451,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-11",
+      "response_revision": 1,
+      "result_id": "R-8d02605d-0054-4d59-b636-62e464572f16",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-12",
+      "started_at": "2026-12-23T09:05:26.731Z",
+      "ended_at": "2026-12-23T09:05:27.751Z",
+      "elapsed_ms": 1020.343,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-12",
+      "response_revision": 1,
+      "result_id": "R-c565d0c2-48cd-4fbd-9d8d-4e88a333ab6d",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-13",
+      "started_at": "2026-12-23T09:05:26.732Z",
+      "ended_at": "2026-12-23T09:05:27.753Z",
+      "elapsed_ms": 1021.975,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-13",
+      "response_revision": 1,
+      "result_id": "R-920c91a7-160d-4ac1-b5b7-46d338151403",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-14",
+      "started_at": "2026-12-23T09:05:26.732Z",
+      "ended_at": "2026-12-23T09:05:27.804Z",
+      "elapsed_ms": 1072.303,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-14",
+      "response_revision": 1,
+      "result_id": "R-388c3133-3c19-430f-8d88-69aba8517c87",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-15",
+      "started_at": "2026-12-23T09:05:26.732Z",
+      "ended_at": "2026-12-23T09:05:27.809Z",
+      "elapsed_ms": 1076.493,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-15",
+      "response_revision": 1,
+      "result_id": "R-5473ee7d-f1ef-4139-8957-41f734a719b4",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-16",
+      "started_at": "2026-12-23T09:05:26.732Z",
+      "ended_at": "2026-12-23T09:05:27.823Z",
+      "elapsed_ms": 1090.853,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-16",
+      "response_revision": 1,
+      "result_id": "R-ec1b3648-d4e7-4c14-90fe-1e62b920de98",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-17",
+      "started_at": "2026-12-23T09:05:26.733Z",
+      "ended_at": "2026-12-23T09:05:27.844Z",
+      "elapsed_ms": 1110.786,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-17",
+      "response_revision": 1,
+      "result_id": "R-2cc07b28-da2a-4a2f-9340-66fbe78f54cd",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-18",
+      "started_at": "2026-12-23T09:05:26.734Z",
+      "ended_at": "2026-12-23T09:05:27.874Z",
+      "elapsed_ms": 1140.038,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-18",
+      "response_revision": 1,
+      "result_id": "R-373d1526-edfd-49a0-9390-f6f4a4535606",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-19",
+      "started_at": "2026-12-23T09:05:26.734Z",
+      "ended_at": "2026-12-23T09:05:27.882Z",
+      "elapsed_ms": 1147.907,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-19",
+      "response_revision": 1,
+      "result_id": "R-23da840e-1351-4262-bc6d-26eb5a9f3a37",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 1,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-20",
+      "started_at": "2026-12-23T09:05:26.734Z",
+      "ended_at": "2026-12-23T09:05:27.918Z",
+      "elapsed_ms": 1183.225,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-1-20",
+      "response_revision": 1,
+      "result_id": "R-45e81d7a-e08c-44bd-8b4c-78863af14059",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-1",
+      "started_at": "2026-12-23T09:05:27.918Z",
+      "ended_at": "2026-12-23T09:05:28.606Z",
+      "elapsed_ms": 688.599,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-1",
+      "response_revision": 1,
+      "result_id": "R-d61021bc-034d-4468-b79b-d465d6b61272",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-2",
+      "started_at": "2026-12-23T09:05:27.918Z",
+      "ended_at": "2026-12-23T09:05:28.605Z",
+      "elapsed_ms": 687.477,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-2",
+      "response_revision": 1,
+      "result_id": "R-35aeea75-2f75-4063-9d90-ab2f36ac7292",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-3",
+      "started_at": "2026-12-23T09:05:27.918Z",
+      "ended_at": "2026-12-23T09:05:28.608Z",
+      "elapsed_ms": 689.918,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-3",
+      "response_revision": 1,
+      "result_id": "R-810479ff-4c2f-487a-a24f-efecad2b7acf",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-4",
+      "started_at": "2026-12-23T09:05:27.918Z",
+      "ended_at": "2026-12-23T09:05:28.607Z",
+      "elapsed_ms": 688.951,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-4",
+      "response_revision": 1,
+      "result_id": "R-18dd49fa-879d-4fc9-8bcc-b7118924e5f9",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-5",
+      "started_at": "2026-12-23T09:05:27.918Z",
+      "ended_at": "2026-12-23T09:05:28.609Z",
+      "elapsed_ms": 690.588,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-5",
+      "response_revision": 1,
+      "result_id": "R-4fe0a44e-5631-42b3-9f5e-4848d315adfe",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-6",
+      "started_at": "2026-12-23T09:05:27.918Z",
+      "ended_at": "2026-12-23T09:05:28.635Z",
+      "elapsed_ms": 716.309,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-6",
+      "response_revision": 1,
+      "result_id": "R-581277fb-56c4-48ad-be4f-4f15a2ad63a3",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-7",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.667Z",
+      "elapsed_ms": 748.132,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-7",
+      "response_revision": 1,
+      "result_id": "R-bbf2b9ea-f1ab-4d70-9743-cbd29dab808c",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-8",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.713Z",
+      "elapsed_ms": 794.255,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-8",
+      "response_revision": 1,
+      "result_id": "R-034f1287-fcaa-49fc-9e88-f7cfd75e2319",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-9",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.739Z",
+      "elapsed_ms": 820.521,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-9",
+      "response_revision": 1,
+      "result_id": "R-c315040b-322f-48a0-80b6-09bc2d51d033",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-10",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.772Z",
+      "elapsed_ms": 853.576,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-10",
+      "response_revision": 1,
+      "result_id": "R-00873f32-2708-4920-9128-ca626f7514f1",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-11",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.785Z",
+      "elapsed_ms": 865.97,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-11",
+      "response_revision": 1,
+      "result_id": "R-d42a5221-81a7-468d-8a65-d729023a86e5",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-12",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.811Z",
+      "elapsed_ms": 892.13,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-12",
+      "response_revision": 1,
+      "result_id": "R-b1f624c1-89d4-4cee-be8c-e1678d47dc38",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-13",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.845Z",
+      "elapsed_ms": 926.171,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-13",
+      "response_revision": 1,
+      "result_id": "R-a37d6053-f4b1-4288-b2e5-c8dcd129fe82",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-14",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.867Z",
+      "elapsed_ms": 947.92,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-14",
+      "response_revision": 1,
+      "result_id": "R-6fed32bf-8468-484d-8e6a-ea98e31a3131",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-15",
+      "started_at": "2026-12-23T09:05:27.919Z",
+      "ended_at": "2026-12-23T09:05:28.884Z",
+      "elapsed_ms": 964.543,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-15",
+      "response_revision": 1,
+      "result_id": "R-4abb623e-4ea6-481e-af2f-591ce04f54da",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-16",
+      "started_at": "2026-12-23T09:05:27.920Z",
+      "ended_at": "2026-12-23T09:05:28.906Z",
+      "elapsed_ms": 986.643,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-16",
+      "response_revision": 1,
+      "result_id": "R-972e4ade-0494-479c-af70-ff9b79a601a2",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-17",
+      "started_at": "2026-12-23T09:05:27.920Z",
+      "ended_at": "2026-12-23T09:05:28.915Z",
+      "elapsed_ms": 995.269,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-17",
+      "response_revision": 1,
+      "result_id": "R-30dc6b6c-e06a-4cc7-87f3-99845f4f2e98",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-18",
+      "started_at": "2026-12-23T09:05:27.920Z",
+      "ended_at": "2026-12-23T09:05:28.940Z",
+      "elapsed_ms": 1020.446,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-18",
+      "response_revision": 1,
+      "result_id": "R-da78af99-2768-4cf3-896e-9ceaf6752574",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-19",
+      "started_at": "2026-12-23T09:05:27.920Z",
+      "ended_at": "2026-12-23T09:05:28.955Z",
+      "elapsed_ms": 1034.758,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-19",
+      "response_revision": 1,
+      "result_id": "R-f738776c-526e-4348-85c2-0b526d61f3d9",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 2,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-20",
+      "started_at": "2026-12-23T09:05:27.920Z",
+      "ended_at": "2026-12-23T09:05:28.982Z",
+      "elapsed_ms": 1061.943,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-2-20",
+      "response_revision": 1,
+      "result_id": "R-0325e624-45fa-44d2-83db-497c7692e03b",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-1",
+      "started_at": "2026-12-23T09:05:28.982Z",
+      "ended_at": "2026-12-23T09:05:29.660Z",
+      "elapsed_ms": 678.447,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-1",
+      "response_revision": 1,
+      "result_id": "R-629b14dc-a9f0-4f95-935a-66150ca86062",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-2",
+      "started_at": "2026-12-23T09:05:28.982Z",
+      "ended_at": "2026-12-23T09:05:29.655Z",
+      "elapsed_ms": 672.876,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-2",
+      "response_revision": 1,
+      "result_id": "R-0353bb96-737f-40f5-93a1-a4fe5b986895",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-3",
+      "started_at": "2026-12-23T09:05:28.982Z",
+      "ended_at": "2026-12-23T09:05:29.650Z",
+      "elapsed_ms": 667.427,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-3",
+      "response_revision": 1,
+      "result_id": "R-f68de3b9-cef2-497b-8d25-652f873b06c6",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-4",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.648Z",
+      "elapsed_ms": 665.266,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-4",
+      "response_revision": 1,
+      "result_id": "R-b7c74838-c859-4589-bf40-7f56627a022f",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-5",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.657Z",
+      "elapsed_ms": 673.943,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-5",
+      "response_revision": 1,
+      "result_id": "R-3a167a8e-de0b-4678-b01a-f6bf5b8262ed",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-6",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.665Z",
+      "elapsed_ms": 682.382,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-6",
+      "response_revision": 1,
+      "result_id": "R-d42f855f-e0c7-4ef4-ba37-1f07177c827b",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-7",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.702Z",
+      "elapsed_ms": 718.831,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-7",
+      "response_revision": 1,
+      "result_id": "R-4bdfae12-7266-4a41-a1e6-14a15fcca9ab",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-8",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.767Z",
+      "elapsed_ms": 784.226,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-8",
+      "response_revision": 1,
+      "result_id": "R-8b750529-2063-4c90-92c3-1bacb017e6c8",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-9",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.790Z",
+      "elapsed_ms": 806.973,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-9",
+      "response_revision": 1,
+      "result_id": "R-f900be89-b88f-4d4f-8402-43e65850eadd",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-10",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.802Z",
+      "elapsed_ms": 818.468,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-10",
+      "response_revision": 1,
+      "result_id": "R-40c613f1-715f-4159-a19d-211fd8f4d875",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-11",
+      "started_at": "2026-12-23T09:05:28.983Z",
+      "ended_at": "2026-12-23T09:05:29.829Z",
+      "elapsed_ms": 846.029,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-11",
+      "response_revision": 1,
+      "result_id": "R-3c2bacf1-69cd-4c11-a2f3-e6bf89acc97d",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-12",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.848Z",
+      "elapsed_ms": 864.728,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-12",
+      "response_revision": 1,
+      "result_id": "R-5ae49157-626d-41fc-b826-3182977aae07",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-13",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.886Z",
+      "elapsed_ms": 902.789,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-13",
+      "response_revision": 1,
+      "result_id": "R-0a3a65f9-ac9a-4833-9111-d2f23beb5f83",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-14",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.901Z",
+      "elapsed_ms": 917.369,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-14",
+      "response_revision": 1,
+      "result_id": "R-65732bc5-f37f-4d66-a86d-6a764821b7f2",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-15",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.928Z",
+      "elapsed_ms": 944.129,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-15",
+      "response_revision": 1,
+      "result_id": "R-71cec46f-6cbb-402b-950d-6107345a6cb9",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-16",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.957Z",
+      "elapsed_ms": 973.086,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-16",
+      "response_revision": 1,
+      "result_id": "R-6b717858-fbec-48f9-b9c3-a0ddb0ceeacb",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-17",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.958Z",
+      "elapsed_ms": 973.648,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-17",
+      "response_revision": 1,
+      "result_id": "R-1d65788f-9c29-49b3-af9d-891eae622042",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-18",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.975Z",
+      "elapsed_ms": 991.316,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-18",
+      "response_revision": 1,
+      "result_id": "R-cb59fb94-22c1-423c-abb8-565e378de930",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-19",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:29.996Z",
+      "elapsed_ms": 1011.703,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-19",
+      "response_revision": 1,
+      "result_id": "R-da39cf98-e8d4-4d93-ac24-7dd5787d7804",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 3,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-20",
+      "started_at": "2026-12-23T09:05:28.984Z",
+      "ended_at": "2026-12-23T09:05:30.035Z",
+      "elapsed_ms": 1051.041,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-3-20",
+      "response_revision": 1,
+      "result_id": "R-d9fbe000-1902-411d-a2dd-9cc3f1362ecc",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-1",
+      "started_at": "2026-12-23T09:05:30.035Z",
+      "ended_at": "2026-12-23T09:05:30.735Z",
+      "elapsed_ms": 699.91,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-1",
+      "response_revision": 1,
+      "result_id": "R-6103a97d-5643-4ccc-8ff5-4dbea3682532",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-2",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.727Z",
+      "elapsed_ms": 690.866,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-2",
+      "response_revision": 1,
+      "result_id": "R-034063fd-fe88-4f50-b464-07941e698f65",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-3",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.720Z",
+      "elapsed_ms": 684.035,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-3",
+      "response_revision": 1,
+      "result_id": "R-3b9b6e67-2551-47b2-b31d-11a3f121a94d",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-4",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.731Z",
+      "elapsed_ms": 695.342,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-4",
+      "response_revision": 1,
+      "result_id": "R-ec506410-f4f3-4401-8b41-14bda1c5b496",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-5",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.741Z",
+      "elapsed_ms": 705.336,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-5",
+      "response_revision": 1,
+      "result_id": "R-9c45ccec-7b22-46d2-adbc-0a92350beb07",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-6",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.725Z",
+      "elapsed_ms": 688.396,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-6",
+      "response_revision": 1,
+      "result_id": "R-ba2753a2-60b1-4d13-937b-a27091fab49b",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-7",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.733Z",
+      "elapsed_ms": 696.724,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-7",
+      "response_revision": 1,
+      "result_id": "R-2bc387d3-d564-49fc-9a93-46720dfa7d0d",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-8",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.809Z",
+      "elapsed_ms": 772.465,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-8",
+      "response_revision": 1,
+      "result_id": "R-62eab599-550a-4990-a83f-18f8df072df9",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-9",
+      "started_at": "2026-12-23T09:05:30.036Z",
+      "ended_at": "2026-12-23T09:05:30.811Z",
+      "elapsed_ms": 774.211,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-9",
+      "response_revision": 1,
+      "result_id": "R-68704096-7162-46c2-8581-2cd472b08a4a",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-10",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:30.854Z",
+      "elapsed_ms": 817.135,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-10",
+      "response_revision": 1,
+      "result_id": "R-91bd3b71-e880-4ca5-9a43-a7a19119436f",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-11",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:30.874Z",
+      "elapsed_ms": 837.123,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-11",
+      "response_revision": 1,
+      "result_id": "R-d88ff862-9fe2-4fd9-9b92-22e6fcf42538",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-12",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:30.909Z",
+      "elapsed_ms": 871.753,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-12",
+      "response_revision": 1,
+      "result_id": "R-644ed920-b170-491a-b284-0b83088cd7d4",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-13",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:30.919Z",
+      "elapsed_ms": 882.39,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-13",
+      "response_revision": 1,
+      "result_id": "R-fdb4f3b1-a29c-46cc-b41b-c0555afaf9a4",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-14",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:30.953Z",
+      "elapsed_ms": 916.119,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-14",
+      "response_revision": 1,
+      "result_id": "R-610a90fb-d625-4499-8bdf-8a7fbdbddab3",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-15",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:30.985Z",
+      "elapsed_ms": 948.098,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-15",
+      "response_revision": 1,
+      "result_id": "R-5b069781-3e77-475c-8608-25abfd80d880",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-16",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:31.009Z",
+      "elapsed_ms": 971.967,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-16",
+      "response_revision": 1,
+      "result_id": "R-c78e2c2d-f2cc-4622-9427-393fe5bf80bd",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-17",
+      "started_at": "2026-12-23T09:05:30.037Z",
+      "ended_at": "2026-12-23T09:05:31.018Z",
+      "elapsed_ms": 980.253,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-17",
+      "response_revision": 1,
+      "result_id": "R-864198f6-7f9f-4b1c-8d8c-16d5c5175f17",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-18",
+      "started_at": "2026-12-23T09:05:30.038Z",
+      "ended_at": "2026-12-23T09:05:31.051Z",
+      "elapsed_ms": 1013.047,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-18",
+      "response_revision": 1,
+      "result_id": "R-fb273498-a6ea-4f3b-8c5c-0ff6e37c9b6d",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-19",
+      "started_at": "2026-12-23T09:05:30.038Z",
+      "ended_at": "2026-12-23T09:05:31.067Z",
+      "elapsed_ms": 1028.971,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-19",
+      "response_revision": 1,
+      "result_id": "R-be580f7b-809a-414d-ad71-e6b303d28337",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 4,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-20",
+      "started_at": "2026-12-23T09:05:30.038Z",
+      "ended_at": "2026-12-23T09:05:31.102Z",
+      "elapsed_ms": 1064.226,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-4-20",
+      "response_revision": 1,
+      "result_id": "R-381d33e5-18dd-40e2-986c-2a8335457953",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-1",
+      "started_at": "2026-12-23T09:05:31.102Z",
+      "ended_at": "2026-12-23T09:05:31.809Z",
+      "elapsed_ms": 706.605,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-1",
+      "response_revision": 1,
+      "result_id": "R-029cbe10-cc1b-4de4-8be6-8ba6a5f5b9f9",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-2",
+      "started_at": "2026-12-23T09:05:31.102Z",
+      "ended_at": "2026-12-23T09:05:31.813Z",
+      "elapsed_ms": 710.838,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-2",
+      "response_revision": 1,
+      "result_id": "R-f147eccd-d07c-415b-9a12-55aa9afbe75a",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-3",
+      "started_at": "2026-12-23T09:05:31.102Z",
+      "ended_at": "2026-12-23T09:05:31.788Z",
+      "elapsed_ms": 685.976,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-3",
+      "response_revision": 1,
+      "result_id": "R-b28531c0-d146-41ac-8e80-e636235c4d51",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-4",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.800Z",
+      "elapsed_ms": 697.568,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-4",
+      "response_revision": 1,
+      "result_id": "R-aa9b3369-34c0-4ccc-861d-41a89c7c55e9",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-5",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.814Z",
+      "elapsed_ms": 711.54,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-5",
+      "response_revision": 1,
+      "result_id": "R-5c9c3f33-2ca1-40ff-84aa-ce04558c5ebf",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-6",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.798Z",
+      "elapsed_ms": 695.077,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-6",
+      "response_revision": 1,
+      "result_id": "R-1e9c24bf-7407-4b64-9aa7-de0ffc0fa9ef",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-7",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.828Z",
+      "elapsed_ms": 724.986,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-7",
+      "response_revision": 1,
+      "result_id": "R-e9fd73c6-f75c-4ed8-9ede-3e02d50589ec",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-8",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.882Z",
+      "elapsed_ms": 778.527,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-8",
+      "response_revision": 1,
+      "result_id": "R-8de03511-168f-4b91-b333-3b69d1c6a9dd",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-9",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.902Z",
+      "elapsed_ms": 799.168,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-9",
+      "response_revision": 1,
+      "result_id": "R-3067a337-68f6-49f6-ac12-d3d15bdd4d22",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-10",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.939Z",
+      "elapsed_ms": 836.128,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-10",
+      "response_revision": 1,
+      "result_id": "R-31fcedab-e81f-4e45-a5c5-72ed9dda55b5",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-11",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.961Z",
+      "elapsed_ms": 858.115,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-11",
+      "response_revision": 1,
+      "result_id": "R-34ab8620-62be-4b59-bd65-bffb0a448376",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-12",
+      "started_at": "2026-12-23T09:05:31.103Z",
+      "ended_at": "2026-12-23T09:05:31.976Z",
+      "elapsed_ms": 872.445,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-12",
+      "response_revision": 1,
+      "result_id": "R-847a33ce-668d-4cd2-a55a-1dcedf7e7ebd",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-13",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.001Z",
+      "elapsed_ms": 897.961,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-13",
+      "response_revision": 1,
+      "result_id": "R-5adc1f0e-34c9-41a3-b76c-742375739140",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-14",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.032Z",
+      "elapsed_ms": 927.877,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-14",
+      "response_revision": 1,
+      "result_id": "R-1a29a22f-faa2-4a8e-bc90-241a9ae356ff",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-15",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.060Z",
+      "elapsed_ms": 955.996,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-15",
+      "response_revision": 1,
+      "result_id": "R-84e115d6-b0ab-46b4-b983-ef6c2c239bbd",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-16",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.091Z",
+      "elapsed_ms": 987.321,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-16",
+      "response_revision": 1,
+      "result_id": "R-3d8e4620-1fe6-469b-9f62-d47d78ef9de3",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-17",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.097Z",
+      "elapsed_ms": 993.346,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-17",
+      "response_revision": 1,
+      "result_id": "R-ec0d2bc1-6718-439f-a20f-bd7c4e5c3090",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-18",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.120Z",
+      "elapsed_ms": 1015.981,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-18",
+      "response_revision": 1,
+      "result_id": "R-c7056d97-ea88-4d77-be0e-30c94fd62425",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-19",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.139Z",
+      "elapsed_ms": 1035.273,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-19",
+      "response_revision": 1,
+      "result_id": "R-8f708d3e-b763-45a8-97bb-97706cc857ad",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    },
+    {
+      "batch": 5,
+      "query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-20",
+      "started_at": "2026-12-23T09:05:31.104Z",
+      "ended_at": "2026-12-23T09:05:32.166Z",
+      "elapsed_ms": 1061.96,
+      "http_status": 200,
+      "state": "results",
+      "response_query_id": "Q-b356c10f-4e41-4051-a1b5-adac0d742631-20-5-20",
+      "response_revision": 1,
+      "result_id": "R-9e629544-a1a1-4083-a541-2c8a4897097a",
+      "coverage_complete": true,
+      "outcome": "correct",
+      "ranking": [
+        "I-JD-SP-TEACHER-1",
+        "I-JD-SP-BEIAN-1",
+        "I-JD-SP-CJDL-METRO-1",
+        "I-JD-SP-SHUTTLE-1"
+      ],
+      "applicable": [
+        {
+          "plan_id": "P-JD-SP-SHUTTLE",
+          "itinerary_id": "I-JD-SP-SHUTTLE-1",
+          "arrive_at": "2026-11-06T13:15:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-TEACHER",
+          "itinerary_id": "I-JD-SP-TEACHER-1",
+          "arrive_at": "2026-11-06T11:00:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-BEIAN",
+          "itinerary_id": "I-JD-SP-BEIAN-1",
+          "arrive_at": "2026-11-06T11:31:00+08:00"
+        },
+        {
+          "plan_id": "P-JD-SP-CJDL-METRO",
+          "itinerary_id": "I-JD-SP-CJDL-METRO-1",
+          "arrive_at": "2026-11-06T11:42:00+08:00"
+        }
+      ],
+      "mismatch": [],
+      "transport": null
+    }
+  ],
+  "resources": [
+    {
+      "elapsed_ms": 101.212,
+      "cpu_percent": 81.179,
+      "memory_used_bytes": 24157040640
+    },
+    {
+      "elapsed_ms": 209.109,
+      "cpu_percent": 92.063,
+      "memory_used_bytes": 24165015552
+    },
+    {
+      "elapsed_ms": 344.66,
+      "cpu_percent": 99.309,
+      "memory_used_bytes": 24218644480
+    },
+    {
+      "elapsed_ms": 446.306,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24233529344
+    },
+    {
+      "elapsed_ms": 575.454,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24269000704
+    },
+    {
+      "elapsed_ms": 658.16,
+      "cpu_percent": 98.912,
+      "memory_used_bytes": 24285986816
+    },
+    {
+      "elapsed_ms": 792.336,
+      "cpu_percent": 97.708,
+      "memory_used_bytes": 24298639360
+    },
+    {
+      "elapsed_ms": 864.249,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24279621632
+    },
+    {
+      "elapsed_ms": 970.051,
+      "cpu_percent": 92.809,
+      "memory_used_bytes": 24250806272
+    },
+    {
+      "elapsed_ms": 1077.42,
+      "cpu_percent": 68.865,
+      "memory_used_bytes": 24179060736
+    },
+    {
+      "elapsed_ms": 1187.282,
+      "cpu_percent": 26.052,
+      "memory_used_bytes": 24109772800
+    },
+    {
+      "elapsed_ms": 1296.249,
+      "cpu_percent": 37.342,
+      "memory_used_bytes": 24124903424
+    },
+    {
+      "elapsed_ms": 1404.034,
+      "cpu_percent": 73.598,
+      "memory_used_bytes": 24168382464
+    },
+    {
+      "elapsed_ms": 1517.166,
+      "cpu_percent": 93.771,
+      "memory_used_bytes": 24223129600
+    },
+    {
+      "elapsed_ms": 1639.681,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24261644288
+    },
+    {
+      "elapsed_ms": 1733.788,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24299368448
+    },
+    {
+      "elapsed_ms": 1876.909,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24269983744
+    },
+    {
+      "elapsed_ms": 1960.874,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24271040512
+    },
+    {
+      "elapsed_ms": 2067.25,
+      "cpu_percent": 89.403,
+      "memory_used_bytes": 24219152384
+    },
+    {
+      "elapsed_ms": 2176.873,
+      "cpu_percent": 57.127,
+      "memory_used_bytes": 24163278848
+    },
+    {
+      "elapsed_ms": 2288.202,
+      "cpu_percent": 30.931,
+      "memory_used_bytes": 24092139520
+    },
+    {
+      "elapsed_ms": 2397.402,
+      "cpu_percent": 67.255,
+      "memory_used_bytes": 24104325120
+    },
+    {
+      "elapsed_ms": 2508.187,
+      "cpu_percent": 89.815,
+      "memory_used_bytes": 24158650368
+    },
+    {
+      "elapsed_ms": 2617.231,
+      "cpu_percent": 97.343,
+      "memory_used_bytes": 24210665472
+    },
+    {
+      "elapsed_ms": 2740.491,
+      "cpu_percent": 98.28,
+      "memory_used_bytes": 24261853184
+    },
+    {
+      "elapsed_ms": 2846.369,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24305930240
+    },
+    {
+      "elapsed_ms": 2938.812,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24236908544
+    },
+    {
+      "elapsed_ms": 3040.93,
+      "cpu_percent": 91.991,
+      "memory_used_bytes": 24227549184
+    },
+    {
+      "elapsed_ms": 3145.447,
+      "cpu_percent": 87.665,
+      "memory_used_bytes": 24186241024
+    },
+    {
+      "elapsed_ms": 3248.546,
+      "cpu_percent": 46.295,
+      "memory_used_bytes": 24109518848
+    },
+    {
+      "elapsed_ms": 3361.164,
+      "cpu_percent": 20.684,
+      "memory_used_bytes": 24073392128
+    },
+    {
+      "elapsed_ms": 3470.588,
+      "cpu_percent": 56.189,
+      "memory_used_bytes": 24116412416
+    },
+    {
+      "elapsed_ms": 3579.959,
+      "cpu_percent": 85.925,
+      "memory_used_bytes": 24173432832
+    },
+    {
+      "elapsed_ms": 3692.752,
+      "cpu_percent": 98.176,
+      "memory_used_bytes": 24230588416
+    },
+    {
+      "elapsed_ms": 3798.939,
+      "cpu_percent": 98.298,
+      "memory_used_bytes": 24270307328
+    },
+    {
+      "elapsed_ms": 3912.081,
+      "cpu_percent": 96.55,
+      "memory_used_bytes": 24311742464
+    },
+    {
+      "elapsed_ms": 4006.516,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24240824320
+    },
+    {
+      "elapsed_ms": 4108.832,
+      "cpu_percent": 92.148,
+      "memory_used_bytes": 24241090560
+    },
+    {
+      "elapsed_ms": 4216.11,
+      "cpu_percent": 64.176,
+      "memory_used_bytes": 24182226944
+    },
+    {
+      "elapsed_ms": 4324.1,
+      "cpu_percent": 45.237,
+      "memory_used_bytes": 24115757056
+    },
+    {
+      "elapsed_ms": 4434.364,
+      "cpu_percent": 22.977,
+      "memory_used_bytes": 24083349504
+    },
+    {
+      "elapsed_ms": 4543.084,
+      "cpu_percent": 59.039,
+      "memory_used_bytes": 24128708608
+    },
+    {
+      "elapsed_ms": 4652.006,
+      "cpu_percent": 81.391,
+      "memory_used_bytes": 24188649472
+    },
+    {
+      "elapsed_ms": 4762.295,
+      "cpu_percent": 92.873,
+      "memory_used_bytes": 24240488448
+    },
+    {
+      "elapsed_ms": 4879.404,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24284553216
+    },
+    {
+      "elapsed_ms": 4994.465,
+      "cpu_percent": 97.443,
+      "memory_used_bytes": 24321789952
+    },
+    {
+      "elapsed_ms": 5082.306,
+      "cpu_percent": 100,
+      "memory_used_bytes": 24260464640
+    },
+    {
+      "elapsed_ms": 5193.329,
+      "cpu_percent": 90.244,
+      "memory_used_bytes": 24242401280
+    },
+    {
+      "elapsed_ms": 5302.784,
+      "cpu_percent": 78.649,
+      "memory_used_bytes": 24189317120
+    },
+    {
+      "elapsed_ms": 5411.006,
+      "cpu_percent": 47.461,
+      "memory_used_bytes": 24124518400
+    },
+    {
+      "elapsed_ms": 5439.245,
+      "cpu_percent": 25.768,
+      "memory_used_bytes": 24098447360
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "git_revision": "c825a1c97e3f7a6f6f2977419f841dc17c2f2c8f",
+  "environment": {
+    "platform": "win32",
+    "version": "10.0.26300",
+    "cpu_model": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+    "logical_cpu_count": 16,
+    "memory_total_bytes": 29860155392,
+    "node": "v24.14.0",
+    "python": "Python 3.14.10"
+  },
+  "port": 3100,
+  "timeout_ms": 15000,
+  "resource_interval_ms": 100,
+  "plan_count": 7,
+  "plan_sha256": "1aee0ea9872da8f446e94292a42b137dc66d6ef517e4557b23cf8bf67c583fe2",
+  "fixture_sha256": "f4ee4f779a4bf421383c6c30bbd655a9bc2d263448ebc6482a0bfb7fb2934740",
+  "request": {
+    "query_id": "Q-DEMO-SP-01-DUR",
+    "request_revision": 1,
+    "conditions": {
+      "origin": {
+        "place_id": "CAMPUS-JD",
+        "name": "同济大学嘉定校区",
+        "longitude": 121.21416,
+        "latitude": 31.286012,
+        "coordinate_system": "GCJ-02",
+        "selection_source": "manual"
+      },
+      "destination": {
+        "place_id": "CAMPUS-SP",
+        "name": "同济大学四平路校区",
+        "longitude": 121.50225,
+        "latitude": 31.282587,
+        "coordinate_system": "GCJ-02",
+        "selection_source": "manual"
+      },
+      "departure_mode": "earliest",
+      "departure_at": "2026-11-06T09:40:00+08:00",
+      "latest_arrival_at": "2026-11-06T14:00:00+08:00",
+      "timezone": "Asia/Shanghai",
+      "identity_category": "student",
+      "luggage": null,
+      "preferences": [
+        "duration_s"
+      ]
+    }
+  },
+  "run_id": "b356c10f-4e41-4051-a1b5-adac0d742631",
+  "started_at": "2026-12-23T09:04:29.255Z",
+  "finished_at": "2026-12-23T09:05:32.191Z",
+  "groups": [
+    {
+      "concurrency": 1,
+      "rounds": 100,
+      "requests": 100,
+      "wall_ms": 38036.996,
+      "counts": {
+        "correct": 100,
+        "incorrect": 0,
+        "no_match": 0,
+        "failure": 0,
+        "timeout": 0
+      },
+      "mean_ms": 380.303,
+      "p95_ms": 426.387,
+      "correct_percent": 100,
+      "correct_within_3000_ms_percent": 100,
+      "effective_requests_per_second": 2.629,
+      "cpu_peak_percent": 82.815,
+      "memory_peak_mib": 23108.152,
+      "resource_samples": 351
+    },
+    {
+      "concurrency": 5,
+      "rounds": 20,
+      "requests": 100,
+      "wall_ms": 9843.365,
+      "counts": {
+        "correct": 100,
+        "incorrect": 0,
+        "no_match": 0,
+        "failure": 0,
+        "timeout": 0
+      },
+      "mean_ms": 454.262,
+      "p95_ms": 572.964,
+      "correct_percent": 100,
+      "correct_within_3000_ms_percent": 100,
+      "effective_requests_per_second": 10.159,
+      "cpu_peak_percent": 100,
+      "memory_peak_mib": 23156.102,
+      "resource_samples": 91
+    },
+    {
+      "concurrency": 10,
+      "rounds": 10,
+      "requests": 100,
+      "wall_ms": 6894.404,
+      "counts": {
+        "correct": 100,
+        "incorrect": 0,
+        "no_match": 0,
+        "failure": 0,
+        "timeout": 0
+      },
+      "mean_ms": 588.391,
+      "p95_ms": 739.703,
+      "correct_percent": 100,
+      "correct_within_3000_ms_percent": 100,
+      "effective_requests_per_second": 14.505,
+      "cpu_peak_percent": 100,
+      "memory_peak_mib": 23241.813,
+      "resource_samples": 64
+    },
+    {
+      "concurrency": 20,
+      "rounds": 5,
+      "requests": 100,
+      "wall_ms": 5438.832,
+      "counts": {
+        "correct": 100,
+        "incorrect": 0,
+        "no_match": 0,
+        "failure": 0,
+        "timeout": 0
+      },
+      "mean_ms": 869.333,
+      "p95_ms": 1076.493,
+      "correct_percent": 100,
+      "correct_within_3000_ms_percent": 100,
+      "effective_requests_per_second": 18.386,
+      "cpu_peak_percent": 100,
+      "memory_peak_mib": 23195.066,
+      "resource_samples": 51
+    }
+  ]
+}
