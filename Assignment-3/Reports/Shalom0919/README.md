@@ -11,6 +11,9 @@
 | [module-validation-report.md](module-validation-report.md) | 模块实现与验证报告 | 模块能力演进、双方向演示线路官方来源与参数边界、代表性场景输入/预期/实测对比、全量离线检查结果与生产缺口 |
 | [http-integration.json](http-integration.json) | 首轮 HTTP 实测摘录 | 多方案与双课的查询关联、班次、身份票价、攻略追问、调整边界及隔离库发布结果 |
 | [ai-development-and-contribution.md](ai-development-and-contribution.md) | 个人 AI 开发记录与成员贡献 | 作业 2 至作业 3 真实提交与交付清单、AI 辅助实施及人工核对修正实例、有效做法与工具局限反思 |
+| [假日延误复算](evidence/2026-12-23-假日延误复算-离线.md) | F-002 离线复算明细 | 两个算例六组延误的命中班次、到达时刻、截止排序与临界处理规则，附[复算脚本](evidence/holiday_delay_recalc.py)和[完整输出](evidence/2026-12-23-holiday-delay-recalc.json) |
+| [实时数据调研](evidence/2026-12-23-实时数据调研-文档核对.md) | F-003 数据来源核对 | 道路拥堵、公交实时到站、地铁客流限流、校车余座四类数据的官方来源、接入条件与缺口 |
+| [接驳改选与延误应对设计](evidence/2026-12-23-接驳改选与延误应对设计.md) | C04、F-002、F-003 后续设计 | 校车上车点改选骑行的五步计算、两阶段改进方案、预期效果与评价方法 |
 
 ## 代码与检查证据链接
 
