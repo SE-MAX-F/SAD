@@ -1,12 +1,15 @@
-# 软件实现
+# 济时出发 · 软件实现
 
-## 结论
+首次运行先用 [Windows 演示说明](demo/README.md)。脚本一次启动查询服务和维护后台，可直接做[无密钥查询](demo/README.md#不用微信也能核对查询)或[从课表查询](#课表与诊断试算联调)。开发单个模块时再用下方手动命令。
 
-本目录是“济时出发”软件代码的统一维护位置。
+| 模块 | 入口和职责 |
+| --- | --- |
+| [微信小程序](miniprogram/README.md) | 一句话查询、手动填写、从课表查询、比较方案、查看攻略与反馈 |
+| [查询服务](server/) · [行程计算](query-design/README.md) | Express 接收请求，Python 根据班次和约束筛选方案、计算时间并排序 |
+| [维护后台](server/maintenance/README.md) | 核对反馈、保存草稿、试算和发布，按版本追溯班次 |
+| [演示环境](demo/README.md#数据和日志) | 查询与维护共用本轮 SQLite 库。日常库、旧轮次与新轮次分开保存 |
 
-## 做法与步骤
-
-按小程序用户端、网页后台、服务端和测试组织代码。设计阶段围绕代表性查询、AI 条件解析和微信关键能力开展限时试验，支撑[作业 2](../../Assignment-2/README.md)的设计决策；后续按 SRS 开发计划接通查询、交互恢复和资料维护。
+[作业 2 系统设计](../../Assignment-2/README.md) · [运行复现记录](../Reports/SE-MAX-F/独立复现记录.md) · [开发与检查约定](AGENTS.md)
 
 ## Windows 演示
 
@@ -16,20 +19,21 @@
 
 ## 本地启动后端
 
-后端使用 Node.js `22.23.5`。运行 Python 脚本时使用 Python `3.13.x`，与 GitHub CI 一致。
+以下方式单独启动查询服务，适合开发。要测试反馈和发布，请改用上面的 Windows 脚本。两种方式都默认使用 3000 端口，一次只启动一种。
 
-从仓库根目录运行以下命令启动后端。
+从仓库根目录在 PowerShell 运行。使用 Node.js `22.23.5`、Python `3.13.x`。如果 `python --version` 显示旧版本，先按[当前终端的 Python 设置](../../济时出发_完整体验指南.md#环境-python-显示-38-时)切换。
 
 ```powershell
-cd Assignment-3/Implementation/server
-node -v
-npm ci
-npm run dev
+node --version
+python --version
+Set-Location -LiteralPath 'Assignment-3/Implementation/server'
+npm.cmd ci --registry=https://registry.npmjs.org/ --ignore-scripts --no-audit --no-fund
+npm.cmd run dev
 ```
 
 在浏览器打开 `http://127.0.0.1:3000/` 查看服务状态。页面自动检查 `/health`，收到 HTTP 200 和 `{"status":"ok"}` 时显示「服务运行正常」。点击「查看健康检查（JSON）」可打开原始响应。按 `Ctrl+C` 停止。
 
-默认监听本机 `127.0.0.1:3000`。端口被占用时，在启动终端执行 `$env:PORT = '3001'` 后重新启动，改用 `http://127.0.0.1:3001/` 查看状态页。执行 `Remove-Item Env:PORT` 可恢复默认端口。
+默认监听本机 `127.0.0.1:3000`。端口被占用时，在启动终端执行 `$env:PORT = '3100'` 后重新启动，改用 `http://127.0.0.1:3100/` 查看状态页。下方命令和小程序默认连接 3000，若切换端口须同步调整请求地址。执行 `Remove-Item Env:PORT` 可恢复默认端口。
 
 ## 查询分流与复测
 
@@ -39,7 +43,7 @@ npm run dev
 
 1. 在高德开放平台创建应用，添加 **Web 服务** Key。
 2. 在仓库根目录创建 `.env.amap.local`，填写下面的一行。此文件由 Git 忽略。团队的既有 `AMAP_WEB_SERVICE_KEY` 配置也可继续使用；部署可通过服务端环境变量设置 `AMAP_WEB_KEY`。
-3. 从仓库根目录进入 `Assignment-3/Implementation/server`，首次运行执行 `npm ci`，然后执行 `npm run dev`。修改 Key 后重启普通后端。
+3. 按[Windows 演示说明](demo/README.md)启动，或按[手动步骤](#本地启动后端)运行查询服务。修改 Key 后用原方式重启。
 4. 微信开发者工具使用本项目的小程序目录，在首页点「手动填写」。先点选起终点的校区，或搜索地名和地址并选择匹配地点，然后点「查询方案」。出发时间默认由服务端取上海当前时间，可改为指定日期和时间。地点关键词及所选地点的算路请求由服务端发往高德。选择校区时，首末段以校区参考点为准。
 
 ```dotenv
@@ -63,7 +67,9 @@ AMAP_WEB_KEY=填写高德Web服务Key
 
 ## 普通查询联调
 
-后端启动后，在仓库根目录的另一个 PowerShell 终端运行以下命令。确保启动后端的终端可执行 `python`。
+本节使用 `normal` 合成数据。使用 Windows 演示库时，请改用[固定班次查询](demo/README.md#不用微信也能核对查询)。要单独复测 `normal`，按[本地启动后端](#本地启动后端)进入 `server`，在 `npm.cmd run dev` 前先执行 `$env:JISHICHUFA_PLAN_DATA = (Resolve-Path '../query-design/samples/normal/plan-data.json').Path`，测完关闭该终端。
+
+在仓库根目录的另一个 PowerShell 终端运行以下命令。
 
 ```powershell
 $querySample = 'Assignment-3/Implementation/query-design/samples/normal/query-request.json'
@@ -80,14 +86,14 @@ Express 通过 UTF-8 JSON 调用 [Python 查询入口](query-design/README.md#�
 
 ## 课表与诊断试算联调
 
-以演示线路启动 Express。在 `server` 目录执行以下命令。
+**已启动 Windows 演示环境时，跳过下面两行，直接运行课表样例。** 手动启动时，在 `server` 目录运行下面两行，使用固定线路文件。
 
 ```powershell
 $env:JISHICHUFA_PLAN_DATA = (Resolve-Path '../query-design/data/demo-route.json').Path
-npm run dev
+npm.cmd run dev
 ```
 
-从仓库根目录的另一个 PowerShell 终端运行。样例日期固定，用于复现离线演示。
+在仓库根目录的 PowerShell 中运行以下课表样例。直接导入两门课的 JSON，无需个人课表、图片识别或外部密钥。访问令牌只用于本次请求。
 
 ```powershell
 $url = 'http://127.0.0.1:3000/api/v1'
@@ -104,10 +110,14 @@ $selection = @{
 $headers = @{ Authorization = "Bearer $($imported.timetable_access.token)" }
 $conditions = Invoke-RestMethod -Method Post -Uri "$url/timetables/$($imported.timetable_id)/conditions" -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $selection
 $result = Invoke-RestMethod -Method Post -Uri "$url/queries" -ContentType 'application/json; charset=utf-8' -Body ($conditions.query_request | ConvertTo-Json -Depth 12)
-$result.ranking
+$conditions.query_request.conditions | Select-Object departure_at, latest_arrival_at | Format-List
+foreach ($id in $result.ranking.ranked) {
+  $candidate = $result.candidate_outcomes | Where-Object { $_.itinerary.itinerary_id -eq $id }
+  [PSCustomObject]@{ Plan = $candidate.plan_id; Arrival = $candidate.itinerary.arrive_at }
+}
 ```
 
-核对最早 09:40 离开嘉定、最晚 14:00 到达四平路，排序依次为教师班车、北安跨线和定班车。选一门课且出发时刻缺失时，按 `clarification` 提示补填。校区级定位保留教室字段及地点精度。 [预期结果](query-design/data/expected/01-timetable-cross-campus.json)
+样例按上海时间，最早 09:40 离开嘉定、最晚 14:00 到达四平路。按「最早到达」有 4 条方案，依次为教师班车 11:00、北安跨线 11:31、经昌吉东路的地铁 11:42、直达定班车 13:15。选一门课且出发时刻缺失时，按 `clarification` 提示补填。校区级定位保留教室字段及地点精度。 [预期结果](query-design/data/expected/01-timetable-cross-campus.json)
 
 含最晚到达条件的查询返回 `adjustment_options` 和 `adjustment_issues`。页面仅将 `adjustment_options` 引用的候选展示为可采纳。确认时仍调用 `POST /api/v1/queries`，用新查询 ID 和递增修订提交该候选的 `adjusted_conditions`，外加 `adjustment_selection` 中的原结果 ID 和候选 ID。历史算例可核对诊断依据与过时提示，现场演示采纳时使用仍未过去的出发时刻。 [查询与试算接口](../../Assignment-2/Interfaces/服务接口与恢复约定.md#83-查询诊断与试算接口)
 
