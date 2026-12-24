@@ -1,46 +1,59 @@
-# 济时出发 JiGo——同济师生出行决策与攻略微信小程序
+# 济时出发 JiGo
 
-## 结论
+**同济师生的出行查询与乘车攻略微信小程序。** 说出「明天上午九点四十从嘉定校区去四平路校区，我是学生」，也可以手动填写或从课表查询。系统结合上车点、班次、换乘、票价和预约条件，算出能赶上的车、建议出门时间和预计到达时间。
 
-项目面向同济学生，兼顾教职工，采用微信小程序用户端、网页维护后台和服务端业务逻辑。需求调研已完成，[需求与竞品分析](Assignment-1/济时出发_需求与竞品分析.md)是当前需求基线。
+[Windows 运行说明](Assignment-3/Implementation/demo/README.md) · [完整体验指南](济时出发_完整体验指南.md) · [独立复现记录](Assignment-3/Reports/SE-MAX-F/独立复现记录.md) · [实现与接口](Assignment-3/Implementation/README.md)
 
-首版覆盖嘉定校区与四平路校区、嘉定校区与虹桥火车站及虹桥机场 T1/T2 航站楼的双向出行，提供条件查询、方案比较、攻略详情、地图衔接、问题反馈、后台维护和基础 AI 查询辅助。
+## 在 Windows 上运行
 
-主场景为学生跨校区上课、办事，验收要求以真实数据支撑现实任务。
+从[项目仓库](https://github.com/SE-MAX-F/SAD)选择「Code → Download ZIP」并解压，或用 Git 克隆完整仓库。准备 Node.js `22.23.5`（含 npm）和 Python `3.13.x`。在含 `Assignment-3` 的仓库根目录打开 PowerShell。首次安装依赖需要联网。
 
-当前进入[作业 2 系统设计](Assignment-2/README.md)：从作业 1 SRS 和课堂反馈出发，细化三种架构视图、关键模型与设计决策；最终设计成果于 **2026-11-20 19:00** 前提交。
+```powershell
+node --version
+py -3.13 --version
+npm.cmd ci --prefix ".\Assignment-3\Implementation\server" --registry=https://registry.npmjs.org/ --ignore-scripts --no-audit --no-fund
+$env:JIGO_DEMO_LOCAL_ONLY = '1'
+& '.\Assignment-3\Implementation\启动演示环境.bat'
+```
 
-## 做法与步骤
+**只核对查询和维护流程，无需微信开发者工具或 API 密钥。** 看到「查询服务」「维护后台」均正常后，按以下顺序核对。
 
-1. 以既有 SRS、业务规则、模型和原型为依据，明确重要的设计问题。
-2. 展开逻辑、部署和技术架构，细化数据、职责、关键交互与接口，记录备选方案及选择理由。
-3. 第 9 或第 10 周进行 6 分钟课堂展示，全员到场，并在本组展示开始前上传 PPT。
-4. 吸收展示反馈，完善设计制品和变更记录，完成最终提交；实现及试验代码继续在既定目录维护。
+1. 打开[健康检查](http://127.0.0.1:3000/health)，应返回 `{"status":"ok"}`。打开[维护后台](http://127.0.0.1:3001/maintenance/)，找到广楼南侧 16:30 的直达定班车。
+2. 复制[固定查询命令](Assignment-3/Implementation/demo/README.md#不用微信也能核对查询)。学生 16:26 从嘉定校区去四平路校区，初始有 **3 条方案，最早 18:20 到校**。
+3. 在[提交预览](http://127.0.0.1:3001/maintenance/feedback-demo.html)提交文字反馈，按[改时步骤](Assignment-3/Implementation/demo/README.md#用定班车快速核对)核验并试算。保存草稿后查询结果不变。确认发布 16:40 的班次后，重查得到 **4 条方案，最早 17:40 到校**。
 
-## 方案与目录
+结束时双击 `Assignment-3\Implementation\停止演示环境.bat`。再次启动沿用上一轮进度。要从头演练，停止后双击 `重置彩排数据.bat`，输入 `RESET` 再启动。[旧库会保留](Assignment-3/Implementation/demo/README.md#数据和日志)。以上命令仅启动本机服务，真机使用另见[日常启动与扫码](Assignment-3/Implementation/demo/README.md#日常启动与扫码)。
 
-| 交付 | 截止时间（北京时间） |
+## 实现范围
+
+| 入口 | 可以体验的内容 | 运行条件 |
+| --- | --- | --- |
+| [微信小程序](Assignment-3/Implementation/miniprogram/README.md) | 手动查询、从课表查询、比较方案、查看攻略、提交反馈 | 微信开发者工具导入 `Assignment-3/Implementation/miniprogram`。内置资料支持嘉定校区出发去四平路校区、上海虹桥火车站 |
+| [在线功能](Assignment-3/Implementation/demo/README.md#第一次在自己的电脑上使用) | 一句话提取条件、语音输入、自选地点、步行与骑行接驳 | 按需自配 DeepSeek、豆包语音、高德 Web 服务。课表及公告图片识别另装本地 OCR 组件 |
+| [查询服务](Assignment-3/Implementation/README.md#课表与诊断试算联调) | 从两门课提取出发和到达时间限制，按指定偏好排序 | Node.js 接收请求，Python 计算行程。示例课程数据可直接导入 |
+| [网页维护后台](Assignment-3/Implementation/server/maintenance/README.md) | 核对用户看到的版本、处理反馈、编辑草稿、试算和发布 | 与查询服务共用本轮 SQLite 库。无密钥时可用内置公告示例 |
+
+小程序可按最早到达、耗时最短、少步行、少换乘、费用最低比较方案。课堂原型使用本机服务与局域网真机网关，未提供公网试用地址或共享账号。固定算例采用仓库内的演示班次，实际出行请核对学校公告。
+
+### 小程序实测画面
+
+<p>
+  <img src="Assignment-3/Reports/RC2/screens/student-duration_s.png" width="215" alt="学生身份下按最早到达比较方案">
+  <img src="Assignment-3/Reports/RC2/screens/bike-map.png" width="215" alt="从校区北门到昌吉东路站的骑行路线">
+  <img src="Assignment-3/Reports/RC2/screens/feedback-form.png" width="215" alt="从攻略提交问题反馈">
+</p>
+
+以上为[微信开发者工具联调记录](Assignment-3/Reports/RC2/README.md)中的画面，其中骑行路线使用高德服务。另见[真机操作记录与已知问题](Assignment-3/Reports/SE-MAX-F/evidence/README.md)。
+
+## 课程材料与协作
+
+| 阶段 | 主要材料 |
 | --- | --- |
-| 创意材料：所有小组提交 | 2026-10-12 13:30 |
-| SRS 与建模文件 | 2026-10-23 19:00 |
-| 作业 2 课堂展示 PPT | 第 9 或第 10 周，本组展示开始前上传 |
-| 作业 2 最终设计制品 | **2026-11-20 19:00** |
+| [作业 3 · 设计优化与实现](Assignment-3/README.md) | [实现代码](Assignment-3/Implementation/) · [验证材料](Assignment-3/Reports/README.md) · [课堂反馈](Assignment-3/Feedback.md) · [分工与验收](Assignment-3/最终提交分工与验收.md) |
+| [作业 2 · 系统设计](Assignment-2/README.md) | [系统设计](Assignment-2/济时出发_系统设计.md) · [AI 使用记录](Assignment-2/AI-Usage.md) |
+| [作业 1 · 创意构思与需求分析](Assignment-1/README.md) | [需求与竞品分析](Assignment-1/济时出发_需求与竞品分析.md) · [核心业务规则](Assignment-1/济时出发_需求与竞品分析.md#41-核心业务规则) · [任务分工与验收](Assignment-1/Ideate/任务认领与验收.md) · [反馈与调整](Assignment-1/Feedback.md) · [AI 使用记录](Assignment-1/AI-Usage.md) |
 
-- [项目状态与决定](PROJECT_CONTEXT.md)
-- [需求与竞品分析](Assignment-1/济时出发_需求与竞品分析.md)
-- [Assignment 1：创意构思与需求分析](Assignment-1/README.md)
-- [Assignment 2：系统设计](Assignment-2/README.md)
-- [Assignment 3：设计优化与实现](Assignment-3/README.md)
-- [任务分工与验收](Assignment-1/Ideate/任务认领与验收.md)
-- [反馈与调整](Assignment-1/Feedback.md)
-- [作业 2 AI 使用记录](Assignment-2/AI-Usage.md) · [作业 1 AI 使用记录](Assignment-1/AI-Usage.md)
-- [仓库写作规范](AGENTS.md)
-
-### 产品规则
-
-系统从具体起终点计算全程耗时，展示最早可衔接班次与预约提示；AI 辅助输入，维护负责人在后台更新数据和处理反馈。查询、定位及范围边界统一见[需求基线第 4.1 节](Assignment-1/济时出发_需求与竞品分析.md#41-核心业务规则)。
-
-产品内的 AI 查询辅助与开发过程中的 AI 工具使用分别记录。每份提交报告包含 AI 工具反思，后续阶段按课程要求采用智能体式开发。
+[项目状态与决定](PROJECT_CONTEXT.md) · [仓库写作规范](AGENTS.md) · [实现开发约定](Assignment-3/Implementation/AGENTS.md)
 
 ### 团队协作
 

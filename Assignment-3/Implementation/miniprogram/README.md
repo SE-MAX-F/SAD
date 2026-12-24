@@ -1,5 +1,7 @@
 # 济时出发 · 微信小程序用户端
 
+首次运行先按 [Windows 运行说明](../demo/README.md)启动，导入本目录，在「我的 → 展开开发测试 → 检查服务连接」核对 `/health`。在首页点「手动填写」，选嘉定校区到四平路校区、学生、2026 年 12 月 4 日 16:20 出发，进入「方案比较」，找到广楼南侧的直达定班车并点「查看攻略」。新一轮的发车时间为 16:30。详见[完整体验指南](../../../济时出发_完整体验指南.md#从旧攻略提交反馈)。
+
 ## 首页与查询入口
 
 页面样式及九张设计稿的验收要求见[小程序 UI 开发规范](../小程序UI开发规范.md)。默认用 `API` 模式查看新版首页。「AI 一句话查询」「手动填写」「从课表查询」共用查询流程。已收录路线和高德自选路线都进入「方案比较」。打开后可按以下步骤检查。
@@ -69,6 +71,8 @@
 
 ## 运行普通查询
 
+这里演示开发测试用的 `normal` 合成样例。Windows 演示脚本读取班次库，使用脚本时跳过本节，避免重复启动。单独运行 `normal` 时在新终端指定样例文件，测试结束后按 Ctrl+C 并关闭该终端。
+
 使用 Node.js 22.23.5、自带 npm 和 Python 3.13.x。在 Windows 上可按[联调手册](../../Reports/ChengxianWu/a3-s0-s1/devtools-runbook.md)配置隔离运行时。Express 按启动终端的 PATH 查找 `python`。从仓库根目录执行。
 
 ```powershell
@@ -76,9 +80,10 @@ node --version
 npm --version
 python --version
 where.exe python
-cd Assignment-3/Implementation/server
-npm ci
-npm run dev
+Set-Location -LiteralPath 'Assignment-3/Implementation/server'
+npm.cmd ci --registry=https://registry.npmjs.org/ --ignore-scripts --no-audit --no-fund
+$env:JISHICHUFA_PLAN_DATA = (Resolve-Path '../query-design/samples/normal/plan-data.json').Path
+npm.cmd run dev
 ```
 
 用微信开发者工具导入本目录，使用有权限的 AppID 或测试号。开发默认配置为 `API`、`http://127.0.0.1:3000`、15 秒请求超时。开启本地请求调试后，点「我的」→「展开开发测试」，依次点击「检查服务连接」「载入 normal 样例」。回到表单点「查询方案」，再点「查看攻略」。应看到建议 17:56 出门、19:25 到达、出门后用时 1 小时 29 分钟、1 次换乘和七步攻略。从 17:50 查询起算共 95 分钟。地点和班次均为团队合成样例。 [微信联调步骤](../../Reports/ChengxianWu/a3-s0-s1/devtools-runbook.md)

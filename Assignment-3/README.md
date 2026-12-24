@@ -2,7 +2,9 @@
 
 ## 结论
 
-本目录统一管理设计优化、软件实现和演示成果。
+本目录统一管理设计优化、软件实现和演示成果。首次运行按 [Windows 运行说明](Implementation/demo/README.md)启动。没有微信开发者工具或 API 密钥时，可直接[查询固定班次](Implementation/demo/README.md#不用微信也能核对查询)，再用网页提交反馈、试算并发布。
+
+[完整体验指南](../济时出发_完整体验指南.md) · [实现与接口](Implementation/README.md) · [独立复现记录](Reports/SE-MAX-F/独立复现记录.md) · [课堂反馈](Feedback.md)
 
 ## 做法与步骤
 
