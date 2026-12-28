@@ -1,14 +1,16 @@
 # Assignment 3 — 设计优化与实现
 
-## 结论
+## 报告与演示
 
-本目录统一管理设计优化、软件实现和演示成果。首次运行按 [Windows 运行说明](Implementation/demo/README.md)启动。没有微信开发者工具或 API 密钥时，可直接[查询固定班次](Implementation/demo/README.md#不用微信也能核对查询)，再用网页提交反馈、试算并发布。
+[最终报告 PDF](Submission/第7组_济时出发_系统实现与评估报告.pdf) · [课堂汇报 PPT](Submission/第7组_济时出发_系统分析与设计期末汇报.pptx) · [演示视频 MP4](Submission/济时出发_演示视频.mp4)
+
+按[交付清单](Submission/README.md)查阅九项交付要求对应的报告页码、架构图和实验记录。课堂反馈与处理结果见报告目录后的第 II 至 III 页。
+
+## 运行原型
+
+首次运行按 [Windows 运行说明](Implementation/demo/README.md)启动。没有微信开发者工具或 API 密钥时，可直接[查询固定班次](Implementation/demo/README.md#不用微信也能核对查询)，再用网页提交反馈、试算并发布。
 
 [完整体验指南](../济时出发_完整体验指南.md) · [实现与接口](Implementation/README.md) · [独立复现记录](Reports/SE-MAX-F/独立复现记录.md) · [课堂反馈](Feedback.md)
-
-## 做法与步骤
-
-在 Implementation 开发和测试，在 Reports 记录设计与结果，复核后将正式成果归入 Submission。
 
 ## 课程要求
 
