@@ -2,7 +2,7 @@
 
 **同济师生的出行查询与乘车攻略微信小程序。** 说出「明天上午九点四十从嘉定校区去四平路校区，我是学生」，也可以手动填写或从课表查询。系统结合上车点、班次、换乘、票价和预约条件，算出能赶上的车、建议出门时间和预计到达时间。
 
-[Windows 运行说明](Assignment-3/Implementation/demo/README.md) · [完整体验指南](济时出发_完整体验指南.md) · [独立复现记录](Assignment-3/Reports/SE-MAX-F/独立复现记录.md) · [实现与接口](Assignment-3/Implementation/README.md)
+[作业 3 报告与演示](Assignment-3/Submission/README.md) · [Windows 运行说明](Assignment-3/Implementation/demo/README.md) · [完整体验指南](济时出发_完整体验指南.md) · [独立复现记录](Assignment-3/Reports/SE-MAX-F/独立复现记录.md) · [实现与接口](Assignment-3/Implementation/README.md)
 
 ## 在 Windows 上运行
 

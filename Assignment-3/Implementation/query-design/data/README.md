@@ -63,7 +63,7 @@ Express 后端通过环境变量 `JISHICHUFA_PLAN_DATA` 指向 `demo-route.json`
 | 定班车 | 直达四平路校区 | [同济大学学生班车时刻表](https://jiading.tongji.edu.cn/83/8a/c5916a295818/page.htm) |
 | 教师班车 | 工作日 12:15、19:35、20:25、21:20 和周末 16:30 走内环，依次停靠曹杨八村、三汽公司。其余收录班次走中环直达 | [教师班车时刻表，表 2、表 13](https://jiading.tongji.edu.cn/83/86/c5916a295814/page.htm) |
 | 北安跨线 | 封浜 → 真如西村 → 曹杨八村 → 曹杨路兰溪路 | [同济大学学生班车时刻表](https://jiading.tongji.edu.cn/83/8a/c5916a295818/page.htm) |
-| 11 号线短驳车 | 仰望星空、学校大门口两处招手即停。时刻表采用友园 7 号楼旁的发车时间 | [同济大学访客交通指南](https://www.tongji.edu.cn/xglj/fk.htm) |
+| 11 号线短驳车 | 仰望星空、学校大门口两处招手即停。时刻表采用友园 7 号楼旁的发车时间 | [同济大学访客交通指南](https://www.tongji.edu.cn/tjdx/xglj/fk.htm) |
 | 嘉定 DZ1 线 | 直达封浜站 | [上海市政府线路说明](https://www.shanghai.gov.cn/nw17239/20250416/bb4e41141c4d4f66803519bde8e9a5bc.html) |
 
 ### 攻略中的地铁站序
